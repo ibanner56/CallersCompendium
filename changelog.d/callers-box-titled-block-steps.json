@@ -3,12 +3,12 @@
   "user_visible": true,
   "app": {
     "changed": [
-      "Importing a dance from The Caller's Box now reads a step written under a figure's title as an English figure or a square call when contra has no reading for it, as it already read a line of its own. A titled figure whose steps all read that way comes in as those steps, grouped under its title or with the title noted on the first step, instead of one unrecognized figure with its steps in the note: `Hey 1/2 with phantoms:` over `Partner pass right` and `Turn single left` is a pass and a turn single. A titled figure the app already read keeps that reading; where it was read as its steps, an unrecognized half of a `||` step may now be an English figure or a square call."
+      "Importing a dance from The Caller's Box now reads a step written under a figure's title as an English figure or a square call when contra has no reading for it, as it already read a line of its own. A titled figure whose steps all read that way comes in as those steps, grouped under its title, instead of one unrecognized figure with its steps in the note: `Hey 1/2 with phantoms:` over `Partner pass right` and `Turn single left` is a pass and a turn single. One whose steps can't be grouped stays one unrecognized figure. A titled figure the app already read keeps that reading; where it was read as its steps, an unrecognized half of a `||` step may now be an English figure or a square call."
     ]
   },
   "core": {
     "changed": [
-      "`CallersBoxAdapter` has the dance's lenders read a compound block's children that are text (`readTcbBorrowedFigures`) after every reading the block had before, and each unread side of a child in a block read as its children (ADR-010 §9, \"Steps under a title in the Caller's Box import\")."
+      "`CallersBoxAdapter` has the dance's lenders read a compound block's children that are text (`readTcbBorrowedFigures`) after every reading the block had before, taken only as one sequence titled with the block's name, and each unread side of a child in a block read as its children (ADR-010 §9, \"Steps under a title in the Caller's Box import\")."
     ]
   }
 }

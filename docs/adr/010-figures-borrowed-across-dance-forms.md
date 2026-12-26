@@ -1785,10 +1785,8 @@ alone. So one step only a lender reads kept the whole block a single
 custom figure, its steps in the note, and an unread side of a step that
 is a meanwhile stayed text, which Re-check then read. A step that is
 text now goes whole to the dance's lenders, as a line of its own does,
-and a block whose steps all read that way is its steps, as a block
-whose steps contra reads is: one sequence under its title where the
-model holds that, and otherwise flat with the title as the first
-step's note. In a block read as its steps, by contra alone or with the
+and a block whose steps all read that way is one sequence under its
+title. In a block read as its steps, by contra alone or with the
 lenders, each unread side of a step that is a meanwhile goes to the
 lenders as a `||` line's side does. The lenders read no step under a
 title that reads, nor in a block kept as one custom figure: there the
@@ -1833,6 +1831,26 @@ sides of steps that were text are a lender's figure, as Re-check
 already read them. No other dance reads differently. The survey's exclusions (11,208 dances are left) take out
 the phantom dances; counted that way, custom lines fall from 7,893 to
 7,883: four blocks and the six sides.
+*The maintainer then ruled* (25 December 2026, in the import survey's decision
+sheet, quoted in the pull request that made this change) that such a block is
+taken only when it comes out as one titled sequence, and is otherwise the one
+text figure it was before. A block whose steps the lenders helped read had
+been emitted as loose steps when it could not be a sequence, or when a line
+beside it folded into one of its steps. *Measured* on the same corpus: four
+dances change, one for each of those six blocks that was still flat. Three (15823,
+18399 and 19787) have `Modified corner trade 4 (Colonnade)` as one text figure
+again, since its steps are sequences themselves; 16661 has `Hey with phantoms`
+as one titled sequence, with the line after it, `(0) Form wave of two`, as
+text. The other two of the six, 17276 and 17277's `Modified petit fours`,
+were already one titled sequence each, since the English reader folds a facing
+after a `;` (below). Custom lines rise from 7,888 to 7,891, counted with the
+survey's exclusions.
+*Agent's calls:* the sequence is made before the cross-line merge, so 16661's
+hey keeps its title and the wave line after it stays a line of its own, as such
+a line does after any sequence; the rejected alternatives kept the whole hey as
+text, or let that line fold into its last step, which leaves the steps loose.
+Made there, the sequence is not checked against the length of its phrase, as
+one contra reads is; no block of the corpus is longer than its phrase.
 
 **A facing after a `;` in the English reader.** English's reader made a
 `face` figure of its own of the last clause of `Fall back; face down`, so a
@@ -1906,6 +1924,7 @@ tracked those of 12 to 14 December 2026):
 | Steps under a title | The Caller's Box import sends a titled block's text steps, and the unread sides of its steps, to the lenders | #3257 | `1908eda86` | 23 Dec 2026 |
 | A facing after a `;` | The English reader makes a clause that is only a facing part of the figure before it | #3320 | `508ce4df5` | 25 Dec 2026 |
 | A facing side | A side that is only a facing stays text in a contra dance, and a line whose every side is one is one line | #3324 | `c36d3937b` | 25 Dec 2026 |
+| A facing line in the other imports | The ContraDB, Caller's Companion and spreadsheet imports fold a contra dance's facing line into the figure above it, and Re-check leaves a stored one as text | #3325 | `89676bfd9` | 26 Dec 2026 |
 
 Follow-ups found during the work #2903 tracked were put to the maintainer
 there. The maintainer ruled (14 December 2026) that none of them is tracked
