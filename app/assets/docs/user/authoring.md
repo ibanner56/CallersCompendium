@@ -1689,12 +1689,17 @@ Box with an English `siding` in it gets the English siding. A contra dance's
 line that only says which way the dancers face, such as `Face partner`, stays
 as it is. In a square
 dance, a line that is just a square call's name, such as `grand square`, is
-upgraded to that call (the call's own name: Re-check doesn't read your
-dialect's names for calls), and so is the one longer line
+upgraded to that call, and so is the one longer line
 [Free-text entry](#free-text-entry) names; its other lines are tried as contra and then
 English figures, as a typed line is, and stay as they are when what they
 read is a figure squares have one of their own for. Re-check upgrades lines only to
 figures that come with the app, never to [your own figures](#your-own-figures).
+
+Each type's figures are tried in the words the line is stored in, and then in the
+role words of your active [dialect](./dialects.md) for the dance's type, before
+another type's are. `follows allemande left 1½`, kept as text from a Caller's
+Companion file, becomes the allemande while Leads/Follows is your contra dialect,
+and in a square dance your dialect's own name for a call is that call.
 
 A star promenade line is upgraded only in a dance imported from ContraDB, The
 Caller's Box or a Caller's Companion file, because their words differ:

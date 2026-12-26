@@ -1,4 +1,7 @@
 import '../model/bar_timing.dart';
+import '../dialect/canonicalize.dart' show canonicalizeText;
+import '../dialect/dialect.dart' show Dialect;
+import '../dialect/dialects_by_form.dart';
 import '../model/enums.dart';
 import '../model/figure.dart';
 import '../model/figure_line.dart';
@@ -79,7 +82,7 @@ const int maxReparseTextLength = 2000;
 ///   square dance's own reading keeps only what fits a square dance
 ///   (contra's stand still), and any other line goes to its lenders, contra
 ///   then English (ADR-010 §9, "Squares joining borrowing: the flip").
-///   Re-check reads the canonical names alone: it is given no dialect.
+///   A call's name is read in the dance's dialect of [dialects] too.
 ///   If the re-parse still
 ///   degrades to custom (no confident match), the original figure is kept
 ///   unchanged (still import-gap). This makes the operation idempotent: a
@@ -134,6 +137,12 @@ const int maxReparseTextLength = 2000;
 /// A line that re-reads as a meanwhile no side of which reads as a figure
 /// stays the one custom it is.
 ///
+/// A line, or a side, that a form's grammar does not read as stored is read by it
+/// again in the role words of [dialects]' dialect for the dance's form, as a
+/// spreadsheet import reads one, before the next form's is asked: the dance's
+/// own, then each lender's. An import keeps an unread line in the words it was
+/// given; the editor stores canonical ones.
+///
 /// [counterparts] is the shipped counterparts ([shippedCounterparts]) unless
 /// a test gives others: which forms lend to the dance, in what order, and
 /// which of their figures it shadows.
@@ -146,6 +155,7 @@ FigureReparseOutcome reparseImportGapFigures(
   ProvenanceSource? source,
   FormationShape? formation,
   FigureCounterparts? counterparts,
+  DialectsByForm? dialects,
 }) {
   FigureReparseOutcome reparse() => _reparseImportGapFigures(
     figures,
@@ -155,11 +165,34 @@ FigureReparseOutcome reparseImportGapFigures(
     phraseStructure: phraseStructure,
     beatsPerBar: beatsPerBar,
     source: source,
+    dialect: dialects?.forForm(taxonomy?.form ?? DanceForm.contra),
   );
   return source == ProvenanceSource.callersbox && formation != null
       ? withDanceFormation(formation, reparse)
       : reparse();
 }
+
+/// [reparseImportGapFigures] reading each dance's stored text in its form's
+/// dialect of [dialects] too, for `DanceRepository`'s reparse methods.
+FigureReparser reparseImportGapFiguresIn(DialectsByForm dialects) =>
+    (
+      figures, {
+      taxonomy,
+      meter,
+      phraseStructure,
+      beatsPerBar,
+      source,
+      formation,
+    }) => reparseImportGapFigures(
+      figures,
+      taxonomy: taxonomy,
+      meter: meter,
+      phraseStructure: phraseStructure,
+      beatsPerBar: beatsPerBar,
+      source: source,
+      formation: formation,
+      dialects: dialects,
+    );
 
 FigureReparseOutcome _reparseImportGapFigures(
   List<Figure> figures, {
@@ -168,6 +201,7 @@ FigureReparseOutcome _reparseImportGapFigures(
   PhraseStructure? phraseStructure,
   int? beatsPerBar,
   ProvenanceSource? source,
+  Dialect? dialect,
   FigureCounterparts? counterparts,
 }) {
   final borrowFor = taxonomy?.form;
@@ -205,6 +239,7 @@ FigureReparseOutcome _reparseImportGapFigures(
             timing: timing,
             phraseStructure: phraseStructure,
             source: source,
+            dialect: dialect,
             startBeat: startBeat,
           )
         : _tryUpgradeLeaf(
@@ -217,6 +252,7 @@ FigureReparseOutcome _reparseImportGapFigures(
             timing: timing,
             phraseStructure: phraseStructure,
             source: source,
+            dialect: dialect,
             startBeat: startBeat,
           );
     final replacement = result?.figure;
@@ -260,10 +296,16 @@ FigureReparseOutcome _reparseImportGapFigures(
   BarTiming? timing,
   PhraseStructure? phraseStructure,
   ProvenanceSource? source,
+  Dialect? dialect,
   int startBeat = 0,
 }) {
   if (!figure.isContainer) return null;
   final children = figure.subFigures;
+  // Halves of one figure stay as they are stored: read in the caller's dialect,
+  // the second is a figure beside the one it is part of.
+  var childDialect = figure.isMeanwhile && children.any(_isFirstHalf)
+      ? null
+      : dialect;
   List<Figure>? newChildren;
   var upgraded = 0;
   // A sequence's steps follow one another; a meanwhile's sides and a
@@ -282,6 +324,7 @@ FigureReparseOutcome _reparseImportGapFigures(
             timing: timing,
             phraseStructure: phraseStructure,
             source: source,
+            dialect: childDialect,
             startBeat: childStart,
           )
         : _tryUpgradeLeaf(
@@ -301,6 +344,7 @@ FigureReparseOutcome _reparseImportGapFigures(
             timing: timing,
             phraseStructure: phraseStructure,
             source: source,
+            dialect: childDialect,
             startBeat: childStart,
           );
     final replacement = result?.figure;
@@ -325,7 +369,10 @@ FigureReparseOutcome _reparseImportGapFigures(
     if (figure.isSequence) {
       childStart += (declined ? child : replacement).beats;
     }
-    if (declined) continue;
+    if (declined) {
+      if (i == 0 && figure.isMeanwhile && _isTitled(child)) childDialect = null;
+      continue;
+    }
     newChildren ??= List<Figure>.of(children);
     newChildren[i] = replacement;
     upgraded += result!.count;
@@ -347,6 +394,25 @@ FigureReparseOutcome _reparseImportGapFigures(
   );
 }
 
+/// Whether [side] is the first half of a figure this app words with a `while` of
+/// its own: `box circulate - leads cross while follows loop left`, or `follows
+/// dance out while leads dance in to a long wave in the center`. A sheet in a
+/// dialect's role words that an older version imported has the two halves as the
+/// sides of a meanwhile.
+bool _isFirstHalf(Figure side) {
+  final text = side.isCustom ? side.params['text'] : null;
+  return side.move == 'box_circulate' ||
+      text is String && text.trimRight().endsWith(' dance out');
+}
+
+/// Whether [side], which does not read, is a titled sequence without its last
+/// step, which this app words with a `while`: `Spin the top - partner allemande
+/// right ½ and leads allemande left ¾ while follows orbit clockwise ¼`.
+bool _isTitled(Figure side) {
+  final text = side.isCustom ? side.params['text'] : null;
+  return text is String && text.contains(' - ');
+}
+
 bool _isLegalContainerChild(Figure parent, Figure child) {
   if (!child.isContainer || child.move == parent.move) return false;
   return child.subFigures.every((grandchild) => !grandchild.isContainer);
@@ -364,6 +430,7 @@ bool _isLegalContainerChild(Figure parent, Figure child) {
   BarTiming? timing,
   PhraseStructure? phraseStructure,
   ProvenanceSource? source,
+  Dialect? dialect,
   int startBeat = 0,
 }) {
   final replacement = _tryUpgrade(
@@ -377,6 +444,7 @@ bool _isLegalContainerChild(Figure parent, Figure child) {
     timing: timing,
     phraseStructure: phraseStructure,
     source: source,
+    dialect: dialect,
     startBeat: startBeat,
   );
   if (replacement == null ||
@@ -407,6 +475,7 @@ bool _isLegalContainerChild(Figure parent, Figure child) {
           timing: timing,
           phraseStructure: phraseStructure,
           source: source,
+          dialect: dialect,
           startBeat: startBeat,
         )
       : null;
@@ -449,6 +518,7 @@ Figure? _tryUpgrade(
   BarTiming? timing,
   PhraseStructure? phraseStructure,
   ProvenanceSource? source,
+  Dialect? dialect,
   int startBeat = 0,
 }) {
   if (!figure.isCustom || figure.customOrigin != CustomOrigin.importGap) {
@@ -473,7 +543,7 @@ Figure? _tryUpgrade(
   final line = splitForReparse(text, beats);
   if (line == null) return null;
 
-  Figure? readWith(Taxonomy? taxonomy) {
+  Figure? readLine(({String text, int beats}) line, Taxonomy? taxonomy) {
     final read = _upgradeFromLine(
       figure,
       line,
@@ -494,14 +564,25 @@ Figure? _tryUpgrade(
         : read;
   }
 
-  // A square call's name, read as free-text entry reads one (ADR-010 §9),
-  // without a dialect, which Re-check does not read with: the note, the
-  // walkthrough and the progression mark the custom carries go with it, as
-  // with any upgrade.
+  // As stored, then in the words of the caller's dialect, as an import reads a
+  // line.
+  Figure? readWith(Taxonomy? taxonomy) {
+    final read = readLine(line, taxonomy);
+    if (read != null || dialect == null) return read;
+    final text = canonicalizeText(line.text, dialect);
+    return text == line.text
+        ? null
+        : readLine((text: text, beats: line.beats), taxonomy);
+  }
+
+  // A square call's name, read as free-text entry reads one (ADR-010 §9): the
+  // note, the walkthrough and the progression mark the custom carries go with
+  // it, as with any upgrade.
   Figure? squareCall({TaxonomyRegistry? registry}) {
     final call = readSquareCallName(
       line.text,
       beats: line.beats,
+      dialect: dialect,
       registry: registry,
     );
     return call?.copyWith(

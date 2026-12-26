@@ -2881,6 +2881,28 @@ void main() {
         expect(read, tcbImported([line]));
       });
 
+      test("Re-check reads a side in the caller's dialect, which the import "
+          'does not', () {
+        // A line of a tester's library, in Leads/Follows words.
+        final read = figures(
+          imported('Contra', [
+            'Follows allemande left 3/4 while Leads step left to meet P',
+          ]),
+        );
+        expect(moves(read), ['meanwhile(custom, custom)']);
+        expect(
+          moves(
+            reparseImportGapFigures(
+              read,
+              taxonomy: contra,
+              source: ProvenanceSource.callersCompanion,
+              dialects: DialectsByForm.all(Dialect.leadsFollows),
+            ).figures,
+          ),
+          ['meanwhile(allemande, custom)'],
+        );
+      });
+
       test('these `;` sides stay text, as every other import keeps them, '
           'though this import reads such a line as one sequence', () {
         // Not corpus wording. Control: read as a line, these steps are one

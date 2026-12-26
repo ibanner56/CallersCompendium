@@ -34,15 +34,21 @@ Dance _dance({
 
 Future<void> _pumpScreen(
   WidgetTester tester,
-  CompendiumRepositories repos,
-) async {
+  CompendiumRepositories repos, {
+  ValueNotifier<Dialect>? dialect,
+}) async {
+  final notifier = dialect ?? ValueNotifier(Dialect.larksRobins);
+  addTearDown(notifier.dispose);
   await tester.pumpWidget(
     RepositoriesScope(
       repositories: repos,
-      child: const MaterialApp(
-        localizationsDelegates: testLocalizationsDelegates,
-        supportedLocales: testSupportedLocales,
-        home: ReparseCustomFiguresScreen(),
+      child: ActiveDialectScope(
+        notifier: notifier,
+        child: const MaterialApp(
+          localizationsDelegates: testLocalizationsDelegates,
+          supportedLocales: testSupportedLocales,
+          home: ReparseCustomFiguresScreen(),
+        ),
       ),
     ),
   );
@@ -118,6 +124,38 @@ void main() {
     final figure = figuresOf((await repos.dances.getById('a'))!).single;
     expect(figure.isCustom, isFalse);
     expect(figure.move, 'swing');
+  });
+
+  testWidgets("reads stored text in the caller's dialect, in the scan and "
+      'when applied', (tester) async {
+    final repos = openTestRepositories();
+    await repos.dances.create(
+      _dance(
+        id: 'a',
+        title: 'Alpha',
+        figures: [_importGap('follows allemande left 1½')],
+      ),
+    );
+
+    // Control: in another dialect the line reads as nothing.
+    await _pumpScreen(tester, repos);
+    expect(find.byKey(const ValueKey('reparse-customs-empty')), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+
+    final dialect = ValueNotifier(Dialect.leadsFollows);
+    await _pumpScreen(tester, repos, dialect: dialect);
+    // What the caller was shown is what is applied, whatever is chosen since.
+    dialect.value = Dialect.larksRobins;
+    await tester.pump();
+    await tester.tap(
+      find.byKey(const ValueKey('reparse-customs-apply-button')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('reparse-confirm-apply')));
+    await tester.pumpAndSettle();
+
+    final figure = figuresOf((await repos.dances.getById('a'))!).single;
+    expect((figure.move, figure.params['who']), ('allemande', 'role2s'));
   });
 
   testWidgets('cancelling the confirmation leaves figures untouched', (
