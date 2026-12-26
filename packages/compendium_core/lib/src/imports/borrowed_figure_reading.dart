@@ -200,8 +200,8 @@ List<Figure>? readUnreadLine(
 }
 
 /// [figures], a line's own reading that leaves it unread and that is not
-/// borrowed whole, with each unread side of a meanwhile (a `||` line, or a
-/// typed `while`) read on its own by [readSide], given the side's text and
+/// borrowed whole, with each unread side of a meanwhile (a `||` or a `while`
+/// line) read on its own by [readSide], given the side's text and
 /// beats, as figures borrowed from another form: `Men allemande left 1/2
 /// || Women turn single right` in a contra dance is contra's allemande
 /// beside ECD's turn single (the maintainer, 13 December 2026: a `||` line

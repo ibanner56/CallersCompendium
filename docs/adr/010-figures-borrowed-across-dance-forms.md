@@ -1770,6 +1770,23 @@ has after the gloss (`[with N2]`, dance 15453) is in the note too. *Measured* on
 the corpus above: 12 lines, each in a dance of its own, now read as the call,
 and no other line reads differently.
 
+**A Caller's Box line with a `while`.** *The maintainer ruled* (23 December
+2026, in the import survey's decision sheet) that the Caller's Box import splits
+an `A while B` line only when both sides then read, by contra or by a lender,
+and otherwise keeps it as one line of text: most of these lines describe one
+motion (`"Tag the line": as couples, trade while facing down; individually, turn
+alone`, dance 10175). `Neighbor do-si-do while ones arch` (dance 19804) is a do
+si do beside ECD's arch, and `Women fall back while men turn alone; face P1`
+(dance 1340) is ECD's fall back beside a turn alone. Re-check of a Caller's Box
+dance reads a stored line the same way (`readTcbWhileLine`).
+*Agent's calls:* a clause after the two that only says which way the dancers face
+or what they form is the pair's note, as it is after a figure, with the rejected
+alternative of leaving those lines as text; and a roll away danced in long lines
+is the `while` modifier it is with no such clause (dance 2504). A line with any
+other clause after it stays text. *Measured* on the corpus above: 12 lines in 11
+dances now read, each as one figure of two sides, and no other line reads
+differently.
+
 **A facing side of a meanwhile.** *The maintainer ruled* (25 December
 2026, in the import survey's decision sheet, quoted in the pull request
 that made this change) that a side of a contra dance's line that only
@@ -1981,6 +1998,7 @@ tracked those of 12 to 14 December 2026):
 | Re-check in the caller's dialect | Re-check reads a stored line or side again in the role words of the dialect chosen for the dance's form, when the stored words don't read | #3344 | `05f033d7e` | 26 Dec 2026 |
 | A turn's bare number | The English reader takes a bare `1` or `2` after a turn as times round, so a contra dance borrows `Partner arm right 1` | #3346 | `c4b54c649` | 26 Dec 2026 |
 | The broken circle | The Caller's Box's `Broken circle left 1/4 (…)` reads as the square call sweep a quarter | #3347 | `c1edd61b7` | 26 Dec 2026 |
+| A side as its own line | A Caller's Box `||` side left as text reads as the same words on a line of their own, where that gives one figure | #3348 | `6dcc3785a` | 26 Dec 2026 |
 
 Follow-ups found during the work #2903 tracked were put to the maintainer
 there. The maintainer ruled (14 December 2026) that none of them is tracked

@@ -30,8 +30,8 @@ final RegExp whileConnective = RegExp(r'\bwhiles?\b', caseSensitive: false);
 /// (`B` changes how `A`, a whole-set move, is danced) and, if so, builds the
 /// [Figure.modifier] container. Returns `null` for anything else, so each
 /// front-end keeps its existing behaviour for the line: ContraDB builds a
-/// [Figure.meanwhile] (two groups acting at once), Caller's Box leaves the line
-/// custom.
+/// [Figure.meanwhile] (two groups acting at once), Caller's Box only where both
+/// sides read ([readTcbWhileLine]).
 ///
 /// The one place both front-ends make this call, so they cannot drift apart. A
 /// line is a modifier only when it is exactly two structured sides in

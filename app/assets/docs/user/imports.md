@@ -180,7 +180,9 @@ taken only when the whole line
 reads as that type's figures and contra has no figure like any of them. A
 line where two things happen at once (`A || B` in a Caller's Box dance, `A
 while B` in a ContraDB one) that is not taken whole has each side tried on
-its own the same way. Whatever is not taken is kept as text, as before.
+its own the same way. An `A while B` line in a Caller's Box dance is split
+only when both sides read: `Neighbor do-si-do while ones arch` is a do si do
+and an arch, at the same time. Whatever is not taken is kept as text, as before.
 
 In a contra dance from The Caller's Box, ContraDB, Caller's Companion, a
 spreadsheet, or a text file or photo, a line that only says which way the
