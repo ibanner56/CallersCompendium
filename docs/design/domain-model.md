@@ -124,6 +124,13 @@ decide what counts and override all four.
 ```
 - `custom` move: `{move: "custom", params: {text: "...", beats: n}}` — the
   searchable free-text fallback; text is canonicalized on input.
+- **Decided, not built**
+  ([ADR-014](../adr/014-lines-that-are-not-steps.md)): a `custom` entry with a
+  `lineKind` param (`heading`, `comment` or `diagram`) is a line that isn't a
+  step and takes no time; and any top-level step may carry `uncounted` (left out
+  of the dance's length) and `phraseLabel` (its author's phrase label). Today
+  these are unknown params: a heading is one more free-text figure, and every
+  step counts.
 - `meanwhile` container (#590): `{move: "meanwhile", params: {beats: n,
   figures: [<sub-figure>, …]}}` — a first-class **simultaneity** figure. It
   groups **≥2** concurrent sub-figures (nested in `params['figures']`, each

@@ -1058,7 +1058,9 @@ ECD shapes change with the list.
 maintainer decided (Q6). A main part and its usual break are linked with the
 existing `DanceLink`. The editor can copy a break's calls into another dance
 at the cursor, as ordinary lines, so no new structure is needed; later edits
-to the break do not change the copy. A live reference that follows the
+to the break do not change the copy. A heading line can name the break the
+calls came from ([ADR-014](014-lines-that-are-not-steps.md) §7, not
+implemented). A live reference that follows the
 break's edits is left for later. The order of intro, main part, break and
 ending around a main part (which the syllabi describe and the books do not) goes
 in the dance's notes.

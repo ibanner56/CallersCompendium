@@ -8,9 +8,11 @@
   points 1, 2, 5 and 6) are revised by
   [ADR-009](009-ecd-formations-aligned-with-ecddb.md), proposed
   8 December 2026, which also corrects this record's account of ECDDB
-  (§2). Two questions raised on 10 December 2026 are open (§9.5, §9.6);
-  §9.5 also holds alternatives and per-time variants since 13 December
-  2026. Four figures raised on 11 December 2026, and three more and two
+  (§2). Of two questions raised on 10 December 2026, §9.6 is open. §9.5
+  (headings in the figure list, alternatives and per-time variants) was
+  answered on 26 December 2026 by
+  [ADR-014](014-lines-that-are-not-steps.md), which also replaces §12.1 F4
+  and lets a step keep its author's phrase label (§5.5). Four figures raised on 11 December 2026, and three more and two
   terms raised on 13 December 2026, are open (§9.8). A question about
   glossary text, raised on 13 December 2026, was answered on 22 December
   2026 (§9.9).
@@ -64,9 +66,9 @@ entry. Two-hand turns and arm turns are movements of their own (Q12).
 The registry (§7) has **57 movements**, each with parameters and a draft
 display, and three aliases (`swat_the_flea`, and `balance_ring` and
 `hand_cast`, each listed as a movement of its own). The points left open on acceptance have been answered (§9.1).
-Two questions raised since are open (§9.5, §9.6), and so are seven named
-figures and two terms (§9.8). A question about glossary text has been
-answered (§9.9). Rulings made
+One question raised since is open (§9.6), and so are seven named
+figures and two terms (§9.8). Two others, about headings in the figure list
+(§9.5) and about glossary text (§9.9), have been answered. Rulings made
 since, and
 the issues that track them, are in §9.7.
 Movements left out on purpose are listed in §10.
@@ -468,8 +470,10 @@ other points below are this ADR's proposal.
   the figures agree. The phrase structure records
   the number of phrases, bars per phrase and beats per bar for each part of
   the tune: for example `4*8*3` for four 8-bar phrases in triple time. A
-  tune whose meter changes is several components joined with `+`, and so
-  is a dance in several parts (§12, F4). Each bar is as long as the part of
+  tune whose meter changes is several components joined with `+`. A dance in
+  several parts keeps the structure of one time through the music
+  ([ADR-014](014-lines-that-are-not-steps.md) §4, which replaces §12.1 F4).
+  Each bar is as long as the part of
   the tune it starts in, so a figure's bars are counted from where it starts,
   and one that runs across a change of meter counts each bar by its own part
   (#2303; a count that is not a whole number of half bars where it falls stays
@@ -478,7 +482,10 @@ other points below are this ADR's proposal.
   The written meter and key are kept in their own fields (§12, F3).
 - **Bar ranges are derived.** "Bars 1–4" and phrase labels (A1, B2) come from
   the order and length of the lines, as section labels do for contra. They
-  are not stored.
+  are not stored. *Revised 26 December 2026:* a step may keep the phrase label
+  its author gave it, where the app's would differ
+  ([ADR-014](014-lines-that-are-not-steps.md) §6, not implemented). Bar ranges
+  are still never stored.
 - **One span for a sequence** (ECD only at acceptance; opened to squares
   by ADR-007 Q10, 24 November 2026). A sequence can carry a single span ("A, B and C in bars 1–4") while its
   steps carry no timing of their own. Contra sequences keep their current
@@ -1042,8 +1049,9 @@ other than the recommendation, it says so. The maintainer's notes are quoted
 as written, except where a paraphrase is marked. Outside reviewers can still challenge any answer after testing
 the implementation (§11).
 
-§9.5, §9.6 and §9.8 are the exceptions: questions raised after acceptance
-and not yet answered. §9.9 was one too, answered on 22 December 2026. §9.7 records rulings made after acceptance, each with the
+§9.6 and §9.8 are the exceptions: questions raised after acceptance
+and not yet answered. §9.5 and §9.9 were two more, answered on 26 and
+22 December 2026. §9.7 records rulings made after acceptance, each with the
 issue that tracks it.
 
 **Q1. Who dances, when the source doesn't say?** On acceptance the
@@ -1532,11 +1540,26 @@ shape from the start, so that re-reading a contra-imported English dance
 The taxonomy had not been released, so its version 1 was amended in place
 ([figure-taxonomy.md](../design/figure-taxonomy.md#ecd-taxonomy-versions)).
 
-### 9.5 Still open: headings in the figure list, and alternatives
+### 9.5 Answered: headings in the figure list, and alternatives
+
+**Status: answered on 26 December 2026**, in
+[ADR-014](014-lines-that-are-not-steps.md), which has the rejected options and
+the reasons. Nothing is implemented yet. In short:
+
+- **Headings, comments and diagrams** become lines in the figure list that take
+  no time and aren't steps.
+- **Alternatives, and passages danced only some times through,** stay in the
+  list as steps marked as left out of the count, with the author's phrase
+  label. The heading or comment above them says when they are danced. An option
+  of one step stays in the step's note, and a whole second version of a dance
+  stays a separate, linked dance.
+
+The question was to be followed up with ECDDB's maintainers before it was
+decided. The maintainer chose instead to rule and tell them afterwards. The
+rest of this section is the question as it stood.
 
 Raised by the maintainer on 10 December 2026, while English dance sources
-were being checked against the taxonomy. It is not decided, and will be
-followed up with ECDDB's maintainers before it is.
+were being checked against the taxonomy.
 
 English instructions often divide a dance into parts with a heading of
 their own, such as "Part 2", "Second figure", "Chorus", or a heading that
@@ -1738,9 +1761,11 @@ are not part of the ruling.
   probably transcription wording, and need no cover.
 - **Commentary and state lines**, such as a line saying where the dancers
   now stand, are likely notes on the figure, destinations (§6.4) or end
-  facings (§6.1).
+  facings (§6.1). *Revised 26 December 2026:* such a line can be a comment
+  line of its own ([ADR-014](014-lines-that-are-not-steps.md) §3).
 - **Position diagrams** are notes or attachments. An importer may skip the
-  graphics themselves.
+  graphics themselves. *Revised 26 December 2026:* a text diagram is a line of
+  its own (ADR-014 §3.4, [ADR-012](012-position-diagrams.md)).
 - **Dip and dive** is not decided. The maintainer thinks it is probably
   related to contra's arch and dive (`arch_and_dive`) but isn't sure. The
   agent's note: until it is decided, the line reader keeps it as source
@@ -1879,8 +1904,9 @@ written for the app might be of use to ECDDB too.
 - **ECDDB import.** It stays the import target (R5), but is not part of the
   first implementation round (§12, D1). Where its formations go is decided
   in ADR-009; the importer is not yet designed (ECDDB shared a database
-  snapshot for research on 10 December 2026). Whether it needs part
-  headings in the figure list is open (§9.5).
+  snapshot for research on 10 December 2026). Headings, comments, diagrams
+  and authors' phrase labels have a place to go in
+  [ADR-014](014-lines-that-are-not-steps.md).
 - **Tracking dancer positions** (R9). The app won't work out where dancers
   are, compute a destination, or check that a dance works.
 - **Specialized chain families.** Dixie, teacup, spin chain.
@@ -1917,8 +1943,6 @@ Partial answers help:
   these parameters, ideally with a link to an **English-style** source
   (ECDDB record, published book, or a video with clear teaching).
 - Correct the worked examples in §8.
-- Say how you would mark the parts of a multi-part dance, and how you would
-  store alternatives and passages danced only on one time through (§9.5).
 - Say what a lead needs to hold: a distance, more directions, the dancer led
   (§9.6).
 - Describe Pothooks, the Exwood hey, the Schiehallion reel, the
@@ -1975,6 +1999,11 @@ an all-English evening.
   (§9.2 point 11), and an English dance has a tempo field (§9.2 point 10).*
 - **F4. Dances in several parts** use one phrase structure joined with `+`,
   with section labels derived as they are today. No part grouping is added.
+  *Replaced on 26 December 2026 by
+  [ADR-014](014-lines-that-are-not-steps.md) §4 (the maintainer's decision;
+  not implemented):* the structure is one time through the music, and `+` is
+  for music that itself changes. English sources start the phrase labels again
+  in each part, which F4 couldn't show.
 - **F5. ECD dances already imported** with contra moves are left as they
   are, and still display through the contra taxonomy (§5.1). A migration
   that the caller runs for one dance or for all maps contra moves with a
@@ -2107,6 +2136,16 @@ value is stored as `unspecified`.
     [7513](https://barndances.org.uk/Antony/dancecard.php?ID=7513) (contra)
 
 ## Appendix C: Changelog
+
+### What changed when headings and alternatives were ruled on (26 December 2026)
+
+The maintainer answered §9.5 with
+[ADR-014](014-lines-that-are-not-steps.md). It replaces F4 (§12.1): a dance's
+phrase structure is one time through the music. A step may keep its author's
+phrase label where the app's would differ, an exception to §5.5. In §9.7,
+commentary lines and position diagrams can be lines of their own. §11 no longer
+asks about headings and alternatives. Nothing is implemented yet, and the
+taxonomy doesn't change.
 
 ### What changed when the Glossary's questions were answered (22 December 2026)
 

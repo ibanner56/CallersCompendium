@@ -4,7 +4,9 @@
   implementation exists. As first written, this record also proposed a crib
   notation for whole dances. That is a different need, and the maintainer
   split it out (§2, D6) into
-  [ADR-013](013-crib-text-for-a-whole-dance.md).
+  [ADR-013](013-crib-text-for-a-whole-dance.md). How a diagram line is stored
+  (D3, §5) was replaced on 26 December 2026 by
+  [ADR-014](014-lines-that-are-not-steps.md).
 - **Roadmap item**: none yet.
 - **Deciders**: @ibanner56
 - **Relates to**:
@@ -13,8 +15,9 @@
   [ADR-008](008-rubric-choreography-assistance.md) §3.2 (positions drawn
   from Rubric, §3.5 below),
   [ADR-009](009-ecd-formations-aligned-with-ecddb.md) (import without
-  loss), [ADR-013](013-crib-text-for-a-whole-dance.md) and
-  [the sync specification](../design/sync-spec.md).
+  loss), [ADR-013](013-crib-text-for-a-whole-dance.md),
+  [ADR-014](014-lines-that-are-not-steps.md) (headings, comments and how all
+  three are stored) and [the sync specification](../design/sync-spec.md).
 
 ## How to read this record
 
@@ -22,7 +25,8 @@ Each decision says who made it:
 
 - **The maintainer decided** marks a direction the maintainer gave on 22 or
   23 December 2026, in the discussion that commissioned this record or in
-  answer to its questions. §2 quotes each one.
+  answer to its questions. §2 quotes each one. One in §5 is from 26 December
+  2026, and ADR-014 records it.
 - **Author's call** marks a choice the author of this record made, with the
   alternative it rejected. The maintainer reviews these in the pull request.
 - **Not established** marks something this record depends on and the author
@@ -106,7 +110,8 @@ keeps the ones that concern a diagram between figures.
   both". The other place is ADR-013's.
 - **D3. The storage in §5.** Asked whether a diagram line should be a
   reserved structural move with no beats, accepting that a build without
-  the feature shows it as one word: "yes".
+  the feature shows it as one word: "yes". *Replaced on 26 December 2026
+  (ADR-014, D4 there):* a diagram line is stored like a heading or a comment.
 - **D4. Monospace display comes first.** Asked whether to "ship both
   storage places and monospace display first", with generation later and the
   drawn crib left to a later record: "yes". The other storage place is now
@@ -176,8 +181,7 @@ details are the author's calls.
 1. **Monospace text.** Shown as written, without wrapping, scrolling
    sideways when it is wider than the screen, at the user's text size.
    Print and PDF export use a monospace face. This stage needs no parser.
-   A diagram line can carry a figure's `note`, and the note serves as the
-   picture's caption and spoken alternative.
+   The line's caption (§5) also serves as the picture's spoken alternative.
 2. **A diagram the app has read** (§4). Three things follow, for a diagram
    that reads completely:
    - **Role letters.** The reader's own letters replace `M` and `W`, so a
@@ -259,39 +263,32 @@ be a lady, a lark or a lead), and ASCII spellings for the arrows.
 
 ## 5. Storage, sync and privacy
 
-*The maintainer decided* the shape (D3): a diagram line is an entry in
-`figures` with a reserved structural move, as `meanwhile`, `modifier` and
-`sequence` are, written with `beats: 0` and its text in `params`. It then
-keeps its place through every edit to the sequence with no bookkeeping. No
-key is added to a figure and no schema version changes. The rest of this
-section is the author's calls.
+*The maintainer decided* on 26 December 2026 that a diagram line is stored like
+a heading or a comment
+([ADR-014](014-lines-that-are-not-steps.md) §3.4, D4 there). It is a `custom`
+entry in `figures` with `beats: 0` and three params: `lineKind: diagram`,
+`drawing` for the picture, and `text` for its caption, or the word "Diagram"
+when it has none. It keeps its place through every edit to the sequence with no
+bookkeeping. No key is added to a figure and no schema version changes. This
+replaces D3, a reserved structural move of its own. The rest of this section is
+the author's calls.
 
-**The move id** is permanent once written. It is a plain word, `diagram`.
-
-**What a build without this feature does with it.** The author read these
-paths in the current code and did not run an older build. The handling of
-a move a build does not know dates from issue 358, first released in
-v0.1.0-beta.2:
+**What a build without this feature does with it.** Checked by running the core
+code of `main` at `0899acf70`, which has no diagram line. No released build was
+tried:
 
 - Device Sync applies the record. It refuses a dance only for a figure
   key, a `customOrigin` or a figure `schemaVersion` it does not know
   (`unsupportedFigurePath` in
   `packages/compendium_core/lib/src/serialization/figure_codec.dart`); a
-  move id it does not know is not among them.
-- The move and its `params` are kept and sent back unchanged; a stated
-  `beats` is respected (`effectiveParams` in
-  `packages/compendium_core/lib/src/taxonomy/taxonomy.dart`).
-- The figure renders as its raw move id
-  (`packages/compendium_core/lib/src/dialect/renderer.dart`), and the
-  editor shows it read-only as an unrecognized move that can be reordered
-  or deleted (`app/lib/src/widgets/figure_list_editor.dart`).
-
-So on an older build the line survives, in place, and reads as the one word
-of its move id with no picture. The maintainer accepted that (D3).
+  param it does not know is not among them.
+- All of the entry's params are kept. `drawing` came back with its spacing and
+  line breaks as they were.
+- The line reads as free text: its caption, or the word "Diagram". The picture
+  is not shown.
 
 A diagram line belongs to a dance's sequence only. A compound figure or a
-shorthand may not hold one: both validate their figures, and a build
-without the feature would reject a move it does not know there.
+shorthand may not hold one.
 
 **Cost.** Every consumer of a dance's figures on a build that has the
 feature must skip the line or show it as a diagram: analysis, search
@@ -320,12 +317,16 @@ Rejected:
   would make older builds refuse every dance edited on a newer build,
   diagram or not. The refusal also exists only in Device Sync; a share
   file is decoded without it.
-- **A custom figure holding the text.** An older build would show the
-  text, but as a figure, and would change it: its editor rewrites a custom
-  figure's text through role-word canonicalisation on save
+- **A custom figure holding the picture in its `text`.** An older build would
+  show the text, but as a figure, and would change it: its editor rewrites a
+  custom figure's text through role-word canonicalisation on save
   (`app/lib/src/editor/figure_draft.dart`), and the renderer trims it and
   words it for the reader's dialect. A picture would not survive an edit
-  on that device.
+  on that device. Keeping the picture in a param of its own avoids this.
+- **A reserved structural move**, `diagram`, as `meanwhile`, `modifier` and
+  `sequence` are. This was D3. An older build would show the word "diagram"
+  and never the caption, and headings and comments, which need their words
+  shown, would have to be stored another way.
 - **A separate list of diagram lines on the dance**, each anchored to a
   figure's index. An older build would keep the list (it is a top-level
   key) but would not move the anchors when it reorders figures, so
@@ -354,12 +355,12 @@ Rejected:
   change without a change to any persisted format.
 - Until stage 2, a diagram shows the letters it was typed with, whatever
   role terms the reader uses, and a screen reader hears its characters or
-  the caller's note.
+  its caption.
 - A diagram can disagree with the figures around it. Nothing checks it.
 - Monospace text does not reflow. At large text sizes a diagram can scroll
   sideways.
-- A device on a build without the feature shows a diagram line as one word
-  (§5).
+- A device on a build without the feature shows a diagram line's caption, or the
+  word "Diagram", and not the picture (§5).
 
 ## 8. Revisit triggers
 
