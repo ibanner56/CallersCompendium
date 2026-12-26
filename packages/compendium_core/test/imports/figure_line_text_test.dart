@@ -471,6 +471,54 @@ void main() {
       ]);
     });
 
+    test('a lone free-text step keeps its semicolon beside any line', () async {
+      for (final form in DanceForm.values) {
+        for (final line in [
+          headingLine('Part 1'),
+          commentLine('All home'),
+          diagramLine('x o'),
+        ]) {
+          for (final text in [
+            'wander off; find a friend',
+            'circle left; mystery; swing',
+          ]) {
+            final step = customFigure(text, beats: 8);
+            for (final figures in [
+              [line, step],
+              [step, line],
+            ]) {
+              final dance = danceOf(figures, form);
+              for (final read in [
+                await fromSpreadsheet(dance, Dialect.canonical),
+                await fromTextFile(
+                  exported(dance, Dialect.canonical),
+                  Dialect.canonical,
+                ),
+              ]) {
+                expect(
+                  [
+                    for (final figure in read)
+                      figure.isStep ? figure.params['text'] : figure,
+                  ],
+                  [for (final figure in figures) figure.isStep ? text : figure],
+                );
+                // An English count is in bars, read only beside a meter.
+                if (form != DanceForm.ecd) {
+                  expect(
+                    [
+                      for (final figure in read)
+                        if (figure.isStep) figure.beats,
+                    ],
+                    [8],
+                  );
+                }
+              }
+            }
+          }
+        }
+      }
+    });
+
     test('a text file of headings alone', () async {
       final only = [headingLine('Part 1'), headingLine('Part 2')];
       expect(

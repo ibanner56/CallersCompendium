@@ -7,15 +7,18 @@ import 'package:meta/meta.dart';
 
 import '../csv/csv_reader.dart';
 import '../csv/csv_writer.dart' show encodeCsv, guardCsvFormula;
+import '../model/figure_line.dart';
 import 'csv_adapter.dart';
 import 'figure_line_text.dart'
     show
+        figureLineToText,
         isFigureLineRow,
         opensCommentOrDiagram,
         opensFigureLine,
         opensHeading,
         trimFigureText;
 import 'figure_text_lines.dart' show splitPhraseLabel;
+import 'heading_lines.dart';
 import 'label_lines.dart';
 
 /// Most dances one file may hold: the spreadsheet import's row cap, less the
@@ -164,10 +167,15 @@ final RegExp _lineBreak = RegExp('\r\n|[\n\r\u2028\u2029\u0085]');
 /// **Splitting into dances.** Dances start at headings of [danceLevel] (1
 /// for `#`), or at titles after blank lines when it is 0; left out, it is
 /// guessed ([detectTextDocumentDanceLevel]). A deeper heading is a section
-/// of the dance and is left out, its lines kept; a shallower one with no
+/// of the dance: one with figures under it becomes a heading among them
+/// (`### Part 2`, ADR-014 §7). One that only names the list, a phrase or the
+/// dance's notes (`### Figures`, `### A1`, `### Notes`), or has no figure under
+/// it, is left out, its lines kept; but one that names the list or the notes
+/// is kept where it ends a part whose heading was kept. A shallower one with no
 /// figure under it is the file's title or a section of the file and is left
-/// out, its details and notes kept in the notes of the dance after it. Headings are read by hand ([_parseHeading]), not with
-/// a regular expression that could backtrack on a long line.
+/// out, its details and notes kept in the notes of the dance after it. Headings
+/// are read by hand ([_parseHeading]), not with a regular expression that could
+/// backtrack on a long line.
 ///
 /// At level 0, a dance starts at the first line, at any heading, and at each
 /// line after a blank line (or a `---` break) that does not start like a
@@ -224,7 +232,13 @@ List<TextDocumentDance> readTextDocument(String text, {int? danceLevel}) {
 /// `##` titles such as `## Figures`), or when a single `#` heading has a
 /// detail or figure straight under it, its timed figures (a phrase label or
 /// count) sit under at most one `##` heading, and fewer than two `##`
-/// headings start with a detail; else 2 (`##`).
+/// headings start with a detail; else 2 (`##`). Whatever the
+/// rest, `#` headings are the dances when the headings of the next level down
+/// name parts of one ([namesDancePart]), beside any that name the list of
+/// figures, a phrase or the notes. With one `#` heading and no `##`, not when a
+/// title after a blank line starts a dance ([_hasTitledDance]), and with one `#`
+/// heading not when a part's number, or an introduction, comes twice, as it does
+/// in two dances.
 int detectTextDocumentDanceLevel(String text) =>
     _detectDanceLevel(text.split(_lineBreak));
 
@@ -238,6 +252,39 @@ List<int> textDocumentHeadingLevels(String text) {
     if (heading != null) levels.add(heading.$1);
   }
   return levels.toList()..sort();
+}
+
+/// Whether [lines], split at titles after blank lines (level 0), hold a dance
+/// whose title is a plain line, not a heading. Then the headings don't say
+/// where every dance starts.
+///
+/// Such a title has figures under it or, once the file has had figures, a
+/// detail (`Formation: becket`), and isn't a detail itself. Without either it
+/// may be a line of prose, and a line with details before any figure may be
+/// about the file's one dance.
+bool _hasTitledDance(List<String> lines) {
+  final headings = {
+    for (final line in lines)
+      if (line.length <= kMaxTextDocumentLineChars)
+        ?_parseHeading(line.trim())?.$2,
+  };
+  try {
+    var hadFigures = false;
+    for (final dance in _read(lines, 0)) {
+      final hasFigures = dance.figureLines.isNotEmpty;
+      final hasDetails =
+          dance.labels.isNotEmpty && _labelOf(dance.title) == null;
+      if ((hasFigures || hadFigures && hasDetails) &&
+          !headings.contains(dance.title)) {
+        return true;
+      }
+      hadFigures = hadFigures || hasFigures;
+    }
+    return false;
+  } on TextDocumentReadException {
+    // Read that way, the file is refused, which the reading itself will say.
+    return true;
+  }
 }
 
 int _detectDanceLevel(List<String> lines) {
@@ -264,6 +311,13 @@ int _detectDanceLevel(List<String> lines) {
   var topTimed = 0;
   var maxTopTimed = 0;
   final secondTitles = <String>{};
+  // The titles of the shallowest headings below `#`, and their level.
+  var nextLevel = 7;
+  final nextTitles = <String>[];
+  // Whether two of them give a part the same number, as those of two dances do.
+  // A chorus may come round again.
+  var repeatedPart = false;
+  final numberedParts = <String>{};
   for (final l in lines) {
     if (l.length > kMaxTextDocumentLineChars) continue;
     final line = l.trim();
@@ -284,6 +338,19 @@ int _detectDanceLevel(List<String> lines) {
         topTimed = 0;
       } else {
         underTop = false;
+        if (level < nextLevel) {
+          nextLevel = level;
+          nextTitles.clear();
+          repeatedPart = false;
+          numberedParts.clear();
+        }
+        if (level == nextLevel) {
+          nextTitles.add(title);
+          if (numbersDancePart(title) &&
+              !numberedParts.add(_plainName(title))) {
+            repeatedPart = true;
+          }
+        }
         if (level == 2) {
           hasSecondLevel = true;
           secondHasFigure = false;
@@ -303,6 +370,14 @@ int _detectDanceLevel(List<String> lines) {
       topTimed++;
       if (topTimed > maxTopTimed) maxTopTimed = topTimed;
     }
+  }
+  bool names(String title) => namesDancePart(title, asTitle: true);
+  if (topHeadings > 0 &&
+      nextTitles.any(names) &&
+      nextTitles.every((t) => names(t) || _isNoPart(t)) &&
+      (topHeadings > 1 ||
+          !repeatedPart && (hasSecondLevel || !_hasTitledDance(lines)))) {
+    return 1;
   }
   if (!hasSecondLevel && topHeadings <= 1) return 0;
   // The rule is spelled out on [detectTextDocumentDanceLevel].
@@ -366,7 +441,9 @@ List<TextDocumentDance> _read(List<String> lines, int danceLevel) {
       if (heading != null && current != null) {
         // A deeper heading is a section of the dance (`## Figures`): its
         // lines belong to the dance, and it ends a run of figure lines.
-        current!.endFigureList();
+        current!
+          ..endFigureList()
+          ..openSection(heading.$2, level: heading.$1);
         afterBlank = true;
         continue;
       }
@@ -466,9 +543,20 @@ List<TextDocumentDance> _read(List<String> lines, int danceLevel) {
       level: 0,
       blankEndsFigures: false,
     );
+    var afterHeading = false;
     for (final (:line, :afterBlank) in preamble.skip(1)) {
       if (afterBlank) lead.endFigureList();
-      lead.read(line, afterBlank: afterBlank);
+      if (_parseHeading(line) case (final level, final title)) {
+        lead
+          ..endFigureList()
+          ..openSection(title, level: level)
+          // `by Name` under `## About` says who the file is by.
+          ..readsCredit = false;
+        afterHeading = true;
+        continue;
+      }
+      lead.read(line, afterBlank: afterBlank || afterHeading);
+      afterHeading = false;
     }
     lead.close();
     if (lead.figureLines.isNotEmpty || lead.labels.isNotEmpty) {
@@ -581,6 +669,163 @@ bool _isTimedFigureLine(String line) {
 /// of the spreadsheet import's authors column, so it is matched to Authors.
 const String _authorsLabel = 'Authors';
 
+/// Whether a heading inside a dance is over no part of it (ADR-014 §7): it only
+/// names the list of figures (`## Figures`, `## The dance`), a phrase of the
+/// tune (`### A1`, `### B1 & B2 (16)`) or the dance's notes (`## Notes`), or it
+/// has no word at all.
+bool _isNoPart(String heading) {
+  if (!_letterOrDigit.hasMatch(heading)) return true;
+  // Longer than any name below.
+  if (heading.length > 60) return false;
+  if (_namesListOrNotes(heading)) return true;
+  final name = _plainName(heading);
+  // `(2)` is a number of its own.
+  if (_lengthAlone.hasMatch(name) && _letter.hasMatch(name)) return true;
+  if (!_phraseStart.hasMatch(name)) return false;
+  return _phraseNames.hasMatch(name.replaceFirst(_countAtEnd, ''));
+}
+
+/// Whether [heading] only names the list of figures or the dance's notes.
+bool _namesListOrNotes(String heading) {
+  final name = _plainName(heading);
+  if (_notesNames.contains(name)) return true;
+  // `Figures (AABB)`, `Figures (32 bars)`. `Figure (2)` is a part.
+  return _figureListNames.contains(name.replaceFirst(_tuneOrCount, '')) ||
+      _otherListNames.contains(name.replaceFirst(_tuneInBrackets, ''));
+}
+
+/// [heading] in lower case, with straight apostrophes, and without emphasis or a
+/// colon or a full stop at its end.
+String _plainName(String heading) {
+  final name = heading
+      .replaceAll(_emphasisMarks, '')
+      .replaceAll('’', "'")
+      .trim();
+  return (_endMark.hasMatch(name)
+          ? name.substring(0, name.length - 1).trimRight()
+          : name)
+      .toLowerCase();
+}
+
+final RegExp _emphasisMarks = RegExp('[*_]');
+final RegExp _endMark = RegExp('[:：.]\$');
+final RegExp _letterOrDigit = RegExp(r'[\p{L}\p{N}]', unicode: true);
+
+/// `16`, `16 counts`, `x2`, `1-8`, `bars 1-8`, in the app's languages. Another
+/// word says something of its own: `2 stars`, `2nd`.
+const String _barsOrBeats =
+    '(?:bars?|beats?|counts?|cts?|measures?'
+    // Danish, German, French, Dutch, Japanese.
+    '|(?:takt)?slag|takt(?:er)?'
+    '|schl[aä]ge?n?|takte?n?|zählzeit(?:en)?'
+    '|mesures?|temps'
+    '|maat|maten|tel(?:len)?'
+    '|小節|拍|カウント)';
+
+/// `2 gange`. Not before the number: `gang 2` is the second time.
+const String _times = '(?:times|[x×]|gang(?:e)?|maal|mal|fois|keer|回)';
+const String _oneLength =
+    '(?:(?:$_barsOrBeats )?(?:times |[x×] ?)?'
+    '\\d{1,3}(?: ?[〜～–-] ?\\d{1,3})?'
+    '(?: ?(?:$_barsOrBeats|$_times)\\.?)?|twice)';
+const String _phraseLength = '$_oneLength(?:, ?$_oneLength)?';
+
+/// How long a phrase is, or how often it is danced, after its name: `(16)`,
+/// `[8 bars]`, `: 16 counts`, `: (16)`, `- 16`, ` 16`, `(x2)`, ` x2`.
+final RegExp _countAtEnd = RegExp(
+  '(?:(?: ?[:：,–-])? ?[(\\[（] ?$_phraseLength ?[)\\]）]'
+  '|(?: ?[:：,–-] ?| )$_phraseLength)\$',
+  unicode: true,
+);
+
+/// `(16)`, `[8 bars]`.
+final RegExp _lengthAlone = RegExp(
+  '^[(\\[（] ?$_phraseLength ?[)\\]）]\$',
+  unicode: true,
+);
+
+/// The tune (`(AABB)`, `(A1 A2 B1 B2)`, `(ABAB x3)`) after the name of the list.
+/// It starts with its A. One letter alone is a part's, and so are letters with a
+/// mark between them: `Figure (A)`, `Figures (A–C)`.
+const String _tune =
+    '(?:a[1-4]?(?: ?[a-d][1-4]?)+|a1(?:[ ,/&+–-]*[a-d][1-4])+)'
+    '(?:,? ?$_phraseLength)?';
+final RegExp _tuneInBrackets = RegExp(' ?[(\\[（] ?$_tune ?[)\\]）]\$');
+final RegExp _tuneOrCount = RegExp(
+  ' ?[(\\[（] ?(?:$_tune|$_phraseLength) ?[)\\]）]\$',
+  unicode: true,
+);
+
+/// How a phrase's name starts, which few headings do: the looks below are slow.
+final RegExp _phraseStart = RegExp(r'^(?:phrases? )?[(\[]?[a-d]');
+
+/// One phrase name, or several: `a1`, `b`, `(a1)`, `phrase b2`, `b1 & b2`,
+/// `a1-a2`, `a1a2`, `aabb`. Letters run together only in the order of a tune, so
+/// `bad` and `ad` are words.
+final RegExp _phraseNames = RegExp(
+  r'^(?:phrases? )?[(\[]?(?:'
+  r'[a-d](?: ?[1-4])?'
+  r'(?:(?:\s*[,/&+–、と-]\s*|\s+(?:and|und|og|et|en)\s+|\s+)'
+  r'[a-d](?: ?[1-4])?)*'
+  r'|(?:[a-d][1-4]){2,}'
+  r'|a+(?:b+(?:c+d*)?)?'
+  r')[)\].]?$',
+);
+
+/// More of what a heading over the list of figures may say, in lower case. As
+/// labels of a detail (`Dance: 12`) they say nothing of the list.
+const Set<String> _otherListNames = {
+  // English
+  'dance', 'figure', 'movements', 'sequence', 'the dance',
+  // Danish
+  'dansen', 'trin', 'trinene', 'ture', 'turene',
+  // German
+  'der tanz', 'tanzanleitung',
+  // French
+  'la danse', 'les pas', 'pas',
+  // Dutch
+  'beschrijving', 'de dans', 'passen',
+};
+
+/// What a heading over a dance's notes may say, in lower case. A list marker
+/// makes a note under one a figure, and the figures after it would then stand
+/// under a heading that isn't theirs.
+const Set<String> _notesNames = {
+  // English
+  'background', "caller's notes", 'calling notes', 'comments', 'history',
+  'music', 'note', 'notes', 'source', 'sources', 'teaching', 'teaching notes',
+  'teaching points', 'teaching tips', 'tips', 'tune', 'tunes',
+  // Danish
+  'baggrund',
+  'callingnoter',
+  'kilde',
+  'kilder',
+  'kommentarer',
+  'musik',
+  'noter',
+  // German
+  'anmerkungen',
+  'bemerkungen',
+  'calling-notizen',
+  'hinweise',
+  'hintergrund',
+  'notizen',
+  'quelle', 'quellen', 'tipps',
+  // French
+  'commentaires', 'conseils', 'histoire', 'musique', "notes d'appel",
+  'remarques',
+  // Dutch
+  'achtergrond',
+  'bron',
+  'bronnen',
+  'callnotities',
+  'muziek',
+  'notities',
+  'opmerkingen',
+  // Japanese
+  'コーリングノート', 'ノート', 'メモ', '備考', '注意', '音楽',
+};
+
 /// What the list of a dance's figures is called, in the app's languages, in
 /// lower case. A text export writes one of these above its figures.
 const Set<String> _figureListNames = {
@@ -627,7 +872,10 @@ class _Block {
   /// Lines marked as a heading, a comment or a diagram that the next line will
   /// show to be among the figures or not: the dashes of `— Part 1 —` may be a
   /// credit's, and `» An easy one` above the details is no part of the figures.
-  final _held = <String>[];
+  ///
+  /// Handed on whole to a section and back ([openSection]), since a file may
+  /// have as many headings as it has such lines.
+  var _held = <String>[];
 
   /// The lines read since a label that names the list of figures (`Figures:`),
   /// or null when not straight under one. Such a line may be a figure with no
@@ -635,9 +883,74 @@ class _Block {
   /// only when a heading, a comment or a diagram among them shows it.
   List<String>? _list;
 
+  /// Whether a `by Name` line among the details at the top names the authors.
+  bool readsCredit = true;
+
+  /// The Markdown headings the lines now read are under, outermost first,
+  /// that no figure has followed yet, each with the lines held straight above
+  /// it ([_held]).
+  final _sections = <({int level, String title, List<String> above})>[];
+
+  /// The level of the last heading written among the figures, or 0.
+  int _writtenLevel = 0;
+
+  /// Starts a section of the dance at a heading deeper than the dances'. It is
+  /// kept only once a figure follows ([_addFigureLines]), and not when it names
+  /// no part of the dance ([_isNoPart]), except that the list or the notes after
+  /// a part it ends are kept, or the lines under it would read as that part's.
+  /// It ends the sections beside and below it.
+  void openSection(String title, {required int level}) {
+    var ended = _sections.length;
+    while (ended > 0 && _sections[ended - 1].level >= level) {
+      ended--;
+    }
+    if (ended < _sections.length) {
+      final above = _sections[ended].above;
+      for (final section in _sections.skip(ended + 1)) {
+        above.addAll(section.above);
+      }
+      _held = above..addAll(_held);
+      _sections.removeRange(ended, _sections.length);
+    }
+    final endsPart = _sections.isEmpty && _writtenLevel >= level;
+    if (_isNoPart(title) && !(endsPart && _namesListOrNotes(title))) return;
+    // Above the first figure, a line in dashes is a credit.
+    if (figureLines.isEmpty) _noteHeld();
+    _sections.add((level: level, title: title, above: _held));
+    _held = [];
+  }
+
+  /// Adds [lines] to the figures, under the headings waiting for one.
+  void _addFigureLines(Iterable<String> lines) {
+    for (final (:level, :title, :above) in _sections) {
+      _writtenLevel = level;
+      figureLines
+        ..addAll(above)
+        ..addAll(
+          figureLineToText(
+            figureLineOf(FigureLineKind.heading, text: title),
+            words: (text) => text,
+          ),
+        );
+    }
+    _sections.clear();
+    figureLines.addAll(lines);
+  }
+
   /// Ends the dance: a line still held has no figure under it.
   void close() {
     endFigureList();
+    _noteHeld();
+    _sections.clear();
+  }
+
+  /// Makes notes of the lines held, and of those held above the headings that
+  /// no figure has followed yet: what comes next shows them to be no figures.
+  void _noteHeld() {
+    for (final section in _sections) {
+      notes.addAll(section.above);
+      section.above.clear();
+    }
     notes.addAll(_held);
     _held.clear();
   }
@@ -667,7 +980,7 @@ class _Block {
     if (_list case final list?) {
       if (opensFigureLine(line)) {
         list.forEach(_addFigure);
-        figureLines.add(line);
+        _addFigureLines([line]);
         _list = null;
         return;
       }
@@ -680,7 +993,7 @@ class _Block {
   /// Adds [line] to the figures without its list marker.
   void _addFigure(String line) {
     final figure = trimFigureText(line.replaceFirst(_listMarker, ''));
-    if (figure.isNotEmpty) figureLines.add(figure);
+    if (figure.isNotEmpty) _addFigureLines([figure]);
   }
 
   void _read(String line, {required bool afterBlank}) {
@@ -692,7 +1005,7 @@ class _Block {
             : 0;
         final credits = dashed > 1 ? dashed - 1 : 0;
         notes.addAll(_held.take(credits));
-        figureLines.addAll(_held.skip(credits));
+        _addFigureLines(_held.skip(credits));
         _held.clear();
       } else if (figureLines.isNotEmpty
           ? opensHeading(line)
@@ -700,7 +1013,7 @@ class _Block {
         _held.add(line);
         return;
       } else {
-        close();
+        _noteHeld();
       }
     }
     // A line straight after a figure line goes on the figures (a card's
@@ -719,7 +1032,7 @@ class _Block {
         !_listMarker.hasMatch(line)) {
       // `by Name` names the authors only among the details at the top, so a
       // note such as `By the end everyone is home.` stays a note.
-      final by = figureLines.isEmpty && notes.isEmpty
+      final by = readsCredit && figureLines.isEmpty && notes.isEmpty
           ? splitByLine(line)
           : null;
       if (by != null) {
@@ -728,6 +1041,7 @@ class _Block {
       }
       final label = _listMarker.hasMatch(line) ? null : _labelOf(line);
       if (label != null) {
+        _noteHeld();
         // `Author:` and `Authors:` are one label, as the Caller's Companion
         // text adapter reads them, named as the spreadsheet import's column.
         labels.add(
@@ -749,6 +1063,7 @@ class _Block {
       _addFigure(line);
       return;
     }
+    _noteHeld();
     notes.add(_stripHeading(line));
   }
 

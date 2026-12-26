@@ -3,8 +3,9 @@
 - **Status**: Accepted (26 December 2026). The lines of §3.1 and §3.4 are
   built: they are stored, everything that counts, times, searches or compares
   figures skips them, and the editor, the dance page, Perform, print and the
-  exports write and show them (§10, 1.1 and 1.2). So is §4 (§10, 1.3). The rest
-  is not implemented.
+  exports write and show them (§10, 1.1 and 1.2). So is §4 (§10, 1.3), and the
+  text importer keeps a Markdown heading over figures (§10, 1.5). The rest is not
+  implemented.
 - **Roadmap item**: "ECD and Squares support" (Later milestones in
   [ROADMAP.md](../ROADMAP.md))
 - **Deciders**: @ibanner56
@@ -416,10 +417,11 @@ already has a field on an English formation (ADR-009).
 
 **Import.** *Adopted.* One line in the source becomes one line in the dance, in
 its place (a diagram line that is wholly empty is left out: §3.4). A Markdown
-heading inside a dance, which the text importer leaves out today, becomes a
+heading inside a dance, which the text importer left out before, becomes a
 heading line when figures follow it. *Author's call:* one that only names the
-list ("Figures", "Instructions") or a phrase ("A1") is still left out, since it
-isn't a part of the dance. An import never marks a step as left out of the
+list ("Figures", "Instructions"), a phrase ("A1") or the notes is still left
+out, since it isn't a part of the dance. The list's and the notes' are kept where
+what is under them would then read as the part before. An import never marks a step as left out of the
 count by itself. It asks: a test for phrase labels that come round again
 flagged about 30 of Take a Dance's sets, and was right about half the time.
 

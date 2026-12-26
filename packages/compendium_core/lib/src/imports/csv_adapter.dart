@@ -1231,12 +1231,14 @@ List<_FigureLine> _partLines(List<String> parts) => [
 /// other indented line is a figure: a card that indents a phrase's next
 /// figure under the first (`A1  Circle left` then `    Pass through`) keeps
 /// both.
+///
+/// Where one figure line is all there is but headings, comments and diagrams, it
+/// is a list of its parts, as a cell with no line breaks is. Not one that ends
+/// with a count as the export writes it: the export joins a free-text step's own
+/// `;` there too.
 List<_FigureLine> _figureLinesOf(String cell, CsvValueVocabulary vocab) {
   if (!cell.contains('\n') && !cell.contains('\r')) {
-    final parts = [
-      for (final part in _cellParts(cell))
-        if (part.trim().isNotEmpty) part.trim(),
-    ];
+    final parts = _partsOf(cell);
     if (opensFigureLine(cell)) {
       // `— Part 1 —; swing` starts with a whole heading, so it is a list.
       if (parts.length > 1 && opensHeading(parts.first)) {
@@ -1301,8 +1303,24 @@ List<_FigureLine> _figureLinesOf(String cell, CsvValueVocabulary vocab) {
     figureCounted = counted;
     lines.add(_stepLine(text));
   }
+  final steps = [
+    for (final (i, line) in lines.indexed)
+      if (line.rows == null) i,
+  ];
+  if (steps case [final at] when lines.length > 1) {
+    final text = lines[at].text;
+    if (!_endsWithExportCount(text, vocab)) {
+      lines.replaceRange(at, at + 1, _partLines(_partsOf(text)));
+    }
+  }
   return lines;
 }
+
+/// The `;`-parts of a one-line [cell], without the blank ones.
+List<String> _partsOf(String cell) => [
+  for (final part in _cellParts(cell))
+    if (part.trim().isNotEmpty) part.trim(),
+];
 
 String _asWritten(String text) => text;
 

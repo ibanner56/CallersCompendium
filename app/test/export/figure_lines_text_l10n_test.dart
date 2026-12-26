@@ -36,5 +36,19 @@ void main() {
       expect(dance.figureLines, hasLength(3), reason: text);
       expect(dance.figureLines[1], '— Part 2 —');
     });
+
+    test("the app's own labels are no part's name: $locale", () {
+      final labels = danceExportLabels(lookupAppLocalizations(locale));
+      for (final label in [labels.figures, labels.callingNotes]) {
+        expect(
+          readTextDocument(
+            '# The Paper Lantern\n\n## $label\n- swing\n',
+            danceLevel: 1,
+          ).single.figureLines,
+          ['swing'],
+          reason: label,
+        );
+      }
+    });
   }
 }

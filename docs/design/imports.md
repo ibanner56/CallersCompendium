@@ -3072,7 +3072,10 @@ fan-out. An English dance stored with a `face` figure that shares the count of
 the figure before it still joins: the line now reads back as the one figure
 (*End facing*). A free-form dance's lines carry no label, so a joined line that would
 be its only line, a one-line cell the import splits at its `;`s, stays one line
-a figure; among other lines it joins, which a cell with line breaks reads back. A Level cell
+a figure; among other lines it joins, which a cell with line breaks reads back.
+A cell with one figure line beside headings, comments or diagrams splits it the
+same way, unless it ends with a count, as the export writes a free-text figure
+with a `;` of its own. A Level cell
 resolves through `CsvValueVocabulary.levels`, the caller's configured levels by
 their own and localized label, into `difficultyLevelId`. Authors go through
 `splitAuthorNames(backslashEscapes: true)`, which skips a `\,` in its comma pass (suffix protection and the word and symbol delimiters are unchanged) and unescapes `\,` and `\\` in each name afterwards; the option is the CSV import's alone, every other importer reads a backslash literally, and a cell with no backslash splits as it did. The escape protects the comma only, so an author named with `and`, `with`, `&`, `/`, `+` or `;` still splits. The interpreters column is read the same way, into `StructuredDraft.interpreterNames`, which the pipeline resolves as it does authors. Composed and interpreted are read by `PartialDate.parse`, mixed level as a yes or no, rating as a whole number 1 to 5; a Barnes reference is kept in the notes when the row's form has none or the dance would cut it short. Suffix protection still applies after an unescaped comma, so separate authors `Doe` and `Sr` export as `Doe, Sr` and read back as one. A field cut at the 500-character cap can end in a lone backslash, kept literally. Tags and tunes split on commas (tunes also on semicolons and line breaks) through `splitNameList` (`csv/csv_name_list.dart`), which reads `\,` as a comma and `\\` as a backslash in a name, as the dances export writes them (`joinNameList`); any other backslash stays literal. A sheet written before the escape reads the same unless a name held a backslash beside a comma or another backslash. Only the comma is escapable, so a tune name with `;` or a line break still splits. A value that does not fit
@@ -3161,12 +3164,32 @@ figure straight under it whose timed figures (a phrase label or a count,
 list marker aside) sit under at most one `##` heading and fewer than two of
 whose `##` headings start with a detail (`##` headings that each hold timed
 figures, or that each start with `Formation:` or a `by` line, are dances
-under a file title, even one with an `Author:` line). Otherwise `##` headings
+under a file title, even one with an `Author:` line). `#` headings are the
+dances too when the headings of the next level down only name parts of one, in
+English (`namesDancePart`: `## Part 1`, `### Second Figure`), beside any that
+name the list, a phrase or the notes, since none of those is a dance's title
+(the author's call in #3336; the alternative, leaving the guess alone, read a
+dance in parts as a dance to a part). With one `#` heading and no `##`, that
+isn't so where a title after a blank line starts a dance (`_hasTitledDance`): it
+has figures under it or, after the file's first figures, a detail. Nor is it with
+one `#` heading and a part's number, or an introduction, that comes twice, as in
+a file of two dances that each have a "Part 1". Otherwise `##` headings
 are the dances. A heading deeper than the dance level is a section of the
-dance, left out with its lines kept (decided, not built: one with figures
-under it becomes a heading line; one that only names the list or a phrase, such
-as `### A1`, stays left out, the ADR author's call,
-[ADR-014](../adr/014-lines-that-are-not-steps.md) §7); a heading shallower than it with no
+dance: one with figures under it becomes a heading line above the first of them,
+under the headings it is part of
+([ADR-014](../adr/014-lines-that-are-not-steps.md) §7). One with no figure under
+it, or that is over no part of the dance (`_isNoPart`), is left out with its
+lines kept (the ADR author's call): it only names the list (`## Figures`), a
+phrase, with or without its length (`### A1 (16)`), or the notes (`## Notes`),
+in each of the app's languages, or has no word. A list marker makes a line a
+figure anywhere, so a bulleted note under `## Notes` comes in as a figure; with
+the heading kept, the figures after it would read as part of the notes. For the
+same reason, a heading that names the list or the notes is kept where it ends a
+part whose heading was kept (`## Figures` after `## Introduction`). A phrase's
+never is, so in a dance with `### Intro` and then `### A1`, the figures of A1 are
+under the heading "Intro" too. A one-dance file whose parts have names of their own (`## Lead couple`), each over
+timed figures, reads as a dance to a part until **Each dance starts at** is set
+to `#`. A heading shallower than it with no
 figure under it is the file's title or a section of the file, and is
 dropped, its details (as `Label: value`) and notes carried into the leading
 notes of the next dance (the last dance's notes at the end), so nothing
