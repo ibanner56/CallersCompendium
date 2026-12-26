@@ -2045,7 +2045,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsAboutFontsBody =>
-      'Cette application inclut les polices suivantes sous la SIL Open Font License 1.1. Leurs textes de licence complets sont disponibles sous « Voir les licences » ci-dessous.';
+      'Cette application inclut les polices suivantes, chacune sous la licence indiquée avec elle. Les textes de licence complets sont disponibles sous « Voir les licences » ci-dessous.';
 
   @override
   String get settingsAboutFontFrauncesSubtitle =>
@@ -2058,6 +2058,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get settingsAboutFontRobotoSubtitle =>
       'SIL Open Font License 1.1 · © The Roboto Project Authors — police de secours';
+
+  @override
+  String get settingsAboutFontDejaVuSubtitle =>
+      'Licence Bitstream Vera · © Bitstream, Inc. et Tavmjong Bah — schémas';
 
   @override
   String get settingsAboutThemesHeader => 'Thèmes';
@@ -11513,6 +11517,21 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String figureTextSheetLinesSummary(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString titres, commentaires et schémas à ajouter',
+      one: '$countString titre, commentaire ou schéma à ajouter',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String figureTextSheetUnrecognizedSummary(int count) {
     final intl.NumberFormat countNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
@@ -11647,6 +11666,164 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get danceEditorCustomFigureName => 'Figure non reconnue';
+
+  @override
+  String danceFigureDiagram(String words) {
+    return 'schéma : $words';
+  }
+
+  @override
+  String danceLineNamed(String kind, String words) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'heading': 'Titre : $words',
+      'comment': 'Commentaire : $words',
+      'other': 'Schéma : $words',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String danceLineKind(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'heading': 'Titre',
+      'comment': 'Commentaire',
+      'other': 'Schéma',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get danceEditorAddHeading => 'Ajouter un titre';
+
+  @override
+  String get danceEditorAddComment => 'Ajouter un commentaire';
+
+  @override
+  String get danceEditorAddDiagram => 'Ajouter un schéma';
+
+  @override
+  String danceEditorEmptyLine(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'heading': '(titre vide)',
+      'comment': '(commentaire vide)',
+      'other': '(schéma vide)',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String danceEditorLineHelper(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'heading':
+          'Nomme une partie de la danse, par exemple « Part 2 ». Ne prend pas de temps.',
+      'other': 'Une remarque sur sa propre ligne. Ne prend pas de temps.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get danceEditorDiagramCaptionLabel => 'Légende (facultatif)';
+
+  @override
+  String get danceEditorDiagramPictureLabel => 'Dessin';
+
+  @override
+  String get danceEditorDiagramPictureHelper =>
+      'Tous les caractères ont la même largeur : alignez les danseurs avec des espaces.';
+
+  @override
+  String danceEditorLineSummarySemantic(
+    String kind,
+    String words,
+    String hasNote,
+    String note,
+    int position,
+    int total,
+  ) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'heading': 'Titre : $words',
+      'comment': 'Commentaire : $words',
+      'other': 'Schéma : $words',
+    });
+    String _temp1 = intl.Intl.selectLogic(hasNote, {
+      'yes': ', note : $note',
+      'other': '',
+    });
+    return '$_temp0$_temp1. Ligne $position sur $total.';
+  }
+
+  @override
+  String danceEditorAddedLineAnnouncement(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'heading': 'Titre ajouté.',
+      'comment': 'Commentaire ajouté.',
+      'other': 'Schéma ajouté.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String danceEditorTextLinesAddedAnnouncement(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString titres, commentaires et schémas ajoutés.',
+      one: '$countString titre, commentaire ou schéma ajouté.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String danceEditorEditingLineAnnouncement(
+    String kind,
+    String hasName,
+    String name,
+  ) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'heading': 'Modification du titre',
+      'comment': 'Modification du commentaire',
+      'other': 'Modification du schéma',
+    });
+    String _temp1 = intl.Intl.selectLogic(hasName, {
+      'yes': ', $name',
+      'other': '',
+    });
+    return '$_temp0$_temp1.';
+  }
+
+  @override
+  String danceEditorCollapsedLineAnnouncement(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'heading': 'Titre réduit.',
+      'comment': 'Commentaire réduit.',
+      'other': 'Schéma réduit.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String danceEditorDeletedLineAnnouncement(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'heading': 'Titre supprimé. Annulation disponible.',
+      'comment': 'Commentaire supprimé. Annulation disponible.',
+      'other': 'Schéma supprimé. Annulation disponible.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String danceEditorDuplicatedLineAnnouncement(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'heading': 'Titre dupliqué.',
+      'comment': 'Commentaire dupliqué.',
+      'other': 'Schéma dupliqué.',
+    });
+    return '$_temp0';
+  }
 
   @override
   String get danceEditorEmptyFigureSummary =>

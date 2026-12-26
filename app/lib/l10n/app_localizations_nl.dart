@@ -2026,7 +2026,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settingsAboutFontsBody =>
-      'Deze app bevat de volgende lettertypen onder de SIL Open Font License 1.1. De volledige licentieteksten zijn beschikbaar onder “Licenties bekijken” hieronder.';
+      'Deze app bevat de volgende lettertypen, elk onder de licentie die erbij staat. De volledige licentieteksten zijn beschikbaar onder “Licenties bekijken” hieronder.';
 
   @override
   String get settingsAboutFontFrauncesSubtitle =>
@@ -2039,6 +2039,10 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get settingsAboutFontRobotoSubtitle =>
       'SIL Open Font License 1.1 · © The Roboto Project Authors — reservelettertype';
+
+  @override
+  String get settingsAboutFontDejaVuSubtitle =>
+      'Bitstream Vera-licentie · © Bitstream, Inc. en Tavmjong Bah — diagrammen';
 
   @override
   String get settingsAboutThemesHeader => 'Thema\'s';
@@ -11446,6 +11450,21 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String figureTextSheetLinesSummary(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString koppen, opmerkingen en diagrammen om toe te voegen',
+      one: '1 kop, opmerking of diagram om toe te voegen',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String figureTextSheetUnrecognizedSummary(int count) {
     final intl.NumberFormat countNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
@@ -11580,6 +11599,164 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get danceEditorCustomFigureName => 'Niet-herkende figuur';
+
+  @override
+  String danceFigureDiagram(String words) {
+    return 'diagram: $words';
+  }
+
+  @override
+  String danceLineNamed(String kind, String words) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'heading': 'Kop: $words',
+      'comment': 'Opmerking: $words',
+      'other': 'Diagram: $words',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String danceLineKind(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'heading': 'Kop',
+      'comment': 'Opmerking',
+      'other': 'Diagram',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get danceEditorAddHeading => 'Kop toevoegen';
+
+  @override
+  String get danceEditorAddComment => 'Opmerking toevoegen';
+
+  @override
+  String get danceEditorAddDiagram => 'Diagram toevoegen';
+
+  @override
+  String danceEditorEmptyLine(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'heading': '(lege kop)',
+      'comment': '(lege opmerking)',
+      'other': '(leeg diagram)',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String danceEditorLineHelper(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'heading':
+          'Benoemt een deel van de dans, zoals “Part 2”. Kost geen tijd.',
+      'other': 'Een opmerking op een eigen regel. Kost geen tijd.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get danceEditorDiagramCaptionLabel => 'Bijschrift (optioneel)';
+
+  @override
+  String get danceEditorDiagramPictureLabel => 'Tekening';
+
+  @override
+  String get danceEditorDiagramPictureHelper =>
+      'Alle tekens zijn even breed, dus je kunt de dansers met spaties uitlijnen.';
+
+  @override
+  String danceEditorLineSummarySemantic(
+    String kind,
+    String words,
+    String hasNote,
+    String note,
+    int position,
+    int total,
+  ) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'heading': 'Kop: $words',
+      'comment': 'Opmerking: $words',
+      'other': 'Diagram: $words',
+    });
+    String _temp1 = intl.Intl.selectLogic(hasNote, {
+      'yes': ', notitie: $note',
+      'other': '',
+    });
+    return '$_temp0$_temp1. Rij $position van $total.';
+  }
+
+  @override
+  String danceEditorAddedLineAnnouncement(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'heading': 'Kop toegevoegd.',
+      'comment': 'Opmerking toegevoegd.',
+      'other': 'Diagram toegevoegd.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String danceEditorTextLinesAddedAnnouncement(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString koppen, opmerkingen en diagrammen toegevoegd.',
+      one: '1 kop, opmerking of diagram toegevoegd.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String danceEditorEditingLineAnnouncement(
+    String kind,
+    String hasName,
+    String name,
+  ) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'heading': 'Kop bewerken',
+      'comment': 'Opmerking bewerken',
+      'other': 'Diagram bewerken',
+    });
+    String _temp1 = intl.Intl.selectLogic(hasName, {
+      'yes': ', $name',
+      'other': '',
+    });
+    return '$_temp0$_temp1.';
+  }
+
+  @override
+  String danceEditorCollapsedLineAnnouncement(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'heading': 'Kop ingeklapt.',
+      'comment': 'Opmerking ingeklapt.',
+      'other': 'Diagram ingeklapt.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String danceEditorDeletedLineAnnouncement(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'heading': 'Kop verwijderd. Ongedaan maken mogelijk.',
+      'comment': 'Opmerking verwijderd. Ongedaan maken mogelijk.',
+      'other': 'Diagram verwijderd. Ongedaan maken mogelijk.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String danceEditorDuplicatedLineAnnouncement(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'heading': 'Kop gedupliceerd.',
+      'comment': 'Opmerking gedupliceerd.',
+      'other': 'Diagram gedupliceerd.',
+    });
+    return '$_temp0';
+  }
 
   @override
   String get danceEditorEmptyFigureSummary => '(leeg — kies een beweging)';

@@ -2000,7 +2000,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsAboutFontsBody =>
-      'This app bundles the following typefaces under the SIL Open Font License 1.1. Their full license texts are available under \"View licenses\" below.';
+      'This app bundles the following typefaces, each under the license named with it. The full license texts are available under \"View licenses\" below.';
 
   @override
   String get settingsAboutFontFrauncesSubtitle =>
@@ -2013,6 +2013,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsAboutFontRobotoSubtitle =>
       'SIL Open Font License 1.1 · © The Roboto Project Authors — fallback';
+
+  @override
+  String get settingsAboutFontDejaVuSubtitle =>
+      'Bitstream Vera license · © Bitstream, Inc. and Tavmjong Bah — diagrams';
 
   @override
   String get settingsAboutThemesHeader => 'Themes';
@@ -11328,6 +11332,21 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String figureTextSheetLinesSummary(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString headings, comments and diagrams to add',
+      one: '1 heading, comment or diagram to add',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String figureTextSheetUnrecognizedSummary(int count) {
     final intl.NumberFormat countNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
@@ -11460,6 +11479,164 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get danceEditorCustomFigureName => 'Unrecognized figure';
+
+  @override
+  String danceFigureDiagram(String words) {
+    return 'diagram: $words';
+  }
+
+  @override
+  String danceLineNamed(String kind, String words) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'heading': 'Heading: $words',
+      'comment': 'Comment: $words',
+      'other': 'Diagram: $words',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String danceLineKind(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'heading': 'Heading',
+      'comment': 'Comment',
+      'other': 'Diagram',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get danceEditorAddHeading => 'Add heading';
+
+  @override
+  String get danceEditorAddComment => 'Add comment';
+
+  @override
+  String get danceEditorAddDiagram => 'Add diagram';
+
+  @override
+  String danceEditorEmptyLine(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'heading': '(empty heading)',
+      'comment': '(empty comment)',
+      'other': '(empty diagram)',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String danceEditorLineHelper(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'heading':
+          'Names a part of the dance, such as \"Part 2\". It takes no time.',
+      'other': 'A remark on a line of its own. It takes no time.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get danceEditorDiagramCaptionLabel => 'Caption (optional)';
+
+  @override
+  String get danceEditorDiagramPictureLabel => 'Picture';
+
+  @override
+  String get danceEditorDiagramPictureHelper =>
+      'Every character is equally wide, so you can line dancers up with spaces.';
+
+  @override
+  String danceEditorLineSummarySemantic(
+    String kind,
+    String words,
+    String hasNote,
+    String note,
+    int position,
+    int total,
+  ) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'heading': 'Heading: $words',
+      'comment': 'Comment: $words',
+      'other': 'Diagram: $words',
+    });
+    String _temp1 = intl.Intl.selectLogic(hasNote, {
+      'yes': ', note: $note',
+      'other': '',
+    });
+    return '$_temp0$_temp1. Row $position of $total.';
+  }
+
+  @override
+  String danceEditorAddedLineAnnouncement(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'heading': 'Added a heading.',
+      'comment': 'Added a comment.',
+      'other': 'Added a diagram.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String danceEditorTextLinesAddedAnnouncement(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Added $countString headings, comments and diagrams.',
+      one: 'Added 1 heading, comment or diagram.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String danceEditorEditingLineAnnouncement(
+    String kind,
+    String hasName,
+    String name,
+  ) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'heading': 'Editing heading',
+      'comment': 'Editing comment',
+      'other': 'Editing diagram',
+    });
+    String _temp1 = intl.Intl.selectLogic(hasName, {
+      'yes': ', $name',
+      'other': '',
+    });
+    return '$_temp0$_temp1.';
+  }
+
+  @override
+  String danceEditorCollapsedLineAnnouncement(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'heading': 'Collapsed heading.',
+      'comment': 'Collapsed comment.',
+      'other': 'Collapsed diagram.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String danceEditorDeletedLineAnnouncement(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'heading': 'Deleted heading. Undo available.',
+      'comment': 'Deleted comment. Undo available.',
+      'other': 'Deleted diagram. Undo available.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String danceEditorDuplicatedLineAnnouncement(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'heading': 'Duplicated heading.',
+      'comment': 'Duplicated comment.',
+      'other': 'Duplicated diagram.',
+    });
+    return '$_temp0';
+  }
 
   @override
   String get danceEditorEmptyFigureSummary => '(empty — choose a move)';

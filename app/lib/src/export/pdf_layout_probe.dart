@@ -1,9 +1,9 @@
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
-/// What a [PdfProbeLine] is: a dance card's title, a phrase heading (A1, B2
-/// …), one move row, or a move's note.
-enum PdfProbeKind { cardTitle, phraseHeading, move, note }
+/// What a [PdfProbeLine] is: a dance card's title, a part's heading, a phrase
+/// heading (A1, B2 …), one move row, a comment or a diagram, or a note.
+enum PdfProbeKind { cardTitle, partHeading, phraseHeading, move, line, note }
 
 /// One line of a dance card, in document order, and the page it was laid out
 /// on (`null` until the document is laid out).

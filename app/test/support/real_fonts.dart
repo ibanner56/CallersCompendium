@@ -62,6 +62,7 @@ Future<void> registerBundledFonts() async {
     ]);
     await load('Roboto', ['Roboto-VariableFont.ttf']);
     await load('Fraunces', ['Fraunces-VariableFont.ttf']);
+    await load('DejaVuSansMono', ['DejaVuSansMono-Regular-Subset.ttf']);
     allLoaded = true;
     if (pending > 0) {
       await allHandled.future.timeout(

@@ -8,6 +8,13 @@ import 'package:meta/meta.dart';
 import '../csv/csv_reader.dart';
 import '../csv/csv_writer.dart' show encodeCsv, guardCsvFormula;
 import 'csv_adapter.dart';
+import 'figure_line_text.dart'
+    show
+        isFigureLineRow,
+        opensCommentOrDiagram,
+        opensFigureLine,
+        opensHeading,
+        trimFigureText;
 import 'figure_text_lines.dart' show splitPhraseLabel;
 import 'label_lines.dart';
 
@@ -97,7 +104,8 @@ class TextDocumentDance {
   /// Lines that are neither a label nor a figure, in order.
   final List<String> notes;
 
-  /// The figure lines, list markers removed, phrase labels and counts kept.
+  /// The figure lines, list markers removed, phrase labels and counts kept,
+  /// and the lines of a heading, a comment or a diagram among them.
   final List<String> figureLines;
 
   bool get hasBody =>
@@ -183,6 +191,14 @@ final RegExp _lineBreak = RegExp('\r\n|[\n\r\u2028\u2029\u0085]');
 ///   or a leading count (`(8)`, `8`) is a figure, list marker removed, and so
 ///   is any other line straight after a figure line (a wrapped line, or
 ///   `Circle left: 3 places`);
+/// - a heading, a comment or a diagram marked as this app's text export marks
+///   one ([opensFigureLine]) is one of the figures straight after a figure or
+///   straight above one. Once the dance has figures a blank line may come
+///   between, and a comment or a diagram needs no figure after it. Under a
+///   label that names the list and has no value (`Figures:`) it is one too,
+///   and so is every line there above and below it, up to a blank line: that
+///   export labels no figure of a dance with no phrases. Anywhere else it is a
+///   note: `— Pat Example —` under a title is a credit;
 /// - anything else is a note.
 ///
 /// Markdown is read as text: only headings and list markers are read; links,
@@ -279,7 +295,7 @@ int _detectDanceLevel(List<String> lines) {
       }
     } else if (underTop &&
         line.isNotEmpty &&
-        (_labelOf(line) != null || _isFigureLine(line))) {
+        (_labelOf(line) != null || _isStepLine(line))) {
       topHasContent = true;
     } else if (!underTop && !secondHasFigure && _isTimedFigureLine(line)) {
       secondHasFigure = true;
@@ -310,7 +326,7 @@ List<TextDocumentDance> _read(List<String> lines, int danceLevel) {
   final blocks = <_Block>[];
   _Block? current;
   var afterBlank = true;
-  final preamble = <String>[];
+  final preamble = <({String line, bool afterBlank})>[];
 
   void start(String title, {required int level, bool fromHeading = false}) {
     // One block over the cap is allowed here for a `#` title left out below;
@@ -321,6 +337,7 @@ List<TextDocumentDance> _read(List<String> lines, int danceLevel) {
         limit: kMaxTextDocumentDances,
       );
     }
+    current?.close();
     current = _Block(title, level: level, fromHeading: fromHeading);
     blocks.add(current!);
   }
@@ -332,8 +349,9 @@ List<TextDocumentDance> _read(List<String> lines, int danceLevel) {
         limit: kMaxTextDocumentLineChars,
       );
     }
-    final line = raw.trim();
+    final line = trimFigureText(raw);
     if (line.isEmpty || _thematicBreak.hasMatch(line)) {
+      current?.endFigureList();
       afterBlank = true;
       continue;
     }
@@ -348,12 +366,13 @@ List<TextDocumentDance> _read(List<String> lines, int danceLevel) {
       if (heading != null && current != null) {
         // A deeper heading is a section of the dance (`## Figures`): its
         // lines belong to the dance, and it ends a run of figure lines.
+        current!.endFigureList();
         afterBlank = true;
         continue;
       }
       final block = current;
       if (block == null) {
-        preamble.add(line);
+        preamble.add((line: line, afterBlank: wasAfterBlank));
       } else {
         block.read(line, afterBlank: wasAfterBlank);
       }
@@ -374,6 +393,7 @@ List<TextDocumentDance> _read(List<String> lines, int danceLevel) {
     }
     block.read(line, afterBlank: wasAfterBlank);
   }
+  current?.close();
 
   // A heading above the dance level with no figures under it is the file's
   // own title or a section heading, not a dance; in a file whose dances are
@@ -441,14 +461,22 @@ List<TextDocumentDance> _read(List<String> lines, int danceLevel) {
   // Text before the first heading: a dance of its own when it reads as one,
   // else kept as notes so nothing is lost.
   if (preamble.isNotEmpty) {
-    final lead = _Block(_stripHeading(preamble.first), level: 0);
-    for (final line in preamble.skip(1)) {
-      lead.read(line, afterBlank: false);
+    final lead = _Block(
+      _stripHeading(preamble.first.line),
+      level: 0,
+      blankEndsFigures: false,
+    );
+    for (final (:line, :afterBlank) in preamble.skip(1)) {
+      if (afterBlank) lead.endFigureList();
+      lead.read(line, afterBlank: afterBlank);
     }
+    lead.close();
     if (lead.figureLines.isNotEmpty || lead.labels.isNotEmpty) {
       blocks.insert(0, lead);
     } else if (blocks.isNotEmpty) {
-      blocks.first.leadNotes.addAll(preamble);
+      blocks.first.leadNotes.addAll([
+        for (final (:line, afterBlank: _) in preamble) line,
+      ]);
     } else {
       blocks.add(lead);
     }
@@ -522,12 +550,22 @@ const int _maxLabelChars = 30;
 /// the dance before it as a figure rather than starting a dance: a list
 /// marker, a phrase label or a bracketed count. A bare leading number does
 /// not count, so a title such as `12 Days of Christmas` starts a dance.
+///
+/// Nor does a heading written as this app's export writes one (`— Part 2 —`):
+/// a title may have dashes around it. A comment or a diagram written that way
+/// goes on the dance.
 bool _startsFigure(String line) =>
     _listMarker.hasMatch(line) ||
     splitPhraseLabel(line).$1 != null ||
-    _bracketedCount.hasMatch(line);
+    _bracketedCount.hasMatch(line) ||
+    opensCommentOrDiagram(line);
 
 bool _isFigureLine(String line) =>
+    _isStepLine(line) || opensCommentOrDiagram(line);
+
+/// Whether [line] is a figure by how it starts: a list marker, a phrase label
+/// or a count.
+bool _isStepLine(String line) =>
     _listMarker.hasMatch(line) ||
     splitPhraseLabel(line).$1 != null ||
     _leadingCount.hasMatch(line);
@@ -543,8 +581,36 @@ bool _isTimedFigureLine(String line) {
 /// of the spreadsheet import's authors column, so it is matched to Authors.
 const String _authorsLabel = 'Authors';
 
+/// What the list of a dance's figures is called, in the app's languages, in
+/// lower case. A text export writes one of these above its figures.
+const Set<String> _figureListNames = {
+  // English
+  'calls', 'choreography', 'directions', 'figures', 'instructions', 'moves',
+  'steps', 'the calls', 'the figures', 'the moves', 'the steps',
+  // Danish
+  'anvisninger', 'figurer', 'figurerne', 'instruktioner', 'koreografi',
+  // German
+  'anleitung', 'anweisungen', 'choreografie', 'choreographie', 'die figuren',
+  'figuren', 'schritte', 'touren',
+  // French
+  'chorégraphie', 'les figures',
+  // Dutch
+  'aanwijzingen', 'de figuren', 'instructies',
+  // Japanese
+  'フィギュア', '指示', '振付', '振り付け',
+};
+
 class _Block {
-  _Block(this.title, {required this.level, this.fromHeading = false});
+  _Block(
+    this.title, {
+    required this.level,
+    this.fromHeading = false,
+    this.blankEndsFigures = true,
+  });
+
+  /// Whether a line after a blank line no longer goes on with the figures above
+  /// it. Not so in the text above a file's first heading.
+  final bool blankEndsFigures;
 
   /// Whether a heading started the block, rather than a title line.
   final bool fromHeading;
@@ -558,13 +624,97 @@ class _Block {
   final leadNotes = <String>[];
   final figureLines = <String>[];
 
+  /// Lines marked as a heading, a comment or a diagram that the next line will
+  /// show to be among the figures or not: the dashes of `— Part 1 —` may be a
+  /// credit's, and `» An easy one` above the details is no part of the figures.
+  final _held = <String>[];
+
+  /// The lines read since a label that names the list of figures (`Figures:`),
+  /// or null when not straight under one. Such a line may be a figure with no
+  /// phrase label, as in the export of a free-form square; it is taken for one
+  /// only when a heading, a comment or a diagram among them shows it.
+  List<String>? _list;
+
+  /// Ends the dance: a line still held has no figure under it.
+  void close() {
+    endFigureList();
+    notes.addAll(_held);
+    _held.clear();
+  }
+
+  /// Ends the list under a `Figures:` label, as a blank line does: with nothing
+  /// marked in it, its lines are read as any others.
+  void endFigureList() {
+    final list = _list;
+    _list = null;
+    for (final line in list ?? const <String>[]) {
+      _read(line, afterBlank: false);
+    }
+    // A second such label among them starts no list that goes on after this.
+    _list = null;
+  }
+
+  /// Whether [line] settles the lines held above it as figures.
+  bool _heldAreFigures(String line, {required bool afterBlank}) =>
+      figureLines.isNotEmpty
+      // A line straight under it goes on with the figures, as below.
+      ? _isFigureLine(line) || !afterBlank && !opensHeading(line)
+      : _isStepLine(line) && !afterBlank;
+
   /// Reads one non-blank line of the dance; [afterBlank] when a blank line
   /// came before it.
   void read(String line, {required bool afterBlank}) {
+    if (_list case final list?) {
+      if (opensFigureLine(line)) {
+        list.forEach(_addFigure);
+        figureLines.add(line);
+        _list = null;
+        return;
+      }
+      list.add(line);
+      return;
+    }
+    _read(line, afterBlank: afterBlank);
+  }
+
+  /// Adds [line] to the figures without its list marker.
+  void _addFigure(String line) {
+    final figure = trimFigureText(line.replaceFirst(_listMarker, ''));
+    if (figure.isNotEmpty) figureLines.add(figure);
+  }
+
+  void _read(String line, {required bool afterBlank}) {
+    if (_held.isNotEmpty) {
+      if (_heldAreFigures(line, afterBlank: afterBlank)) {
+        // Of two in dashes above the first figure, the first is a credit.
+        final dashed = figureLines.isEmpty
+            ? _held.takeWhile(opensHeading).length
+            : 0;
+        final credits = dashed > 1 ? dashed - 1 : 0;
+        notes.addAll(_held.take(credits));
+        figureLines.addAll(_held.skip(credits));
+        _held.clear();
+      } else if (figureLines.isNotEmpty
+          ? opensHeading(line)
+          : !afterBlank && (opensFigureLine(line) || isFigureLineRow(line))) {
+        _held.add(line);
+        return;
+      } else {
+        close();
+      }
+    }
     // A line straight after a figure line goes on the figures (a card's
     // wrapped line, or `Circle left: 3 places`), even when it has a colon.
-    final continuesFigures = figureLines.isNotEmpty && !afterBlank;
+    final continuesFigures =
+        figureLines.isNotEmpty && !(afterBlank && blankEndsFigures);
     if (!continuesFigures &&
+        (opensHeading(line) ||
+            figureLines.isEmpty && opensCommentOrDiagram(line))) {
+      _held.add(line);
+      return;
+    }
+    if (!continuesFigures &&
+        !opensCommentOrDiagram(line) &&
         splitPhraseLabel(line).$1 == null &&
         !_listMarker.hasMatch(line)) {
       // `by Name` names the authors only among the details at the top, so a
@@ -585,6 +735,10 @@ class _Block {
               ? (_authorsLabel, label.$2)
               : label,
         );
+        if (label.$2.isEmpty &&
+            _figureListNames.contains(label.$1.toLowerCase())) {
+          _list = [];
+        }
         return;
       }
     }
@@ -592,8 +746,7 @@ class _Block {
     // straight after one (a card's wrapped line); after a blank line it is
     // prose, such as a note under a Markdown list.
     if (_isFigureLine(line) || continuesFigures) {
-      final figure = line.replaceFirst(_listMarker, '').trim();
-      if (figure.isNotEmpty) figureLines.add(figure);
+      _addFigure(line);
       return;
     }
     notes.add(_stripHeading(line));

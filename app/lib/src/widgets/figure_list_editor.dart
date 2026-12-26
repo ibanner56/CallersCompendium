@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 
+import 'dart:math' as math;
+
 import '../../l10n/app_localizations.dart';
 import '../data/user_figures_scope.dart';
 import '../data/aggressive_beats_update_scope.dart';
@@ -19,18 +21,22 @@ import '../editor/user_figure_draft.dart';
 import '../glossary/custom_figures.dart';
 import '../search/facet_labels.dart';
 import 'bar_timing.dart';
+import 'emphasis_text.dart';
 import 'figure_count.dart';
 import 'compound_argument_editor.dart';
 import 'container_title_length_limit.dart';
+import 'figure_line_view.dart';
 import 'figure_param_editors.dart';
 import 'import_gap_badge.dart';
 import 'lingo_text_editing_controller.dart';
 import 'borrowed_figures_scope.dart';
 import 'move_autocomplete.dart';
 import 'synced_text_limit.dart';
+import 'figure_table.dart' show figureTableLineStyles;
 import 'user_figure_use_editor.dart';
 import '../theme/app_motion.dart';
 import '../theme/app_shapes.dart';
+import '../theme/app_typography.dart';
 import '../theme/state_fills.dart';
 
 /// Move id of the placeholder "stand still" figure that seeds new dances while
@@ -108,6 +114,7 @@ class FigureListEditor extends StatefulWidget {
     this.onAddMeanwhile,
     this.onAddModifier,
     this.onAddSequence,
+    this.onAddLine,
     this.allowAdding = true,
     this.allowDuplicating = true,
     this.showPhraseStructure = true,
@@ -347,6 +354,11 @@ class FigureListEditor extends StatefulWidget {
   /// Adds a new sequence container through the list-level Add menu.
   final Future<String?> Function()? onAddSequence;
 
+  /// Appends a blank heading, comment or diagram and returns its row's id
+  /// (ADR-014). Wired only where the rows are a dance's own list: no group,
+  /// shorthand, compound or default figure can hold such a line.
+  final Future<String?> Function(FigureLineKind kind)? onAddLine;
+
   /// Whether list-level insertion affordances are available.
   final bool allowAdding;
 
@@ -521,7 +533,11 @@ class _FigureListEditorState extends State<FigureListEditor>
         final newId = widget.drafts.last.id;
         _openDraftId = newId;
         _ensureVisibleSoon(newId);
-        _announce(_l10n.danceEditorAddedFigureChooseMove(widget.drafts.length));
+        _announce(
+          _l10n.danceEditorAddedFigureChooseMove(
+            _figureNumber(widget.drafts.length - 1),
+          ),
+        );
       }
     }
 
@@ -561,6 +577,11 @@ class _FigureListEditorState extends State<FigureListEditor>
     _freeTextFocusNode.dispose();
     super.dispose();
   }
+
+  /// The number of the row at [index] among the figures, headings, comments
+  /// and diagrams not counted ([FigureSteps.stepNumber]).
+  int _figureNumber(int index) =>
+      widget.drafts.take(index + 1).where((draft) => !draft.isLine).length;
 
   void _announce(String message) {
     if (!mounted) return;
@@ -606,8 +627,16 @@ class _FigureListEditorState extends State<FigureListEditor>
     // After removing the cut item, the insertion point shifts down by one if
     // beforeIndex is after the cut item.
     final finalPos = beforeIndex > cutIndex ? beforeIndex - 1 : beforeIndex;
+    final isLine = widget.drafts[cutIndex].isLine;
     onReorder(cutIndex, finalPos);
-    _announce(_l10n.danceEditorFigurePastedAnnouncement(finalPos + 1));
+    _announce(
+      isLine
+          ? _l10n.danceEditorFigureMovedAnnouncement(
+              finalPos + 1,
+              widget.drafts.length,
+            )
+          : _l10n.danceEditorFigurePastedAnnouncement(finalPos + 1),
+    );
   }
 
   // --- Reorder --------------------------------------------------------------
@@ -655,7 +684,17 @@ class _FigureListEditorState extends State<FigureListEditor>
         _dialect,
         UserFiguresScope.catalogOf(context),
       );
-      _announce(_l10n.danceEditorEditingFigureAnnouncement(i + 1, name));
+      _announce(switch (widget.drafts[i].lineKind) {
+        null => _l10n.danceEditorEditingFigureAnnouncement(
+          _figureNumber(i),
+          name,
+        ),
+        final kind => _l10n.danceEditorEditingLineAnnouncement(
+          kind.name,
+          widget.drafts[i].lineText.trim().isEmpty ? 'no' : 'yes',
+          name,
+        ),
+      });
     }
   }
 
@@ -667,7 +706,10 @@ class _FigureListEditorState extends State<FigureListEditor>
       (_) => _rowFocusNode(id).requestFocus(),
     );
     if (i != -1) {
-      _announce(_l10n.danceEditorCollapsedFigureAnnouncement(i + 1));
+      _announce(switch (widget.drafts[i].lineKind) {
+        null => _l10n.danceEditorCollapsedFigureAnnouncement(_figureNumber(i)),
+        final kind => _l10n.danceEditorCollapsedLineAnnouncement(kind.name),
+      });
     }
   }
 
@@ -745,7 +787,17 @@ class _FigureListEditorState extends State<FigureListEditor>
     _pendingMoveText.settle();
     final added = await onAddFromText();
     if (!mounted || added <= 0) return;
-    _announce(_l10n.danceEditorFreeTextFinishedAnnouncement(added));
+    final lines = widget.drafts.reversed
+        .take(added)
+        .where((draft) => draft.isLine)
+        .length;
+    _announce(
+      [
+        if (added > lines)
+          _l10n.danceEditorFreeTextFinishedAnnouncement(added - lines),
+        if (lines > 0) _l10n.danceEditorTextLinesAddedAnnouncement(lines),
+      ].join(' '),
+    );
     if (widget.drafts.isEmpty) return;
     // The menu item that opened the sheet has gone, so focus goes to the last
     // row added, as it goes to a new row from the other Add entries.
@@ -764,7 +816,7 @@ class _FigureListEditorState extends State<FigureListEditor>
     _openPendingContainerDraft(rebuild: true);
   }
 
-  /// Opens the container draft an Add-menu entry just inserted, once it is in
+  /// Opens the container or line an Add-menu entry just inserted, once it is in
   /// [FigureListEditor.drafts], and announces it by its kind.
   void _openPendingContainerDraft({required bool rebuild}) {
     final ready = _pendingMeanwhileDraftIds
@@ -781,10 +833,12 @@ class _FigureListEditorState extends State<FigureListEditor>
       openDraft();
     }
     _ensureVisibleSoon(draftId);
-    final kind = widget.drafts
-        .firstWhere((draft) => draft.id == draftId)
-        .containerKind;
-    _announce(switch (kind) {
+    final added = widget.drafts.firstWhere((draft) => draft.id == draftId);
+    if (added.lineKind case final kind?) {
+      _announce(_l10n.danceEditorAddedLineAnnouncement(kind.name));
+      return;
+    }
+    _announce(switch (added.containerKind) {
       modifierMove => _l10n.danceEditorAddedModifierAnnouncement,
       sequenceMove => _l10n.danceEditorAddedSequenceAnnouncement,
       _ => _l10n.danceEditorAddedMeanwhileAnnouncement,
@@ -797,6 +851,7 @@ class _FigureListEditorState extends State<FigureListEditor>
     final onAddMeanwhile = widget.onAddMeanwhile;
     final onAddModifier = widget.onAddModifier;
     final onAddSequence = widget.onAddSequence;
+    final onAddLine = widget.onAddLine;
     final addButton = empty
         ? FilledButton.icon(
             focusNode: _addButtonFocusNode,
@@ -814,6 +869,7 @@ class _FigureListEditorState extends State<FigureListEditor>
     if (onAddMeanwhile == null &&
         onAddModifier == null &&
         onAddSequence == null &&
+        onAddLine == null &&
         onAddFromText == null) {
       return KeyedSubtree(key: _key('add'), child: addButton);
     }
@@ -869,6 +925,17 @@ class _FigureListEditorState extends State<FigureListEditor>
             onPressed: () => _addContainer(onAddSequence),
             child: Text(l10n.danceEditorAddSequence),
           ),
+        if (onAddLine != null)
+          for (final kind in FigureLineKind.values)
+            MenuItemButton(
+              key: _key('add-${kind.name}'),
+              onPressed: () => _addContainer(() => onAddLine(kind)),
+              child: Text(switch (kind) {
+                FigureLineKind.heading => l10n.danceEditorAddHeading,
+                FigureLineKind.comment => l10n.danceEditorAddComment,
+                FigureLineKind.diagram => l10n.danceEditorAddDiagram,
+              }),
+            ),
       ],
     );
   }
@@ -1102,8 +1169,12 @@ class _FigureListEditorState extends State<FigureListEditor>
           : drafts[index - 1].id;
     }
     if (_openDraftId == deleted.id) _openDraftId = null;
+    final announcement = switch (deleted.lineKind) {
+      null => _l10n.danceEditorDeletedFigureAnnouncement(_figureNumber(index)),
+      final kind => _l10n.danceEditorDeletedLineAnnouncement(kind.name),
+    };
     widget.onDelete(deleted);
-    _announce(_l10n.danceEditorDeletedFigureAnnouncement(index + 1));
+    _announce(announcement);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (focusTargetId != null) {
         _rowFocusNode(focusTargetId).requestFocus();
@@ -1117,8 +1188,15 @@ class _FigureListEditorState extends State<FigureListEditor>
     final onDuplicate = widget.onDuplicate;
     if (!widget.allowDuplicating || onDuplicate == null) return;
     if (index < 0 || index >= widget.drafts.length) return;
-    onDuplicate(widget.drafts[index]);
-    _announce(_l10n.danceEditorDuplicatedFigureAnnouncement(index + 1));
+    final draft = widget.drafts[index];
+    final announcement = switch (draft.lineKind) {
+      null => _l10n.danceEditorDuplicatedFigureAnnouncement(
+        _figureNumber(index),
+      ),
+      final kind => _l10n.danceEditorDuplicatedLineAnnouncement(kind.name),
+    };
+    onDuplicate(draft);
+    _announce(announcement);
   }
 
   @override
@@ -1168,8 +1246,8 @@ class _FigureListEditorState extends State<FigureListEditor>
     }
 
     // Derive a phrase label per move-bearing draft or structural container by
-    // walking cumulative beats, mirroring deriveSections while keeping the
-    // draft↔row map.
+    // walking cumulative beats, mirroring deriveSections and phraseHeadings
+    // while keeping the draft↔row map.
     // `sectionStart` marks the first figure of each section so the label gutter
     // only prints at section boundaries (like figure_table.dart's headers),
     // while the keyed label widget stays present on every row.
@@ -1192,21 +1270,26 @@ class _FigureListEditorState extends State<FigureListEditor>
       for (final draft in drafts) {
         // Only rows Save writes count ([FigureDraft.savesAsFigure]); counting
         // the others would put a figure the saved dance lacks into the Total.
-        if (!draft.savesAsFigure) {
+        if (!draft.savesAsFigure || draft.isLine) {
           labels[draft.id] = null;
           sectionStart[draft.id] = false;
+          // The label shows again under a heading, as [phraseHeadings] has it.
+          if (draft.savesAsFigure && draft.lineKind == FigureLineKind.heading) {
+            lastLabel = null;
+          }
           continue;
         }
         final label = widget.freeForm
             ? null
-            : labelForFigure(beat, draft.countedBeats, widget.phraseStructure);
+            : labelForFigure(beat, draft.beats, widget.phraseStructure);
         labels[draft.id] = label;
         sectionStart[draft.id] = label != null && label != lastLabel;
         lastLabel = label;
-        beat += draft.countedBeats;
-        totalBeats += draft.countedBeats;
-        // Headings alone are no dance that is short of beats.
-        if (!draft.isLine) placedCount++;
+        beat += draft.beats;
+        totalBeats += draft.beats;
+        // Headings alone are no dance that is short of beats, so lines aren't
+        // counted here.
+        placedCount++;
       }
     }
 
@@ -1264,6 +1347,8 @@ class _FigureListEditorState extends State<FigureListEditor>
         key: _key('card-${draft.id}'),
         index: i,
         totalCount: drafts.length,
+        figureNumber: _figureNumber(i),
+        figureCount: _figureNumber(drafts.length - 1),
         draft: draft,
         startBeat: starts[draft.id]!,
         label: labels[draft.id],
@@ -1642,6 +1727,12 @@ String _figureDisplayName(
   if (steps != null) return l10n.danceEditorSequenceGroupLabel(steps.length);
   final move = draft.move;
   if (move == null) return l10n.danceEditorEmptyFigureName;
+  if (draft.lineKind case final kind?) {
+    final words = draft.lineText.trim();
+    return words.isEmpty
+        ? l10n.danceLineKind(kind.name)
+        : words.replaceAll(RegExp(r'\s+'), ' ');
+  }
   if (move == customMove) {
     final text = draft.params['text'] as String?;
     if (text == null || text.isEmpty) return l10n.danceEditorCustomFigureName;
@@ -1705,6 +1796,8 @@ class _FigureDraftCard extends StatefulWidget {
     super.key,
     required this.index,
     required this.totalCount,
+    required this.figureNumber,
+    required this.figureCount,
     required this.draft,
     required this.label,
     required this.showLabel,
@@ -1754,6 +1847,11 @@ class _FigureDraftCard extends StatefulWidget {
 
   final int index;
   final int totalCount;
+
+  /// Which of the list's [figureCount] figures this row is, headings, comments
+  /// and diagrams not counted.
+  final int figureNumber;
+  final int figureCount;
   final FigureDraft draft;
 
   /// Phrase label (A1/A2/…) for this figure, or null for an empty draft.
@@ -1889,12 +1987,8 @@ class _FigureDraftCard extends StatefulWidget {
 void _initializeContainer(FigureDraft draft, String kind) {
   if (draft.isContainerDraft) return;
   // A compound placeholder cannot be a container's child (#709): the
-  // container starts with an empty one instead. A heading, a comment or a
-  // diagram keeps its words, as free text: in a container it would be a step
-  // (ADR-014 §3.1).
-  final core = draft.clone()
-    ..compound = null
-    ..params.removeWhere((key, _) => figureLineParams.contains(key));
+  // container starts with an empty one instead.
+  final core = draft.clone()..compound = null;
   final beats = draft.beats;
   final beatsTouched = draft.beatsTouched;
   draft.move = null;
@@ -2343,6 +2437,7 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
     final draft = widget.draft;
+    if (draft.isLine) return _buildLineSummary(context, draft.lineKind!);
     final figure = draft.toFigure();
     final hasMove = figure != null;
     final renderer = FigureRenderer(
@@ -2459,8 +2554,8 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
       figureCountSemantics(context, draft.beats),
       hasNote ? 'yes' : 'no',
       displayNote,
-      widget.index + 1,
-      widget.totalCount,
+      widget.figureNumber,
+      widget.figureCount,
     );
     final withIncomplete = [
       summarySemantic,
@@ -2471,13 +2566,206 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
         ? '$withIncomplete ${l10n.danceEditorFigureCutState}'
         : withIncomplete;
 
+    return _summaryShell(
+      context,
+      semantics: composite,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final beatsInline = _beatsFitInline(
+            context,
+            constraints,
+            beatsStyle,
+            importGap: isImportGap,
+          );
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildDragHandle(context),
+              const SizedBox(width: 4),
+              // Section-label gutter — text only on section boundaries,
+              // but keyed on every row so `figure-$index-label` resolves.
+              SizedBox(
+                width: 30,
+                child: Text(
+                  labelText,
+                  key: _key('label'),
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: theme.colorScheme.primary,
+                  ),
+                ),
+              ),
+              // Progression marker (glyph + tooltip; never colour alone).
+              SizedBox(
+                width: 16,
+                child: draft.progression
+                    ? Tooltip(
+                        message: l10n.commonProgression,
+                        child: Icon(
+                          progressionIcon,
+                          size: MediaQuery.textScalerOf(context)
+                              .scale(theme.textTheme.bodyLarge?.fontSize ?? 16)
+                              .clamp(14.0, 16.0),
+                          color: theme.colorScheme.primary,
+                        ),
+                      )
+                    : null,
+              ),
+              const SizedBox(width: 4),
+              // The count leads the sentence, on the baseline of its
+              // first line, so it stays beside the words however
+              // wide the window is (#2231). Every row keeps the
+              // column, a row with no move too, so the sentences
+              // line up.
+              Expanded(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    if (beatsInline) ...[
+                      FigureCountCell(
+                        key: _key('count'),
+                        label: hasMove ? countLabel : '',
+                        style: beatsStyle,
+                      ),
+                      const SizedBox(width: _beatsGap),
+                    ],
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (compound != null)
+                            Row(
+                              children: [
+                                Padding(
+                                  padding: const EdgeInsetsDirectional.only(
+                                    end: AppSpacing.xxs,
+                                  ),
+                                  child: Icon(
+                                    Icons.person_outline,
+                                    size: 16,
+                                    color: theme.colorScheme.primary,
+                                  ),
+                                ),
+                                Flexible(
+                                  child: Text(
+                                    sentence,
+                                    style: theme.textTheme.bodyLarge,
+                                  ),
+                                ),
+                              ],
+                            )
+                          else
+                            Text(
+                              sentence,
+                              style: hasMove
+                                  ? theme.textTheme.bodyLarge
+                                  : theme.textTheme.bodyLarge?.copyWith(
+                                      color: theme.colorScheme.onSurfaceVariant,
+                                      fontStyle: FontStyle.italic,
+                                    ),
+                            ),
+                          if (hasMove && !beatsInline)
+                            Text(
+                              countLabel,
+                              key: _key('count'),
+                              style: beatsStyle,
+                            ),
+                          if (widget.isCut) _cutBadge(context),
+                          if (compoundUnavailable)
+                            Text(
+                              l10n.danceEditorCompoundUnavailable,
+                              key: _key('compound-unavailable'),
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.error,
+                              ),
+                            ),
+                          if (incomplete)
+                            Text(
+                              l10n.danceEditorIncompleteFigure,
+                              key: _key('incomplete'),
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.error,
+                              ),
+                            ),
+                          if (needsValues)
+                            Text(
+                              l10n.danceEditorFigureNeedsValues,
+                              key: _key('summary-needs-values'),
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.error,
+                              ),
+                            ),
+                          if (hasNote)
+                            Padding(
+                              padding: const EdgeInsets.only(
+                                top: AppSpacing.xxxs,
+                              ),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  if (noteDiscouraged) ...[
+                                    Icon(
+                                      Icons.warning_amber_outlined,
+                                      size: 13,
+                                      color: theme.colorScheme.error,
+                                    ),
+                                    const SizedBox(width: 4),
+                                  ],
+                                  Expanded(
+                                    child: Text(
+                                      displayNote,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: theme.textTheme.bodySmall
+                                          ?.copyWith(
+                                            fontStyle: FontStyle.italic,
+                                            color: theme
+                                                .colorScheme
+                                                .onSurfaceVariant,
+                                          ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (isImportGap) ...[
+                const SizedBox(width: 8),
+                const Padding(
+                  padding: EdgeInsets.only(top: AppSpacing.xxxs),
+                  child: ImportGapBadge(),
+                ),
+              ],
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  /// A collapsed row: [child] as a button that opens the row, heard as
+  /// [semantics], with the ⋮ menu beside it and the row's keyboard focus around
+  /// both.
+  Widget _summaryShell(
+    BuildContext context, {
+    required String semantics,
+    required Widget child,
+  }) {
+    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     final summaryContent = Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Expanded(
           child: Semantics(
             button: true,
-            label: composite,
+            label: semantics,
             hint: l10n.danceEditorActivateToEditHint,
             excludeSemantics: true,
             child: InkWell(
@@ -2490,215 +2778,7 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
                   vertical: AppSpacing.xs,
                   horizontal: AppSpacing.xxs,
                 ),
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    final beatsInline = _beatsFitInline(
-                      context,
-                      constraints,
-                      beatsStyle,
-                      importGap: isImportGap,
-                    );
-                    return Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _buildDragHandle(context),
-                        const SizedBox(width: 4),
-                        // Section-label gutter — text only on section boundaries,
-                        // but keyed on every row so `figure-$index-label` resolves.
-                        SizedBox(
-                          width: 30,
-                          child: Text(
-                            labelText,
-                            key: _key('label'),
-                            style: theme.textTheme.titleSmall?.copyWith(
-                              fontWeight: FontWeight.bold,
-                              color: theme.colorScheme.primary,
-                            ),
-                          ),
-                        ),
-                        // Progression marker (glyph + tooltip; never colour alone).
-                        SizedBox(
-                          width: 16,
-                          child: draft.progression
-                              ? Tooltip(
-                                  message: l10n.commonProgression,
-                                  child: Icon(
-                                    progressionIcon,
-                                    size: MediaQuery.textScalerOf(context)
-                                        .scale(
-                                          theme.textTheme.bodyLarge?.fontSize ??
-                                              16,
-                                        )
-                                        .clamp(14.0, 16.0),
-                                    color: theme.colorScheme.primary,
-                                  ),
-                                )
-                              : null,
-                        ),
-                        const SizedBox(width: 4),
-                        // The count leads the sentence, on the baseline of its
-                        // first line, so it stays beside the words however
-                        // wide the window is (#2231). Every row keeps the
-                        // column, a row with no move too, so the sentences
-                        // line up.
-                        Expanded(
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.baseline,
-                            textBaseline: TextBaseline.alphabetic,
-                            children: [
-                              if (beatsInline) ...[
-                                FigureCountCell(
-                                  key: _key('count'),
-                                  label: hasMove ? countLabel : '',
-                                  style: beatsStyle,
-                                ),
-                                const SizedBox(width: _beatsGap),
-                              ],
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    if (compound != null)
-                                      Row(
-                                        children: [
-                                          Padding(
-                                            padding:
-                                                const EdgeInsetsDirectional.only(
-                                                  end: AppSpacing.xxs,
-                                                ),
-                                            child: Icon(
-                                              Icons.person_outline,
-                                              size: 16,
-                                              color: theme.colorScheme.primary,
-                                            ),
-                                          ),
-                                          Flexible(
-                                            child: Text(
-                                              sentence,
-                                              style: theme.textTheme.bodyLarge,
-                                            ),
-                                          ),
-                                        ],
-                                      )
-                                    else
-                                      Text(
-                                        sentence,
-                                        style: hasMove
-                                            ? theme.textTheme.bodyLarge
-                                            : theme.textTheme.bodyLarge
-                                                  ?.copyWith(
-                                                    color: theme
-                                                        .colorScheme
-                                                        .onSurfaceVariant,
-                                                    fontStyle: FontStyle.italic,
-                                                  ),
-                                      ),
-                                    if (hasMove && !beatsInline)
-                                      Text(
-                                        countLabel,
-                                        key: _key('count'),
-                                        style: beatsStyle,
-                                      ),
-                                    if (widget.isCut)
-                                      Padding(
-                                        padding: const EdgeInsets.only(
-                                          top: AppSpacing.xxxs,
-                                        ),
-                                        child: Row(
-                                          key: _key('cut-badge'),
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            const Icon(
-                                              Icons.content_cut,
-                                              size: 14,
-                                            ),
-                                            const SizedBox(width: 4),
-                                            Text(
-                                              l10n.danceEditorFigureCutState,
-                                              style: theme.textTheme.bodySmall,
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    if (compoundUnavailable)
-                                      Text(
-                                        l10n.danceEditorCompoundUnavailable,
-                                        key: _key('compound-unavailable'),
-                                        style: theme.textTheme.bodySmall
-                                            ?.copyWith(
-                                              color: theme.colorScheme.error,
-                                            ),
-                                      ),
-                                    if (incomplete)
-                                      Text(
-                                        l10n.danceEditorIncompleteFigure,
-                                        key: _key('incomplete'),
-                                        style: theme.textTheme.bodySmall
-                                            ?.copyWith(
-                                              color: theme.colorScheme.error,
-                                            ),
-                                      ),
-                                    if (needsValues)
-                                      Text(
-                                        l10n.danceEditorFigureNeedsValues,
-                                        key: _key('summary-needs-values'),
-                                        style: theme.textTheme.bodySmall
-                                            ?.copyWith(
-                                              color: theme.colorScheme.error,
-                                            ),
-                                      ),
-                                    if (hasNote)
-                                      Padding(
-                                        padding: const EdgeInsets.only(
-                                          top: AppSpacing.xxxs,
-                                        ),
-                                        child: Row(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            if (noteDiscouraged) ...[
-                                              Icon(
-                                                Icons.warning_amber_outlined,
-                                                size: 13,
-                                                color: theme.colorScheme.error,
-                                              ),
-                                              const SizedBox(width: 4),
-                                            ],
-                                            Expanded(
-                                              child: Text(
-                                                displayNote,
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: theme.textTheme.bodySmall
-                                                    ?.copyWith(
-                                                      fontStyle:
-                                                          FontStyle.italic,
-                                                      color: theme
-                                                          .colorScheme
-                                                          .onSurfaceVariant,
-                                                    ),
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        if (isImportGap) ...[
-                          const SizedBox(width: 8),
-                          const Padding(
-                            padding: EdgeInsets.only(top: AppSpacing.xxxs),
-                            child: ImportGapBadge(),
-                          ),
-                        ],
-                      ],
-                    );
-                  },
-                ),
+                child: child,
               ),
             ),
           ),
@@ -2729,6 +2809,93 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
             child: child,
           );
         },
+      ),
+    );
+  }
+
+  Widget _cutBadge(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: AppSpacing.xxxs),
+    child: Row(
+      key: _key('cut-badge'),
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Icon(Icons.content_cut, size: 14),
+        const SizedBox(width: 4),
+        Text(
+          AppLocalizations.of(context).danceEditorFigureCutState,
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+      ],
+    ),
+  );
+
+  /// The row of a heading, a comment or a diagram ([kind]), drawn as the
+  /// dance page draws it: no phrase label, no count, and its words from the
+  /// left edge.
+  Widget _buildLineSummary(BuildContext context, FigureLineKind kind) {
+    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
+    final draft = widget.draft;
+    final line = draft.toFigure()!;
+    final renderer = FigureRenderer(widget.taxonomy);
+    String substitute(String text) => widget.canonicalizeDiscouragedTerms
+        ? renderer.renderFreeTextWithCanonicalDiscouragedTerms(
+            text,
+            widget.dialect,
+          )
+        : renderer.renderFreeText(text, widget.dialect);
+    String plain(String text) =>
+        emphasisPlainText(substitutedEmphasisSpans(text.trim(), substitute));
+    final isEmpty = line.isEmptyLine;
+    final words = plain(line.lineText);
+    final note = plain(line.note ?? '');
+    final semantics = l10n.danceEditorLineSummarySemantic(
+      kind.name,
+      isEmpty
+          ? l10n.danceEditorEmptyLine(kind.name)
+          : words.isEmpty
+          ? line.drawingRows.join('\n')
+          : words,
+      note.isEmpty ? 'no' : 'yes',
+      note,
+      widget.index + 1,
+      widget.totalCount,
+    );
+    return _summaryShell(
+      context,
+      semantics: widget.isCut
+          ? '$semantics ${l10n.danceEditorFigureCutState}'
+          : semantics,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildDragHandle(context),
+          const SizedBox(width: 4),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (isEmpty)
+                  Text(
+                    l10n.danceEditorEmptyLine(kind.name),
+                    style: theme.textTheme.bodyLarge?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                      fontStyle: FontStyle.italic,
+                    ),
+                  )
+                else
+                  FigureLineView(
+                    line: line,
+                    substitute: substitute,
+                    styles: figureTableLineStyles(theme),
+                    verticalPadding: 0,
+                    headingSpace: 0,
+                  ),
+                if (widget.isCut) _cutBadge(context),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -2932,20 +3099,22 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
               _ => l10n.danceEditorUngroupMeanwhile,
             }),
           ),
-        MenuItemButton(
-          key: _key('toggle-progression'),
-          focusNode: firstEnabled(_toggleProgression),
-          onPressed: _toggleProgression,
-          leadingIcon: Icon(
-            draft.progression ? Icons.flag : Icons.outlined_flag,
-            size: 18,
+        // Progression is a figure's: a heading, a comment or a diagram has none.
+        if (!draft.isLine)
+          MenuItemButton(
+            key: _key('toggle-progression'),
+            focusNode: firstEnabled(_toggleProgression),
+            onPressed: _toggleProgression,
+            leadingIcon: Icon(
+              draft.progression ? Icons.flag : Icons.outlined_flag,
+              size: 18,
+            ),
+            child: Text(
+              draft.progression
+                  ? l10n.danceEditorClearProgression
+                  : l10n.danceEditorMarkProgression,
+            ),
           ),
-          child: Text(
-            draft.progression
-                ? l10n.danceEditorClearProgression
-                : l10n.danceEditorMarkProgression,
-          ),
-        ),
         MenuItemButton(
           key: _key('delete'),
           focusNode: firstEnabled(widget.onDelete),
@@ -2964,7 +3133,6 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
 
   // --- Expanded editor ------------------------------------------------------
   Widget _buildEditor(BuildContext context) {
-    final theme = Theme.of(context);
     final draft = widget.draft;
     if (draft.isContainerDraft) {
       return _withoutUntimed(context, _buildContainerEditor(context));
@@ -2975,6 +3143,7 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
     if (isUserFigureDraft(draft)) {
       return _buildUserFigureEditor(context);
     }
+    if (draft.lineKind case final kind?) return _buildLineEditor(context, kind);
     final move = draft.move;
     final def = move == null ? null : widget.taxonomy.resolve(move);
     // A figure whose move is not in the active taxonomy (authored in a newer
@@ -3003,6 +3172,106 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
             widget.taxonomy,
           ).displayMoveName(move, widget.dialect, params: draft.params);
 
+    return _editorFrame(
+      context,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Move picker FIRST, full width. Keyed by index only (not move
+          // text) so selecting a move doesn't remount the field and re-pop
+          // the options overlay over the editor. Autofocus is gated to genuine
+          // new entry — a blank draft or the `stand_still` placeholder — so
+          // opening an already-set figure to tweak its params doesn't steal
+          // focus to the Move text field.
+          MoveAutocomplete(
+            key: _key('move'),
+            fieldKey: 'figure-${widget.index}-move',
+            taxonomy: BorrowedFiguresScope.entryTaxonomyOf(
+              context,
+              widget.taxonomy,
+            ),
+            // Other forms' figures follow the dance's own (ADR-010 §4.3).
+            borrowingFor: BorrowedFiguresScope.maybeOf(context)?.danceForm,
+            dialect: widget.dialect,
+            initialText: moveText,
+            autofocus: move == null || move == _standStillMove,
+            includeModifier: widget.allowModifierSelection,
+            includeSequence: widget.allowModifierSelection,
+            sequenceOptionLabel: AppLocalizations.of(
+              context,
+            ).danceEditorSequenceOptionLabel,
+            includeCustomMove: widget.allowCustom,
+            compoundOptions: _compoundPickerOptions(),
+            compoundMarkerLabel: AppLocalizations.of(
+              context,
+            ).glossaryCustomMarker,
+            onSelected: _onMoveOptionSelected,
+            onCustomSubmitted: widget.allowCustom ? _submitUnmatched : null,
+            submitsAsText: widget.allowCustom ? widget.isShorthandToken : null,
+            onCleared: _clearMove,
+            commitOnBlur: true,
+          ),
+          if (def != null) ...[
+            const SizedBox(height: 12),
+            // Custom figures: lingo text field + beats editor (#795).
+            if (draft.move == customMove) ...[
+              _LingoCustomTextField(
+                key: _key('text-${draft.id}'),
+                fieldKey: 'figure-${widget.index}-text',
+                dialect: widget.dialect,
+                taxonomy: widget.taxonomy,
+                value: (draft.params['text'] as String?) ?? '',
+                onChanged: (v) {
+                  // 'text' only exists on the custom move, which carries a
+                  // flat beats default (no paramBeats): editing text never
+                  // moves that default, so an existing count is left alone
+                  // while a missing one is seeded. A manual override is
+                  // still respected.
+                  _applyNonBeatsParamChange('text', v);
+                  // Rewriting the text is authoring it: the line is no
+                  // longer one the parser could not read, so it loses the
+                  // "couldn't parse" badge and Re-check leaves it alone.
+                  draft.customOrigin = CustomOrigin.userEntered;
+                  widget.onChanged();
+                },
+              ),
+              // Source spec and default directly from the taxonomy so the
+              // editor and the taxonomy agree without a hardcoded copy (#795).
+              if (def.params['beats'] case final beatsSpec?) ...[
+                const SizedBox(height: 8),
+                FigureParamEditor(
+                  keyPrefix: 'figure-${widget.index}',
+                  paramKey: 'beats',
+                  spec: beatsSpec,
+                  dialect: widget.dialect,
+                  mixer: widget.mixer,
+                  formationShape: widget.formationShape,
+                  value: draft.params['beats'] ?? beatsSpec.defaultValue,
+                  onChanged: (v) {
+                    draft.params['beats'] = v;
+                    draft.beatsTouched = true;
+                    widget.onChanged();
+                  },
+                ),
+              ],
+            ] else if (def.params.isNotEmpty)
+              _buildParams(context, def),
+            const SizedBox(height: 12),
+            _buildProgressionToggle(context),
+            const SizedBox(height: 8),
+            _buildNote(context),
+            _buildWalkthroughSnippet(context),
+            if (widget.showWordingOverride) _buildWordingOverride(context),
+          ],
+        ],
+      ),
+    );
+  }
+
+  /// The box an open row's fields are in, with the row's editing keys (Escape
+  /// closes it, Ctrl or Cmd with Enter goes on to the next).
+  Widget _editorFrame(BuildContext context, {required Widget child}) {
+    final theme = Theme.of(context);
     return Focus(
       canRequestFocus: false,
       onKeyEvent: _handleEditorKey,
@@ -3018,100 +3287,58 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
             color: theme.colorScheme.surfaceContainerLow,
           ),
           padding: const EdgeInsets.all(AppSpacing.sm),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Move picker FIRST, full width. Keyed by index only (not move
-              // text) so selecting a move doesn't remount the field and re-pop
-              // the options overlay over the editor. Autofocus is gated to genuine
-              // new entry — a blank draft or the `stand_still` placeholder — so
-              // opening an already-set figure to tweak its params doesn't steal
-              // focus to the Move text field.
-              MoveAutocomplete(
-                key: _key('move'),
-                fieldKey: 'figure-${widget.index}-move',
-                taxonomy: BorrowedFiguresScope.entryTaxonomyOf(
-                  context,
-                  widget.taxonomy,
-                ),
-                // Other forms' figures follow the dance's own (ADR-010 §4.3).
-                borrowingFor: BorrowedFiguresScope.maybeOf(context)?.danceForm,
-                dialect: widget.dialect,
-                initialText: moveText,
-                autofocus: move == null || move == _standStillMove,
-                includeModifier: widget.allowModifierSelection,
-                includeSequence: widget.allowModifierSelection,
-                sequenceOptionLabel: AppLocalizations.of(
-                  context,
-                ).danceEditorSequenceOptionLabel,
-                includeCustomMove: widget.allowCustom,
-                compoundOptions: _compoundPickerOptions(),
-                compoundMarkerLabel: AppLocalizations.of(
-                  context,
-                ).glossaryCustomMarker,
-                onSelected: _onMoveOptionSelected,
-                onCustomSubmitted: widget.allowCustom ? _submitUnmatched : null,
-                submitsAsText: widget.allowCustom
-                    ? widget.isShorthandToken
-                    : null,
-                onCleared: _clearMove,
-                commitOnBlur: true,
-              ),
-              if (def != null) ...[
-                const SizedBox(height: 12),
-                // Custom figures: lingo text field + beats editor (#795).
-                if (draft.move == customMove) ...[
-                  _LingoCustomTextField(
-                    key: _key('text-${draft.id}'),
-                    fieldKey: 'figure-${widget.index}-text',
-                    dialect: widget.dialect,
-                    taxonomy: widget.taxonomy,
-                    value: (draft.params['text'] as String?) ?? '',
-                    onChanged: (v) {
-                      // 'text' only exists on the custom move, which carries a
-                      // flat beats default (no paramBeats): editing text never
-                      // moves that default, so an existing count is left alone
-                      // while a missing one is seeded. A manual override is
-                      // still respected.
-                      _applyNonBeatsParamChange('text', v);
-                      // Rewriting the text is authoring it: the line is no
-                      // longer one the parser could not read, so it loses the
-                      // "couldn't parse" badge and Re-check leaves it alone.
-                      draft.customOrigin = CustomOrigin.userEntered;
-                      widget.onChanged();
-                    },
-                  ),
-                  // Source spec and default directly from the taxonomy so the
-                  // editor and the taxonomy agree without a hardcoded copy (#795).
-                  if (def.params['beats'] case final beatsSpec?) ...[
-                    const SizedBox(height: 8),
-                    FigureParamEditor(
-                      keyPrefix: 'figure-${widget.index}',
-                      paramKey: 'beats',
-                      spec: beatsSpec,
-                      dialect: widget.dialect,
-                      mixer: widget.mixer,
-                      formationShape: widget.formationShape,
-                      value: draft.params['beats'] ?? beatsSpec.defaultValue,
-                      onChanged: (v) {
-                        draft.params['beats'] = v;
-                        draft.beatsTouched = true;
-                        widget.onChanged();
-                      },
-                    ),
-                  ],
-                ] else if (def.params.isNotEmpty)
-                  _buildParams(context, def),
-                const SizedBox(height: 12),
-                _buildProgressionToggle(context),
-                const SizedBox(height: 8),
-                _buildNote(context),
-                _buildWalkthroughSnippet(context),
-                if (widget.showWordingOverride) _buildWordingOverride(context),
-              ],
-            ],
-          ),
+          child: child,
         ),
+      ),
+    );
+  }
+
+  /// The editor of a heading, a comment or a diagram ([kind]): its words, a
+  /// diagram's picture, and a note. It has no Move box, count or progression,
+  /// which are a figure's.
+  Widget _buildLineEditor(BuildContext context, FigureLineKind kind) {
+    final l10n = AppLocalizations.of(context);
+    final draft = widget.draft;
+    final isDiagram = kind == FigureLineKind.diagram;
+    final isNew = draft.toFigure()!.isEmptyLine;
+    return _editorFrame(
+      context,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _LingoCustomTextField(
+            key: _key('text-${draft.id}'),
+            fieldKey: 'figure-${widget.index}-text',
+            dialect: widget.dialect,
+            taxonomy: widget.taxonomy,
+            value: draft.lineText,
+            label: isDiagram
+                ? l10n.danceEditorDiagramCaptionLabel
+                : l10n.danceLineKind(kind.name),
+            helper: isDiagram ? null : l10n.danceEditorLineHelper(kind.name),
+            multiline: true,
+            autofocus: isNew && !isDiagram,
+            onChanged: (text) {
+              draft.lineText = text;
+              widget.onChanged();
+            },
+          ),
+          if (isDiagram) ...[
+            const SizedBox(height: 12),
+            _DrawingField(
+              key: _key('drawing-${draft.id}'),
+              fieldKey: 'figure-${widget.index}-drawing',
+              value: draft.drawing,
+              autofocus: isNew,
+              onChanged: (text) {
+                draft.drawing = text;
+                widget.onChanged();
+              },
+            ),
+          ],
+          const SizedBox(height: 8),
+          _buildNote(context),
+        ],
       ),
     );
   }
@@ -5321,7 +5548,8 @@ class _EmphasisToolbar extends StatelessWidget {
 // _LingoCustomTextField
 // ---------------------------------------------------------------------------
 
-/// Full-width text field for a custom figure's free-text description.
+/// Full-width text field for a custom figure's free-text description, or the
+/// words of a heading, a comment or a diagram.
 /// Uses [LingoTextEditingController] to show live lingo-line decoration.
 class _LingoCustomTextField extends StatefulWidget {
   const _LingoCustomTextField({
@@ -5331,6 +5559,10 @@ class _LingoCustomTextField extends StatefulWidget {
     required this.taxonomy,
     required this.value,
     required this.onChanged,
+    this.label,
+    this.helper,
+    this.multiline = false,
+    this.autofocus = false,
   });
 
   final String fieldKey;
@@ -5339,16 +5571,26 @@ class _LingoCustomTextField extends StatefulWidget {
   final String value;
   final ValueChanged<String> onChanged;
 
+  /// The field's label and help, or null for a free-text figure's.
+  final String? label;
+  final String? helper;
+
+  /// Whether the text may have line breaks, as a heading's or a comment's may.
+  final bool multiline;
+  final bool autofocus;
+
   @override
   State<_LingoCustomTextField> createState() => _LingoCustomTextFieldState();
 }
 
 class _LingoCustomTextFieldState extends State<_LingoCustomTextField> {
   late final LingoTextEditingController _controller;
+  final FocusNode _focusNode = FocusNode();
 
   @override
   void initState() {
     super.initState();
+    if (widget.autofocus) _focusWhenShown(this, _focusNode);
     _controller = LingoTextEditingController(
       text: widget.value,
       dialect: widget.dialect,
@@ -5383,6 +5625,7 @@ class _LingoCustomTextFieldState extends State<_LingoCustomTextField> {
 
   @override
   void dispose() {
+    _focusNode.dispose();
     _controller.dispose();
     super.dispose();
   }
@@ -5411,13 +5654,17 @@ class _LingoCustomTextFieldState extends State<_LingoCustomTextField> {
           key: ValueKey(widget.fieldKey),
           controller: _controller,
           inputFormatters: kLongTextLimit,
+          focusNode: _focusNode,
+          minLines: 1,
+          maxLines: widget.multiline ? null : 1,
           decoration: InputDecoration(
-            labelText: l10n.danceEditorCustomFigureTextLabel,
+            labelText: widget.label ?? l10n.danceEditorCustomFigureTextLabel,
             isDense: true,
             border: const OutlineInputBorder(),
             helperText: hint == null
-                ? l10n.danceEditorLingoStylingHelper
+                ? widget.helper ?? l10n.danceEditorLingoStylingHelper
                 : null,
+            helperMaxLines: 10,
           ),
           onChanged: widget.onChanged,
         ),
@@ -5451,6 +5698,148 @@ class _LingoCustomTextFieldState extends State<_LingoCustomTextField> {
           ),
       ],
     );
+  }
+}
+
+/// Gives [node] the focus once [field] is on screen. [TextField.autofocus]
+/// does nothing while something else in the route has it, and the Add menu
+/// hands it back to what had it before the menu opened.
+void _focusWhenShown(State field, FocusNode node) =>
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (field.mounted) node.requestFocus();
+    });
+
+// ---------------------------------------------------------------------------
+// _DrawingField
+// ---------------------------------------------------------------------------
+
+/// The field a diagram's picture is typed in: the font the picture is shown in,
+/// no wrapping (a wide picture scrolls sideways) and none of the keyboard's own
+/// corrections, so what is typed is what is drawn.
+class _DrawingField extends StatefulWidget {
+  const _DrawingField({
+    super.key,
+    required this.fieldKey,
+    required this.value,
+    required this.onChanged,
+    this.autofocus = false,
+  });
+
+  final String fieldKey;
+  final String value;
+  final ValueChanged<String> onChanged;
+  final bool autofocus;
+
+  @override
+  State<_DrawingField> createState() => _DrawingFieldState();
+}
+
+class _DrawingFieldState extends State<_DrawingField> {
+  late final TextEditingController _controller = TextEditingController(
+    text: widget.value,
+  );
+  final ScrollController _scroll = ScrollController();
+  final FocusNode _focusNode = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.autofocus) _focusWhenShown(this, _focusNode);
+  }
+
+  @override
+  void didUpdateWidget(_DrawingField old) {
+    super.didUpdateWidget(old);
+    // As the text fields above: take a new value, such as an undone edit, and
+    // leave typing alone.
+    if (widget.value != old.value && _controller.text != widget.value) {
+      _controller.text = widget.value;
+    }
+  }
+
+  @override
+  void dispose() {
+    _focusNode.dispose();
+    _scroll.dispose();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final style = AppTypography.diagram(theme.textTheme.bodyLarge);
+    final field = TextField(
+      key: ValueKey(widget.fieldKey),
+      controller: _controller,
+      focusNode: _focusNode,
+      style: style,
+      textDirection: TextDirection.ltr,
+      minLines: 4,
+      maxLines: null,
+      keyboardType: TextInputType.multiline,
+      autocorrect: false,
+      enableSuggestions: false,
+      smartDashesType: SmartDashesType.disabled,
+      smartQuotesType: SmartQuotesType.disabled,
+      inputFormatters: const [SyncedTextLimit(kMaxDrawingLength)],
+      decoration: InputDecoration(
+        labelText: l10n.danceEditorDiagramPictureLabel,
+        alignLabelWithHint: true,
+        floatingLabelBehavior: FloatingLabelBehavior.always,
+        isDense: true,
+        border: const OutlineInputBorder(),
+      ),
+      onChanged: widget.onChanged,
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        LayoutBuilder(
+          builder: (context, constraints) => SidewaysScroll(
+            controller: _scroll,
+            // The label sits on the field's top edge, half above it.
+            topPadding: MediaQuery.textScalerOf(
+              context,
+            ).scale((style?.fontSize ?? 16) / 2),
+            child: ListenableBuilder(
+              listenable: _controller,
+              child: field,
+              builder: (context, child) => SizedBox(
+                width: math.max(
+                  constraints.maxWidth,
+                  _widthOf(context, _controller.text, style),
+                ),
+                child: child,
+              ),
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+          child: Text(
+            l10n.danceEditorDiagramPictureHelper,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// The width a field needs to show [text] in [style] without wrapping it:
+  /// its widest row, the field's own padding and room for the cursor.
+  static double _widthOf(BuildContext context, String text, TextStyle? style) {
+    final painter = TextPainter(
+      text: TextSpan(text: text, style: style),
+      textDirection: TextDirection.ltr,
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout();
+    final width = painter.width;
+    painter.dispose();
+    return width + 2 * AppSpacing.md + AppSpacing.md;
   }
 }
 

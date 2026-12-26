@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Typography for the design system (§1c). Two bundled, offline OFL families:
+/// Typography for the design system (§1c). Two bundled, offline OFL families,
+/// and a third for a diagram's picture ([diagramFamily]):
 ///
 /// - [displayFamily] **Fraunces** — a warm optical-size serif used for display
 ///   and headline styles. Variable (opsz/wght); weight is requested via the
@@ -22,6 +23,27 @@ class AppTypography {
 
   static const String displayFamily = 'Fraunces';
   static const String bodyFamily = 'AtkinsonHyperlegible';
+
+  /// **DejaVu Sans Mono**, for a diagram's picture and nothing else (ADR-012
+  /// §3.4). It is bundled, where any other fixed-width text takes the system's
+  /// font, because the picture lines up only when one font has every character:
+  /// a system's lacks the ♫ or an arrow on some devices, and the font that
+  /// stands in for it has another width. The subset holds Latin, Greek and
+  /// Cyrillic letters, punctuation, arrows, box drawing, geometric shapes and
+  /// notes.
+  static const String diagramFamily = 'DejaVuSansMono';
+
+  /// A diagram's picture at the size of [base], the text around it: every
+  /// character the same width, with rows close enough for lines drawn from
+  /// one to the next to meet.
+  static TextStyle? diagram(TextStyle? base) => base?.copyWith(
+    fontFamily: diagramFamily,
+    fontFamilyFallback: const ['monospace', 'Menlo', 'Consolas', 'Courier New'],
+    fontStyle: FontStyle.normal,
+    fontWeight: FontWeight.w400,
+    letterSpacing: 0,
+    height: 1.2,
+  );
 
   /// Families to fall back to when a glyph is missing, in order.
   static const List<String> _fallback = <String>['Roboto'];

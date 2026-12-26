@@ -119,6 +119,13 @@ class _AboutView extends StatelessWidget {
           subtitle: Text(l10n.settingsAboutFontRobotoSubtitle),
           isThreeLine: true,
         ),
+        ListTile(
+          dense: true,
+          leading: const Icon(Icons.font_download_outlined),
+          title: const Text('DejaVu Sans Mono'), // i18n-ignore (font name)
+          subtitle: Text(l10n.settingsAboutFontDejaVuSubtitle),
+          isThreeLine: true,
+        ),
         SectionHeader(title: l10n.settingsAboutThemesHeader),
         _AboutParagraph(l10n.settingsAboutThemesBody),
         SectionHeader(title: l10n.settingsAboutDanceDataHeader),

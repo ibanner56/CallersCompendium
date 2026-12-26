@@ -38,7 +38,7 @@ void main() {
         expect(figure.countedBeats, figure.beats);
         expect(figure.lineText, '');
         expect(figure.drawing, '');
-        expect(figure.isEmptyDiagram, isFalse);
+        expect(figure.isEmptyLine, isFalse);
       }
     });
 
@@ -79,28 +79,65 @@ void main() {
       expect(headingLine(uncaptionedDiagramText).lineText, 'Diagram');
     });
 
-    test('a diagram holds nothing only with neither picture nor caption', () {
-      expect(diagramLine('').isEmptyDiagram, isTrue);
-      expect(diagramLine(' \n\t ').isEmptyDiagram, isTrue);
-      expect(diagramLine('', caption: '  ').isEmptyDiagram, isTrue);
-      expect(diagramLine('', caption: 'The start').isEmptyDiagram, isFalse);
-      expect(diagramLine('x').isEmptyDiagram, isFalse);
+    test('a line holds nothing only with no words and no picture', () {
+      expect(diagramLine('').isEmptyLine, isTrue);
+      expect(diagramLine(' \n\t ').isEmptyLine, isTrue);
+      expect(diagramLine('', caption: '  ').isEmptyLine, isTrue);
+      expect(diagramLine('', caption: 'The start').isEmptyLine, isFalse);
+      expect(diagramLine('x').isEmptyLine, isFalse);
       // Words of its own are something it holds.
       final bare = diagramLine('');
-      expect(bare.copyWith(note: 'Set the lines').isEmptyDiagram, isFalse);
+      expect(bare.copyWith(note: 'Set the lines').isEmptyLine, isFalse);
       expect(
-        bare.copyWith(walkthroughOverride: 'Set the lines').isEmptyDiagram,
+        bare.copyWith(walkthroughOverride: 'Set the lines').isEmptyLine,
         isFalse,
       );
-      expect(bare.copyWith(note: '  ').isEmptyDiagram, isTrue);
-      // A heading's words are its own business.
-      expect(headingLine('').isEmptyDiagram, isFalse);
+      expect(bare.copyWith(note: '  ').isEmptyLine, isTrue);
+      for (final line in [headingLine, commentLine]) {
+        expect(line('').isEmptyLine, isTrue);
+        expect(line(' \n ').isEmptyLine, isTrue);
+        expect(line('Part 2').isEmptyLine, isFalse);
+        expect(line('').copyWith(note: 'Set the lines').isEmptyLine, isFalse);
+      }
+      // A free-text step with no words is still a step, with its count.
+      expect(customFigure('').isEmptyLine, isFalse);
       final kept = [swing, diagramLine('x'), headingLine('Part 2')];
-      expect(withoutEmptyDiagrams(kept), same(kept));
-      expect(withoutEmptyDiagrams([swing, diagramLine(''), circle]), [
+      expect(withoutEmptyLines(kept), same(kept));
+      expect(
+        withoutEmptyLines([
+          headingLine(''),
+          swing,
+          diagramLine(''),
+          commentLine(''),
+          circle,
+        ]),
+        [swing, circle],
+      );
+    });
+
+    test('a step is numbered without the lines before it', () {
+      final figures = [
+        headingLine('Part 1'),
         swing,
+        commentLine('All home'),
+        diagramLine('x'),
         circle,
+      ];
+      expect([figures.stepNumber(1), figures.stepNumber(4)], [1, 2]);
+    });
+
+    test('a picture is drawn row by row, its tabs and odd spaces as plain '
+        'spaces', () {
+      expect(diagramLine('').drawingRows, isEmpty);
+      expect(headingLine('Part 2').drawingRows, isEmpty);
+      expect(diagramLine('a\tb\r\n12345678\tc\n\n x\u00a0y ').drawingRows, [
+        'a       b',
+        '12345678        c',
+        '',
+        ' x y ',
       ]);
+      // Blank rows around the picture draw nothing; one inside it is part of it.
+      expect(diagramLine('\n  \n  x\n\ny\n\t\n').drawingRows, ['  x', '', 'y']);
     });
 
     test('a line lifted out of a container is a step', () {
@@ -118,6 +155,61 @@ void main() {
       final source = DecodedFigures([headingLine('Part 1'), swing]);
       expect(source.steps, [swing]);
       expect(source.figures, hasLength(2));
+    });
+  });
+
+  group('where a phrase label prints', () {
+    List<String?> labels(List<Figure> figures, {bool freeForm = false}) =>
+        phraseHeadings(
+          deriveSections(figures, PhraseStructure.standard, freeForm: freeForm),
+        );
+
+    test('above the first step of each phrase', () {
+      expect(labels([circle, star, swing]), ['A1', null, 'A2']);
+    });
+
+    test('and again above the first step after a heading, never on it', () {
+      expect(
+        labels([
+          headingLine('Part 1'),
+          circle,
+          headingLine('Part 2'),
+          star, // A1 still
+          headingLine('Part 3'),
+          commentLine('Slower'),
+          swing, // A2
+          circle, // B1
+        ]),
+        [null, 'A1', null, 'A1', null, null, 'A2', 'B1'],
+      );
+    });
+
+    test('a comment or a diagram never has one, nor prints one again', () {
+      expect(
+        labels([
+          commentLine('Long lines'),
+          circle,
+          commentLine('All home'),
+          diagramLine('x o'),
+          star,
+          diagramLine('x o'),
+          swing,
+        ]),
+        [null, 'A1', null, null, null, null, 'A2'],
+      );
+    });
+
+    test('an untimed step keeps the label above it', () {
+      final untimed = customFigure('honour your partner');
+      expect(labels([swing, untimed, circle]), ['A1', null, 'A2']);
+    });
+
+    test('a dance without phrases prints none', () {
+      expect(labels([headingLine('Break'), circle, swing], freeForm: true), [
+        null,
+        null,
+        null,
+      ]);
     });
   });
 

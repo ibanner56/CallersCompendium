@@ -1,0 +1,18 @@
+{
+  "id": "3333-headings-comments-diagrams",
+  "user_visible": true,
+  "app": {
+    "added": [
+      "Add a heading (\"Part 2\"), a comment (\"All home\") or a diagram of where the dancers stand between a dance's figures, from the editor's Add figure menu. They take no time, so the beats and the A1, A2, B1, B2 labels stay right. The dance's page, Perform, printed dances and calling cards show each as what it is, and a diagram scrolls sideways rather than wrapping.",
+      "Text exports and the dances spreadsheet mark a dance's headings, comments and diagrams, and importing that text or spreadsheet, or pasting it into Add figures from text, brings each back as what it was."
+    ]
+  },
+  "core": {
+    "added": [
+      "`figureLineToText` and `readFigureLineText` write a heading, a comment or a diagram as text and read it back (ADR-014 §7). `phraseHeadings` says which entries a phrase label prints above, and `FigureSteps.stepNumber` numbers a dance's steps."
+    ],
+    "changed": [
+      "`danceToPlainText`, `danceCardFigureLines` and the dances CSV write those lines with no label and no count, where they were written as steps of 0 beats, and the CSV, text document and pasted-text readers read them back. Phrase and sequence warnings number figures without them. A heading or comment with no words isn't saved or imported, like a diagram that holds nothing (`withoutEmptyLines`)."
+    ]
+  }
+}

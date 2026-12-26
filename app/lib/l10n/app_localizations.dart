@@ -2842,10 +2842,10 @@ abstract class AppLocalizations {
   /// **'Fonts'**
   String get settingsAboutFontsHeader;
 
-  /// Paragraph introducing the bundled fonts. 'SIL Open Font License 1.1' is a proper noun kept verbatim; “View licenses” refers to the tile of the same name.
+  /// Paragraph introducing the bundled fonts, listed below it with the license of each; “View licenses” refers to the tile of the same name.
   ///
   /// In en, this message translates to:
-  /// **'This app bundles the following typefaces under the SIL Open Font License 1.1. Their full license texts are available under \"View licenses\" below.'**
+  /// **'This app bundles the following typefaces, each under the license named with it. The full license texts are available under \"View licenses\" below.'**
   String get settingsAboutFontsBody;
 
   /// Attribution subtitle for the Fraunces typeface: its license, copyright, and role in the app. License name and copyright are proper nouns kept verbatim.
@@ -2865,6 +2865,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'SIL Open Font License 1.1 · © The Roboto Project Authors — fallback'**
   String get settingsAboutFontRobotoSubtitle;
+
+  /// Attribution subtitle for the DejaVu Sans Mono typeface: its license, copyright, and role in the app (the pictures of position diagrams). License name and copyright are proper nouns kept verbatim.
+  ///
+  /// In en, this message translates to:
+  /// **'Bitstream Vera license · © Bitstream, Inc. and Tavmjong Bah — diagrams'**
+  String get settingsAboutFontDejaVuSubtitle;
 
   /// About section header for the theme-inspiration attribution.
   ///
@@ -16439,6 +16445,12 @@ abstract class AppLocalizations {
   /// **'{count, plural, =0{No figures to add yet} =1{1 figure to add} other{{count} figures to add}}'**
   String figureTextSheetSummary(int count);
 
+  /// Live count in the Add figures from text sheet, after figureTextSheetSummary: how many lines of the text are a heading, a comment or a diagram rather than a figure. Not shown when there are none.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 heading, comment or diagram to add} other{{count} headings, comments and diagrams to add}}'**
+  String figureTextSheetLinesSummary(int count);
+
   /// Shown under the live count of the Add figures from text sheet when some lines did not match any known figure. Such a line is still added, as an unrecognized figure that keeps the typed text.
   ///
   /// In en, this message translates to:
@@ -16582,6 +16594,125 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unrecognized figure'**
   String get danceEditorCustomFigureName;
+
+  /// A position diagram among a dance's figures, as a screen reader hears it on the dance page and in Perform: {words} is its caption, or the picture's characters when it has none.
+  ///
+  /// In en, this message translates to:
+  /// **'diagram: {words}'**
+  String danceFigureDiagram(String words);
+
+  /// A heading, a comment or a diagram among a dance's figures, named by what it is and its words, where it is listed as plain text (comparing two devices' versions of a dance). {kind} is heading, comment or diagram, never shown.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind, select, heading{Heading: {words}} comment{Comment: {words}} other{Diagram: {words}}}'**
+  String danceLineNamed(String kind, String words);
+
+  /// What a line among a dance's figures that isn't a figure is: the heading of a part, a comment, or a position diagram. The label of the field that holds a heading's or a comment's words, and the name of a diagram with no caption. {kind} is heading, comment or diagram, never shown.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind, select, heading{Heading} comment{Comment} other{Diagram}}'**
+  String danceLineKind(String kind);
+
+  /// Menu item in the dance editor's figure list that adds a heading, the title of a part of the dance such as "Part 2".
+  ///
+  /// In en, this message translates to:
+  /// **'Add heading'**
+  String get danceEditorAddHeading;
+
+  /// Menu item in the dance editor's figure list that adds a comment, a remark on a line of its own between the figures.
+  ///
+  /// In en, this message translates to:
+  /// **'Add comment'**
+  String get danceEditorAddComment;
+
+  /// Menu item in the dance editor's figure list that adds a diagram, a picture of where the dancers stand made of typed characters.
+  ///
+  /// In en, this message translates to:
+  /// **'Add diagram'**
+  String get danceEditorAddDiagram;
+
+  /// Row text for a heading, a comment or a diagram that nothing has been typed in yet. {kind} is heading, comment or diagram, never shown.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind, select, heading{(empty heading)} comment{(empty comment)} other{(empty diagram)}}'**
+  String danceEditorEmptyLine(String kind);
+
+  /// Help under the text field of a heading or a comment in the dance editor. {kind} is heading or comment, never shown.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind, select, heading{Names a part of the dance, such as \"Part 2\". It takes no time.} other{A remark on a line of its own. It takes no time.}}'**
+  String danceEditorLineHelper(String kind);
+
+  /// Label of the field for the caption shown above a diagram's picture.
+  ///
+  /// In en, this message translates to:
+  /// **'Caption (optional)'**
+  String get danceEditorDiagramCaptionLabel;
+
+  /// Label of the field in which a diagram's picture is typed, with letters, spaces and arrows.
+  ///
+  /// In en, this message translates to:
+  /// **'Picture'**
+  String get danceEditorDiagramPictureLabel;
+
+  /// Help under the field in which a diagram's picture is typed.
+  ///
+  /// In en, this message translates to:
+  /// **'Every character is equally wide, so you can line dancers up with spaces.'**
+  String get danceEditorDiagramPictureHelper;
+
+  /// Composite screen-reader label for the row of a heading, a comment or a diagram in the dance editor's figure list, with its place among all the rows. {kind} is heading, comment or diagram, never shown.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind, select, heading{Heading: {words}} comment{Comment: {words}} other{Diagram: {words}}}{hasNote, select, yes{, note: {note}} other{}}. Row {position} of {total}.'**
+  String danceEditorLineSummarySemantic(
+    String kind,
+    String words,
+    String hasNote,
+    String note,
+    int position,
+    int total,
+  );
+
+  /// Screen-reader announcement after a heading, a comment or a diagram is added in the dance editor. {kind} is heading, comment or diagram, never shown.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind, select, heading{Added a heading.} comment{Added a comment.} other{Added a diagram.}}'**
+  String danceEditorAddedLineAnnouncement(String kind);
+
+  /// Screen-reader announcement after the Add figures from text sheet added lines that are headings, comments or diagrams, spoken after danceEditorFreeTextFinishedAnnouncement when it added figures too.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Added 1 heading, comment or diagram.} other{Added {count} headings, comments and diagrams.}}'**
+  String danceEditorTextLinesAddedAnnouncement(int count);
+
+  /// Screen-reader announcement when the row of a heading, a comment or a diagram opens for editing. {kind} is heading, comment or diagram, never shown. {hasName} is yes when it has words, never shown.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind, select, heading{Editing heading} comment{Editing comment} other{Editing diagram}}{hasName, select, yes{, {name}} other{}}.'**
+  String danceEditorEditingLineAnnouncement(
+    String kind,
+    String hasName,
+    String name,
+  );
+
+  /// Screen-reader announcement when the row of a heading, a comment or a diagram closes. {kind} is heading, comment or diagram, never shown.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind, select, heading{Collapsed heading.} comment{Collapsed comment.} other{Collapsed diagram.}}'**
+  String danceEditorCollapsedLineAnnouncement(String kind);
+
+  /// Screen-reader announcement after a heading, a comment or a diagram is deleted. {kind} is heading, comment or diagram, never shown.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind, select, heading{Deleted heading. Undo available.} comment{Deleted comment. Undo available.} other{Deleted diagram. Undo available.}}'**
+  String danceEditorDeletedLineAnnouncement(String kind);
+
+  /// Screen-reader announcement after a heading, a comment or a diagram is duplicated. {kind} is heading, comment or diagram, never shown.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind, select, heading{Duplicated heading.} comment{Duplicated comment.} other{Duplicated diagram.}}'**
+  String danceEditorDuplicatedLineAnnouncement(String kind);
 
   /// Collapsed-row text for an empty figure draft.
   ///

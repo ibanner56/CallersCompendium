@@ -608,7 +608,10 @@ How the values come in:
   so does a line longer than 2,000 characters, which is not read at all. A
   figure's note comes back as the app's own export writes it: on the next line,
   indented further, under a figure line that ends with its count, such as
-  `(16 beats)`. Any other indented line is a figure of its own. In a cell with
+  `(16 beats)`. Any other indented line is a figure of its own. A heading, a
+  comment or a diagram
+  [marked as the app's own export marks one](./sharing.md#headings-comments-and-diagrams-in-text)
+  comes in as what it is. In a cell with
   several lines, a line that calls two figures with one count, such as
   `(8) Partner swing; cast down`, gives that count to the pair, as a Caller's
   Box line does; give each figure its own count, `Partner swing (4 beats); cast
@@ -816,7 +819,14 @@ How the file is read:
   (`A1`) or a count (`(8)`, or `8` within a dance), and any line straight after
   one, so a figure that wraps onto a second line stays one figure, even with a
   colon in it. A detail written as a list item (`- Formation: Improper`) is a
-  figure line too, so write details without a list marker. Figures are read
+  figure line too, so write details without a list marker. Lines
+  [marked as a heading, a comment or a diagram](./sharing.md#headings-comments-and-diagrams-in-text)
+  come in as what they are when they are among the dance's figures. Above the
+  first figure, put one straight above it, or under a `Figures:` line: anywhere
+  else there, such as `— Pat Example —` above the dance's details, it is a note.
+  In a file with no Markdown headings, or a single `#` one, a `— heading —` after a
+  blank line is read as the next dance's title, so leave no blank line above it.
+  Figures are read
   as a [spreadsheet's](#bring-in-your-own-spreadsheet) are, phrase and count included: in a contra
   or English dance much as the app reads typed figures, and in a square dance
   a line that is just a square call's name as that call (and the one longer

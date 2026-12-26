@@ -7,6 +7,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import 'pdf_diagram.dart';
 import 'pdf_keep_together.dart';
 import 'pdf_layout_probe.dart';
 import 'pdf_page_furniture.dart';
@@ -41,13 +42,17 @@ import 'share_sanitization.dart';
 /// prints in an English export too. Kanji outside the subset (JIS level 2,
 /// Simplified Chinese, Hangul) still draw as boxes. The fallback has no bold
 /// face, so CJK text inside a bold heading is drawn at regular weight.
+///
+/// The last fallback is the fixed-width font of a diagram's picture
+/// ([loadPdfDiagramFont]), so an arrow or a ♫ in a comment, a caption or a note
+/// prints too; Roboto has neither.
 pw.ThemeData? _cachedTheme;
 
 Future<pw.ThemeData> loadProgramPdfTheme() async {
   final cached = _cachedTheme;
   if (cached != null) return cached;
-  // The three faces are independent assets, so kick off all three loads
-  // before awaiting any of them, instead of paying three sequential I/O
+  // The faces are independent assets, so kick off every load
+  // before awaiting any of them, instead of paying sequential I/O
   // round-trips on the first export. (Deliberately *not* `Future.wait` here:
   // under `flutter test`'s asset-loading shim, wrapping concurrent
   // `rootBundle.load` calls in `Future.wait` reproducibly returns an empty
@@ -60,11 +65,12 @@ Future<pw.ThemeData> loadProgramPdfTheme() async {
   final cjkFuture = rootBundle.load(
     'assets/fonts/NotoSansJP-Regular-Subset.ttf',
   );
+  final diagramFuture = loadPdfDiagramFont();
   return _cachedTheme = pw.ThemeData.withFont(
     base: pw.Font.ttf(await regularFuture),
     bold: pw.Font.ttf(await boldFuture),
     italic: pw.Font.ttf(await italicFuture),
-    fontFallback: [pw.Font.ttf(await cjkFuture)],
+    fontFallback: [pw.Font.ttf(await cjkFuture), await diagramFuture],
   );
 }
 
@@ -614,8 +620,8 @@ List<FigureRow> _appendixFigureRows(
 ///   whole to the next page rather than splitting it. The first card takes
 ///   the section heading with it.
 /// - A longer card breaks between groups: its title and details stay with its
-///   first move, a phrase heading with the move under it
-///   ([figureBlocks]), and a section heading with its text when that text
+///   first move, a phrase heading and a part's heading with the move under
+///   them ([figureBlocks]), and a section heading with its text when that text
 ///   fits on a page. Its last two moves stay together, so a break among its
 ///   figures never leaves one move alone on the next page (agent's call: the
 ///   smallest carry-over that is more than a single line). [continuation]
@@ -715,7 +721,7 @@ List<pw.Widget> _paginatedAppendix(
       continue;
     }
     // Groups 1 to [firstTail] - 1 are the figure groups after the first, one
-    // per row (the merged last two are their first row's); the tail follows.
+    // per [FigureRow] (the merged last two are their first row's); the tail follows.
     final firstTail = parts.figures.isEmpty
         ? 1
         : parts.figures.length - (mergeLastTwo ? 1 : 0);

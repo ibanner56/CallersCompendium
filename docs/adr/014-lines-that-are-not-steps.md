@@ -1,9 +1,9 @@
 # ADR-014: Lines that aren't steps, and steps left out of the count
 
-- **Status**: Accepted (26 December 2026). The lines of §3.1 and §3.4 can be
-  stored, and everything that counts, times, searches or compares figures skips
-  them (§10, 1.1). Nothing in the app makes or draws one yet, and the rest is
-  not implemented.
+- **Status**: Accepted (26 December 2026). The lines of §3.1 and §3.4 are
+  built: they are stored, everything that counts, times, searches or compares
+  figures skips them, and the editor, the dance page, Perform, print and the
+  exports write and show them (§10, 1.1 and 1.2). The rest is not implemented.
 - **Roadmap item**: "ECD and Squares support" (Later milestones in
   [ROADMAP.md](../ROADMAP.md))
 - **Deciders**: @ibanner56
@@ -201,6 +201,8 @@ neither isn't saved, and a source's line that is wholly empty isn't imported,
 because it holds nothing. Rejected: keeping it, which would leave an empty line
 on every screen. One with a note or teaching text of its own is kept, since
 dropping it would lose words (author's call, made while building this). A
+heading or a comment with no words is treated the same way, for the same
+reason (author's call, made while building the editor for it). A
 source's line that held only an embedded image isn't empty: it leaves an import
 gap, as ADR-012 D5 decided.
 
@@ -357,7 +359,7 @@ label the app works out can't. That is the cost of D3.
 | Comparing two versions | Ignored, as notes are | The mark is a difference; the label alone isn't (author's call) |
 | Duplicate detection | Part of the fingerprint, on every build | Part of the fingerprint |
 | Display, Perform, PDF and print | A heading as a heading, a comment in its own style, a diagram in a monospace font | In place, with its label |
-| Text export | On a line of its own, with no count | With its label |
+| Text and spreadsheet export | On a line of its own, marked for what it is, with no count (see below) | With its label |
 | Device Sync, backup, share file | Kept | Kept |
 | A build without this | Shows the words, or a diagram's caption, as a free-text line | Counts the step, as today; keeps the mark |
 
@@ -376,6 +378,17 @@ label the app works out can't. That is the cost of D3.
   same time through as the last counted step before it.
   Rejected: leaving the passage out of collisions, which would hide a clash in
   one that is danced every second time.
+- **In an exported text** a heading, a comment and a diagram are marked, so that
+  an import reads each back as what it was: `— Part 2 —`, `» All home`, and a
+  diagram's caption after `┌`, its rows after `│` and `└` to end it.
+  *Author's call*, made while building it (§10, 1.2). The marks are the same in
+  every language, and a picture's spacing survives. Rejected: Markdown's `#` and lists, which the text
+  importer already reads as a dance's title and as a step, and words such as
+  "Heading:", which would have to be read back in every language. The format is
+  in [imports.md](../design/imports.md#headings-comments-and-diagrams-in-an-exported-text).
+- **Numbers of figures.** Where a warning or a check names a figure by its
+  number, the number leaves these lines out (author's call), so it is the number
+  a caller would count to.
 - **Duplicates.** Every line stays in the fingerprint, so that all builds agree
   (ADR-012 §5). Two copies of a dance that differ only by a heading are then
   two dances to duplicate detection, though comparing them finds no difference.
@@ -507,14 +520,15 @@ these lines and labels from the start.
 
 ## 11. Not established
 
-- **Any screen.** The labels and totals were simulated. Nothing was built.
+- **Any screen of §4 to §6.** The labels and totals were simulated, and nothing
+  of those sections is built.
 - **The labels of a passage left out of the count** (§6, rule 5). The test behind
   rule 3 counted every step, so it doesn't cover them. A label an import stores
   makes up for a wrong one.
-- **How text and spreadsheet exports hold a comment, a drawing, the "not
-  counted" mark or a stored label**, so that an import reads them back. A
-  heading can be recognised by its words. This is for the export work (1.2,
-  2.1) to design.
+- **How text and spreadsheet exports hold the "not counted" mark or a stored
+  label**, so that an import reads them back. This is for the export work of
+  §10, 2.1 to design. (How they hold a heading, a comment and a drawing is
+  settled: §7.)
 - **What Take a Dance's team thinks.** ADR-006 §9.5 planned to ask them first.
   The maintainer decided to rule now and tell them afterwards (D5). On
   26 December 2026 the maintainer asked for a question to go with that: how

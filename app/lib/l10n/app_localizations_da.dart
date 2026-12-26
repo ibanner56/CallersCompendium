@@ -2014,7 +2014,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsAboutFontsBody =>
-      'Denne app inkluderer følgende skrifttyper under SIL Open Font License 1.1. De fulde licenstekster er tilgængelige under „Se licenser“ nedenfor.';
+      'Denne app inkluderer følgende skrifttyper, hver under den licens, der står ved den. De fulde licenstekster er tilgængelige under „Se licenser“ nedenfor.';
 
   @override
   String get settingsAboutFontFrauncesSubtitle =>
@@ -2027,6 +2027,10 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String get settingsAboutFontRobotoSubtitle =>
       'SIL Open Font License 1.1 · © The Roboto Project Authors – reserveskrifttype';
+
+  @override
+  String get settingsAboutFontDejaVuSubtitle =>
+      'Bitstream Vera-licens · © Bitstream, Inc. og Tavmjong Bah – diagrammer';
 
   @override
   String get settingsAboutThemesHeader => 'Temaer';
@@ -11377,6 +11381,21 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
+  String figureTextSheetLinesSummary(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString overskrifter, kommentarer og diagrammer at tilføje',
+      one: '1 overskrift, kommentar eller diagram at tilføje',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String figureTextSheetUnrecognizedSummary(int count) {
     final intl.NumberFormat countNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
@@ -11510,6 +11529,164 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get danceEditorCustomFigureName => 'Ukendt figur';
+
+  @override
+  String danceFigureDiagram(String words) {
+    return 'diagram: $words';
+  }
+
+  @override
+  String danceLineNamed(String kind, String words) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'heading': 'Overskrift: $words',
+      'comment': 'Kommentar: $words',
+      'other': 'Diagram: $words',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String danceLineKind(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'heading': 'Overskrift',
+      'comment': 'Kommentar',
+      'other': 'Diagram',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get danceEditorAddHeading => 'Tilføj overskrift';
+
+  @override
+  String get danceEditorAddComment => 'Tilføj kommentar';
+
+  @override
+  String get danceEditorAddDiagram => 'Tilføj diagram';
+
+  @override
+  String danceEditorEmptyLine(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'heading': '(tom overskrift)',
+      'comment': '(tom kommentar)',
+      'other': '(tomt diagram)',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String danceEditorLineHelper(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'heading':
+          'Navngiver en del af dansen, f.eks. „Part 2“. Den tager ingen tid.',
+      'other': 'En bemærkning på sin egen linje. Den tager ingen tid.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get danceEditorDiagramCaptionLabel => 'Billedtekst (valgfrit)';
+
+  @override
+  String get danceEditorDiagramPictureLabel => 'Tegning';
+
+  @override
+  String get danceEditorDiagramPictureHelper =>
+      'Alle tegn er lige brede, så du kan stille danserne på linje med mellemrum.';
+
+  @override
+  String danceEditorLineSummarySemantic(
+    String kind,
+    String words,
+    String hasNote,
+    String note,
+    int position,
+    int total,
+  ) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'heading': 'Overskrift: $words',
+      'comment': 'Kommentar: $words',
+      'other': 'Diagram: $words',
+    });
+    String _temp1 = intl.Intl.selectLogic(hasNote, {
+      'yes': ', note: $note',
+      'other': '',
+    });
+    return '$_temp0$_temp1. Række $position af $total.';
+  }
+
+  @override
+  String danceEditorAddedLineAnnouncement(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'heading': 'Overskrift tilføjet.',
+      'comment': 'Kommentar tilføjet.',
+      'other': 'Diagram tilføjet.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String danceEditorTextLinesAddedAnnouncement(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString overskrifter, kommentarer og diagrammer tilføjet.',
+      one: '1 overskrift, kommentar eller diagram tilføjet.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String danceEditorEditingLineAnnouncement(
+    String kind,
+    String hasName,
+    String name,
+  ) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'heading': 'Redigerer overskrift',
+      'comment': 'Redigerer kommentar',
+      'other': 'Redigerer diagram',
+    });
+    String _temp1 = intl.Intl.selectLogic(hasName, {
+      'yes': ', $name',
+      'other': '',
+    });
+    return '$_temp0$_temp1.';
+  }
+
+  @override
+  String danceEditorCollapsedLineAnnouncement(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'heading': 'Overskrift foldet sammen.',
+      'comment': 'Kommentar foldet sammen.',
+      'other': 'Diagram foldet sammen.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String danceEditorDeletedLineAnnouncement(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'heading': 'Overskrift slettet. Fortryd er tilgængeligt.',
+      'comment': 'Kommentar slettet. Fortryd er tilgængeligt.',
+      'other': 'Diagram slettet. Fortryd er tilgængeligt.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String danceEditorDuplicatedLineAnnouncement(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'heading': 'Overskrift duplikeret.',
+      'comment': 'Kommentar duplikeret.',
+      'other': 'Diagram duplikeret.',
+    });
+    return '$_temp0';
+  }
 
   @override
   String get danceEditorEmptyFigureSummary => '(tom – vælg en bevægelse)';

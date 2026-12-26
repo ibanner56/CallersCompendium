@@ -143,15 +143,24 @@ decide what counts and override all four.
     A `lineKind` this build doesn't know reads as plain free text.
   - Only a dance's own top-level list has these lines. In a container, a
     shorthand, a compound or a figure of your own the marker is ignored
-    (`FigureLines.asStep` for a child read on its own). The editor won't group
-    a line with the row after it, and turning one into a container keeps its
-    words as a free-text figure.
-  - A diagram with no picture, caption, note or teaching text holds nothing, so
+    (`FigureLines.asStep` for a child read on its own). The editor won't put
+    a line in a container, or turn one into a container.
+  - A heading or a comment with no words, or a diagram with no picture or
+    caption, holds nothing unless it has a note or teaching text, so
     the editor doesn't save it and an import drops it
-    (`withoutEmptyDiagrams`), a share file's included. Restoring a backup and
+    (`withoutEmptyLines`), a share file's included. Restoring a backup and
     Device Sync copy every line, that one too.
-  - Nothing in the app makes one of these lines yet, and every screen and
-    export still shows one as free text (#3333, #3335 and #3336).
+  - **Every surface that lists a dance's figures shows each as what it is**:
+    `FigureLineView` on screen, `program_figure_widgets.dart` and
+    `calling_card_pdf.dart` in print, and `figureLineToText` in the text and
+    spreadsheet exports, whose importers read it back
+    ([imports.md](imports.md#headings-comments-and-diagrams-in-an-exported-text)).
+    `phraseHeadings` says which entry a phrase label prints above: a phrase's
+    first step, and again the first step after a heading, never one of these
+    lines. `FigureSteps.stepNumber` is a figure's number, with these lines left
+    out.
+  - The editor makes them, one at a time or from pasted text. Turning a stored free-text line into
+    one (#3335) and reading a Markdown heading as one (#3336) aren't built.
 - **Decided, not built** (ADR-014 §5 and §6): any top-level step may carry
   `uncounted` (left out of the dance's length) and `phraseLabel` (its author's
   phrase label). Today these are unknown params, and every step counts.

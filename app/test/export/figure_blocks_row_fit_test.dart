@@ -8,9 +8,12 @@ import 'package:pdf/widgets.dart' as pw;
 void main() {
   test('only a move whose row does not fit loses its count column', () {
     const row = (
+      titles: <PartHeading>[],
       heading: null,
       phrase: null,
+      line: null,
       text: 'circle left',
+      drawing: <String>[],
       count: '8',
       note: null,
     );

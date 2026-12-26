@@ -6,6 +6,7 @@ import '../editor/figure_draft.dart';
 import '../theme/app_motion.dart';
 import '../theme/app_spacing.dart';
 import 'confirm_discard_changes.dart';
+import 'figure_line_view.dart';
 import 'picture_text_buttons.dart';
 
 /// What one line of the **Add figures from text** sheet becomes.
@@ -43,6 +44,10 @@ class FigureTextReading {
 
   /// Every row the text inserts, line by line.
   List<FigureDraft> get drafts => [for (final line in lines) ...line.drafts];
+
+  /// How many of [lines] are a heading, a comment or a diagram, which are rows
+  /// but not figures.
+  int get otherLines => lines.where((line) => line.line.line != null).length;
 
   int get unrecognizedLines => lines.where((line) => line.unrecognized).length;
 }
@@ -155,8 +160,9 @@ class _FigureTextSheetState extends State<FigureTextSheet> {
     final theme = Theme.of(context);
     final media = MediaQuery.of(context);
     final refusal = _refusalMessage(l10n);
-    final figureCount = _reading.drafts.length;
-    final canAdd = refusal == null && figureCount > 0;
+    final rows = _reading.drafts.length;
+    final otherLines = _reading.otherLines;
+    final canAdd = refusal == null && rows > 0;
     // Rebuilt by [_reread]'s setState on every change to the text.
     return DiscardChangesGuard(
       dirty: _textController.text.isNotEmpty,
@@ -219,11 +225,20 @@ class _FigureTextSheetState extends State<FigureTextSheet> {
                       const SizedBox(height: AppSpacing.sm),
                       if (refusal == null) ...[
                         // Not a live region: it changes on almost every keystroke.
-                        Text(
-                          key: const ValueKey('figure-text-sheet-summary'),
-                          l10n.figureTextSheetSummary(figureCount),
-                          style: theme.textTheme.titleSmall,
-                        ),
+                        if (rows > otherLines || otherLines == 0)
+                          Text(
+                            key: const ValueKey('figure-text-sheet-summary'),
+                            l10n.figureTextSheetSummary(rows - otherLines),
+                            style: theme.textTheme.titleSmall,
+                          ),
+                        if (otherLines > 0)
+                          Text(
+                            key: const ValueKey(
+                              'figure-text-sheet-lines-summary',
+                            ),
+                            l10n.figureTextSheetLinesSummary(otherLines),
+                            style: theme.textTheme.titleSmall,
+                          ),
                         if (_reading.unrecognizedLines > 0)
                           Text(
                             key: const ValueKey(
@@ -291,7 +306,10 @@ class _LinePreview extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final count = reading.drafts.length;
-    final outcome = reading.unrecognized
+    final line = reading.line.line;
+    final outcome = line != null
+        ? l10n.danceLineKind(line.lineKind!.name)
+        : reading.unrecognized
         ? l10n.figureTextSheetLineUnrecognized
         : l10n.figureTextSheetLineFigures(count);
     return MergeSemantics(
@@ -316,7 +334,14 @@ class _LinePreview extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(reading.line.text, style: theme.textTheme.bodyMedium),
+                  // A diagram with no caption has only its picture to show.
+                  if (reading.line.text.isNotEmpty)
+                    Text(reading.line.text, style: theme.textTheme.bodyMedium),
+                  if (line != null && line.drawing.isNotEmpty)
+                    DiagramPicture(
+                      rows: line.drawingRows,
+                      style: theme.textTheme.bodyMedium,
+                    ),
                   Text(
                     outcome,
                     style: theme.textTheme.bodySmall?.copyWith(

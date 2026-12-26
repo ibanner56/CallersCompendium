@@ -6,8 +6,9 @@ that other projects' licenses require to travel with code or data we took from
 them, and the attribution we promised where the licence leaves it optional. The
 same texts ship in the app under **Settings ▸ About ▸ View licenses**.
 
-Fonts bundled with the app are covered separately: their SIL Open Font License
-texts live beside them in [`app/assets/fonts/`](app/assets/fonts/) and appear on
+Fonts bundled with the app are covered separately: their license texts (the SIL
+Open Font License, and the Bitstream Vera license for DejaVu Sans Mono) live
+beside them in [`app/assets/fonts/`](app/assets/fonts/) and appear on
 the same in-app license page. The website serves subsets of two of them
 (Fraunces and Atkinson Hyperlegible), with the same license texts beside them in
 [`site/assets/fonts/`](site/assets/fonts/). Third-party Dart packages the app depends on

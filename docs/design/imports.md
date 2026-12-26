@@ -3581,6 +3581,67 @@ encrypted case is the first with one bit of its masked encoding key (offset
   next time reparse runs — the same low-risk mechanism already
   used to upgrade old customs when recognizer coverage improves.
 
+### Headings, comments and diagrams in an exported text
+
+`imports/figure_line_text.dart` is the one place that writes the lines of a
+dance that aren't steps
+([ADR-014](../adr/014-lines-that-are-not-steps.md) §3) as text and reads them
+back:
+
+```
+— Part 2 —            a heading
+» All home            a comment
+│ and face the top    more of the heading or comment above it
+┌ Facing down         a diagram: its caption, when it has one,
+│   ↓ M1 W1 ↓         its picture, row by row,
+└                     and its end
+    » as in Part 1    a note on the line above it
+```
+
+- The text export and the dances spreadsheet write them (`figureLineToText`).
+  The spreadsheet import, the text or Markdown import and the **Add figures from
+  text** sheet read them (`readFigureLineText`), whichever line-break style the
+  file uses. No other source's lines are looked at.
+- The marks are the same in every language. Role words in a heading, a comment,
+  a caption and a note are written in the reader's terms and read back in them,
+  as in a figure's text. **The picture is never reworded**, and its spacing
+  survives: everything after `│` and one space is the row. The words lose only
+  the spaces at the ends of their lines, and a note its blank lines.
+- A heading or a comment with a note and no words has nothing to mark, so its
+  note is written as a comment.
+- In a figures cell, an indented line under a figure that ends with its count is
+  that figure's note, as before, even when it starts with a mark. A one-line
+  cell that opens with a mark is one heading or comment, `;` and all, unless its
+  first part is a whole heading (`— Part 1 —; …`) or a later part is a figure
+  the app knows: then it is a list, read part by part.
+- A mark needs a space after it, so the top of a table drawn in text (`┌──┐`)
+  isn't one, and a heading needs a dash and a space at both ends. A heading's or
+  a comment's marks with no words between or after them are an ordinary line,
+  and so is a divider of dashes (`— — —`).
+- **In a text file, a marked line is one of the figures only by the figures
+  beside it**, since dashes may be a subtitle's or a credit's (`— Pat Example —`
+  under a title) and `» An easy one` may stand above a dance's details:
+  - before the first figure, straight above it, with no blank line between (of
+    two lines in dashes there, the first is a credit);
+  - straight after a figure;
+  - once the dance has figures, a comment or a diagram anywhere, and a heading
+    when a figure is next, blank lines aside, or any other line is straight
+    under it (such a line goes on with the figures);
+  - under a label that names the list and has no value (`Figures:`, or the
+    app's word for it in any of its languages, `_figureListNames`). There the
+    lines above and below it, up to a blank line, are figures too: the export
+    of a free-form square gives no figure a phrase label. A list with no
+    marked line in it is read as before.
+
+  Anywhere else it is a note. In a file split at titles after blank lines,
+  `— Part 2 —` after a blank line starts a dance, as a title in dashes always
+  has. The export writes none that way.
+- These are the ADR author's calls, made while building
+  [#3333](https://github.com/ibanner56/CallersCompendium/issues/3333). Rejected:
+  `#`, `==`, `-` and `*`, which the text import already reads as titles and
+  figures, `[…]`, which callers type in figures, and marks in words, which a
+  file in one language would lose in another.
+
 ### Shared free-text figure parser (cross-cutting)
 
 #### Vocabulary: two overloaded words
@@ -3942,6 +4003,10 @@ has to be judged in its own context.
   count) the line is read as typed (#1870 gives a `;` line's trailing count to
   its last clause). A card in another language, or a square's unlabelled
   card, is read as typed.
+- **A heading, a comment or a diagram** in the sheet's text, marked as an exported
+  text marks one (above), is
+  one line of the preview and one row, whatever the form. It is not read as a
+  figure, and none of the user's own shorthands apply inside it.
 - **Only the dance's own form's calls.** Free-text entry and the re-read of
   import-gap lines (`reparseImportGapFigures`) keep a figure only when it
   and every figure inside it belong to the dance's form (`figureFitsForm`,

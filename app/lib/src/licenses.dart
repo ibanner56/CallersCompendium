@@ -18,7 +18,7 @@ class _BundledLicense {
 
 /// The bundled fonts and their license texts.
 ///
-/// All five are SIL Open Font License 1.1. Notably the bundled **Roboto**
+/// The first five are SIL Open Font License 1.1. Notably the bundled **Roboto**
 /// (`Roboto-VariableFont.ttf`, v3.015 from googlefonts/roboto-classic) ships
 /// under the OFL — its own `name` table reads "…licensed under the SIL Open
 /// Font License, Version 1.1…" — *not* Apache-2.0, so there is no Apache NOTICE
@@ -36,6 +36,13 @@ class _BundledLicense {
 /// (Hiragana, Katakana, CJK punctuation/fullwidth forms and the JIS X 0208
 /// level 1 kanji) of Google's **Noto Sans JP** (OFL 1.1), bundled only as the
 /// PDF export's CJK fallback font (`program_pdf.dart`).
+///
+/// `DejaVuSansMono-Regular-Subset.ttf` is a `fonttools subset` instance of
+/// **DejaVu Sans Mono** 2.35, which draws a diagram's picture on screen and in
+/// the PDFs (`AppTypography.diagramFamily`). Its licence is not the OFL but the
+/// permissive one of the Bitstream Vera and Arev fonts it is made from. That
+/// lets a changed copy keep the DejaVu name, which holds none of the names it
+/// reserves.
 const List<_BundledLicense> _bundledFontLicenses = [
   _BundledLicense(
     packages: ['Fraunces (OFL 1.1)'],
@@ -56,6 +63,10 @@ const List<_BundledLicense> _bundledFontLicenses = [
   _BundledLicense(
     packages: ['Noto Sans JP (OFL 1.1)'],
     assetPath: 'assets/fonts/NotoSansJP-OFL.txt',
+  ),
+  _BundledLicense(
+    packages: ['DejaVu Sans Mono'],
+    assetPath: 'assets/fonts/DejaVuSansMono-LICENSE.txt',
   ),
 ];
 
