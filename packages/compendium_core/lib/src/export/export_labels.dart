@@ -20,6 +20,7 @@
 /// English defaults are the single source of truth mirrored into `app_en.arb`.
 library;
 
+import '../imports/figure_line_text.dart' show notCountedEnding, readStepMarks;
 import '../model/bar_timing.dart';
 import '../model/enums.dart' show DanceForm;
 
@@ -28,6 +29,8 @@ String _englishContinued(String title) => '$title (continued)';
 String _englishContinuedPhrase(String phrase) => '$phrase (continued)';
 
 String _englishBeats(int beats) => '$beats ${beats == 1 ? 'beat' : 'beats'}';
+
+String _englishNotCounted(String count) => '$count$notCountedEnding';
 
 String _englishNamedPhrases(String order, String bars) => '$order ($bars)';
 
@@ -104,6 +107,7 @@ class DanceExportLabels {
     this.sources = 'Sources',
     this.beats = _englishBeats,
     this.bars = _englishBars,
+    this.notCounted = _englishNotCounted,
     this.namedPhrases = _englishNamedPhrases,
     this.namedPhraseSeparator = ', ',
     this.phrasesOfBars = _englishPhrasesOfBars,
@@ -154,6 +158,11 @@ class DanceExportLabels {
   /// `DanceShareField.sources` is selected.
   final String sources;
   final String Function(int beats) beats;
+
+  /// A count, already labelled, of a step left out of the dance's length, such
+  /// as `8 beats, not counted`. It starts with the count, so that an import can
+  /// take the rest off its end ([readStepMarks]).
+  final String Function(String count) notCounted;
 
   /// A count of bars with its unit, e.g. `"4 bars"` / `"1½ bars"`: [bars] is
   /// the count as written ([barsText]) and `halfBars` the same count in half

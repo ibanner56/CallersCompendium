@@ -10,12 +10,17 @@ import '../storage/test_database.dart';
 
 /// A heading, a comment and a diagram come back from storage, a backup or
 /// share file, and Device Sync exactly as they went in (ADR-014 §3.1, §3.4),
-/// the picture's spacing, line breaks and role letters included.
+/// the picture's spacing, line breaks and role letters included. So do a step
+/// left out of the count and an author's phrase label (§5, §6).
 void main() {
   final lines = [
     headingLine('Part 2: role1s active'),
     Figure(move: 'swing', params: const {'who': 'partners', 'beats': 8}),
     commentLine('All home'),
+    testFigure(
+      move: 'circle',
+      params: const {'beats': 8},
+    ).withStepMarks(uncounted: true, phraseLabel: '2nd A1'),
     diagramLine(sampleDrawing, caption: 'Where role2s stand'),
     diagramLine(sampleDrawing),
     // One that holds nothing, which only an import or the editor drops.

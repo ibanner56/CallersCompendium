@@ -613,7 +613,8 @@ How the values come in:
   `(16 beats)`. Any other indented line is a figure of its own. A heading, a
   comment or a diagram
   [marked as the app's own export marks one](./sharing.md#headings-comments-and-diagrams-in-text)
-  comes in as what it is. In a cell with
+  comes in as what it is, and so do the export's marks on a step: an author's
+  own phrase label, `[A3]`, and "not counted". In a cell with
   several lines, a line that calls two figures with one count, such as
   `(8) Partner swing; cast down`, gives that count to the pair, as a Caller's
   Box line does; give each figure its own count, `Partner swing (4 beats); cast
@@ -834,6 +835,8 @@ How the file is read:
   come in as what they are when they are among the dance's figures. Above the
   first figure, put one straight above it, or under a `Figures:` line: anywhere
   else there, such as `— Pat Example —` above the dance's details, it is a note.
+  An author's own phrase label, `[A3]`, and "not counted" on a step's line come
+  in too, as the export writes them.
   In a file with no Markdown headings, or a single `#` one, a `— heading —` after a
   blank line is read as the next dance's title, so leave no blank line above it.
   Figures are read

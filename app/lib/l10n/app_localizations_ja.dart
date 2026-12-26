@@ -5450,6 +5450,11 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String danceFigureNotCounted(String count) {
+    return '$count、数に含めない';
+  }
+
+  @override
   String exportNamedPhrases(String order, String bars) {
     return '$order（$bars）';
   }

@@ -112,10 +112,17 @@ searchKeywords: []         # other names a search finds it by
   that isn't text, or a `drawing` that isn't text or is over its limit, is
   `invalid_param_value`. A figure shorthand can't hold either key. What the
   lines mean is in [domain-model.md](domain-model.md#figure-value-object-not-a-table-per-move).
-- **Decided, not built** (ADR-014 §5 and §6): every move will take `uncounted`
-  and `phraseLabel`, defined once for all of them as a container's title is.
-  Until then `validateFigure` reports each as `unknown_param`, and one on a
-  borrowed figure stops its silent upgrade (ADR-010 §4.6).
+- **A step's marks**
+  ([ADR-014](../adr/014-lines-that-are-not-steps.md) §5 and §6). Every move and
+  container takes `uncounted` and `phraseLabel`, defined once for all of them
+  (`stepMarkParams`, `model/step_marks.dart`) as a container's title is. No
+  taxonomy declares them, so no picker or search offers them. `validateFigure`
+  accepts them on any move, and reports `invalid_param_value` for an `uncounted`
+  that isn't `true` or `false` or a `phraseLabel` that isn't one line of text of
+  at most 50 characters. A borrowed figure with either still upgrades to its
+  twin (ADR-010 §4.6), and whatever rewrites a stored step as another keeps both
+  (`StepMarks.withMarksOf`). A figure shorthand and a combination of your own
+  can't hold either.
 - **A use of a figure of your own** (#1023) is a `custom` figure with three
   more params: `userFigure` (the glossary entry's id), `userFigureArgs` (every
   argument by parameter key, scalars only) and `userFigureCheck` (the first

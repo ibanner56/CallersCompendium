@@ -547,6 +547,42 @@ void main() {
     ]);
   });
 
+  testWidgets("a step's own label and a step left out of the count are read as "
+      'an export writes them (ADR-014 §5 and §6)', (tester) async {
+    final repos = await _repos(freeText: false);
+    await _pumpEditor(tester, repos);
+    await _openSheet(tester);
+    await _enterSheetText(
+      tester,
+      [
+        'A1  partner swing (16 beats)',
+        '[Tag]  circle left 3 places (8 beats, not counted)',
+        '[Tag]  neighbor swing (8 beats, not counted)',
+        'A2  partner swing (16 beats)',
+      ].join('\n'),
+    );
+    Finder inLine(int line, String text) => find.descendant(
+      of: find.byKey(ValueKey('figure-text-sheet-line-$line')),
+      matching: find.textContaining(text),
+    );
+    expect(inLine(1, 'Tag'), findsOneWidget);
+    expect(inLine(1, 'not counted'), findsOneWidget);
+    expect(inLine(3, 'not counted'), findsNothing);
+    await _tapAdd(tester);
+    expect(
+      [
+        for (final figure in await _saveAndRead(tester, repos))
+          (figure.move, figure.isUncounted, figure.phraseLabel),
+      ],
+      [
+        ('swing', false, null),
+        ('circle', true, 'Tag'),
+        ('swing', true, null),
+        ('swing', false, null),
+      ],
+    );
+  });
+
   testWidgets('text with a heading and no figure can be added', (tester) async {
     final announcements = recordAnnouncements();
     final repos = await _repos(freeText: false);

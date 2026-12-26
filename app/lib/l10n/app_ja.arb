@@ -5664,6 +5664,10 @@
   "@danceFigureBeats": {
     "x-sourceSha256": "b1c2cd5ecb9cd06da41bcdc00cc188ef57533504a89a622f5a0146c65ac22144"
   },
+  "danceFigureNotCounted": "{count}、数に含めない",
+  "@danceFigureNotCounted": {
+    "x-sourceSha256": "afbc97c8c37bdc6f2f6892f50edcc84c6b1176f996a1190f910e21d10b4a3df1"
+  },
   "exportNamedPhrases": "{order}（{bars}）",
   "@exportNamedPhrases": {
     "x-sourceSha256": "6e23f847cf631cba44e5527430ca33c1bbc4601a0baa3b666316ec7100121909"

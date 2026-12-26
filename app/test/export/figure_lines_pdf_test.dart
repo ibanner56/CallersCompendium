@@ -149,6 +149,24 @@ void main() {
     );
   });
 
+  test("a step's own label prints, and a passage left out of the count doesn't "
+      'move the labels after it', () async {
+    final marked = dance([
+      leadStep(24),
+      setStep().withStepMarks(uncounted: true, phraseLabel: 'Tag'),
+      headingLine('Part 2'),
+      setStep(24),
+    ]);
+    expect(
+      pdfText(await sheet(marked)),
+      contains('A1 lead 8 bars Tag set 4 bars Part 2 A2 set 8 bars'),
+    );
+    expect(
+      pdfText(await card(marked)),
+      contains('A1 8 lead Tag 4 set Part 2 A2 8 set'),
+    );
+  });
+
   test('a card without notes leaves a heading\'s note out too', () async {
     final text = pdfText(
       await card(dance(), layout: 'title\nfigures notes=off'),

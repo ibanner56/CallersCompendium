@@ -1,4 +1,5 @@
 import 'figure.dart';
+import 'step_marks.dart';
 
 /// The `params` key that says a [customMove] entry is a line that isn't a step
 /// (ADR-014 §3.1): a [FigureLineKind]'s name.
@@ -77,23 +78,29 @@ extension FigureLines on Figure {
   bool get isStep => lineKind == null;
 
   /// This figure as the step it is anywhere but in a dance's own list: itself
-  /// without the keys such a line adds.
+  /// without the keys such a line adds, or a step's marks ([StepMarks]).
   ///
   /// Code that reads a container's children as if they were entries of the
   /// dance asks for each this way. An older build can group a heading into a
   /// container, and [isStep] would wrongly take it for a heading there.
-  Figure get asStep => hasLineParams
+  Figure get asStep => hasLineParams || hasStepMarks
       ? copyWith(
           params: {
             for (final entry in params.entries)
-              if (!figureLineParams.contains(entry.key)) entry.key: entry.value,
+              if (!(isCustom && figureLineParams.contains(entry.key)) &&
+                  !stepMarkParams.contains(entry.key))
+                entry.key: entry.value,
           },
         )
       : this;
 
-  /// The beats this entry adds to its dance: [beats] for a step, and none for
-  /// a line that isn't one.
-  int get countedBeats => isStep ? beats : 0;
+  /// How long this entry takes: [beats] for a step, and none for a line that
+  /// isn't one.
+  int get stepBeats => isStep ? beats : 0;
+
+  /// The beats this entry adds to its dance: [stepBeats], or none for a step
+  /// left out of the count ([StepMarks.isUncounted]).
+  int get countedBeats => isUncounted ? 0 : stepBeats;
 
   /// The words of a line that isn't a step: a heading's or a comment's text,
   /// or a diagram's caption. `''` for a diagram without one, and for a step.
@@ -166,7 +173,7 @@ Figure figureLineOf(
 }
 
 /// [figure], a free-text step of a dance's own list, as a line of [kind]: its
-/// words and its note, with no count, progression mark or origin
+/// words and its note, with no count, progression mark, origin or step's marks
 /// ([figureLineOf]). The words stay as they are stored. A step of the
 /// walkthrough written for it goes after its note, since a walkthrough has no
 /// step for a line and would leave it out.

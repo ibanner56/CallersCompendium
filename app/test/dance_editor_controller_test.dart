@@ -111,6 +111,158 @@ void main() {
     );
   });
 
+  group("a step's marks (ADR-014 §5 and §6)", () {
+    Future<DanceEditorController> open(List<Figure> figures) async {
+      final repos = openTestRepositories();
+      final dance = sampleDance().copyWith(figures: figures);
+      await repos.dances.create(dance);
+      final controller = DanceEditorController(
+        repositories: repos,
+        danceId: dance.id,
+        dialects: DialectsByForm.all(Dialect.larksRobins),
+        debounce: testDebounce,
+      );
+      addTearDown(controller.dispose);
+      await controller.load(dance: dance, fieldDefs: const []);
+      return controller;
+    }
+
+    /// The warnings about how the figures fill the tune's phrases.
+    List<String> phraseCodes(DanceEditorController controller) => [
+      for (final issue in controller.warnings)
+        if (issue.code.contains('phrase') || issue.code.contains('beats'))
+          issue.code,
+    ];
+
+    Figure freeText(String text, int beats) =>
+        testFigure(move: customMove, params: {'text': text, 'beats': beats});
+
+    List<Figure> built(DanceEditorController controller) =>
+        (controller.buildDance().figuresSource as DecodedFigures).figures;
+
+    Figure circle({String? label, bool uncounted = false}) => testFigure(
+      move: 'circle',
+      params: const {'direction': 'left', 'beats': 16},
+    ).withStepMarks(uncounted: uncounted, phraseLabel: label);
+
+    final figures = [
+      circle(),
+      circle(label: 'A3'),
+      Figure.sequence(
+        figures: [circle(), circle()],
+        beats: 32,
+      ).withStepMarks(uncounted: true, phraseLabel: 'B2'),
+      freeText('Rest', 8).withStepMarks(uncounted: true),
+    ];
+
+    test('are saved as they were opened, with nothing changed', () async {
+      final controller = await open(figures);
+      expect(built(controller), figures);
+      expect(controller.dirty, isFalse);
+    });
+
+    test('stay on the row when another move is picked or typed', () async {
+      final controller = await open([
+        figures[1],
+        circle(uncounted: true, label: 'Tag'),
+      ]);
+      controller.figureDrafts.first
+        ..move = 'swing'
+        ..params.clear()
+        ..params['beats'] = 16;
+      expect(
+        controller.replaceWithFreeTextFigures(controller.figureDrafts.last, [
+          testFigure(move: 'star', params: const {'beats': 8}),
+          testFigure(move: 'chain', params: const {'beats': 8}),
+        ]),
+        2,
+      );
+      expect(
+        [
+          for (final figure in built(controller))
+            (figure.move, figure.isUncounted, figure.phraseLabel),
+        ],
+        [('swing', false, 'A3'), ('star', true, 'Tag'), ('chain', true, null)],
+      );
+    });
+
+    test('survive undo, a copy, and an unsaved draft', () async {
+      final controller = await open(figures);
+      List<Figure> figuresFrom(Iterable<FigureDraft> rows) => [
+        for (final row in rows) ...row.toFigures(resolveCompound: (_) => null),
+      ];
+      expect(
+        figuresFrom([for (final row in controller.figureDrafts) row.clone()]),
+        figures,
+      );
+      final stored = decodeDraft(encodeDraft(controller.captureSnapshot()));
+      expect(
+        figuresFrom([for (final row in stored.figureDrafts) row.toDraft()]),
+        figures,
+      );
+      controller.figureDrafts.first.phraseLabel = 'Tag';
+      controller.figureDrafts.last.uncounted = false;
+      controller.pushUndoNow();
+      controller.undo();
+      expect(built(controller), figures);
+      controller.redo();
+      expect(built(controller).first.phraseLabel, 'Tag');
+      expect(built(controller).last.isUncounted, isFalse);
+    });
+
+    test('mean nothing on a row made a heading, or inside a group', () async {
+      final controller = await open([
+        freeText('Part 2', 0).withStepMarks(uncounted: true, phraseLabel: 'A3'),
+        Figure.sequence(
+          figures: [
+            circle(label: 'A3', uncounted: true),
+            circle(),
+          ],
+          beats: 32,
+        ),
+      ]);
+      controller.figureDrafts.first.makeLine(FigureLineKind.heading);
+      final [heading, group] = built(controller);
+      expect(heading.lineKind, FigureLineKind.heading);
+      expect(heading.hasStepMarks, isFalse);
+      expect(group.subFigures.any((child) => child.hasStepMarks), isFalse);
+      // Nor do they come back when the rows are figures of the dance again.
+      controller
+        ..replaceWithFreeTextFigures(controller.figureDrafts.first, [circle()])
+        ..ungroupContainer(controller.figureDrafts.last);
+      expect(
+        [for (final figure in built(controller)) figure.hasStepMarks],
+        [false, false, false],
+      );
+    });
+
+    test('are what the count and the warnings go by', () async {
+      final counted = [for (var i = 0; i < 4; i++) circle()];
+      final controller = await open([...counted, circle(uncounted: true)]);
+      expect(phraseCodes(controller), isEmpty);
+      // The control: counted, it is a phrase too many.
+      final longer = await open([...counted, circle()]);
+      expect(phraseCodes(longer), isNotEmpty);
+    });
+
+    test('are what a new row\'s place is worked out from', () async {
+      final controller = await open([
+        circle(),
+        circle(uncounted: true),
+        circle(label: 'B2'),
+      ]);
+      int startAfter(int rows, {bool replacing = false}) => figureStartBeat(
+        controller.figureDrafts.take(rows),
+        structure: controller.figurePhraseStructure,
+        replacing: replacing ? controller.figureDrafts[rows] : null,
+      );
+      expect([for (var i = 0; i < 4; i++) startAfter(i)], [0, 16, 16, 64]);
+      // What is typed over a row starts where that row's marks put it.
+      expect(startAfter(1, replacing: true), 0);
+      expect(startAfter(2, replacing: true), 48);
+    });
+  });
+
   for (final existing in [false, true]) {
     test(
       'roll away restore, save and two reopens (${existing ? 'existing' : 'new'} dance)',
@@ -1288,6 +1440,35 @@ void main() {
       expect(controller.undoFigureBarsChange(change), isTrue);
       expect(controller.phraseController.text, 'A:1*4*3 + B:1*8*2');
       expect(counts(controller), [12, 8, 8]);
+    });
+
+    test('a label and a step left out of the count are read where the editor '
+        'shows them', () async {
+      final repos = openTestRepositories();
+      Figure figure(int beats, {bool uncounted = false, String? label}) =>
+          testFigure(
+            move: 'ecd_set',
+            params: {'beats': beats},
+          ).withStepMarks(uncounted: uncounted, phraseLabel: label);
+      final controller = await openDance(
+        repos,
+        phraseStructure: 'A:1*4*3 + B:1*4*2',
+        figures: [
+          figure(6),
+          figure(4, label: 'B'),
+          figure(4),
+          figure(8, uncounted: true),
+        ],
+      );
+      addTearDown(controller.dispose);
+      controller.setPhraseStructureText('A:1*4*3 + B:1*4*4');
+      expect(counts(controller), [6, 8, 8, 16]);
+      // Typed on within the same undo step: from the bars it started with.
+      controller.setPhraseStructureText('A:1*4*3 + B:1*4*6');
+      expect(counts(controller), [6, 12, 12, 24]);
+      // A new name: the label moves nothing, so its figure is in A.
+      controller.setPhraseStructureText('A:1*4*3 + C:1*4*4');
+      expect(counts(controller), [6, 6, 8, 16]);
     });
 
     test('renaming a phrase is not a change of timing: the notice a phrase '

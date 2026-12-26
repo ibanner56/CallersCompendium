@@ -3,7 +3,7 @@ import '../model/figure.dart';
 import '../model/figure_line.dart';
 import '../taxonomy/taxonomy_registry.dart' show shippedTaxonomies;
 import 'callersbox_figure_dialect.dart' show splitTopLevel;
-import 'figure_line_text.dart' show readFigureLineText;
+import 'figure_line_text.dart' show readFigureLineText, readStepMarks;
 import 'free_text_entry.dart' show maxFreeTextEntryLength;
 
 /// A phrase label at the start of a line (`A1`…`C2`), with an optional
@@ -63,6 +63,8 @@ class FigureTextLine {
     this.cardText,
     this.progression = false,
     this.line,
+    this.uncounted = false,
+    this.phraseLabel,
   });
 
   /// What the parser reads: the trimmed line, with any phrase label that
@@ -76,6 +78,13 @@ class FigureTextLine {
 
   /// The phrase label dropped from the line's start, or null when none was.
   final String? label;
+
+  /// Whether the line is a step left out of its dance's count, written as this
+  /// app's own dance card writes one ([readStepMarks]).
+  final bool uncounted;
+
+  /// The phrase label the step's author gave it, written the same way, or null.
+  final String? phraseLabel;
 
   /// For a line written as this app's own dance card writes one (a phrase
   /// label, exactly two spaces, and a count in beats at the end:
@@ -97,11 +106,21 @@ class FigureTextLine {
       other.sharedBeats == sharedBeats &&
       other.cardText == cardText &&
       other.progression == progression &&
-      other.line == line;
+      other.line == line &&
+      other.uncounted == uncounted &&
+      other.phraseLabel == phraseLabel;
 
   @override
-  int get hashCode =>
-      Object.hash(text, label, sharedBeats, cardText, progression, line);
+  int get hashCode => Object.hash(
+    text,
+    label,
+    sharedBeats,
+    cardText,
+    progression,
+    line,
+    uncounted,
+    phraseLabel,
+  );
 
   @override
   String toString() => line != null
@@ -186,7 +205,8 @@ class FigureTextLines {
 /// (#2326) into figure lines: one per non-empty line, trimmed. A heading, a
 /// comment or a diagram written as this app's text export writes one is one
 /// entry however many lines it takes ([readFigureLineText], which [words]
-/// is for). A line that is
+/// is for), and a step's marks are read off its line ([readStepMarks]), in
+/// English, as a count is. A line that is
 /// only a phrase label (`A1`) is skipped. With [dropPhraseLabels] (contra
 /// and square dances), a leading `A1`…`C2` label is dropped so the parser
 /// sees the line without it. English dances keep the label, because the
@@ -225,26 +245,29 @@ FigureTextLines splitFigureTextLines(
       lines.add(FigureTextLine(text: listed?.lineText ?? '', line: line));
       continue;
     }
+    final marks = readStepMarks(trimmed);
+    final step = marks.line;
     // A line that is only a phrase label (a card's `A1` heading) names no
     // figure, in any form.
-    final (label, rest) = splitPhraseLabel(trimmed);
+    final (label, rest) = splitPhraseLabel(step);
     if (label != null && rest.isEmpty) continue;
     final dropped =
-        dropPhraseLabels && label != null && !_cornerCode.hasMatch(trimmed);
-    final card = dropped && _cardLabel.hasMatch(trimmed)
-        ? _cardCount.firstMatch(rest)
+        dropPhraseLabels && label != null && !_cornerCode.hasMatch(step);
+    final text = dropped ? rest : step;
+    final card =
+        dropPhraseLabels &&
+            (marks.phraseLabel != null || dropped && _cardLabel.hasMatch(step))
+        ? _cardCount.firstMatch(text)
         : null;
-    final line = card != null
-        ? FigureTextLine(
-            text: rest,
-            label: label,
-            sharedBeats: int.parse(card.group(1)!),
-            cardText: rest.substring(0, card.start).trim(),
-            progression: card.group(2) != null,
-          )
-        : dropped
-        ? FigureTextLine(text: rest, label: label)
-        : FigureTextLine(text: trimmed);
+    final line = FigureTextLine(
+      text: text,
+      label: dropped ? label : null,
+      sharedBeats: card == null ? null : int.parse(card.group(1)!),
+      cardText: card == null ? null : text.substring(0, card.start).trim(),
+      progression: card?.group(2) != null,
+      uncounted: marks.uncounted,
+      phraseLabel: marks.phraseLabel,
+    );
     if (line.text.length > maxFreeTextEntryLength) {
       return const FigureTextLines._([], FigureTextRefusal.lineTooLong);
     }

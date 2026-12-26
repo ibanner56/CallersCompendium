@@ -400,6 +400,29 @@ void main() {
       expect(decoded.mappings.single.token, 'ok');
     });
 
+    test('a figure with a mark of a step in a dance drops the whole mapping '
+        '(ADR-014 §5)', () {
+      for (final marked in [
+        _swing().withStepMarks(uncounted: true),
+        _swing().withStepMarks(uncounted: false, phraseLabel: 'A3'),
+      ]) {
+        final decoded = ShorthandMappings.decode(
+          jsonEncode([
+            {
+              'token': 'bad',
+              'figures': [figureToJson(marked)],
+            },
+            {
+              'token': 'ok',
+              'figures': [figureToJson(_swing())],
+            },
+          ]),
+          taxonomy: contraTaxonomy,
+        );
+        expect(decoded.mappings.single.token, 'ok');
+      }
+    });
+
     test('an unknown param key drops the whole mapping', () {
       final decoded = ShorthandMappings.decode(
         jsonEncode([

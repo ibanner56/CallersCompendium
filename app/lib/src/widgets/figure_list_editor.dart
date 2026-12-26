@@ -1001,7 +1001,9 @@ class _FigureListEditorState extends State<FigureListEditor>
       formationDetail: widget.formationDetailOf?.call(),
       meter: widget.meterOf?.call(),
       timing: timing,
-      startBeat: timing == null ? 0 : figureStartBeat(widget.drafts),
+      startBeat: timing == null
+          ? 0
+          : figureStartBeat(widget.drafts, structure: widget.phraseStructure),
     );
     if (figures.isEmpty) return 0;
     final acceptedCount = onAddFreeText(figures);
@@ -1110,7 +1112,11 @@ class _FigureListEditorState extends State<FigureListEditor>
       timing: timing,
       startBeat: timing == null
           ? 0
-          : figureStartBeat(widget.drafts.take(index)),
+          : figureStartBeat(
+              widget.drafts.take(index),
+              structure: widget.phraseStructure,
+              replacing: draft,
+            ),
     );
     if (figures.isEmpty) return false;
     final acceptedCount = onReplace(draft, figures);
@@ -1258,8 +1264,8 @@ class _FigureListEditorState extends State<FigureListEditor>
     }
 
     // Derive a phrase label per move-bearing draft or structural container by
-    // walking cumulative beats, mirroring deriveSections and phraseHeadings
-    // while keeping the draft↔row map.
+    // walking the rows as deriveSections does ([walkDraft]), mirroring
+    // phraseHeadings while keeping the draft↔row map.
     // `sectionStart` marks the first figure of each section so the label gutter
     // only prints at section boundaries (like figure_table.dart's headers),
     // while the keyed label widget stays present on every row.
@@ -1267,20 +1273,20 @@ class _FigureListEditorState extends State<FigureListEditor>
     // must fit, and the bars of a tune whose phrases differ in beats per bar.
     // The rows of a nested editor start where the group they are in does.
     final starts = <String, int>{};
-    var start = FigureStartScope.startOf(context);
-    for (final draft in drafts) {
-      starts[draft.id] = start;
-      if (draft.savesAsFigure) start += draft.countedBeats;
+    final start = FigureStartScope.startOf(context);
+    final walk = TuneWalk(widget.freeForm ? null : widget.phraseStructure);
+    final places = [for (final draft in drafts) walkDraft(walk, draft)];
+    for (final (i, draft) in drafts.indexed) {
+      starts[draft.id] = start + places[i].beat;
     }
     final labels = <String, String?>{};
     final sectionStart = <String, bool>{};
-    var beat = 0;
     var totalBeats = 0;
     var placedCount = 0;
     var hasHeading = false;
     String? lastLabel;
     if (widget.showPhraseStructure) {
-      for (final draft in drafts) {
+      for (final (i, draft) in drafts.indexed) {
         // Only rows Save writes count ([FigureDraft.savesAsFigure]); counting
         // the others would put a figure the saved dance lacks into the Total.
         if (!draft.savesAsFigure || draft.isLine) {
@@ -1295,12 +1301,11 @@ class _FigureListEditorState extends State<FigureListEditor>
         }
         final label = widget.freeForm
             ? null
-            : labelForFigure(beat, draft.beats, widget.phraseStructure);
+            : places[i].labelAt(places[i].beat, draft.beats);
         labels[draft.id] = label;
         sectionStart[draft.id] = label != null && label != lastLabel;
         lastLabel = label;
-        beat += draft.beats;
-        totalBeats += draft.beats;
+        totalBeats += draft.countedBeats;
         // Headings alone are no dance that is short of beats, so lines aren't
         // counted here.
         placedCount++;

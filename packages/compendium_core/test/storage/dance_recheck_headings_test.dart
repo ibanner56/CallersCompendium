@@ -152,13 +152,15 @@ void main() {
   });
 
   test(
-    'a line given a count, the progression mark or a figure of the '
-    "user's own since is left alone, since a heading would lose it",
+    'a line given a count, the progression mark, a step\'s marks or a figure '
+    "of the user's own since is left alone, since a heading would lose it",
     () async {
       final line = gap('Part 2');
       for (final edited in [
         line.copyWith(params: {...line.params, 'beats': 16}),
         line.copyWith(progression: true),
+        line.withStepMarks(uncounted: false, phraseLabel: 'A3'),
+        line.withStepMarks(uncounted: true),
         line.copyWith(
           params: {
             ...line.params,

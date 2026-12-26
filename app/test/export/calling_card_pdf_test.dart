@@ -174,6 +174,29 @@ void main() {
     expect(text, isNot(contains('Pat')));
   });
 
+  test(
+    'a phrase label too long for its column is whole, above its figures',
+    () async {
+      final text = await _text([
+        _entry(
+          _dance(
+            figures: [
+              for (final label in ['Introduction', null, 'WMW'])
+                Figure(
+                  move: 'swing',
+                  params: const {'who': 'partners', 'beats': 16},
+                ).withStepMarks(uncounted: false, phraseLabel: label),
+            ],
+          ),
+        ),
+      ], layout: 'title\nfigures');
+      expect(text, contains('Introduction'));
+      // Three wide letters are made smaller, not broken.
+      expect(text, contains('WMW'));
+      expect(text, contains('A2'));
+    },
+  );
+
   test('a field turned off in the share picker stays off the card', () async {
     final text = await _text(
       [_entry(_dance())],

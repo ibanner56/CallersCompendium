@@ -42,7 +42,6 @@ import '../model/figure.dart';
 import '../model/figure_line.dart';
 import '../model/figure_source.dart';
 import '../model/formation.dart' show FormationShape;
-import '../model/phrase_structure.dart';
 import 'builder_nodes.dart';
 import 'collection_facet_ids.dart';
 import 'collection_panel_state.dart';
@@ -162,7 +161,7 @@ class SwapKeepSeed {
         for (final step in steps) {
           groups.add((
             leaves: _leaves(step),
-            section: labelForFigure(beat, step.beats, dance.phraseStructure),
+            section: sectioned[i].place.labelAt(beat, step.beats),
           ));
           beat += step.beats;
         }

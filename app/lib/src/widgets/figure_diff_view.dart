@@ -151,11 +151,15 @@ class _FigureDiffViewState extends State<FigureDiffView> {
     // surface; the figure text stays in the body color.
     final color = added ? theme.colorScheme.primary : theme.colorScheme.error;
     final glyph = added ? '+' : '\u2212';
+    final l10n = AppLocalizations.of(context);
     final label = added
-        ? AppLocalizations.of(context).importReviewVariationAdded
-        : AppLocalizations.of(context).importReviewVariationRemoved;
+        ? l10n.importReviewVariationAdded
+        : l10n.importReviewVariationRemoved;
+    final text = entry.uncounted
+        ? l10n.danceFigureNotCounted(entry.displayText)
+        : entry.displayText;
     return Semantics(
-      label: '$label: ${entry.displayText}',
+      label: '$label: $text',
       child: Padding(
         padding: const EdgeInsets.only(
           left: AppSpacing.xxs,
@@ -176,7 +180,7 @@ class _FigureDiffViewState extends State<FigureDiffView> {
             ),
             Expanded(
               child: Text(
-                entry.displayText,
+                text,
                 style: added
                     ? theme.textTheme.bodyMedium
                     : theme.textTheme.bodyMedium?.copyWith(

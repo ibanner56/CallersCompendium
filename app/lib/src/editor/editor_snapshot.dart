@@ -20,6 +20,8 @@ class FigureDraftSnapshot {
     this.assumedSubject = false,
     this.enteredNew = false,
     this.customOrigin = CustomOrigin.userEntered,
+    this.uncounted = false,
+    this.phraseLabel,
     this.walkthroughOverride,
     this.wordingOverride,
     this.meanwhileSides,
@@ -40,6 +42,8 @@ class FigureDraftSnapshot {
         assumedSubject: draft.assumedSubject,
         enteredNew: draft.enteredNew,
         customOrigin: draft.customOrigin,
+        uncounted: draft.uncounted,
+        phraseLabel: draft.phraseLabel,
         walkthroughOverride: draft.walkthroughOverride,
         wordingOverride: draft.wordingOverride,
         meanwhileSides: draft.meanwhileSides == null
@@ -87,6 +91,14 @@ class FigureDraftSnapshot {
   /// custom keeps its [CustomOrigin.importGap] flag (#419/#417) while editing.
   final CustomOrigin customOrigin;
 
+  /// Whether the row is left out of the dance's count
+  /// ([FigureDraft.uncounted]).
+  final bool uncounted;
+
+  /// The phrase label the dance's author gave the row
+  /// ([FigureDraft.phraseLabel]).
+  final String? phraseLabel;
+
   /// The per-dance walkthrough snippet override (#411); preserved across
   /// undo/redo and autosave so an in-progress per-dance snippet is never lost.
   final String? walkthroughOverride;
@@ -123,6 +135,8 @@ class FigureDraftSnapshot {
     assumedSubject: assumedSubject,
     enteredNew: enteredNew,
     customOrigin: customOrigin,
+    uncounted: uncounted,
+    phraseLabel: phraseLabel,
     walkthroughOverride: walkthroughOverride,
     wordingOverride: wordingOverride,
     meanwhileSides: meanwhileSides

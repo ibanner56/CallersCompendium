@@ -848,6 +848,9 @@ FigureDraftSnapshot _parseFigureDraftSnapshot(
     customOrigin: m['customOrigin'] == 'importGap'
         ? CustomOrigin.importGap
         : CustomOrigin.userEntered,
+    // Additive/tolerant (ADR-014 §5 and §6): absent → counted, with no label.
+    uncounted: m[uncountedParam] == true,
+    phraseLabel: normalizePhraseLabel(m[phraseLabelParam]),
     // Additive/tolerant (#411): absent/blank/non-string → no override.
     walkthroughOverride: _optSnippet(m['walkthroughOverride']),
     wordingOverride: _optSnippet(m['wordingOverride']),
@@ -922,6 +925,8 @@ Map<String, Object?> _figureDraftJson(
     if (draft.enteredNew) 'enteredNew': true,
     if (draft.customOrigin == CustomOrigin.importGap)
       'customOrigin': 'importGap',
+    if (draft.uncounted) uncountedParam: true,
+    phraseLabelParam: ?normalizePhraseLabel(draft.phraseLabel),
     if (draft.walkthroughOverride != null &&
         draft.walkthroughOverride!.trim().isNotEmpty)
       'walkthroughOverride': draft.walkthroughOverride,

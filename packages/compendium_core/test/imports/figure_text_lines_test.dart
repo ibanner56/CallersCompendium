@@ -45,6 +45,39 @@ void main() {
       expect([for (final f in figures) f.progression], [false, false, true]);
     });
 
+    test('has its marks read off its line, under a label of its own too', () {
+      List<FigureTextLine> split(String text, {bool drop = true}) =>
+          splitFigureTextLines(text, dropPhraseLabels: drop).lines;
+      const card =
+          '[Tag]  partner swing; cast down (8 beats, not counted) ¶\n'
+          'A1  circle left 3 places (8 beats, not counted)';
+      final [first, second] = split(card);
+      expect((first.uncounted, first.phraseLabel), (true, 'Tag'));
+      expect((first.sharedBeats, first.progression), (8, true));
+      expect(first.cardText, 'partner swing; cast down');
+      expect((second.uncounted, second.phraseLabel), (true, null));
+      expect(second.label, 'A1');
+      final figures = sheet(card);
+      expect(figures.map((f) => f.move), ['swing', 'cast', 'circle']);
+      expect([for (final f in figures) f.beats], [8, 0, 8]);
+      // An English dance reads the line as it is typed.
+      final [typed] = split(
+        '[Tag]  partner two hand turn (8 beats)',
+        drop: false,
+      );
+      expect(typed.text, 'partner two hand turn (8 beats)');
+      expect((typed.phraseLabel, typed.sharedBeats), ('Tag', null));
+      // Two lines that differ only by a mark are not the same line.
+      expect(
+        split('circle left (8 beats, not counted)'),
+        isNot(split('circle left (8 beats)')),
+      );
+      expect(
+        split('[A3]  circle left (8 beats)'),
+        isNot(split('[A4]  circle left (8 beats)')),
+      );
+    });
+
     test('keeps its progression mark on its last figure', () {
       final figures = sheet('A1  partner swing; cast down (8 beats) ¶');
       expect([for (final f in figures) f.progression], [false, true]);

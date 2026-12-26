@@ -514,8 +514,9 @@ another tag to change it.
 ### Ask per phrase with By phrase search
 
 If you think about dances the way The Caller's Box does — phrase by phrase — open
-the **By phrase** panel. For each phrase (A1, A2, B1, B2, and any your
-English dances name, such as A, B or C) you can list moves the phrase
+the **By phrase** panel. For each phrase (A1, A2, B1, B2, any your
+English dances name, such as A, B or C, and any label a dance's author gave a
+step, such as A3) you can list moves the phrase
 **Contains** and moves it **Must not contain**. It is a quick way to say, for
 instance, "a swing in B1, but no hey anywhere in A." Each box is a type-ahead
 like the one in Advanced, so you can type your dialect's own name for a move.

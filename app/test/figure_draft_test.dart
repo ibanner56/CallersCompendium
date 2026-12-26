@@ -3,6 +3,8 @@ import 'package:compendium_core/compendium_core.dart';
 import 'package:compendium_core/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'support/figure_lines.dart';
+
 void main() {
   group('a typed pass (taxonomy v40)', () {
     // Mutation caught: filling a typed pass from its effective params alone,
@@ -1093,6 +1095,62 @@ void main() {
         [for (final step in sequence.sequenceFigures!) step.beats],
         [4, 4],
       );
+    });
+
+    test('a row left out of the count is read in its own phrase and does not '
+        'move the rows after it', () {
+      FigureDraft marked(int beats, {bool uncounted = false, String? label}) =>
+          row(beats)
+            ..uncounted = uncounted
+            ..phraseLabel = label;
+      const before = 'A:1*4*3 + B:1*4*2';
+      const after = 'A:1*4*3 + B:1*4*4';
+      FigureBarsRescale rescale(
+        List<FigureDraft> rows, {
+        String from = before,
+        String to = after,
+      }) => rescaleFigureBars(
+        rows,
+        from: byPhrase(from),
+        to: byPhrase(to),
+        fromPhrases: PhraseStructure.parse(from),
+        toPhrases: PhraseStructure.parse(to),
+      );
+      // Four bars of A, the same left out of the count, and four of B.
+      final rows = [marked(12), marked(12, uncounted: true), marked(8)];
+      expect(rescale(rows), FigureBarsRescale.rescaled);
+      expect([for (final r in rows) r.beats], [12, 12, 16]);
+      // Another ending at B, whose bars are B's.
+      final endings = [marked(12), marked(8), marked(8, uncounted: true)];
+      expect(rescale(endings), FigureBarsRescale.rescaled);
+      expect([for (final r in endings) r.beats], [12, 16, 16]);
+      // Two endings, which a comment parts: each starts with B.
+      final two = [
+        marked(12),
+        marked(8),
+        marked(8, uncounted: true),
+        FigureDraft.fromFigure(commentLine('Last time')),
+        marked(8, uncounted: true),
+      ];
+      expect(rescale(two), FigureBarsRescale.rescaled);
+      expect(
+        [
+          for (final r in two)
+            if (!r.isLine) r.beats,
+        ],
+        [12, 16, 16, 16],
+      );
+      // A label that names B moves the row there, and a changed name moves it
+      // elsewhere: here the row is read in B before and in A after.
+      final labelled = [marked(6), marked(6, label: 'B')];
+      expect(rescale(labelled), FigureBarsRescale.rescaled);
+      expect([for (final r in labelled) r.beats], [6, 12]);
+      final renamed = [marked(6), marked(4, label: 'B')];
+      expect(
+        rescale(renamed, to: 'A:1*4*3 + C:1*4*4'),
+        FigureBarsRescale.rescaled,
+      );
+      expect([for (final r in renamed) r.beats], [6, 6]);
     });
 
     test('a row Save leaves out keeps its bars but does not move the rows '

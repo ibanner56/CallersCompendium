@@ -50,6 +50,8 @@ import '../model/figure_source.dart';
 import '../model/formation.dart';
 import '../model/phrase_structure.dart';
 import '../model/program.dart';
+import '../model/step_marks.dart';
+import '../model/tune_place.dart';
 import '../search/title_sort_key.dart' show foldForTitleMatch;
 import '../taxonomy/taxonomy_registry.dart';
 import '../taxonomy/move_def.dart' show MoveAlias;
@@ -323,13 +325,14 @@ const MapEquality<String, List<BeatSpan>> _beatSpanMapEq =
 /// [beats] may be `0` (e.g. `form_long_waves`, a bare formation label, or the
 /// later clause of a `;` line, #2602) — such a figure is compared as a single
 /// **point** rather than an empty range: the beat just before [start] (beat 0
-/// when [start] is 0), as it is danced at the tail of the figure before it
-/// (see [overlaps]).
+/// when [start] is 0), as it is danced at the tail of the figure before it, or
+/// [start] itself where it [opens] there (see [overlaps]).
 @immutable
 class BeatSpan {
-  const BeatSpan(this.start, this.beats)
+  const BeatSpan(this.start, this.beats, {this.opens = false})
     : assert(start >= 0, 'start must be >= 0'),
-      assert(beats >= 0, 'beats must be >= 0');
+      assert(beats >= 0, 'beats must be >= 0'),
+      assert(!opens || beats == 0, 'only a figure with no beats opens');
 
   /// Cumulative beat offset at which the figure starts (0-based).
   final int start;
@@ -337,15 +340,22 @@ class BeatSpan {
   /// The figure's effective beat length. May be 0 (see class doc).
   final int beats;
 
+  /// Whether an author's label, or the passage left out of the count that it
+  /// opens, puts a figure with no beats at [start] itself, not at the tail of the
+  /// figure before it ([TunePlace.opens]). False at beat 0, where it makes no
+  /// difference.
+  final bool opens;
+
   /// Whether this span overlaps [other] under the exact-beat-overlap rule
   /// (issue #962): half-open range intersection for two non-zero-length spans;
   /// a zero-length span is treated as a **point** ([_point]) that must fall
   /// within (or equal, for two zero-length spans) the other span.
   ///
   /// The point is the beat before [start]: a zero-beat figure is danced at
-  /// the tail of the figure before it, as [labelForFigure] counts one at a
+  /// the tail of the figure before it, as [TunePlace.labelAt] counts one at a
   /// phrase boundary (by the phrase that just ended), so at a boundary the two
-  /// collision modes agree on its side of it. A `;` line's later clause at the
+  /// collision modes agree on its side of it. One that [opens] is at [start],
+  /// for the same reason. A `;` line's later clause at the
   /// end of its line collides with a figure that ends there, not with one that
   /// starts there (#2602). Inside a phrase this is finer than the phrase
   /// check, as exact-beat mode always is. A point at beat 0 is beat 0, so it is
@@ -361,18 +371,22 @@ class BeatSpan {
     return start < other.start + other.beats && other.start < start + beats;
   }
 
-  /// The beat a zero-length span occupies: the one before [start], or 0.
-  int get _point => start > 0 ? start - 1 : 0;
+  /// The beat a zero-length span occupies: the one before [start], or 0, or
+  /// [start] where it [opens].
+  int get _point => start > 0 && !opens ? start - 1 : start;
 
   @override
   bool operator ==(Object other) =>
-      other is BeatSpan && other.start == start && other.beats == beats;
+      other is BeatSpan &&
+      other.start == start &&
+      other.beats == beats &&
+      other.opens == opens;
 
   @override
-  int get hashCode => Object.hash(start, beats);
+  int get hashCode => Object.hash(start, beats, opens);
 
   @override
-  String toString() => 'BeatSpan($start, +$beats)';
+  String toString() => 'BeatSpan($start, +$beats${opens ? ', opens' : ''})';
 }
 
 /// Which comparison decides a same-figure collision between two
@@ -928,6 +942,19 @@ typedef _RoutedDance = ({
   Set<String> plainSwingBaselineCandidates,
 });
 
+/// The figures of [dance] as the matrix reads them: its whole list, since a
+/// heading or a comment ends a passage left out of the count ([TuneWalk]), and
+/// in a free-form square with no phrase labels, which it keeps but doesn't show
+/// (ADR-014 §5). Empty where the transcription can't be decoded.
+List<Figure> matrixFiguresOf(Dance dance) => switch (dance.figuresSource) {
+  DecodedFigures(:final figures) when dance.isFreeForm => [
+    for (final figure in figures)
+      figure.withStepMarks(uncounted: figure.isUncounted),
+  ],
+  DecodedFigures(:final figures) => figures,
+  UnreadableFigures() => const [],
+};
+
 _RoutedDance _routeDance(
   Dance dance,
   Taxonomy tax,
@@ -939,11 +966,7 @@ _RoutedDance _routeDance(
   danceId: dance.id,
   title: dance.title,
   structure: dance.phraseStructure,
-  danceFigures: switch (dance.figuresSource) {
-    DecodedFigures(:final figures) => figures,
-    // Nothing to read: an undecodable transcription contributes no figures.
-    UnreadableFigures() => const <Figure>[],
-  },
+  danceFigures: matrixFiguresOf(dance),
   formation: dance.shownFormation,
   tax: tax,
   config: config,
@@ -969,7 +992,7 @@ _RoutedDance _routeFigures({
   // A heading, a comment or a diagram isn't danced (ADR-014 §7): it takes no
   // cell and no time, is never the dance's first figure, and doesn't part the
   // figures either side of it.
-  danceFigures = danceFigures.steps;
+  final steps = danceFigures.steps;
   final compoundIds = {for (final compound in config.compound) compound.id};
   final rowMoves = <String>{};
   final columnKeys = <String>{};
@@ -984,8 +1007,15 @@ _RoutedDance _routeFigures({
   // such figure as A1 and producing false collisions). A figure is labelled
   // by the phrase it *starts* in; every figure (custom included) advances the
   // beat cursor so later figures land in the right phrase/position.
-  var beat = 0;
+  // An author's phrase label and a passage left out of the count have a place
+  // of their own, as everywhere ([TuneWalk]); the lines that end a passage are
+  // walked past.
+  final walk = TuneWalk(structure);
   for (final figure in danceFigures) {
+    if (!figure.isStep) {
+      walk.line(endsPassage: figure.lineKind != FigureLineKind.diagram);
+      continue;
+    }
     final key = columnKeyForFigure(figure, tax, config, userFigures);
     final canonicalId = tax.resolve(figure.move)?.id;
     if (canonicalId == swingMoveId) {
@@ -998,6 +1028,11 @@ _RoutedDance _routeFigures({
       }
     }
     final effBeats = _effectiveBeats(tax, figure);
+    final place = walk.step(
+      effBeats,
+      phraseLabel: figure.phraseLabel,
+      uncounted: figure.isUncounted,
+    );
     rowMoves.add(key);
     if (key == customMove) {
       hasCustom = true;
@@ -1012,14 +1047,15 @@ _RoutedDance _routeFigures({
       // columns are excluded (they are un-comparable) but still advance the
       // beat cursor below.
       (phraseLabels[key] ??= <String>{}).add(
-        labelForFigure(beat, effBeats, structure),
+        place.labelAt(place.beat, effBeats),
       );
-      (beatSpans[key] ??= <BeatSpan>[]).add(BeatSpan(beat, effBeats));
+      (beatSpans[key] ??= <BeatSpan>[]).add(
+        BeatSpan(place.beat, effBeats, opens: effBeats == 0 && place.opens),
+      );
     }
-    beat += effBeats;
   }
   for (final compound in config.compound) {
-    if (_containsCompoundRun(danceFigures, compound, tax)) {
+    if (_containsCompoundRun(steps, compound, tax)) {
       rowMoves.add(compound.id);
       columnKeys.add(compound.id);
     }
@@ -1028,9 +1064,14 @@ _RoutedDance _routeFigures({
     row: MatrixRow(
       danceId: danceId,
       title: title,
-      firstMoveId: danceFigures.isEmpty
-          ? null
-          : columnKeyForFigure(danceFigures.first, tax, config, userFigures),
+      firstMoveId: switch (steps
+          .where((figure) => !figure.isUncounted)
+          .firstOrNull) {
+        // One left out of the count may not be danced the first time through
+        // (ADR-014 §7).
+        null => null,
+        final first => columnKeyForFigure(first, tax, config, userFigures),
+      },
       presentMoveIds: rowMoves,
       phraseLabelsByMove: phraseLabels,
       beatSpansByMove: beatSpans,

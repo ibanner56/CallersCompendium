@@ -5,6 +5,7 @@ import 'package:meta/meta.dart';
 
 import '../model/figure.dart';
 import '../model/figure_line.dart';
+import '../model/step_marks.dart';
 import '../serialization/figure_codec.dart';
 import '../taxonomy/taxonomy.dart';
 import '../validation/validation.dart';
@@ -298,6 +299,9 @@ class ShorthandMappings {
     Taxonomy taxonomy, {
     int depth = 0,
   }) {
+    // A step's marks say where it stands in a dance, which a shorthand isn't,
+    // and a build before ADR-014 drops a mapping whose figure has one.
+    if (figure.hasStepMarks) return false;
     if (figure.isContainer) {
       if (depth >= kMaxContainerDepth) return false;
       final children = figure.subFigures;

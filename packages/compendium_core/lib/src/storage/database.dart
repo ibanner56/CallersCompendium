@@ -195,7 +195,9 @@ const String purgeCorruptionRepairDoneKey = '__purge_corruption_repair_done__';
 /// The value names the rules the rows were built with, so raising it rebuilds
 /// them once more on every device: `'1'` is the zero-beat rule above, and
 /// `'2'` leaves headings, comments and diagrams out of the index (ADR-014 §7),
-/// for a dance that reached a device before the build that knows them.
+/// and `'3'` places a step left out of the count, or with its author's phrase
+/// label, by ADR-014 §6. Each is for a dance that reached a device before the
+/// build that knows the rule.
 ///
 /// The current value means the recomputation has run. [CompendiumRepositories.
 /// ensureMigrated] writes this key *after* [DanceRepository.rebuildAllDerived]
@@ -210,7 +212,7 @@ const String purgeCorruptionRepairDoneKey = '__purge_corruption_repair_done__';
 const String sectionRuleVersionKey = '__section_rule_version__';
 
 /// The value written to [sectionRuleVersionKey] once the rebuild has run.
-const String kSectionRuleVersion = '2';
+const String kSectionRuleVersion = '3';
 
 /// Settings key for the one-time inverse-pair move-id normalisation (#870).
 /// Written after a successful pass so it runs at most once per database.

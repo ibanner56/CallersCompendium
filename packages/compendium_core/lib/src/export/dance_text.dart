@@ -11,8 +11,9 @@ import '../model/figure_line.dart';
 import '../imports/ecd_figure_parser.dart'
     show ecdRingDancers, foldEcdFacings, readEcdLineFigures;
 import '../imports/figure_front_end_fan_out.dart' show parseFigureLinesFanOut;
-import '../imports/figure_line_text.dart' show figureLineToText;
+import '../imports/figure_line_text.dart' show figureLineToText, stepLineLead;
 import '../model/phrase_structure.dart';
+import '../model/step_marks.dart';
 import '../taxonomy/taxonomy_registry.dart';
 import 'dance_card_content.dart';
 import 'dance_share_fields.dart';
@@ -390,6 +391,10 @@ List<String> danceCardFigureLines(
         previous != null &&
         previous.sf.figure.isStep &&
         sf.figure.params['beats'] == 0 &&
+        // A line's marks are read as all its figures', and its label as the
+        // first one's.
+        sf.figure.isUncounted == previous.sf.figure.isUncounted &&
+        sf.figure.phraseLabel == null &&
         // A line of a figure with no stored count reads back with none, as
         // its two lines would; joined, it would only read `(0 beats)`.
         (group!.first.sf.figure.params['beats'] as int? ?? 0) > 0 &&
@@ -440,9 +445,12 @@ List<String> danceCardFigureLines(
       if (headings[i] case final label?) lines.add(label);
       lines.add('$text$marker');
     } else {
-      final lead = sf.label.isEmpty ? '' : '${sf.label}  ';
+      final lead = stepLineLead(sf.label, authors: sf.hasAuthorsLabel);
       // The figures after the first store 0, so the line's count is its own.
-      final beatsLabel = labels.count(sf.figure.beats, timing, sf.startBeat);
+      final count = labels.count(sf.figure.beats, timing, sf.startBeat);
+      final beatsLabel = sf.figure.isUncounted
+          ? labels.notCounted(count)
+          : count;
       lines.add('$lead$text ($beatsLabel)$marker');
     }
     final note = last.note?.trim();

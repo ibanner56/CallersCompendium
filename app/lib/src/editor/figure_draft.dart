@@ -20,6 +20,8 @@ class FigureDraft {
     this.assumedSubject = false,
     this.enteredNew = false,
     this.customOrigin = CustomOrigin.userEntered,
+    this.uncounted = false,
+    this.phraseLabel,
     this.walkthroughOverride,
     this.wordingOverride,
     this.meanwhileSides,
@@ -75,7 +77,8 @@ class FigureDraft {
   factory FigureDraft._fromFigure(Figure figure) => FigureDraft(
     move: figure.move,
     params: {
-      ...figure.params,
+      // Its marks are the row's own ([uncounted], [phraseLabel]).
+      ...figure.withoutStepMarks.params,
       // A diagram with no caption stores a word in its place, which the draft
       // leaves out and [_canonicalParams] puts back.
       if (figure.lineKind == FigureLineKind.diagram) 'text': figure.lineText,
@@ -86,6 +89,8 @@ class FigureDraft {
     beatsTouched: figure.params.containsKey('beats'),
     assumedSubject: figure.assumedSubject,
     customOrigin: figure.customOrigin,
+    uncounted: figure.isUncounted,
+    phraseLabel: figure.phraseLabel,
     walkthroughOverride: figure.walkthroughOverride,
     wordingOverride: figure.wordingOverride,
     meanwhileSides: figure.isMeanwhile
@@ -100,9 +105,10 @@ class FigureDraft {
   );
 
   /// A row inside a group. It is a step there whatever an older build put in it,
-  /// so a diagram with no caption shows the word stored for it, as its text.
+  /// so a diagram with no caption shows the word stored for it, as its text, and
+  /// a step's marks mean nothing ([StepMarks]).
   factory FigureDraft._fromChild(Figure child) {
-    final draft = FigureDraft.fromFigure(child);
+    final draft = FigureDraft.fromFigure(child.withoutStepMarks);
     if (child.lineKind == FigureLineKind.diagram) {
       draft.params['text'] = child.params['text'];
     }
@@ -310,8 +316,9 @@ class FigureDraft {
   /// (AUTH-9): its note goes on the first row, after a note typed with the
   /// line, its walkthrough step too unless that row has one or is a
   /// combination's (which has none of its own), and its progression mark on
-  /// the last row, unless a row already has one. This is how a combination's
-  /// row passes them on when it expands on Save.
+  /// the last row, unless a row already has one. Its phrase label goes on the
+  /// first, and each is left out of the count if it was. This is how a
+  /// combination's row passes them on when it expands on Save.
   static void carryRowExtras(FigureDraft replaced, List<FigureDraft> rows) {
     final first = rows.first;
     final note = replaced.note.trim();
@@ -326,6 +333,12 @@ class FigureDraft {
     }
     if (replaced.progression && !rows.any((row) => row.progression)) {
       rows.last.progression = true;
+    }
+    first.phraseLabel ??= replaced.phraseLabel;
+    if (replaced.uncounted) {
+      for (final row in rows) {
+        row.uncounted = !row.isLine;
+      }
     }
   }
 
@@ -377,6 +390,15 @@ class FigureDraft {
   /// authoring a custom in the structured editor resets it to
   /// [CustomOrigin.userEntered] (a stated, user-authored choice).
   CustomOrigin customOrigin;
+
+  /// Whether this row of the dance's own list is left out of the dance's count
+  /// ([StepMarks.isUncounted]). It is about the row's place in the dance, so it
+  /// stays when another move is picked. Not used on a row inside a group.
+  bool uncounted;
+
+  /// The phrase label the dance's author gave this row, or null
+  /// ([StepMarks.phraseLabel]). It stays, and is not used, as [uncounted] is.
+  String? phraseLabel;
 
   /// The per-dance, per-figure-instance **walkthrough snippet override** (#411):
   /// the step text to use for THIS occurrence, taking precedence over the global
@@ -657,10 +679,11 @@ class FigureDraft {
     return (params['beats'] as int?) ?? 0;
   }
 
-  /// The beats this row adds to its dance: [beats] for a step, and none for a
-  /// heading, a comment or a diagram ([FigureLines.countedBeats]). For a row of
-  /// the dance's own list only: inside a group every row is a step.
-  int get countedBeats => isLine ? 0 : beats;
+  /// The beats this row adds to its dance: [beats] for a step, and none for one
+  /// left out of the count, a heading, a comment or a diagram
+  /// ([FigureLines.countedBeats]). For a row of the dance's own list only:
+  /// inside a group every row is a step.
+  int get countedBeats => isLine || uncounted ? 0 : beats;
 
   /// Whether this row of the dance's own list is a heading, a comment or a
   /// diagram, not a step ([FigureLines.isStep]).
@@ -687,7 +710,8 @@ class FigureDraft {
 
   /// Makes this free-text row a heading or a comment ([figureAsLine]): it keeps
   /// its words and note, with its walkthrough step after the note, and loses its
-  /// count and progression mark, which such a line has no place for.
+  /// count, progression mark and phrase label, which such a line has no place
+  /// for.
   void makeLine(FigureLineKind kind) {
     final line = figureAsLine(
       Figure(
@@ -705,6 +729,8 @@ class FigureDraft {
       ..addAll(line.params);
     beatsTouched = true;
     progression = false;
+    uncounted = false;
+    phraseLabel = null;
     wordingOverride = null;
     customOrigin = line.customOrigin;
   }
@@ -777,6 +803,8 @@ class FigureDraft {
     assumedSubject: assumedSubject,
     enteredNew: enteredNew,
     customOrigin: customOrigin,
+    uncounted: uncounted,
+    phraseLabel: phraseLabel,
     walkthroughOverride: walkthroughOverride,
     wordingOverride: wordingOverride,
     meanwhileSides: meanwhileSides
@@ -1044,8 +1072,9 @@ class FigureDraft {
   /// compound is gone, no longer valid, or no longer accepts the row's
   /// arguments becomes one custom figure bearing the compound's name, its last
   /// beat count, and the row's note and progression mark, so the row is not
-  /// dropped; the values chosen for its parameters are not kept (#709). The placeholder's [note] goes on
-  /// the first expanded figure and its [progression] mark on the last.
+  /// dropped; the values chosen for its parameters are not kept (#709). The
+  /// placeholder's [note] and [phraseLabel] go on the first expanded figure and
+  /// its [progression] mark on the last; [uncounted] goes on each.
   List<Figure> toFigures({
     required CompoundResolver resolveCompound,
     String Function(String) canonicalizeNote = _trimNote,
@@ -1059,11 +1088,11 @@ class FigureDraft {
       // picture nor a caption, holds nothing, and would be an empty line on
       // every screen (ADR-014 §3.4).
       if (figure == null || figure.isEmptyLine) return const [];
-      return [figure];
+      return _marked([figure]);
     }
     final expanded = expandPlaceholder(compound, resolveCompound);
     if (expanded == null) {
-      return [_compoundFallback(compound, canonicalizeNote)];
+      return _marked([_compoundFallback(compound, canonicalizeNote)]);
     }
     final placed = [...expanded];
     final note = canonicalizeNote(this.note);
@@ -1077,8 +1106,19 @@ class FigureDraft {
     if (progression) {
       placed[placed.length - 1] = placed.last.copyWith(progression: true);
     }
-    return placed;
+    return _marked(placed);
   }
+
+  /// [figures], this row's, with its marks ([withStepMarksOn]): the ones of a
+  /// row of the dance's own list, so [toFigure], which also builds a row inside
+  /// a group, leaves them out.
+  List<Figure> _marked(List<Figure> figures) => isLine
+      ? figures
+      : withStepMarksOn(
+          figures,
+          uncounted: uncounted,
+          phraseLabel: phraseLabel,
+        );
 
   /// The custom figure a placeholder becomes when it cannot be expanded.
   ///
@@ -1184,16 +1224,39 @@ List<int> childStartBeatsOfDraft(FigureDraft container, int containerStart) {
   ];
 }
 
-/// The beat at which a figure placed after [drafts] starts: the beats of the
-/// rows Save writes as figures ([FigureDraft.savesAsFigure]), as
-/// `deriveSections` counts the saved figures. A bar range in an English dance
-/// whose phrases differ in beats per bar counts from here (#2303).
-int figureStartBeat(Iterable<FigureDraft> drafts) {
-  var beat = 0;
+/// Goes past [draft], a row of a dance's own list, and gives its place in the
+/// tune, as `deriveSections` places the figure Save writes for it. A row Save
+/// writes no figure for ([FigureDraft.savesAsFigure]) takes no time.
+TunePlace walkDraft(TuneWalk walk, FigureDraft draft) => !draft.savesAsFigure
+    ? walk.nextStart()
+    : draft.isLine
+    ? walk.line(endsPassage: draft.lineKind != FigureLineKind.diagram)
+    : walk.step(
+        draft.beats,
+        phraseLabel: draft.phraseLabel,
+        uncounted: draft.uncounted,
+      );
+
+/// The beat at which a figure placed after [drafts] starts in [structure]
+/// ([walkDraft]). A bar range in an English dance whose phrases differ in beats
+/// per bar counts from here (#2303). [structure] is left out where no row has a
+/// phrase label to move the place. What replaces a row is counted from where
+/// that row's own marks put it: [replacing], the row after [drafts].
+int figureStartBeat(
+  Iterable<FigureDraft> drafts, {
+  PhraseStructure? structure,
+  FigureDraft? replacing,
+}) {
+  final walk = TuneWalk(structure);
   for (final draft in drafts) {
-    if (draft.savesAsFigure) beat += draft.countedBeats;
+    walkDraft(walk, draft);
   }
-  return beat;
+  return walk
+      .nextStart(
+        phraseLabel: replacing?.phraseLabel,
+        uncounted: replacing?.uncounted ?? false,
+      )
+      .beat;
 }
 
 /// What [rescaleFigureBars] did to an English dance's counts.
@@ -1253,8 +1316,10 @@ List<Object?> figureCounts(Iterable<FigureDraft> drafts) => [
 /// so without this a caller's "4 bars" would read differently in the new
 /// bars.
 ///
-/// Each count is read where it falls: a row from where the rows before it
-/// end ([figureStartBeat]), a meanwhile's sides and a modifier's parts from
+/// Each count is read where it falls: a row from its place in the tune, which
+/// the rows before it and its own marks give ([walkDraft], in [fromPhrases]
+/// before the change and [toPhrases] after it, by whose names a phrase label
+/// moves the place; left out where no row has one), a meanwhile's sides and a modifier's parts from
 /// where their group starts, and a sequence's steps one after another
 /// ([childStartBeatsOfDraft]), before the change by the old counts and after
 /// it by the new, so where the phrases differ in beats to the bar
@@ -1275,6 +1340,8 @@ FigureBarsRescale rescaleFigureBars(
   List<FigureDraft> drafts, {
   required BarTiming from,
   required BarTiming to,
+  PhraseStructure? fromPhrases,
+  PhraseStructure? toPhrases,
   Map<FigureDraft, int>? originals,
 }) {
   if (from == to) return FigureBarsRescale.unchanged;
@@ -1316,16 +1383,24 @@ FigureBarsRescale rescaleFigureBars(
         : span;
   }
 
-  var (rowFrom, rowTo) = (0, 0);
+  final (walkFrom, walkTo) = (TuneWalk(fromPhrases), TuneWalk(toPhrases));
   for (final draft in drafts) {
     // A heading, a comment or a diagram has no time to convert, whatever count
     // an older build gave it.
-    if (draft.isLine) continue;
-    final span = collect(draft, rowFrom, rowTo);
+    if (draft.isLine) {
+      walkDraft(walkFrom, draft);
+      walkDraft(walkTo, draft);
+      continue;
+    }
+    final FigureDraft(:phraseLabel, :uncounted) = draft;
+    int start(TuneWalk walk) =>
+        walk.nextStart(phraseLabel: phraseLabel, uncounted: uncounted).beat;
+    final span = collect(draft, start(walkFrom), start(walkTo));
     if (span == null) return FigureBarsRescale.notExact;
     if (draft.savesAsFigure) {
-      rowFrom += span.$1;
-      rowTo += span.$2;
+      // Its new count isn't the draft's until every count is known.
+      walkFrom.step(span.$1, phraseLabel: phraseLabel, uncounted: uncounted);
+      walkTo.step(span.$2, phraseLabel: phraseLabel, uncounted: uncounted);
     }
   }
   if (writes.isEmpty) return FigureBarsRescale.unchanged;

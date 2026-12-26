@@ -18,6 +18,8 @@ import '../model/formation.dart';
 import '../model/partial_date.dart';
 import '../model/phrase_structure.dart' show PhraseStructure;
 import '../model/bar_timing.dart' show BarTiming;
+import '../model/step_marks.dart';
+import '../model/tune_place.dart' show withNeededPhraseLabels;
 import '../taxonomy/dance_vocabulary.dart' show dancerWords;
 import '../taxonomy/figure_counterparts.dart';
 import '../taxonomy/taxonomy.dart' show Taxonomy;
@@ -34,7 +36,7 @@ import 'ecd_figure_parser.dart' show ecdRingDancers, readEcdLineFigures;
 import 'ecd_formation.dart' show ecdFormationFromContra;
 import 'figure_front_end_fan_out.dart';
 import 'figure_line_text.dart'
-    show opensFigureLine, opensHeading, readFigureLineText;
+    show opensFigureLine, opensHeading, readFigureLineText, readStepMarks;
 import 'figure_text_scrub.dart' show scrubFigureText;
 import 'free_text_entry.dart' show maxFreeTextEntryLength, readTypedSquareCall;
 import 'raw_record.dart';
@@ -198,6 +200,7 @@ class CsvValueVocabulary {
     this.no = const {},
     this.beatWords = const {},
     this.barWords = const {},
+    this.notCountedEndings = const {},
     this.levels = const {},
     this.dialects,
     this.ecdSetWords,
@@ -224,6 +227,10 @@ class CsvValueVocabulary {
   /// (`beats`, `schläge`…), so this app's own export in any language reads
   /// back: `(16 beats)`.
   final Set<String> beatWords;
+
+  /// What a count left out of the dance's total ends with, folded: `, not
+  /// counted` in `(16 beats, not counted)` ([readStepMarks]).
+  final Set<String> notCountedEndings;
 
   /// The dialect each form's figures are worded in, as this app's export
   /// writes them in the importing caller's active dialect. A figure line that
@@ -1039,7 +1046,7 @@ StructuredDraft csvRowToDraft(
       if (read?.line case final written?) figures.add(written);
       continue;
     }
-    final read = _withNote(switch ((readOrBorrow(line.text), line.parts)) {
+    final unmarked = _withNote(switch ((readOrBorrow(line.text), line.parts)) {
       // A one-line cell read whole that reads with a custom reads part by
       // part, as before. One that reads in full stays whole, though it may
       // give fewer figures than parts: a clause read as a note (`…; face
@@ -1049,6 +1056,11 @@ StructuredDraft csvRowToDraft(
       ],
       (final whole, _) => whole,
     }, line.note);
+    final read = withStepMarksOn(
+      unmarked,
+      uncounted: line.marks.uncounted,
+      phraseLabel: line.marks.phraseLabel,
+    );
     if (danceForm == DanceForm.contra) {
       addContraLine(figures, read);
     } else {
@@ -1103,7 +1115,14 @@ StructuredDraft csvRowToDraft(
     updatedAt: DateTime.utc(1970),
   );
   return StructuredDraft(
-    dance: dance,
+    dance: figures.any((figure) => figure.phraseLabel != null)
+        ? dance.copyWith(
+            figures: withNeededPhraseLabels(
+              figures,
+              dance.isFreeForm ? null : dance.phraseStructure,
+            ),
+          )
+        : dance,
     raw: raw,
     issues: issues,
     authorNames: authors,
@@ -1202,22 +1221,34 @@ bool _englishOnly(FormationShape? shape) =>
 /// the lines of a heading, a comment or a diagram written as this app's
 /// export writes one ([readFigureLineText]), whose words are read once the
 /// row's dialect is known; the text and note are then empty.
+/// [marks] are the step's own, read off its text ([readStepMarks]).
 typedef _FigureLine = ({
   String text,
   String? note,
   List<String>? parts,
   List<String>? rows,
+  _StepMarks marks,
 });
 
-_FigureLine _stepLine(String text, {String? note, List<String>? parts}) =>
-    (text: text, note: note, parts: parts, rows: null);
+typedef _StepMarks = ({bool uncounted, String? phraseLabel});
+
+const _StepMarks _noMarks = (uncounted: false, phraseLabel: null);
+
+_FigureLine _stepLine(
+  String text, {
+  String? note,
+  List<String>? parts,
+  _StepMarks marks = _noMarks,
+}) => (text: text, note: note, parts: parts, rows: null, marks: marks);
+
+/// The [rows] of a heading, a comment or a diagram.
+_FigureLine _markedLine(List<String> rows, {List<String>? parts}) =>
+    (text: '', note: null, parts: parts, rows: rows, marks: _noMarks);
 
 /// The [parts] of a one-line cell, a line each.
 List<_FigureLine> _partLines(List<String> parts) => [
   for (final part in parts)
-    opensFigureLine(part)
-        ? (text: '', note: null, parts: null, rows: [part])
-        : _stepLine(part),
+    opensFigureLine(part) ? _markedLine([part]) : _stepLine(part),
 ];
 
 /// The figure lines in one figures cell: one per line, or the `;`-separated
@@ -1238,6 +1269,16 @@ List<_FigureLine> _partLines(List<String> parts) => [
 /// `;` there too.
 List<_FigureLine> _figureLinesOf(String cell, CsvValueVocabulary vocab) {
   if (!cell.contains('\n') && !cell.contains('\r')) {
+    // A step with a mark is one this app wrote, so its line is read whole.
+    final step = _readExportMarks(cell, vocab);
+    if (step.uncounted || step.phraseLabel != null) {
+      return [
+        _stepLine(
+          step.line.trim(),
+          marks: (uncounted: step.uncounted, phraseLabel: step.phraseLabel),
+        ),
+      ];
+    }
     final parts = _partsOf(cell);
     if (opensFigureLine(cell)) {
       // `— Part 1 —; swing` starts with a whole heading, so it is a list.
@@ -1247,7 +1288,7 @@ List<_FigureLine> _figureLinesOf(String cell, CsvValueVocabulary vocab) {
       // `» All home; and rest` is one comment. Where a part after the first is
       // a figure the app knows, the cell is a list ([csvRowToDraft]).
       return [
-        (text: '', note: null, parts: parts, rows: [cell]),
+        _markedLine([cell], parts: parts),
       ];
     }
     // The export's own line (`A1  partner swing; cast down (8 beats)`, a
@@ -1273,35 +1314,43 @@ List<_FigureLine> _figureLinesOf(String cell, CsvValueVocabulary vocab) {
   final written = cell.split(_lineBreak);
   for (var i = 0; i < written.length; i++) {
     final line = written[i];
-    final text = line.trim();
-    if (text.isEmpty) continue;
+    if (line.trim().isEmpty) continue;
     final indent = line.length - line.trimLeft().length;
+    final underFigure =
+        lines.isNotEmpty && figureCounted && indent > figureIndent;
+    // The export indents no step of the dance's own, and only those have marks,
+    // so a figure's note that looks like it has them is words.
+    final step = underFigure
+        ? (line: line, uncounted: false, phraseLabel: null)
+        : _readExportMarks(line.trim(), vocab);
+    final text = step.line.trim();
     final counted = _endsWithExportCount(text, vocab);
     // Before the marks below, since a figure's note may start with one.
-    if (lines.isNotEmpty &&
-        figureCounted &&
-        !counted &&
-        indent > figureIndent) {
+    if (underFigure && !counted) {
       final figure = lines.last;
-      lines.last = _stepLine(figure.text, note: _joinNotes(figure.note, text));
+      lines.last = _stepLine(
+        figure.text,
+        note: _joinNotes(figure.note, text),
+        marks: figure.marks,
+      );
       continue;
     }
     // A heading, a comment or a diagram, and any note of its own. An indented
     // line after it that is not marked as its note is a figure.
     if (readFigureLineText(written, i, words: _asWritten) case final read?) {
-      lines.add((
-        text: '',
-        note: null,
-        parts: null,
-        rows: written.sublist(i, read.end),
-      ));
+      lines.add(_markedLine(written.sublist(i, read.end)));
       figureCounted = false;
       i = read.end - 1;
       continue;
     }
     figureIndent = indent;
     figureCounted = counted;
-    lines.add(_stepLine(text));
+    lines.add(
+      _stepLine(
+        text,
+        marks: (uncounted: step.uncounted, phraseLabel: step.phraseLabel),
+      ),
+    );
   }
   final steps = [
     for (final (i, line) in lines.indexed)
@@ -1323,6 +1372,19 @@ List<String> _partsOf(String cell) => [
 ];
 
 String _asWritten(String text) => text;
+
+/// [readStepMarks] in the languages of [vocab], and only where what is left
+/// ends with a count as this app's export writes one. In a source's own line,
+/// such as a name in brackets before `go twice (2 times)`, they are words.
+({String line, bool uncounted, String? phraseLabel}) _readExportMarks(
+  String line,
+  CsvValueVocabulary vocab,
+) {
+  final step = readStepMarks(line, notCounted: vocab.notCountedEndings);
+  return _endsWithExportCount(step.line.trimRight(), vocab)
+      ? step
+      : (line: line, uncounted: false, phraseLabel: null);
+}
 
 /// Whether [line] ends with a count as this app's export writes one, in beats
 /// or bars (`(16 beats)`, `(1½ bars) ¶`). A line past

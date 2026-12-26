@@ -113,6 +113,24 @@ is a row of its picture, and `└` ends it. Bring the text back in, with
 [Add figures from text](./authoring.md#add-several-figures-at-once), and each
 comes back as what it was. You can type the same marks in a file of your own.
 
+A step can also have two marks of its own, written beside its phrase and its
+count:
+
+```
+A2  Circle left 3 places (8 beats)
+[A3]  Partner swing (16 beats)
+[Tag]  Balance the ring (4 beats, not counted)
+```
+
+- A phrase label in brackets is one the dance's author gave the step, kept as it
+  is because the app would show another.
+- "Not counted" means that the step adds nothing to the dance's length, such as
+  a tag after the last time through.
+
+Both come back with the text file or the spreadsheet. **Add figures from text**
+reads "not counted" in English only. The dance editor has no way to set either
+mark yet, but keeps the ones a dance has.
+
 A dance *file* (**Share dance file** or **Export dance as JSON**) is different: it
 carries the dance itself rather than your wording of it, so it opens in the
 recipient's own dialect.

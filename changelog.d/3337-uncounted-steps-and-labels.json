@@ -1,0 +1,22 @@
+{
+  "id": "3337-uncounted-steps-and-labels",
+  "user_visible": true,
+  "app": {
+    "added": [
+      "A step can be left out of a dance's length, such as another ending or a tag, and can keep the phrase label its author gave it, such as A3. Steps after it keep their labels, **By phrase** offers those labels, and backups, share files, Device Sync, text exports and the dances spreadsheet keep both. The dance editor keeps them too."
+    ]
+  },
+  "core": {
+    "added": [
+      "`uncounted` and `phraseLabel` are params any top-level step may carry (ADR-014 §5 and §6), read through `StepMarks`. `TuneWalk` says where each entry of a figure list is in the tune and which label it shows, and `withNeededPhraseLabels` keeps the labels of a source that the app wouldn't show by itself."
+    ],
+    "changed": [
+      "`Taxonomy.validateFigure` accepts both params on every move, and a borrowed figure that has either upgrades to its twin and keeps it. `deriveSections`, the program matrix, `diffFigures`, `figuresCanonicallyIdentical` and the text and CSV exports and readers go by them. The derived search rows are rebuilt once (`kSectionRuleVersion` '3')."
+    ]
+  },
+  "rubric": {
+    "changed": [
+      "The check leaves out a step that is left out of its dance's count (ADR-014 §7)."
+    ]
+  }
+}

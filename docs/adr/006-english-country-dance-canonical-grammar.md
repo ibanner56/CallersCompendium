@@ -485,8 +485,8 @@ other points below are this ADR's proposal.
   the order and length of the lines, as section labels do for contra. They
   are not stored. *Revised 26 December 2026:* a step may keep the phrase label
   its author gave it, where the app's would differ
-  ([ADR-014](014-lines-that-are-not-steps.md) §6, not implemented). Bar ranges
-  are still never stored.
+  ([ADR-014](014-lines-that-are-not-steps.md) §6). Bar ranges are still never
+  stored.
 - **One span for a sequence** (ECD only at acceptance; opened to squares
   by ADR-007 Q10, 24 November 2026). A sequence can carry a single span ("A, B and C in bars 1–4") while its
   steps carry no timing of their own. Contra sequences keep their current

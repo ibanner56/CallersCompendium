@@ -407,6 +407,21 @@ void main() {
       expect(switched.params, {'text': 'partners swing twice'});
     });
 
+    test('a use left out of the count, with a phrase label, stays so, '
+        'switched or frozen (ADR-014 §5 and §6)', () {
+      for (final (figure, move) in [
+        (use(const {'who': 'partners'}), 'swing'),
+        (use(const {'prefix': 'cgone'}, text: 'neighbors swing'), customMoveId),
+      ]) {
+        final switched = switchAll([
+          figure.withStepMarks(uncounted: true, phraseLabel: 'Tag'),
+        ]).single;
+        expect(switched.move, move);
+        expect(switched.isUncounted, isTrue);
+        expect(switched.phraseLabel, 'Tag');
+      }
+    });
+
     test('a use whose choice is no longer the figure\'s is frozen', () {
       final stale = use(const {'prefix': 'cgone'}, text: 'neighbors swing');
       final switched = switchAll([stale]).single;

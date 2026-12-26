@@ -284,6 +284,8 @@ class DanceEditorForm extends StatelessWidget {
               replacing == null
                   ? controller.figureDrafts
                   : controller.figureDrafts.takeWhile((d) => d != replacing),
+              structure: controller.figurePhraseStructure,
+              replacing: replacing,
             ),
     );
     if (drafts == null) return 0;
@@ -363,17 +365,39 @@ class DanceEditorForm extends StatelessWidget {
         (compoundShorthands != null || userFigureShorthands != null) &&
         customFiguresShown(context);
     final timing = _barTimingForBars;
-    var start = timing == null ? 0 : figureStartBeat(controller.figureDrafts);
+    final walk = TuneWalk(
+      controller.isFreeForm ? null : controller.figurePhraseStructure,
+    );
+    void goPast(Iterable<FigureDraft> drafts) {
+      for (final draft in drafts) {
+        walkDraft(walk, draft);
+      }
+    }
+
+    goPast(controller.figureDrafts);
     final lines = <FigureTextLineReading>[];
     for (final line in split.lines) {
       final reading = _readFigureLine(
         line,
         ownShorthands: ownShorthands,
         timing: timing,
-        lineStart: start,
+        lineStart: timing == null ? 0 : walk.nextStart().beat,
       );
       lines.add(reading);
-      if (timing != null) start += figureStartBeat(reading.drafts);
+      if (reading.drafts.firstOrNull case final first? when line.line == null) {
+        for (final draft in reading.drafts) {
+          draft.uncounted = line.uncounted;
+        }
+        if (line.phraseLabel case final label?
+            when walk.needsLabel(
+              label,
+              first.beats,
+              uncounted: line.uncounted,
+            )) {
+          first.phraseLabel = label;
+        }
+      }
+      goPast(reading.drafts);
     }
     return FigureTextReading(lines: lines);
   }

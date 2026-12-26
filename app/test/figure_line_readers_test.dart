@@ -131,7 +131,7 @@ const Map<String, ({int reads, String because})> _known = {
     because: 'diffFigures compares steps',
   ),
   'packages/compendium_core/lib/src/analysis/program_matrix.dart': (
-    reads: 1,
+    reads: 2,
     because: '_routeFigures routes steps',
   ),
   'packages/compendium_core/lib/src/imports/dance_choreography_reimport.dart': (
@@ -139,8 +139,8 @@ const Map<String, ({int reads, String because})> _known = {
     because: 'takes every line, of a list that has steps',
   ),
   'packages/compendium_core/lib/src/imports/figure_diff.dart': (
-    reads: 2,
-    because: '_comparableFigures compares steps',
+    reads: 1,
+    because: 'diffFigures and figuresCanonicallyIdentical compare steps',
   ),
   'packages/compendium_core/lib/src/imports/structured_draft.dart': (
     reads: 2,

@@ -163,9 +163,32 @@ decide what counts and override all four.
     import makes a heading of a Markdown heading over figures. `figureAsLine`
     makes one of a stored free-text step, in the editor's row menu and in
     Re-check (`readsAsHeading`, `DanceRepository.applyImportRecheck`).
-- **Decided, not built** (ADR-014 §5 and §6): any top-level step may carry
-  `uncounted` (left out of the dance's length) and `phraseLabel` (its author's
-  phrase label). Today these are unknown params, and every step counts.
+- **A step can be left out of the count, and keep its author's phrase label**
+  (ADR-014 §5 and §6). Any top-level step, a container among them, may carry two
+  more params: `uncounted: true`, which adds nothing to the dance's length, and
+  `phraseLabel`, one line of at most 50 characters.
+  - **Read them through `StepMarks`** (`model/step_marks.dart`): `isUncounted`,
+    `isCounted`, `phraseLabel`. All are false or null on a heading, a comment or
+    a diagram. On a container's child they mean nothing, and `FigureLines.asStep`
+    takes them off. `countedBeats` is what a figure adds to its dance's length,
+    and `stepBeats` how long it takes when danced.
+  - **`TuneWalk` is the one place that knows the label rules**
+    (`model/tune_place.dart`). It goes through a list in order and says where in
+    the tune each entry is and which label it shows. `deriveSections`, the
+    program matrix, the dance editor's rows and the importers all walk with it.
+  - A label that names a phrase of the tune moves the place to that phrase, and
+    any other moves nothing. A passage left out of the count has a place of its
+    own, which starts with the phrase of the last counted step, and moves nothing
+    after it.
+  - Whatever puts one or more steps in place of a stored one passes its marks on
+    (`withMarksOf`, `withMarksOfReplaced`): each is left out if it was, and the
+    first gets the label.
+  - `withNeededPhraseLabels` keeps, of the labels a source gives, only those that
+    wouldn't be shown without being stored.
+  - No screen sets either yet. A text or spreadsheet the app exported brings
+    them back
+    ([imports.md](imports.md#a-steps-own-label-and-not-counted-in-an-exported-text)),
+    and the editor keeps them on a row, whatever is typed in its place.
 - `meanwhile` container (#590): `{move: "meanwhile", params: {beats: n,
   figures: [<sub-figure>, …]}}` — a first-class **simultaneity** figure. It
   groups **≥2** concurrent sub-figures (nested in `params['figures']`, each
@@ -328,9 +351,10 @@ decide what counts and override all four.
   existing index row changes. Every surface reads the shared beat count once from
   `deriveSections`, so the pair never double-counts on screen or in export.
 - Section labels (A1/B2…) are **derived** from cumulative beats +
-  phraseStructure, not stored — keeps reordering/beat edits consistent.
-  Decided, not built: a step may keep its author's label where the derived one
-  would differ ([ADR-014](../adr/014-lines-that-are-not-steps.md) §6).
+  phraseStructure, not stored — keeps reordering/beat edits consistent. The one
+  exception is an author's own label on a step, where the derived one would
+  differ (`phraseLabel`,
+  [ADR-014](../adr/014-lines-that-are-not-steps.md) §6).
 
 ### Formation
 Canonical enum (`FormationShape`) **plus** an optional free-text `detail`.

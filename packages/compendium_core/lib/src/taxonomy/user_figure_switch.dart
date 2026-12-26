@@ -3,6 +3,7 @@ import 'package:meta/meta.dart';
 import '../dialect/renderer.dart';
 import '../model/enums.dart';
 import '../model/figure.dart';
+import '../model/step_marks.dart';
 import '../validation/validation.dart';
 import 'param_change_rules.dart';
 import 'glossary_names.dart';
@@ -281,12 +282,14 @@ List<Figure> switchUserFigureUsesIn(
     final int stated => stated,
     _ => definition.defaultBeats,
   };
-  final switched = figure.copyWith(
-    move: mapping.target,
-    params: params,
-    customOrigin: CustomOrigin.userEntered,
-    wordingOverride: null,
-  );
+  final switched = figure
+      .copyWith(
+        move: mapping.target,
+        params: params,
+        customOrigin: CustomOrigin.userEntered,
+        wordingOverride: null,
+      )
+      .withMarksOf(figure);
   final refused = taxonomy
       .validateFigure(switched)
       .any((issue) => issue.severity == ValidationSeverity.error);

@@ -341,6 +341,34 @@ void main() {
       expect(find.byType(FigureLineView), findsNWidgets(4));
     });
 
+    testWidgets("a step's own label, and a passage left out of the count, "
+        'label the rows as they do the dance page (ADR-014 §6)', (
+      tester,
+    ) async {
+      final dance = paperLantern().copyWith(
+        figures: [
+          leadStep(24),
+          leadStep().withStepMarks(uncounted: true, phraseLabel: '2nd A1'),
+          setStep().withStepMarks(uncounted: true),
+          headingLine('Part 2'),
+          setStep(),
+          leadStep(),
+        ],
+      );
+      final repos = await _open(tester, dance);
+      expect(_labels(tester, 6), [
+        'A1',
+        '2nd A1',
+        null, // the same passage, still under its label
+        null, // Part 2
+        'A2', // the count goes on as if the passage weren't there
+        null,
+      ]);
+      expect(find.textContaining('16 bars'), findsOneWidget);
+      expect(find.textContaining('24 bars'), findsNothing);
+      expect(await _save(tester, repos, dance), figuresOf(dance));
+    });
+
     testWidgets('are named by what they are, and figures are numbered without '
         'them', (tester) async {
       final semantics = tester.ensureSemantics();

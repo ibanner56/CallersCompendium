@@ -897,7 +897,9 @@ Each line is read as the Move box reads a line you type with
 on or not. Blank lines are skipped, and so is a line that is only a phrase
 label, such as an `A1` heading.
 [Headings, comments and diagrams](./sharing.md#headings-comments-and-diagrams-in-text)
-written as this app's text exports write them come in as what they are. In a
+written as this app's text exports write them come in as what they are, and so
+do a step's own phrase label in brackets, `[A3]`, and "not counted" beside its
+count. In a
 contra or square dance a phrase label such
 as `A1` or `B2` at the start of a line is left out, so `A1 (8) Ladies chain`
 reads as `(8) Ladies chain`. A `C1` or `C2` followed by "corner", as The

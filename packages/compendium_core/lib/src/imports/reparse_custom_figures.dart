@@ -7,6 +7,8 @@ import '../model/figure.dart';
 import '../model/figure_line.dart';
 import '../model/formation.dart';
 import '../model/phrase_structure.dart';
+import '../model/step_marks.dart';
+import '../model/tune_place.dart';
 import '../storage/figure_reparse.dart';
 import '../taxonomy/dance_formation_context.dart';
 import '../taxonomy/figure_counterparts.dart';
@@ -132,8 +134,8 @@ const int maxReparseTextLength = 2000;
 /// [phraseStructure]'s phrases differ in beats per bar (#2303) the meter does
 /// not count it: each range is counted from where its figure starts, each bar
 /// as long as the phrase it falls in ([BarTiming.byPhrase]). A figure starts
-/// where the figures before it, as re-read, end; a step of a sequence where
-/// the steps before it end.
+/// where [TuneWalk] puts it after the figures before it, as re-read; a step of a
+/// sequence where the steps before it end.
 ///
 /// A line that re-reads as a sequence (a Caller's Box grand right and left or
 /// weave the ring) is upgraded only where it is no longer than
@@ -221,8 +223,8 @@ FigureReparseOutcome _reparseImportGapFigures(
   }
   List<Figure>? rewritten;
   var upgraded = 0;
-  // Where the next figure starts: each earlier figure's beats as re-read.
-  var startBeat = 0;
+  // Where the next figure starts, after the earlier ones as re-read.
+  final walk = TuneWalk(phraseStructure);
   // The step before this one, as re-read: what a line follows is what was
   // danced, whatever heading or comment stands between.
   Figure? previous;
@@ -231,7 +233,16 @@ FigureReparseOutcome _reparseImportGapFigures(
     final figure = figures[i];
     // A heading, a comment or a diagram is no unread step (ADR-014 §3.1), so
     // it is never read as one, whatever origin it was stored with.
-    if (!figure.isStep) continue;
+    if (!figure.isStep) {
+      walk.line(endsPassage: figure.lineKind != FigureLineKind.diagram);
+      continue;
+    }
+    final startBeat = walk
+        .nextStart(
+          phraseLabel: figure.phraseLabel,
+          uncounted: figure.isUncounted,
+        )
+        .beat;
     final after = (
       previous: previous,
       next: figures.skip(i + 1).where((f) => f.isStep).firstOrNull,
@@ -264,9 +275,13 @@ FigureReparseOutcome _reparseImportGapFigures(
             dialect: dialect,
             startBeat: startBeat,
           );
-    final replacement = result?.figure;
-    previous = replacement ?? figure;
-    startBeat += previous.beats;
+    final replacement = result?.figure.withMarksOf(figure);
+    final read = previous = replacement ?? figure;
+    walk.step(
+      read.beats,
+      phraseLabel: figure.phraseLabel,
+      uncounted: figure.isUncounted,
+    );
     if (replacement == null) continue;
     rewritten ??= List<Figure>.of(figures);
     rewritten[i] = replacement;

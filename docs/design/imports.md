@@ -3698,17 +3698,50 @@ back:
 - **A line stored before this** stays free text until someone says otherwise.
   Re-check lists the import-gap lines that read as headings (`readsAsHeading`,
   `imports/heading_lines.dart`: the whole line is a part's name or number, with
-  no progression mark, and no count but the one the dance editor fills in,
-  `filledInCustomBeats`) beside its upgrades, a checkbox each, and
+  no progression mark, no phrase label and no mark that leaves it out of the
+  count, and no count but the one the dance editor fills in, `filledInCustomBeats`) beside its upgrades, a checkbox each, and
   `DanceRepository.applyImportRecheck` makes the checked ones headings in the
   same transaction as the upgrades. A line that has moved since the scan, or
-  whose words, count or progression mark have changed, is left alone. A heading
-  has no import-gap origin, so a later Re-check doesn't read it (#3335).
+  whose words, count, progression mark, phrase label or place in the total have
+  changed, is left alone. A heading has no import-gap origin, so a later Re-check doesn't read it
+  (#3335).
 - The marks above are the ADR author's calls, made while building
   [#3333](https://github.com/ibanner56/CallersCompendium/issues/3333). Rejected:
   `#`, `==`, `-` and `*`, which the text import already reads as titles and
   figures, `[…]`, which callers type in figures, and marks in words, which a
   file in one language would lose in another.
+
+### A step's own label and "not counted" in an exported text
+
+The same file writes and reads a step's two marks
+([ADR-014](../adr/014-lines-that-are-not-steps.md) §5 and §6), beside the label
+and the count its line has anyway:
+
+```
+A1  partner swing (16 beats)
+[A3]  circle left 3 places (8 beats)          its author's label
+[A3]  star left once around (8 beats)         the same label, still held
+[Tag]  balance the ring (4 beats, not counted)
+```
+
+- **Brackets say a label is its author's** (`stepLineLead`), on every step the
+  label holds for. An import keeps such a label only where the app wouldn't show
+  it otherwise (`withNeededPhraseLabels`), so in the lines above `A3` is stored
+  once. A label with no brackets is one the app worked out, or a source's, and
+  is dropped as before.
+- **The count says that a step is left out of the total**, in the app's
+  language (`DanceExportLabels.notCounted`). The spreadsheet and text imports read it
+  in any of the app's languages (`CsvValueVocabulary.notCountedEndings`), and
+  **Add figures from text** in English, as it reads a count.
+- `readStepMarks` reads both, and only from a line that ends with a count, as
+  every such line does. The spreadsheet import also wants the count to be one
+  the app writes, and never looks at a figure's indented note, so `[A3]` or "not
+  counted" in a source's own words stays words. A text file's notes come in as
+  lines of their own, so there one written like a marked step is read as one.
+- Two steps are joined on one line with `;` only when both are left out or
+  neither is, and the second has no label of its own.
+- The set-list layout has no counts, so it shows the labels and can't be read
+  back for the marks.
 
 ### Shared free-text figure parser (cross-cutting)
 

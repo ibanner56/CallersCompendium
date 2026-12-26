@@ -151,6 +151,32 @@ void main() {
         expect(run.customFigures, 0);
       });
 
+      test('is checked as the dance without the steps left out of the count, '
+          'and says which line', () async {
+        final dance = await _onceMoreWithFeeling();
+        final figures = _figures(dance);
+        final ending = figures.last.withStepMarks(uncounted: true);
+        final marked = dance.copyWith(
+          figures: [ending, ...figures, comment, ending],
+        );
+        expect(dancedFigures(marked), dancedFigures(dance));
+        expect(
+          verifyDance(marked),
+          WorksIfProgressionAssumed([figures.length]),
+        );
+        // The control: counted, they are part of what is checked.
+        expect(
+          dancedFigures(
+            marked.copyWith(
+              figures: [
+                for (final figure in _figures(marked)) figure.withoutStepMarks,
+              ],
+            ),
+          ),
+          isNot(dancedFigures(dance)),
+        );
+      });
+
       test('reads one inside a sequence as the step it is there', () async {
         // As an older build leaves a heading it grouped with the next figure.
         final dance = await _onceMoreWithFeeling();
@@ -667,7 +693,8 @@ void main() {
   });
 
   group('figure indexes are the lines the app lists', () {
-    test('a heading holds no position', () async {
+    test('a heading holds no position, nor does a step left out of the '
+        'count', () async {
       final dance = await _onceMoreWithFeeling();
       final figures = _figures(dance);
       final heading = core_test.testFigure(
@@ -679,6 +706,12 @@ void main() {
       );
       expect(topLevelFigureOf(lined, 0), 1);
       expect(topLevelFigureOf(lined, 1), 3);
+      final ending = figures.last.withStepMarks(uncounted: true);
+      final marked = dance.copyWith(
+        figures: [ending, figures.first, ending, ...figures.skip(1)],
+      );
+      expect(topLevelFigureOf(marked, 0), 1);
+      expect(topLevelFigureOf(marked, 1), 3);
     });
 
     test('a sequence\'s children all report the sequence\'s line', () async {

@@ -1039,6 +1039,26 @@ void main() {
       expect(find.textContaining('0 beats'), findsNothing);
     });
 
+    testWidgets('a step left out of the count on one device says so, under '
+        'its own label (ADR-014 §5 and §6)', (tester) async {
+      final repos = await _pump(tester, size: const Size(400, 1400));
+      Figure star({bool uncounted = false, String? label}) => testFigure(
+        move: 'star',
+        params: const {'hand': 'left', 'beats': 8},
+      ).withStepMarks(uncounted: uncounted, phraseLabel: label);
+      await tester.runAsync(
+        () => _queueDanceTie(
+          repos,
+          local: [star(uncounted: true, label: 'Tag')],
+          remote: [star()],
+        ),
+      );
+      await _open(tester);
+      expect(find.text('Tag'), findsOneWidget);
+      expect(find.textContaining('8 beats, not counted'), findsOneWidget);
+      expect(find.textContaining('8 beats'), findsNWidgets(2));
+    });
+
     testWidgets('a formation that differs only in what the shape leaves out '
         'says how (ADR-009)', (tester) async {
       final repos = await _pump(tester, size: const Size(400, 1400));
