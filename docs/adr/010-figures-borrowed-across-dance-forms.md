@@ -1962,6 +1962,7 @@ tracked those of 12 to 14 December 2026):
 | Re-check of a Caller's Box dance | Re-check reads the dance's stored text as its import does, so it finds nothing right after an import | #3329 | `481c25648` | 26 Dec 2026 |
 | ContraDB's free-text moves | A `custom` move's words are read by contra's typed grammar before a lender's | #3330 | `7ec76106d` | 26 Dec 2026 |
 | A spreadsheet's sides | A contra spreadsheet row's sides are read by contra in the caller's dialect before a lender | #3342 | `d3d994e94` | 26 Dec 2026 |
+| Re-check in the caller's dialect | Re-check reads a stored line or side again in the role words of the dialect chosen for the dance's form, when the stored words don't read | #3344 | `05f033d7e` | 26 Dec 2026 |
 
 Follow-ups found during the work #2903 tracked were put to the maintainer
 there. The maintainer ruled (14 December 2026) that none of them is tracked

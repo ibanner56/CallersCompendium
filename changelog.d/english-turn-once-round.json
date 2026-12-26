@@ -1,0 +1,14 @@
+{
+  "id": "english-turn-once-round",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "An English turn with a bare number after it is read as that many times round: `Partner arm right 1` is an arm right once round, in an import, typed, or in a contra dance that borrows it. It stayed text before."
+    ]
+  },
+  "core": {
+    "changed": [
+      "The English reader takes a bare `1` or `2` after an arm turn, a hand turn or a shoulder round as its `travel`."
+    ]
+  }
+}

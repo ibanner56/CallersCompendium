@@ -1344,6 +1344,10 @@ final Map<String, double> _amountPhrases = {
   '2x': 2,
 };
 
+/// The movements a bare number after is how many times round
+/// ([_Reader.takeTimesRound]).
+const Set<String> _turns = {'arm_turn', 'shoulder_round', 'turn'};
+
 /// Side words: a bare `right` or `left`, whose parameter depends on the
 /// movement ([_MoveRule.side]).
 const Map<String, String> _sideWords = {
@@ -3231,7 +3235,8 @@ class _Reader {
         continue;
       }
       if (_boundaryWords.contains(word)) break;
-      if (!takePostModifier(bag)) {
+      if (!takePostModifier(bag) &&
+          !(_turns.contains(verb.rule) && takeTimesRound(bag))) {
         pos = start;
         return null;
       }
@@ -3960,6 +3965,19 @@ class _Reader {
     // The words travel with the amount; only a ring reads them.
     bag.drop('amountWords');
     pos += length;
+    return true;
+  }
+
+  /// A bare `1` or `2` after a turn: once or twice round (`arm right 1`; the
+  /// maintainer, 23 December 2026).
+  bool takeTimesRound(_Bag bag) {
+    final times = switch (at(pos)) {
+      '1' => 1.0,
+      '2' => 2.0,
+      _ => null,
+    };
+    if (times == null || !bag.put('amount', times)) return false;
+    pos++;
     return true;
   }
 
