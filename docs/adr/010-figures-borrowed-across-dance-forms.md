@@ -1344,8 +1344,18 @@ meanwhile (`hey || hey`) as a square call's name, since Re-check
 reads each stored side on its own and would otherwise upgrade a line just
 typed; the rejected alternative read only the whole line, which leaves
 Re-check something to find in a line it was given moments before.
-*Agent's call:* Re-check reads the names without a dialect, as it reads
-every line.
+Re-check read the names without a dialect, as it read every line, until
+*the maintainer ruled (23 December 2026)* that it reads in the collection's
+dialect: a line or a side that does not read as stored is read again in the
+role words of the dialect chosen for the dance's form, and a square call by
+that dialect's name for it. *Agent's call:* the halves of a box circulate, of
+a long wave or of a titled sequence are left as they are. The app words all
+three with a `while` of their own (`balance & box circulate - leads cross
+while follows loop left`), and a Leads/Follows sheet that an older version
+imported has the halves as two sides, so reading the second would put a cast
+beside the box circulate it is part of. A titled sequence is known by a first
+side that has a ` - ` and does not read. The rejected alternative joins the
+halves again.
 
 **Squares joining borrowing: the flip.** *The maintainer decided*
 (14 December 2026, #2903) the rule every path follows: "each dance type
@@ -1523,12 +1533,13 @@ holding `||` is a meanwhile where contra's typed grammar reads it as one.) The
 meanwhile keeps the
 line's count and its progression mark, and a borrowed side is given no
 count from the line, as the side read beside it is given none. Re-check,
-which reads each stored side on its own and with no dialect, made the same
+which reads each stored side on its own (at the time with no dialect), made the same
 figures of the corpus's lines ("Checked before and after", below), and
 finds no side left to borrow in them but one whose steps a `;` separates.
 The two are not one reader. They can differ on a side that opens or ends
-with a count in brackets, on a side whose steps a `;` separates, and on a
-side that reads only in a caller's dialect (each below).
+with a count in brackets, on a side whose steps a `;` separates (each
+below), and, after an import that reads no dialect (a Caller's Companion
+file), on a side in the role words of the caller's.
 
 *Agent's call:* each import reads a side with the lenders' readers it
 reads a whole line with, given the side's words, so a side a lender reads
@@ -1949,6 +1960,7 @@ tracked those of 12 to 14 December 2026):
 | Counts | A bracketed count after a figure, or after a side of a meanwhile, is that figure's, a borrowed side has none it does not state, and the text export writes a side's own | #3328 | `0899acf70` | 26 Dec 2026 |
 | Re-check of a Caller's Box dance | Re-check reads the dance's stored text as its import does, so it finds nothing right after an import | #3329 | `481c25648` | 26 Dec 2026 |
 | ContraDB's free-text moves | A `custom` move's words are read by contra's typed grammar before a lender's | #3330 | `7ec76106d` | 26 Dec 2026 |
+| A spreadsheet's sides | A contra spreadsheet row's sides are read by contra in the caller's dialect before a lender | #3342 | `d3d994e94` | 26 Dec 2026 |
 
 Follow-ups found during the work #2903 tracked were put to the maintainer
 there. The maintainer ruled (14 December 2026) that none of them is tracked

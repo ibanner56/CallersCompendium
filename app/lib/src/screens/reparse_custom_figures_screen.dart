@@ -2,6 +2,7 @@ import 'package:compendium_core/compendium_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../data/active_dialect_scope.dart';
 import '../data/repositories_scope.dart';
 import '../diagnostics/error_log.dart';
 import '../theme/app_motion.dart';
@@ -62,6 +63,10 @@ class _ReparseCustomFiguresScreenState
   bool _loadRequested = false;
   bool _applying = false;
 
+  /// The dialects the scan read stored text in, so that applying it reads the
+  /// same.
+  DialectsByForm _dialects = DialectsByForm.defaults;
+
   void _ensurePreviewLoaded() {
     if (_loadRequested) return;
     _loadRequested = true;
@@ -70,10 +75,12 @@ class _ReparseCustomFiguresScreenState
 
   void _load() {
     final repos = RepositoriesScope.of(context);
+    _dialects = ActiveDialectScope.maybeOf(context) ?? DialectsByForm.defaults;
     final loader =
         widget.previewLoader ??
-        (r) =>
-            r.dances.previewImportGapReparse(reparse: reparseImportGapFigures);
+        (r) => r.dances.previewImportGapReparse(
+          reparse: reparseImportGapFiguresIn(_dialects),
+        );
     loader(repos)
         .then((previews) {
           if (!mounted) return;
@@ -139,7 +146,7 @@ class _ReparseCustomFiguresScreenState
         widget.applier ??
         (r, danceIds) => r.dances.reparseImportGapFiguresForMany(
           danceIds,
-          reparse: reparseImportGapFigures,
+          reparse: reparseImportGapFiguresIn(_dialects),
           now: DateTime.now().toUtc(),
         );
     int changed;

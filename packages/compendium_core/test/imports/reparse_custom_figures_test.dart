@@ -46,6 +46,160 @@ FigureReparseOutcome recheckCallersBox(List<Figure> figures) =>
     );
 
 void main() {
+  group("stored text in the caller's dialect", () {
+    // Dance 2659's line as this app exports it in Leads/Follows. A sheet
+    // imported by an older version kept both sides as text.
+    final stored = [
+      Figure.meanwhile(
+        figures: [
+          importGap('leads allemande left twice (1 & 7/8)'),
+          importGap('follows orbit clockwise once'),
+        ],
+        beats: 6,
+      ),
+    ];
+    List<Figure> recheck(List<Figure> figures, DialectsByForm? dialects) =>
+        reparseImportGapFigures(
+          figures,
+          taxonomy: contraTaxonomy,
+          dialects: dialects,
+        ).figures;
+
+    test('is read with its role words, on a side and on a line', () {
+      final leadsFollows = DialectsByForm.all(Dialect.leadsFollows);
+      final read = recheck(stored, leadsFollows).single;
+      expect(read.beats, 6);
+      expect(
+        [for (final side in read.subFigures) (side.move, side.params['who'])],
+        [('allemande', 'role1s'), ('orbit', 'role2s')],
+      );
+      final line = recheck([
+        importGap('leads allemande left twice (1 & 7/8)'),
+      ], leadsFollows).single;
+      expect(line, read.subFigures.first);
+      final whole = recheck([
+        importGap(
+          'leads allemande left twice (1 & 7/8) while follows orbit clockwise '
+          'once',
+          beats: 6,
+        ),
+      ], leadsFollows).single;
+      expect(whole, read);
+    });
+
+    test('is read with its role words where a contra figure is borrowed', () {
+      List<Figure> inSquare(DialectsByForm? dialects) =>
+          reparseImportGapFigures(
+            [importGap('follows orbit clockwise once')],
+            taxonomy: shippedTaxonomies.forForm(DanceForm.square),
+            dialects: dialects,
+          ).figures;
+      // Contra's grammar is asked first and needs the dialect; English's reads
+      // the words as they are.
+      expect(inSquare(null).single.move, 'ecd_orbit');
+      expect(
+        inSquare(DialectsByForm.all(Dialect.leadsFollows)).single.move,
+        'orbit',
+      );
+    });
+
+    test('does not make two figures of the halves of one', () {
+      // Dances 13264, 10 and 10082 as this app exports them in Leads/Follows. A
+      // sheet imported by an older version split each at the figure's own
+      // `while`.
+      for (final halves in [
+        [
+          importGap(
+            'Spin the top - partner allemande right ½ and leads allemande left '
+            '¾',
+          ),
+          importGap('follows orbit clockwise ¼'),
+        ],
+        [
+          importGap('follows dance out'),
+          importGap(
+            'leads dance in to a long wave in the center - balance the wave',
+          ),
+        ],
+        [
+          Figure(
+            move: 'box_circulate',
+            params: const {'balance': true},
+            note: '- leads cross',
+          ),
+          importGap('follows loop left'),
+        ],
+      ]) {
+        final split = [Figure.meanwhile(figures: halves, beats: 8)];
+        expect(
+          recheck(split, DialectsByForm.all(Dialect.leadsFollows)),
+          same(split),
+        );
+        // Control: the last half reads on its own.
+        expect(
+          recheck([
+            halves.last,
+          ], DialectsByForm.all(Dialect.leadsFollows)).single.isCustom,
+          isFalse,
+        );
+      }
+    });
+
+    test('is read on a first side with a dash that is a figure', () {
+      // Dance 12331: a long wave beside words, not a titled sequence.
+      final read = recheck([
+        Figure.meanwhile(
+          figures: [
+            importGap(
+              'follows dance in to a long wave in the center - balance the wave',
+            ),
+            importGap('leads stand behind partner'),
+          ],
+          beats: 1,
+        ),
+      ], DialectsByForm.all(Dialect.leadsFollows)).single;
+      expect(
+        [for (final side in read.subFigures) side.move],
+        ['form_a_long_wave', 'custom'],
+      );
+    });
+
+    test("is read in the dialect of the dance's own form", () {
+      // Controls: with no dialect, and in another's words, nothing reads.
+      expect(recheck(stored, null), same(stored));
+      expect(recheck(stored, DialectsByForm.defaults), same(stored));
+      expect(
+        recheck(stored, DialectsByForm({DanceForm.ecd: Dialect.leadsFollows})),
+        same(stored),
+      );
+      expect(
+        recheck(
+          stored,
+          DialectsByForm({DanceForm.contra: Dialect.leadsFollows}),
+        ),
+        isNot(stored),
+      );
+    });
+
+    test("is a square call by the dialect's own name for it", () {
+      // Set for squares alone: the dance's own form picks the dialect.
+      final dialects = DialectsByForm({
+        DanceForm.square: Dialect(
+          name: 'Custom',
+          moves: const {'sq_sweep_a_quarter': 'quarter sweep'},
+        ),
+      });
+      List<Figure> inSquare(DialectsByForm? dialects) =>
+          reparseImportGapFigures(
+            [importGap('quarter sweep')],
+            taxonomy: shippedTaxonomies.forForm(DanceForm.square),
+            dialects: dialects,
+          ).figures;
+      expect(inSquare(null).single.isCustom, isTrue);
+      expect(inSquare(dialects).single.move, 'sq_sweep_a_quarter');
+    });
+  });
+
   group("a Caller's Box dance is re-checked as its import reads it", () {
     // Lines of the Caller's Box, with the number of a dance each is in. Each
     // has words the import keeps as text and another reader makes a figure of.

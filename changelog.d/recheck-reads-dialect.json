@@ -1,0 +1,14 @@
+{
+  "id": "recheck-reads-dialect",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "Re-check unrecognized figures now reads stored text in your active dialect too, so `follows allemande left 1½`, kept as text from a Caller's Companion file, can be upgraded when your dialect is Leads/Follows. In a square dance it reads your dialect's own names for calls."
+    ]
+  },
+  "core": {
+    "changed": [
+      "`reparseImportGapFigures` takes `dialects`, and reads a line or a side in the dance's dialect where it does not read as stored; `reparseImportGapFiguresIn` gives it as a `FigureReparser`."
+    ]
+  }
+}
