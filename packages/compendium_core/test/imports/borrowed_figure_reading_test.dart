@@ -905,14 +905,8 @@ void main() {
       );
     });
 
-    test("a side in a caller's dialect is the lenders' to read as it is "
-        'written, as Re-check reads a stored side', () async {
-      // Not corpus wording. A sheet's line is read again in the caller's
-      // dialect only when it reads with a custom at its top level, so a
-      // contra row's meanwhile in a Leads/Follows sheet keeps a side contra's
-      // grammar would read in that dialect unread (control: `Leads trade` on
-      // a line of its own is contra's pass by there). The lenders are then
-      // asked for the side, as Re-check asks them for the stored one.
+    test("a side in a caller's dialect is read with contra's grammar in that "
+        'dialect, before the lenders', () async {
       final leadsFollows = CsvValueVocabulary(
         dialects: DialectsByForm.all(Dialect.leadsFollows),
       );
@@ -920,60 +914,48 @@ void main() {
         String cell, [
         CsvValueVocabulary vocabulary = const CsvValueVocabulary(),
       ]) => imported(DanceForm.contra, cell, vocabulary: vocabulary);
-      expect(moves(await inSheet('A1  (8) Leads trade', leadsFollows)), [
-        'pass_by',
-      ]);
 
-      // English reads the side; contra's own grammar is not asked again.
-      const traded = 'A1  (8) Leads trade || Follows zork';
-      final sided = await inSheet(traded, leadsFollows);
-      expect(moves(sided), ['meanwhile(ecd_change_places, custom)']);
-      expect(sided.single.subFigures.last.params['text'], 'Follows zork');
-      expect(sided, await inSheet(traded));
-      final stored = Figure.meanwhile(
-        figures: [
-          customFigure('Leads trade', origin: CustomOrigin.importGap),
-          customFigure('Follows zork', origin: CustomOrigin.importGap),
-        ],
-        beats: 8,
-      );
+      // Dance 2659's line, as this app exports it in Leads/Follows: both sides.
+      const both =
+          'A1  leads allemande left twice (1 & 7/8) while follows orbit '
+          'clockwise once (6 beats)';
+      expect(moves(await inSheet(both)), ['meanwhile(custom, custom)']);
+      final read = await inSheet(both, leadsFollows);
+      expect(moves(read), ['meanwhile(allemande, orbit)']);
+      expect(read.single.beats, 6);
+      expect(read.single.subFigures.first.note, '(1 & 7/8)');
       expect(
-        reparseImportGapFigures([stored], taxonomy: contra).figures,
-        sided,
+        read,
+        await inSheet(
+          'A1  men allemande left twice (1 & 7/8) while women orbit clockwise '
+          'once (6 beats)',
+        ),
       );
 
-      // A side no lender reads stays as written, though contra's grammar
-      // reads the same side in canonical words.
-      final kept = await inSheet(
-        'A1  (4) Leads allemande left 1/2 || Follows turn single right',
+      // Dance 15257's: one side reads, and the other keeps the sheet's words.
+      final one = await inSheet(
+        'A1  follows allemande left 1½ while leads shift left (one place) '
+        '(8 beats)',
         leadsFollows,
       );
-      expect(moves(kept), ['meanwhile(custom, ecd_turn_single)']);
+      expect(moves(one), ['meanwhile(allemande, custom)']);
       expect(
-        kept.single.subFigures.first.params['text'],
-        'Leads allemande left 1/2',
-      );
-      expect(
-        moves(
-          await inSheet(
-            'A1  (4) Men allemande left 1/2 || Women turn single right',
-          ),
-        ),
-        ['meanwhile(allemande, ecd_turn_single)'],
+        one.single.subFigures.last.params['text'],
+        'leads shift left (one place)',
       );
 
-      // A line English reads whole is borrowed whole, as before.
-      expect(
-        moves(
-          await inSheet(
-            'A1  (8) Leads trade while follows trade',
-            leadsFollows,
-          ),
-        ),
-        ['meanwhile(ecd_change_places, ecd_change_places)'],
-      );
-      // And before its sides are looked at. Control: contra's own grammar
-      // reads the first side of this line, which English reads whole.
+      // Contra's reading comes before English's change of places.
+      const traded = 'A1  (8) Leads trade || Follows zork';
+      expect(moves(await inSheet(traded)), [
+        'meanwhile(ecd_change_places, custom)',
+      ]);
+      expect(moves(await inSheet(traded, leadsFollows)), [
+        'meanwhile(pass_by, custom)',
+      ]);
+
+      // A line English reads whole is borrowed whole, before its sides are
+      // looked at. Control: contra's own grammar reads the first side of this
+      // line.
       const whole = 'Men trade while women turn single right';
       expect(moves(parseFigureLinesFanOut(whole, beats: 8)), [
         'meanwhile(pass_by, custom)',
@@ -983,9 +965,116 @@ void main() {
       ]);
     });
 
+    test("a line that reads as one figure in the caller's dialect is not kept "
+        'as two sides', () async {
+      // Three lines as this app exports them in Leads/Follows. The first two
+      // figures are worded with a `while` of their own (dances 10 and 10082);
+      // the third is a meanwhile whose last side is in the star's note (3434).
+      Future<List<Figure>> inSheet(String line, Dialect dialect) => imported(
+        DanceForm.contra,
+        'A1  $line (8 beats)',
+        vocabulary: CsvValueVocabulary(dialects: DialectsByForm.all(dialect)),
+      );
+      for (final (line, read) in [
+        (
+          'follows dance out while leads dance in to a long wave in the center - '
+              'balance the wave',
+          'form_a_long_wave',
+        ),
+        (
+          'balance & box circulate - leads cross while follows loop left',
+          'box_circulate',
+        ),
+        (
+          'follows chain (to partner; Top group of four) while star right 4 '
+              'places (Middle groups of four) while right left through (Bottom '
+              'group of four)',
+          'meanwhile(chain, star)',
+        ),
+      ]) {
+        final figures = await inSheet(line, Dialect.leadsFollows);
+        expect(moves(figures), [read], reason: line);
+        expect(
+          figures,
+          await inSheet(
+            line.replaceAll('follows', 'role2s').replaceAll('leads', 'role1s'),
+            Dialect.canonical,
+          ),
+          reason: line,
+        );
+      }
+    });
+
+    test("a line the caller's dialect does not split is not split, and one "
+        'that reads as written is not read again', () async {
+      Future<List<Figure>> inSheet(String line) => imported(
+        DanceForm.contra,
+        'A1  $line (8 beats)',
+        vocabulary: CsvValueVocabulary(
+          dialects: DialectsByForm.all(Dialect.leadsFollows),
+        ),
+      );
+      // Lines as this app exports them in Leads/Follows. A line that is one
+      // text in the app's own words is one in the sheet's (dance 9716).
+      const text =
+          'leads allemande left 1 to place while follows orbit clockwise ½';
+      final whole = (await inSheet(text)).single;
+      expect(whole.params['text'], text);
+      expect(whole.beats, 8);
+      // With a `;` it keeps its sides: the turn is beside the cast, not before
+      // it (dance 9578).
+      expect(
+        moves(
+          await inSheet(
+            "leads allemande right 3/4; finish in N1 neighbor's place while "
+            'follows cast right',
+          ),
+        ),
+        ['meanwhile(custom, custom)'],
+      );
+      // The last step of a titled sequence is not a side beside the rest
+      // (dance 13264).
+      const titled =
+          'Spin the top - partner allemande right ½ and leads allemande left ¾ '
+          'while follows orbit clockwise ¼';
+      final sides = (await inSheet(titled)).single.subFigures;
+      expect(moves(sides), ['custom', 'custom']);
+      expect(
+        [for (final side in sides) side.params['text']].join(' while '),
+        titled,
+      );
+      // Dance 100: read as written, with the words after the wave as its note.
+      final waves = await inSheet(
+        'form long waves - second neighbor by the left, follows facing in, '
+        'leads facing out - and balance',
+      );
+      expect(moves(waves), ['form_long_waves']);
+      expect(waves.single.note, contains('follows facing in'));
+    });
+
+    test("a square row's sides are not read in the caller's dialect", () async {
+      // Dance 2659's line again, which a contra row reads: a square dance's
+      // sides stay as they were read (ADR-010 §9).
+      Future<List<Figure>> inRow(DanceForm form) => imported(
+        form,
+        'A1  leads allemande left twice (1 & 7/8) while follows orbit '
+        'clockwise once (6 beats)',
+        vocabulary: CsvValueVocabulary(
+          dialects: DialectsByForm.all(Dialect.leadsFollows),
+        ),
+      );
+      expect(moves(await inRow(DanceForm.contra)), [
+        'meanwhile(allemande, orbit)',
+      ]);
+      expect(moves(await inRow(DanceForm.square)), [
+        'meanwhile(custom, custom)',
+      ]);
+    });
+
     test("no word or count of a line in a caller's dialect is lost", () async {
-      // Not corpus wording. Guards against taking a side from the line's
-      // reading in the caller's dialect by its position among the sides.
+      // Guards against taking a side from the line's reading in the caller's
+      // dialect by its position among the sides where the two readings split
+      // the line at different places.
       Future<List<Figure>> inSheet(String cell) => imported(
         DanceForm.contra,
         cell,
@@ -993,9 +1082,20 @@ void main() {
           dialects: DialectsByForm.all(Dialect.leadsFollows),
         ),
       );
-      // A line with both `||` and `while`, which its reading as written and
-      // its reading in the caller's dialect split at different places: every
-      // word is in a figure or in a side's text.
+      // Dance 16493's line, as this app exports it: one side reads, and the
+      // other keeps the sheet's words, its own `while` among them.
+      final arched = await inSheet(
+        'A1  first lead up the hall while follow one go up center while Others '
+        'arch (8 beats)',
+      );
+      expect(moves(arched), ['meanwhile(up_the_hall, custom)']);
+      expect(
+        arched.single.subFigures.last.params['text'],
+        'follow one go up center while Others arch',
+      );
+      // Not corpus wording. A line with both `||` and `while`, which its
+      // reading as written and its reading in the caller's dialect split at
+      // different places: every word is in a figure or in a side's text.
       final both = await inSheet(
         'A1  (8) Follows chain || leads orbit clockwise 1/2 while twos turn '
         'single right',
@@ -1013,10 +1113,7 @@ void main() {
       // A count the line's own reading does not take stays with the side
       // that is read.
       final counted = await inSheet('A1  (4,4) Leads trade || Follows zork');
-      expect(moves(counted), ['meanwhile(ecd_change_places, custom)']);
-      expect(counted.single.subFigures.first.params, {
-        'who': ['role1s'],
-      });
+      expect(moves(counted), ['meanwhile(pass_by, custom)']);
       expect(counted.single.subFigures.first.note, '4,4');
       expect(counted.single.subFigures.last.params['text'], 'Follows zork');
     });

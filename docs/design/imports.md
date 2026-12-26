@@ -3036,13 +3036,15 @@ whole). A line that reads
 with a custom is read again with `CsvValueVocabulary.dialects`' role words for
 the row's form (`canonicalizeText`; the app passes the caller's active
 dialects, the ones its export words figures in), taken only when that reads in
-full. A line whose only unread parts are sides of a meanwhile (`A || B`, `A
-while B`) has no custom at its top level, so the row's own grammar does not
-read those sides again with the role words: in a contra row such a side is
-the lenders' to read, as written and then with those role words, or stays
-text (ADR-010 §9, "Per-side borrowing in every import"). `Leads trade || Follows zork` in a
-contra row of a Leads/Follows sheet has ECD's change places, where `Leads
-trade` on a line of its own is contra's pass by there. The export's
+full. A contra line that reads as a meanwhile (`A || B`, `A while B`) with an
+unread side is read again so too. The second reading is taken when it reads in
+full, and otherwise each side it reads is, where the sides it leaves unread
+hold the same words in both (the maintainer, 23 December 2026; ADR-010 §9,
+"Per-side borrowing in every import"). A titled sequence's last step is not taken
+as a side, and a line without a `;` that is one text in that dialect is kept as
+one.
+A side still unread is the lenders' to read, as written and then with those role
+words, or stays text in the sheet's own words. The export's
 join check (`_readsBackJoined`) reads its joined line as the row's own
 grammar reads a line, as written and then with those role words, and asks
 no lender: an English dance's with `readEcdLineFigures`, the English reader the
