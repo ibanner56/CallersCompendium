@@ -1,0 +1,14 @@
+{
+  "id": "hey-corner-codes",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "More heys from The Caller's Box now come in as heys instead of text: ones that name the first and second corners in their pass list, like `Hey 1/2 (PR;2CL;SRNR;1CL)`, and ones followed by a remark like `finish progressed` or `stay with N2`, which becomes the hey's note. They read so when you type the line too, or use Re-check unrecognized figures. A slide followed by the shape it forms, like `Men slide right (past M); face next; form diamond`, is a Rory O'More with the rest as its note when you import from The Caller's Box."
+    ]
+  },
+  "core": {
+    "changed": [
+      "The Caller's Box hey reader takes `1C` and `2C` as `firstCorners` and `secondCorners`, also as a ricochet's pair, and keeps a remark after the pass list as the note. A group's slide keeps facing and forming clauses as its note."
+    ]
+  }
+}

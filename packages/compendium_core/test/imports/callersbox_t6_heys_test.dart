@@ -262,9 +262,6 @@ void main() {
 
     test('any other trailing parenthetical stays custom', () {
       _expectCustom(
-        'Hey (WR;N2L;MR;PL;WR;N2L;MR) (role1s begin by looping left)',
-      );
-      _expectCustom(
         'Hey 1/2 (W2+M3R;L;W1+W3R;L) (along the set, on role2s\'s side) '
         '[with role2s and M3]',
       );
@@ -548,13 +545,106 @@ void main() {
       // A bare role ricochet names no hey.
       'Women ricochet',
       'Men ricochet',
-      // A couple code the hey cannot name.
-      'Ricochet hey 1/2 (2CL;PR;1C ricochet)',
       // One ricochet is not an eighth of a hey's pass by.
       'Ricochet hey 1/8 (W ricochet)',
       // Prose inside the pass list.
       'Ricochet hey 1/2 (M ricochet;NR;W ricochet to the left across the set;'
           'PR~)',
+    ]) {
+      test('"$line" stays custom', () => _expectCustom(line));
+    }
+  });
+
+  group('contra corners in a pass list', () {
+    for (final (line, pass1, pass2, shoulder) in const [
+      // Dance 2351.
+      (
+        'Hey (1CR;SRNL;2CR;PL;1CR;SRNL;2CR)',
+        'firstCorners',
+        'sameRoles',
+        'right',
+      ),
+      // Dance 4284.
+      ('Hey 1/2 (PR;2CL;SRNR;1CL)', 'partners', 'secondCorners', 'right'),
+    ]) {
+      test('"$line" names them', () {
+        final f = _one(line);
+        expect(f.move, 'hey');
+        expect(f.params['pass1'], pass1);
+        expect(f.params['pass2'], pass2);
+        expect(f.params['shoulder'], shoulder);
+        expect(f.note, isNull);
+      });
+    }
+
+    for (final (line, pass1, ricochets) in const [
+      // Dance 7116.
+      ('Ricochet hey 1/2 (2CL;PR;1C ricochet)', 'secondCorners', ['rico2']),
+      // Dance 9691.
+      (
+        'Ricochet hey (2CR;PL;1C ricochet;PL;2C ricochet;PL;1CR;SRNL~)',
+        'secondCorners',
+        ['rico2', 'rico3'],
+      ),
+    ]) {
+      test('"$line" says when each pair ricochets', () {
+        final f = _one(line);
+        expect(f.move, 'hey');
+        expect(f.params['pass1'], pass1);
+        expect([
+          for (final slot in ['rico1', 'rico2', 'rico3', 'rico4'])
+            if (f.params[slot] == true) slot,
+        ], ricochets);
+      });
+    }
+
+    test('a code the hey has no dancers for stays custom', () {
+      // Dance 2849.
+      _expectCustom(
+        'Hey (NL;2R;SRNL;1SR;NL;2R;SRNL;1SR~) [with twos, W1, and N2 M1]',
+      );
+    });
+  });
+
+  group('a remark after a hey is its note', () {
+    for (final (line, note) in const [
+      // Dance 16332.
+      (
+        'Hey (WR;N2L;MR;PL;WR;N2L;MR) (role1s begin by looping left)',
+        '(role1s begin by looping left)',
+      ),
+      // Dance 13267.
+      ('Hey 1/2 (1R;SRNL;2R;NL); finish progressed', 'finish progressed'),
+      // Dance 5746.
+      ('Hey (ML;PR;WL;N2R;ML;PR;WL); stay with N2', 'stay with N2'),
+      // Dance 19493.
+      (
+        'Hey 1/2 (N1L;MR;PL;WR); finish in column of four',
+        'finish in column of four',
+      ),
+      // Dance 794.
+      (
+        'Hey (WR;SL;MR;N2L;WR;SL;MR) [with shadow]; '
+            'form left diagonal wave of four',
+        'with shadow; form left diagonal wave of four',
+      ),
+    ]) {
+      test('"$line"', () {
+        final f = _one(line);
+        expect(f.move, 'hey');
+        expect(f.note, note);
+      });
+    }
+
+    for (final line in const [
+      // Dance 5035: what one dancer does next.
+      'Hey 1/2 (1R;NL;2R;SRNL); role2 one go down between twos',
+      // Dance 10414: a wave of four is a figure of its own.
+      'Hey (ML;NR;WL;PR;ML;NR;WL;PR); '
+          'form wave of four without hands (PR,ML)',
+      // Dance 2880: one dancer leaves the hey.
+      'Hey 1/2 (WR;PL;MR;NL) (M1 skips last pass of hey, instead looping '
+          'right)',
     ]) {
       test('"$line" stays custom', () => _expectCustom(line));
     }
