@@ -2380,7 +2380,9 @@ class CallersBoxAdapter implements SourceAdapter {
     if (!_balanceMatchesMove(balance, move)) return null;
 
     final beats = _sumBeats(balance, move);
-    final note = combineFigureNotes(move.note, balance.note);
+    // `N3 women balance` before `N3 women swing; …` says `with N3` once.
+    final said = move.note?.split('; ').contains(balance.note) ?? false;
+    final note = said ? move.note : combineFigureNotes(move.note, balance.note);
     // v25 (#870): thread the balance line's `hand` into the merged figure when
     // the balance states one, the move accepts a handedness param, and the move
     // did not already state one. A balance with `(RH)` folded into
@@ -2554,10 +2556,13 @@ class CallersBoxAdapter implements SourceAdapter {
       return null;
     }
     final form = tcbBalanceWaveAsFormMove(balanceWave);
-    if (form == null || form.move != 'form_short_waves') return null;
+    // `Balance wave of four (PR,?L)` / `Slide right (past P)` (dance 4571): codes
+    // that don't all decode are the Rory O'More's note.
+    final codes = form == null ? _waveOfFourCodes(balanceWave) : null;
+    if (codes == null && form?.move != 'form_short_waves') return null;
     // A Rory O'More has no param for a diagonal wave, so a diagonal balance
     // (`Balance right diagonal wave of four`) keeps its own figure.
-    if (form.params.containsKey('axis')) return null;
+    if (form != null && form.params.containsKey('axis')) return null;
     final slideDirection = _slideAlongSetDirection(slide);
     final longSlide = slideDirection == null ? _longSlide(slide) : null;
     final direction = slideDirection ?? longSlide?.slide;
@@ -2569,8 +2574,8 @@ class CallersBoxAdapter implements SourceAdapter {
     var who = longSlide?.who;
     var twoPlaces = longSlide?.twoPlaces;
     if (who != null) {
-      final center = form.params['center'];
-      final centerHand = form.params['centerHand'];
+      final center = form?.params['center'];
+      final centerHand = form?.params['centerHand'];
       if ((center != null && center != who) ||
           (centerHand != null && centerHand != direction)) {
         // A couple is not one of `twoPlaces`' choices: the pair is not this
@@ -2592,7 +2597,7 @@ class CallersBoxAdapter implements SourceAdapter {
       },
       note: combineFigureNotes(
         longSlide == null ? slide.note : longSlide.note,
-        form.note,
+        codes ?? form?.note,
       ),
     );
   }
@@ -2781,7 +2786,8 @@ class CallersBoxAdapter implements SourceAdapter {
   /// A short wave formed on its own line, then balanced and slid
   /// (`Neighbor do si do 1 & 1/4; form wave of four` / `Balance wave of four
   /// (NR,WL)` / `Slide right (past N)`, TCB #18142): the forming figure, with
-  /// what the balance line says about the wave, and a balanced Rory O'More
+  /// what the balance line says about the wave (codes that don't all decode are
+  /// also the Rory O'More's note, dance 10052), and a balanced Rory O'More
   /// ([_foldBalanceWaveIntoRory]) for the last two lines. Without this the
   /// balance folded into the wave ([_foldTrailingBalanceIntoWave]) and the
   /// slide stood alone, so a two-place slide stayed custom. Only a short wave
@@ -2855,12 +2861,17 @@ class CallersBoxAdapter implements SourceAdapter {
       return null;
     }
     final beats = _sumBeats(wave, balance);
-    final decoded = tcbBalanceWaveAsFormMove(balance);
+    final whole = tcbBalanceWaveAsFormMove(balance);
+    // A balance of the wave just formed that says more than a wave figure holds
+    // (`…; form wave of four with N3` / `Balance wave of four (SRN3R,2CL)`,
+    // dance 14181) is that wave balanced, with what it does hold in its fields
+    // and the rest as its note ([_partOfSameWave]).
+    final decoded = whole ?? _partOfSameWave(wave, balance);
     // A bare long wave takes only what the balance states in long-wave
     // terms: a decoded long-wave hold, or a generic `Balance [the] [long]
     // wave[s]` with nothing else. Any other word — a dancer prefix, `for
-    // all`, an undecoded annotation, a wave of four's holds — says more than
-    // the bare wave can hold, so the balance stays text (#2331).
+    // all`, a wave of four's holds — says more than the bare wave can hold,
+    // so the balance stays text (#2331).
     if (_isTcbLongWave(wave) &&
         decoded?.move != 'form_long_waves' &&
         !_isGenericBalanceWaveLine(balance)) {
@@ -2876,11 +2887,10 @@ class CallersBoxAdapter implements SourceAdapter {
       longWaveHolds = _mergeLongWaveHolds(wave.params, decoded!.params);
       if (longWaveHolds == null) return null;
     }
-    // A custom balance line whose annotation does not decode (`Balance wave of
-    // four (SRNR,1CCL)` — `1CC`, a contra corner, is not a modelled code) would lose
-    // that annotation in the fold: an annotation is carried over only as
-    // decoded params and a decoded note. Refuse, so the line stays custom
-    // with its text intact.
+    // A custom balance line whose annotation neither decodes nor is this wave's
+    // own ([_partOfSameWave]), like `Balance long wave (PR,WL)` after `Pass the
+    // ocean` (dance 494), would lose that annotation in the fold. Refuse, so the
+    // line stays custom with its text intact.
     if (decoded == null &&
         balance.isCustom &&
         _hasAnnotation(balance) &&
@@ -3393,12 +3403,15 @@ class CallersBoxAdapter implements SourceAdapter {
   // wave that is balanced IS the wave-FORMATION move carrying its `balance`
   // flag, so such a line maps onto that move. This is a 1-line → 1-figure
   // mapping (the line keeps its own beats); no extra 0-beat form figure is ever
-  // emitted. Two exceptions, applied later over the whole dance: a role's or
+  // emitted. Three exceptions, applied later over the whole dance: a role's or
   // couple's `balance long wave in center` that nothing claimed becomes a
   // plain `balance` ([_promoteRoleCentreWaveBalances]), because
   // `form_a_long_wave` would assert the role stepping in, and so does a
   // `balance wave of two`, a subject's ([tcbRoleBalanceInWaveOfTwo]) or the
-  // pair its code names ([tcbPairBalanceInWaveOfTwo]), a wave no move holds.
+  // pair its code names ([tcbPairBalanceInWaveOfTwo]), a wave no move holds;
+  // and a wave of four's whose dancers don't all read is everyone's, with its
+  // shape and codes as the note ([_balanceInNamedShape], which also reads the
+  // waves whose fields hold only part of the line).
   //
   // Runs AFTER the fold walk, over leftovers only, so:
   //  * a balance that belongs to a FOLLOWING wave action (`Balance wave of
@@ -3414,7 +3427,7 @@ class CallersBoxAdapter implements SourceAdapter {
   // (`wave of three/six/…`; a wave of two is the plain balance above), an
   // exotic formation (`intersecting` /
   // `circular`), or an annotation we cannot fully decode leaves the line
-  // CUSTOM (prefer-custom) rather than dropping the detail TCB stated.
+  // CUSTOM here (prefer-custom) rather than dropping the detail TCB stated.
   // Interlocking long waves are read by their own pass over the whole dance
   // ([_interlockingLongWavesBalance]), never here.
 
@@ -3437,7 +3450,7 @@ class CallersBoxAdapter implements SourceAdapter {
       }
       // Never promote next to a wave-FORMING line we failed to structure: the
       // source already states the forming, so emitting a form figure beside it
-      // would double the formation. Leave both custom instead.
+      // would double the formation. Leave both custom here.
       final previous = out.isEmpty ? null : out.last;
       if (previous != null && _isUnstructuredWaveFormingLine(previous)) {
         out.add(figure);
@@ -3467,7 +3480,7 @@ class CallersBoxAdapter implements SourceAdapter {
   /// ones' or twos' too, with a one-hand code as `hand` (`Ones balance long
   /// wave in center (1R)`, [tcbRoleWaveBalance]): the role in the centre wave
   /// balances where it stands, and a balance moves nobody, so no forming is asserted.
-  /// This is the one balance-wave line that does not map onto a
+  /// It does not map onto a
   /// wave-formation move: `form_a_long_wave` defaults `in: true` and would
   /// assert the role stepping in. The free-text dialect already reads
   /// `Women balance long wave in center` the same way. *(Hudson, 2026-11-24, on
@@ -3498,8 +3511,10 @@ class CallersBoxAdapter implements SourceAdapter {
   ///
   /// The same pass reads, after every fold has had its line, a subject's
   /// `balance wave of two` ([tcbRoleBalanceInWaveOfTwo]), a wave of two named
-  /// by its pair ([tcbPairBalanceInWaveOfTwo]) and a group's own
-  /// slide alone ([_oneRoleSlideAsRory]), and the two balance readings on
+  /// by its pair ([tcbPairBalanceInWaveOfTwo]), a group's own
+  /// slide alone ([_oneRoleSlideAsRory]), everyone's balance in interlocking
+  /// long waves ([_interlockingLongWavesBalance]) and a balance that names its
+  /// shape ([_balanceInNamedShape]), and the two balance readings on
   /// each side of a `||` meanwhile ([_meanwhileRoleBalances]). A centre wave
   /// whose clause names no dancers takes the subject of the clause before it
   /// in the dialect (`Men allemande left 1 & 3/4; form long wave in center`,
@@ -4511,6 +4526,32 @@ bool balanceStatesShape(Figure balance) {
       isSubsetShapeBalance(balance);
 }
 
+/// [balance] as [tcbBalanceWaveInPart] reads it, when [wave] is the wave it names:
+/// a wave of four after `form_short_waves` or `pass_the_ocean`, a long wave after
+/// `form_long_waves`. Null otherwise.
+Figure? _partOfSameWave(Figure wave, Figure balance) {
+  final part = tcbBalanceWaveInPart(balance)?.wave;
+  final named = wave.move == 'pass_the_ocean' ? 'form_short_waves' : wave.move;
+  return part?.move == named ? part : null;
+}
+
+/// The words in brackets of [balance], a wave of four's that [_balanceInNamedShapeRe]
+/// takes, or null for any other line.
+String? _waveOfFourCodes(Figure balance) {
+  final text = balance.params['text'];
+  if (!balance.isCustom || text is! String) return null;
+  final named = _balanceInNamedShapeRe.firstMatch(text.trim())?[1];
+  if (named == null || !named.toLowerCase().startsWith('wave of four')) {
+    return null;
+  }
+  final codes = [
+    for (final m in _bracketWordsRe.allMatches(named)) (m[1] ?? m[2])!.trim(),
+  ];
+  return codes.isEmpty ? null : codes.join('; ');
+}
+
+final RegExp _bracketWordsRe = RegExp(r'\(([^()]+)\)|\[([^\[\]]+)\]');
+
 /// [figures] with each unread side of a meanwhile read on its own as
 /// figures borrowed from another form ([withBorrowedSides]), as
 /// [readTcbBorrowedFigures] reads a line.
@@ -4523,10 +4564,11 @@ List<Figure> _withBorrowedSides(List<Figure> figures, DanceForm? danceForm) =>
 
 /// [line], a line the Caller's Box reading of one line left as text, as that
 /// import reads it in its pass over the whole dance, after the figure
-/// [previous]: a group's balance in a centre wave or a wave of two, or its own
-/// slide. Null where that pass leaves it as text. A [side] of a meanwhile takes
-/// only the readings a side was measured for, and [previous] is then the figure
-/// before the meanwhile.
+/// [previous]: a group's balance in a centre wave or a wave of two, a group's
+/// own slide, everyone's balance in interlocking long waves, or a balance that
+/// names its shape. Null where that pass leaves it as text. A [side] of a
+/// meanwhile takes only the readings a side was measured for, and [previous] is
+/// then the figure before the meanwhile.
 Figure? readTcbLineAfter(Figure line, Figure? previous, {bool side = false}) {
   if (side) {
     return CallersBoxAdapter._roleBalanceInCentreWave(line, previous) ??
@@ -4537,8 +4579,62 @@ Figure? readTcbLineAfter(Figure line, Figure? previous, {bool side = false}) {
       CallersBoxAdapter._interlockingLongWavesBalance(line, previous) ??
       tcbRoleBalanceInWaveOfTwo(line) ??
       tcbPairBalanceInWaveOfTwo(line) ??
-      CallersBoxAdapter._oneRoleSlideAsRory(line, previous);
+      CallersBoxAdapter._oneRoleSlideAsRory(line, previous) ??
+      _balanceInNamedShape(line, previous);
 }
+
+/// A balance that names the shape it is danced in, where no wave figure holds every
+/// word of it. The maintainer's ruling, 25 December 2026: read "Only when the shape
+/// is one we support". The shapes are the long wave, the wave of four (with the
+/// diagonal it states, if any) and the big ring, whose balance is a
+/// `balance_the_ring` with the shape as its note *(which shapes those are: agent's
+/// call)*; a circular wave of four, a wave of seven, intersecting waves and a
+/// diagonal wave that does not say which diagonal stay text.
+///
+/// A wave's is the wave figure balanced, with only what its fields don't hold as the
+/// note ([tcbBalanceWaveInPart]). A wave of four whose dancers don't all read
+/// (`Balance wave of four (PL,?R)`, dance 352) is everyone's balance instead, with
+/// the shape and the codes as the note.
+///
+/// A balance straight after a wave figure it could not be joined to
+/// ([_partOfSameWave]) stays text, such as `Balance long wave (PR,WL)` after `Pass
+/// the ocean` (dance 494), so one balanced wave is never two figures; straight after
+/// a wave already balanced it is a second balance (dance 11168). One
+/// whose codes all read ([tcbBalanceWaveAsFormMove]) is not read here: it is text
+/// because it disagrees with the wave before it, or follows a line that forms one
+/// and stayed text.
+Figure? _balanceInNamedShape(Figure line, Figure? previous) {
+  final text = line.params['text'];
+  if (!line.isCustom || text is! String) return null;
+  if (tcbBalanceWaveAsFormMove(line) != null) return null;
+  if (previous != null &&
+      CallersBoxAdapter._isOceanWaveMove(previous) &&
+      previous.params['balance'] != true) {
+    return null;
+  }
+  final part = tcbBalanceWaveInPart(line);
+  if (part != null && part.standsAlone) return part.wave;
+  final shape = _balanceInNamedShapeRe.firstMatch(text.trim())?[1];
+  if (shape == null) return null;
+  final ring = shape.toLowerCase().startsWith('big ring');
+  return line.copyWith(
+    move: ring ? 'balance_the_ring' : 'balance',
+    params: {
+      if (!ring) 'who': 'everyone',
+      'beats': ?(line.beats > 0 ? line.beats : null),
+    },
+    note: combineFigureNotes(shape, line.note),
+  );
+}
+
+/// Group 1 a big ring, or a wave of four and the brackets after it, which it must
+/// have. Bounded, no nesting.
+final RegExp _balanceInNamedShapeRe = RegExp(
+  r'^balance\s+((?:big\s+ring|'
+  r'(?:(?:right|left)\s+diagonal\s+)?wave\s+of\s+four(?=\s*[(\[]))'
+  r'(?:\s*(?:\([^()]{1,120}\)|\[[^\[\]]{1,120}\])){0,3})$',
+  caseSensitive: false,
+);
 
 /// [text], a Caller's Box line `A while B` that nothing reads whole, as the two
 /// at once, where both read: `Neighbor do-si-do while ones arch` (dance 19804) is
@@ -4636,12 +4732,20 @@ Figure withoutUnstatedWaveBalance(Figure f) {
 /// that belong together: a balance of a wave where it stands (`Balance wave of
 /// four (NR,WL)`), then what [readTcbLineAfter] reads. Null where it stays text,
 /// and where the import joins it to [previous], which a stored line cannot do.
-Figure? readTcbStoredLineAfter(Figure line, Figure? previous) {
+/// Null too for `Balance wave of four (PR,?L)` before its slide, the figure
+/// [next] (dance 4571): it would be a balance beside the Rory O'More it is part
+/// of.
+Figure? readTcbStoredLineAfter(Figure line, Figure? previous, Figure? next) {
   final lines = [?previous, line];
   final joined = CallersBoxAdapter._mergeCrossLineFigures(lines);
   if (joined.length != lines.length) return null;
   final read = joined.last;
-  return read.isCustom ? readTcbLineAfter(line, previous) : read;
+  if (!read.isCustom) return read;
+  if (next != null &&
+      CallersBoxAdapter._foldBalanceWaveIntoRory(line, next) != null) {
+    return null;
+  }
+  return readTcbLineAfter(line, previous);
 }
 
 /// Adds [line], the figures one line of a contra dance gave the ContraDB,

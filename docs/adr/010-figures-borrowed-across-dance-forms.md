@@ -2005,6 +2005,7 @@ tracked those of 12 to 14 December 2026):
 | A side as its own line | A Caller's Box `||` side left as text reads as the same words on a line of their own, where that gives one figure | #3348 | `6dcc3785a` | 26 Dec 2026 |
 | A `while` line | A Caller's Box `A while B` line reads as the two at once where both sides read | #3349 | `89e061ae1` | 26 Dec 2026 |
 | A modified chain | A Caller's Box title contra reads only with a qualifier, or that only a lender reads, is taken after the lenders have read its steps | #3351 | `3febe64ca` | 26 Dec 2026 |
+| Hey corner codes and remarks | A Caller's Box hey takes `1C` and `2C` as the first and second corners, and a closing remark as its note | #3353 | `4c1787221` | 26 Dec 2026 |
 
 Follow-ups found during the work #2903 tracked were put to the maintainer
 there. The maintainer ruled (14 December 2026) that none of them is tracked

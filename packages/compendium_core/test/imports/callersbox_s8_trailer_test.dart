@@ -112,8 +112,9 @@ void main() {
 
   group('declines', () {
     test('a trailer that is not relational (agent\'s call)', () {
+      // Dance 16834.
+      _expectCustom('Partner swing (in center); finish indecent');
       // Not corpus wording.
-      _expectCustom('Partner swing; finish improper');
       _expectCustom('Partner swing; bend the line');
     });
 

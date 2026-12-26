@@ -1,0 +1,16 @@
+{
+  "id": "callers-box-named-balances",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "More lines from The Caller's Box now come in as figures instead of text, with what the figure has no setting for in its note: a balance in a wave or a big ring (`Balance long wave (PR,ML)`, `Balance big ring (forward; back)`), a swing that says how it is done or where it leaves the dancers (`Women swing cross-armed`, `Women swing; finish next to partner`), and an arch and dive by any two groups (`Threes arch, fours dive`). What such a wave's balance says about who faces in and who holds hands goes in the wave's own settings, wherever the app has names for them. Where the app has read the wave a balance names, a balance straight after it is that wave balanced, not a second step, and a wave of four's balance with a slide after it is a Rory O'More.",
+      "Typing a swing or a wave's balance in those words gives the same figure."
+    ]
+  },
+  "core": {
+    "changed": [
+      "`CallersBoxAdapter`, typed entry and Re-check read a long wave's balance that `form_long_waves` holds only in part, and a wave of four's with words in a second bracket, as that wave figure balanced, with only the rest as the note. The adapter gives a wave of four's balance whose dancers don't all decode to `balance{who: everyone}` and a big ring's to `balance_the_ring`, with the shape and the codes as the note, or folds a wave's into the wave before it or the slide after it.",
+      "The Caller's Box figure front end reads a swing with a manner or a closing remark, and an arch and dive by any two whole groups."
+    ]
+  }
+}

@@ -324,8 +324,8 @@ void main() {
       expect(f.note, 'to partner; shifting right to N2');
     });
 
-    test('a shift after another move stays custom', () {
-      // Not corpus wording.
+    test('a shift to someone after another move stays custom', () {
+      // Not corpus wording. A swing's `shifting right` alone is its note.
       expect(_one('Partner swing, shifting right to N2').isCustom, isTrue);
     });
 

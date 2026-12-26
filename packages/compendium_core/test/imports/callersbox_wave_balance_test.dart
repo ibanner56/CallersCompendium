@@ -184,8 +184,17 @@ void main() {
       },
     );
 
+    test("a phantom's bracket is the wave's note", () async {
+      // Dance 16542.
+      final figures = await _figuresFor([
+        '(4) Balance wave of four (SL,MR) [with phantoms]',
+      ]);
+      expect(figures.single.move, 'form_short_waves');
+      expect(figures.single.note, 'with phantoms');
+    });
+
+    // Not corpus wording.
     for (final line in const [
-      '(4) Balance wave of four (PR,WL) [with phantom]',
       '(4) Balance wave of four (PR,WL) [with N2] trailing',
       '(4) Balance wave of four (PR,WL) [with N2] [with N3] [with N4]',
       '(4) Balance wave of four (PR,WL) [[with N2]',
@@ -318,24 +327,32 @@ void main() {
       });
     }
 
-    // A balance line whose annotation does not decode would lose it in the
-    // fold: only decoded params and notes carry over. It stays custom instead.
-    for (final pair in const [
-      ['(4) Pass the ocean', '(4) Balance wave of four (Ph1R,WL)'],
-      [
-        // `1CC`, a contra corner, is not defined (2026-12-14), so it is the
-        // undecodable annotation here. (`SRNR,1CL` decodes since #3023.)
-        '(8) Same-role neighbor do-si-do 1 & 1/4; form wave of four',
-        '(4) Balance wave of four (SRNR,1CCL)',
-      ],
+    // A code that names nobody the app knows would be lost in the fold, so it is
+    // the wave's note, and the code beside it is in the wave's own fields. Dances
+    // 10052 (where a slide follows and takes the balance) and 14181.
+    for (final (pair, center, code) in const [
+      (
+        ['(4) Pass the ocean', '(4) Balance wave of four (N-1R,WL)'],
+        'role2s',
+        'N-1R',
+      ),
+      (
+        [
+          '(4) Walk forward; form wave of four with N3',
+          '(4) Balance wave of four (SRN3R,2CL)',
+        ],
+        'secondCorners',
+        'SRN3R',
+      ),
     ]) {
       test('"${pair[1]}" after "${pair[0]}" does not fold away its '
           'undecodable annotation', () async {
         final figures = await _figuresFor(pair);
-        final balance = figures.last;
-        expect(balance.isCustom, isTrue);
-        expect(balance.params['text'], contains(pair[1].substring(4)));
-        expect(figures.any((f) => f.params['balance'] == true), isFalse);
+        expect(figures.last.params['balance'], isTrue);
+        expect(figures.last.params['center'], center);
+        expect(figures.last.params['centerHand'], 'left');
+        expect(figures.last.note, code);
+        expect(figures.map((f) => f.move), isNot(contains('balance')));
       });
     }
 
@@ -683,7 +700,6 @@ void main() {
       '(4) Balance circular wave',
       // Ambiguous / undecodable annotations.
       '(4) Balance wave of four (PL,?R)',
-      '(4) Balance long wave (SR, someone face in)',
       '(4) Balance long wave for all in center',
       '(4) Balance long wave',
       // A bare dancer balance is not a wave balance at all.

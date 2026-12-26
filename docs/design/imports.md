@@ -2215,8 +2215,8 @@ figure"). It is read in `tcbFigureWithTrailerNote`
 (`imports/callersbox_figure_dialect.dart`), which `parseFigureLines` tries
 on a Caller's Box line it would otherwise leave custom; typed entry reads
 through `parseFigureLines`, and Re-check's single-line reading
-(`_attemptLine`) tries it on a line it leaves custom. They agree on every
-corpus line it reads except two, `Dolphin hey 1 (ones pass W2L to begin);
+(`_attemptLine`) tries it on a line it leaves custom. They agreed, when it was
+made, on every whole corpus line it reads except two, `Dolphin hey 1 (ones pass W2L to begin);
 return to starting place of A1` (TCB 18904, 18905) and `Dolphin hey 1
 (twos pass W1L to begin); return to starting place of 2A1 [with N2]` (TCB
 18905), where typed entry and Re-check already set the head's `1` aside as
@@ -2242,13 +2242,24 @@ top-level `; `, `. `, `, ` and ` (`. *Agent's calls*:
     up or down the hall or a figure eight, whose path they follow; in
     which dancers `separate`, with no destination; or positions (`past
     threes`, `in center`, `inverting lines`, `next empty position`, `polka
-    step`), with at least one follow or separate.
+    step`), with at least one follow or separate; or
+  - after a swing alone, clauses that say where it leaves the dancers: `finish
+    next to partner`, `finish proper`, `improper` or `progressed`, `finish with
+    ones on left`. *The maintainer ruled it for the Caller's Box import on 25
+    December 2026 ("a swing with a manner, the manner as its note").*
+
+  The same ruling covers a manner before any trailer, which `_swingWithManner`
+  reads by taking it off the line: `Women swing cross-armed`, `Partner swing
+  counterclockwise (in center)`, `Ones swing, shifting down to bottom`. What is
+  left must read as one swing, so `Neighbor swing cross-armed; form wave of four`
+  stays custom *(agent's call: the wave would be a step with no beats)*.
 
   So `role1s go forward; turn alone; return`, `Ones lead down; return`,
   `Ones lead up; return to place. role1 two follow`, `Partner swing; twos
   separate; return to original place`, `Partner swing; twos follow to
   second place`, `Partner swing; separate; bend the line`, `…; fall back to
-  place` and `…; finish improper` stay custom, and so do clauses that reach
+  place` and `…; finish across from shadow` stay custom, and so do clauses
+  that reach
   a formation (`twos separate to ends of line of four`) and the others'
   shift (`Ones sashay down (past twos; threes), others move up`). A clause
   the reader takes as a figure declines the line however it is worded.
@@ -2259,8 +2270,10 @@ top-level `; `, `. `, `, ` and ` (`. *Agent's calls*:
   the dance would do it twice. The maintainer confirmed this on
   2026-12-12.
 - It reads whole lines as `parseFigureLines` gets them: the steps under a
-  compound heading, and each side of a `fall back` meanwhile, but not the
-  sides of an ordinary `||` line, which keep their own readings. The
+  compound heading, and each side of a `fall back` meanwhile. The import and
+  Re-check read each side of an ordinary `||` line so too (*A side as a line of
+  its own*, below); typed entry does not, so `Ones swing, shifting down ||
+  Threes cast up (past ones)` (dance 1555) keeps its first side as text there. The
   reading with batch D's qualifier notes off (how a `;` line read before
   them) does not use it.
 
@@ -4204,9 +4217,11 @@ has to be judged in its own context.
   a single-file circle), pass the ocean +
   trailing balance wave (→ `pass_the_ocean` / `form_short_waves` /
   `form_a_long_wave` / `form_long_waves` with `balance: true`, beats summed;
-  #577; a balance line whose annotation does not decode — `(Ph1R,WL)`,
-  `(SRNR,1CCL)` — is not folded and stays custom, since the fold carries only
-  decoded params; an unannotated balance line that says more after its wave
+  #577; a balance line whose annotation does not all decode — `(N-1R,WL)`,
+  `(1CCR, twos face in)` — is folded where it names the wave just formed, with what
+  does decode in the figure's fields and the rest as its note, and is not folded
+  otherwise; an
+  unannotated balance line that says more after its wave
   phrase keeps those words as the figure's note (`Balance long wave in center
   and slide left` → note `and slide left`, the maintainer's ruling,
   2026-11-28), and one whose phrase names a wave the figure is not stays
@@ -4225,7 +4240,8 @@ has to be judged in its own context.
   2026-11-24; when a slide follows the balance of a `form_short_waves` or
   `pass_the_ocean`, as in TCB #1206's `…; form wave of four` / `Balance wave
   of four (NR,WL)` / `Slide right, men slide two places (…)`, the wave keeps
-  the balance line's holds but not the balance, and the balance and slide are
+  the balance line's holds but not the balance (codes that don't all decode are also
+  the Rory O'More's note, dance 10052), and the balance and slide are
   the balanced Rory O'More they read as without the forming line, two-place
   slide included), diagonal chain /
   hey
@@ -5468,9 +5484,9 @@ by the figure before it (`readTcbStoredLineAfter`, `readTcbLineAfter`). So it
 finds nothing in a dance just imported, and in one imported earlier finds what
 the import has learned since. It had read these lines as it reads any other
 dance's, and offered to change 538 figures in 360 of the full-permission
-corpus's 11,499 dances straight after their import: `Women swing; finish next to
-partner` (dance 4936), which the import keeps as text, became a swing with a
-note.
+corpus's 11,499 dances straight after their import: `Ladies chain to partner with
+power turn (along the set)` (dance 17586), which the import keeps as text, became
+a chain with a note.
 
 Where this document says what Re-check makes of a line through the fan-out or
 with typed entry's rules, it is of a dance from anywhere else.
@@ -5483,7 +5499,10 @@ what importing it again would:
   10229) stays text, and so does a balance it joins to the wave before
   (`Balance wave of four (NR,WL)` after `Pass the ocean`, dance 442). The
   import doesn't join the two across the start of a phrase; Re-check doesn't
-  look where a phrase starts, so that balance stays text too (dance 13631). A
+  look where a phrase starts, so that balance stays text too (dance 13631). So
+  does a balance whose codes don't all decode before its slide (`Balance wave of four
+  (PR,?L)`, dance 4571): it is part of one Rory O'More. One whose codes do decode
+  is a balanced wave beside the slide, as it was. A
   swing the import joins to the balance before is read on its own (`Partner
   swing; ones face down, others face across`, dance 10592): a balance and then
   a swing. A line only the English grammar reads, as two figures (`Ones lead
@@ -5762,12 +5781,13 @@ for): wave sizes we do not model (`wave of seven`; a
 `balance wave of two` is the plain balance below), exotic formations
 (`intersecting`), a diagonal wave of four
 that does not say which diagonal (`axis` has no value for it), two
-hand-holds by the same hand or with the same pair (`(N2R,N1R, women face in)`),
-people codes with no
+hand-holds by the same hand or with the same pair (`(N2R,N1R, women face in)`)
+and people codes with no
 taxonomy slot (`1CC` and `2CC`, `TB` with no formation stated, `?` — the
 omissions documented on `tcbPassPeople`, whose map this decoder reuses
 through `tcbPassPerson`; `O` maps since taxonomy v41, #2907, and `SRN` and
-`1C`/`2C` on a wave of four, below), `someone face in`, and `Balance long
+`1C`/`2C` on a wave of four, below) on a line that forms the wave (its
+balance reads part by part, below), and `Balance long
 wave for all in center`. After a bare `form long
 wave`, that `for all` balance keeps the wave's whole line as text too (dance
 1033, maintainer ruling 2026-11-23), as `…; form long wave for all in center`
@@ -5842,6 +5862,77 @@ by the same rule, and a two-hand code (`(L;R)`) sets none and follows the
 note in its brackets (`wave of two; (L;R)`). A wave of two with no subject is read in the next
 paragraph.
 
+**A balance that names its shape.** A balance in a long wave, a wave of four
+(with the diagonal it states, if any) or a big ring is read even where no figure
+holds every word of it. *The maintainer ruled it for the Caller's Box import on 25
+December 2026, "only when the shape is one we support"; intersecting waves stay
+text.* A wave's is the wave figure balanced. Each part of its brackets the figure has
+a field for goes in that field, and only the rest is the note (*the maintainer, 26
+December 2026: the long wave balance annotation "has details that form long waves can
+already carry"*). `tcbBalanceWaveInPart` reads those, for the import, typed entry and
+Re-check. The last two rows are the import's, and a Caller's Box dance's Re-check's
+(`_balanceInNamedShape`); typed, the wave of four reads the same through the shared
+grammar, and the big ring is a balance of everyone with the same note, as it was:
+
+| line | reads as | note |
+| --- | --- | --- |
+| `Balance long wave (1CCR, twos face in)` (dance 3691) | `form_long_waves{balance, who: twos}` | `1CCR` |
+| `Balance long wave (NR)` (dance 8160) | `form_long_waves{balance, whom: neighbors, whomHand: right}` | |
+| `Balance long wave (PR,ML)` (dance 12378) | `form_long_waves{balance, whom: partners, whomHand: right, whom2: role1s}` | |
+| `Balance long wave (P0L,P-1R, women face in)` (dance 12454) | `form_long_waves{balance, whom: prevPartners, whomHand: left, who: role2s}` | `P-1R` |
+| `Balance long wave (SRN2R, M1+W2 face in)` (dance 1122) | `form_long_waves{balance, who: firstCorners}` | `SRN2R` |
+| `Balance wave of four (N2L,MR) (L;R)` (dance 11950) | `form_short_waves{balance, sides: nextNeighbors, center: role1s, centerHand: right}` | `(L;R)` |
+| `Balance wave of four (PL,?R)` (dance 352) | `balance{who: everyone}` | `wave of four (PL,?R)` |
+| `Balance big ring (forward; back)` (dance 12265) | `balance_the_ring` | `big ring (forward; back)` |
+
+Agent's calls:
+
+- The shapes are those three. A circular wave of four, a wave of seven and a
+  diagonal wave that does not say which diagonal stay text, and so does a bare
+  `Balance long wave`, as typed (rejected: a balance with nothing but the words
+  of the wave before it).
+- A long wave with no facing, or no hold, states neither (`who` is `unspecified`). A
+  wave of four on a line of its own whose sides or centre don't read is a plain
+  balance, since the app shows a `form_short_waves` that doesn't state them with
+  robins in the centre and neighbors on the sides (rejected: the wave figure with half
+  its dancers, which would name dancers the line does not).
+- Joined to a wave of four just formed, the half that reads is in that wave's fields
+  and the other is its note (`Balance wave of four (ON2R,WL)`, dance 17830: robins by
+  the left in the centre, note `ON2R`). The app shows the unread half with the usual
+  dancers there too, as it already does for a wave whose forming line names none
+  (rejected: the wave and its balance as two steps).
+- `M` and `W` are that role's hold in a long wave, as the maintainer ruled a couple's
+  (`(1R)`, 14 December 2026), and `SRN` is `sameRoles`, as on a wave of four's sides.
+- `M1+W2` and `man one and woman two` face in as the first corners, `W1+M2` and
+  `woman one and man two` as the second: the Caller's Box glossary's own definition of
+  the two.
+- With a slide after it, a wave of four's balance is one `rory_o_more{balance}`
+  with the slide, as one whose codes read is: `Balance wave of four (PR,?L)` and
+  `Slide right (past P)` (dance 4571), with the codes as its note.
+- Straight after the wave it names, the balance is that figure's, read part by part
+  in the same way: `…; form wave of four with N3` and `Balance wave of four
+  (SRN3R,2CL)` (dance 14181) are one `form_short_waves{balance}` with the second
+  corners in its centre and the note `SRN3R`. Straight after a wave already
+  balanced, it is a second balance (dance 11168). Where the wave
+  is a figure and the two can't be one, as
+  when a wave of four is followed by `Balance long wave (PR,WL)` (dance 494) or
+  its balance opens the next phrase (dance 15052; a bare long wave takes its
+  balance from there, dance 3691), the balance stays text (rejected: a
+  balance beside the wave, which is one balanced wave as two steps).
+- After a forming line that stayed text (`Partner allemande left ?; form long wave
+  with someone facing in`, dance 14536), or one that is the note of the figure before
+  it (dance 2941), the balance is read, since no figure there is the wave.
+- A balance whose codes do read stays text where it disagrees with the wave
+  before it, as it did.
+
+**An arch and dive by any two groups.** In the Caller's Box import, `Threes
+arch, fours dive` is `arch_and_dive{who: threes}` with `fours dive` as its note, since the move has no
+slot for the divers; ones and twos, and the two roles, are each other's divers and
+need none. *The maintainer ruled the reading on 25 December 2026; agent's call:
+only two whole groups, so `Ones arch, role2 two dive` and `Twos arch, ones dive and
+cross over` stay text.* Typed entry reads `Threes arch, fours dive` without the
+note, as it did.
+
 **Wave-balance codes (survey family T2, #3023).** A balance line's code
 reads where it names a dancer set the taxonomy holds. Who decided each:
 
@@ -5854,15 +5945,14 @@ reads where it names a dancer set the taxonomy holds. Who decided each:
 - *Maintainer, 2026-12-14:* `1C` and `2C` are the first and second corners
   (`firstCorners`, `secondCorners`), a wave's centre; a couple code on a long
   wave, `(1R)`, is that couple holding that hand in the wave (`whom` ones,
-  `whomHand` right, `who` unspecified); `1CC` and `2CC` (contra corners) stay
-  custom until the maintainer rules; `Balance long wave for all in center`
+  `whomHand` right, `who` unspecified); `1CC` and `2CC` (contra corners) are
+  not decoded until the maintainer rules; `Balance long wave for all in center`
   stays custom (the 2026-11-23 ruling, above).
 - *Agent's call:* every other reading below.
   - A long wave's facing alone (`Balance long wave (twos face in)`) is
     `form_long_waves{who}`, and a couple code with a facing
-    (`(1R, twos face in)`) is the hold with that `who`. A couple code beside
-    a second hold, `M` and `W` holds, and `SRN` on a long wave stay custom:
-    nothing ruled them. The forming line (`form long wave (…)`) shares the
+    (`(1R, twos face in)`) is the hold with that `who`. The forming line
+    (`form long wave (…)`) shares the
     decoder (`tcbLongWaveHolds`) but not these readings (`balanceReading`,
     off by default): its `(twos face in)` stays the note and its `(1R)` stays
     text.
@@ -5899,8 +5989,8 @@ reads where it names a dancer set the taxonomy holds. Who decided each:
 The decode is a post-parse adapter step, kept in
 `callersbox_wave_balance.dart` so the import and the two other surfaces read
 one decoder. Typed entry and Re-check read these lines through
-`tcbWaveBalanceFrontEnd`, a pre-recognizer that runs the same three decoders
-(`tcbBalanceWaveAsFormMove`, `tcbRoleBalanceInWaveOfTwo`,
+`tcbWaveBalanceFrontEnd`, a pre-recognizer that runs the same four decoders
+(`tcbBalanceWaveAsFormMove`, `tcbBalanceWaveInPart`, `tcbRoleBalanceInWaveOfTwo`,
 `tcbPairBalanceInWaveOfTwo`) on the line and returns that figure's move,
 params and note. Before this, `Balance wave of four (NR,WL)` typed or
 re-checked read as a balance of everyone with the line's words as the note;
@@ -5922,14 +6012,15 @@ issue does not record it)*.
     face in)`, which the decoders alone would take, stay as they were. An
     empty bracket (`Balance wave of four ()`) reads as the import reads it.
     `Balance wave of four` or `Balance long wave` with no code is not read
-    (typed, it stays text, as it did). A line the decoders leave custom
-    (`1CC`, `for all in center`, a `?` code, a mixer `P4`) is not given a wave
-    reading: the import keeps it text, as Re-check does in a Caller's Box dance,
-    and typed entry and Re-check of any other dance read it as
+    (typed, it stays text, as it did). A line the decoders give no wave figure of its
+    own (`for all in center`, a wave of four with a `?` code or `1CC`, a wave of two
+    with a mixer's `P4`) is not given a wave
+    reading: typed entry and Re-check read it as
     they did, which is the shared grammar's balance of everyone with the
-    line's words as the note, or text, so those surfaces still differ from
-    the import there *(agent's call; rejected: reading the bare lines too, which
-    the issue does not ask for)*.
+    line's words as the note, or text. The import and Re-check of a Caller's Box
+    dance read a wave of four and a big ring the same way (*A balance that names its
+    shape*, above) and keep the others text *(agent's call; rejected: reading the
+    bare lines too, which the issue does not ask for)*.
   - Re-check reads it on a top-level figure only, and not straight after a
     figure that forms a wave (`pass_the_ocean`, `form_short_waves`,
     `form_a_long_wave`, `form_long_waves`, or a custom line that leads with

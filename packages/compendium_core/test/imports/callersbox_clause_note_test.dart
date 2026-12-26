@@ -410,13 +410,15 @@ void main() {
 
     // A relational trailer (`; return to original place`) is the figure's
     // note since S8 (tcbFigureWithTrailerNote,
-    // callersbox_s8_trailer_test.dart), not through this allowlist.
+    // callersbox_s8_trailer_test.dart), not through this allowlist. So is a
+    // clause that says where a swing leaves the dancers, after a swing alone
+    // (the maintainer, 25 December 2026; callersbox_swing_manner_test.dart).
     test('neighbouring `finish`/`return` wordings are excluded', () {
+      // Dances 16519, 16834 and 15214.
       for (final line in [
-        'Partner swing; finish improper',
-        'Partner swing; finish progressed',
-        'Partner swing; finish next to partner',
-        'Partner swing; finish with ones on left',
+        'N1 neighbor swing; finish across from shadow',
+        'Partner swing (in center); finish indecent',
+        'Basket swing; return to place',
       ]) {
         _staysWholeCustom(line);
       }

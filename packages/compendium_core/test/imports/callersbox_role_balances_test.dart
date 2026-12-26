@@ -495,7 +495,7 @@ void main() {
         (
           '(4) Ones arch, fours dive || Threes cast down to bottom, following '
               'twos',
-          ['custom', 'cast'],
+          ['arch_and_dive', 'cast'],
         ),
       ]) {
         final sides = (await _import([line])).single.subFigures;
