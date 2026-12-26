@@ -973,11 +973,13 @@ Anything the app can't read is kept as an
 [unrecognized figure](#unrecognized-figure) rather than dropped. In a square
 dance, a line that is just a square call's name gives that call: `swing`,
 `grand square`, `allemande left`, or your dialect's name for one, with or
-without a count (`allemande left (8)`). The app reads one line that says
-more as a square call: `sweep a quarter` followed by the explanation The
-Caller's Box gives it (`Sweep a quarter: With partner, shift clockwise 1/4
-around group of four`) gives sweep a quarter with the explanation as its
-note, in a dance of any type. Any other line that says more than the name
+without a count (`allemande left (8)`). The app reads two lines that say
+more as a square call, in a dance of any type. `Sweep a quarter` followed by
+the explanation The Caller's Box gives it (`Sweep a quarter: With partner,
+shift clockwise 1/4 around group of four`) gives sweep a quarter with the
+explanation as its note. So does its broken circle a quarter round (`Broken
+circle left 1/4 (women draw neighbor clockwise 1/4)`), with the direction and
+the words in brackets as the note. Any other line that says more than the name
 is tried as contra and then English figures, as above, and kept as you
 typed it when neither reads it or what they read is a figure squares have
 one of their own for. So `ones swing` and `heads promenade halfway` stay as you typed
@@ -1689,7 +1691,7 @@ Box with an English `siding` in it gets the English siding. A contra dance's
 line that only says which way the dancers face, such as `Face partner`, stays
 as it is. In a square
 dance, a line that is just a square call's name, such as `grand square`, is
-upgraded to that call, and so is the one longer line
+upgraded to that call, and so are the two longer lines
 [Free-text entry](#free-text-entry) names; its other lines are tried as contra and then
 English figures, as a typed line is, and stay as they are when what they
 read is a figure squares have one of their own for. Re-check upgrades lines only to

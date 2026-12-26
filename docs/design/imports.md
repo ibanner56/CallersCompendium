@@ -874,7 +874,8 @@ declines the collapse.
   squares, an English dance's contra then squares, and a square dance's
   contra then English (squares joined borrowing in ADR-010 §9, "the
   flip"); the square lender reads a square call's name, and the Caller's
-  Box's glossed sweep a quarter with it. A square dance's
+  Box's glossed sweep a quarter and broken circle a quarter round with it. A
+  square dance's
   own reading is that same reader's, and of contra's reading only what
   fits a square dance (contra's stand still, a line's split into unread
   sides); a line whose contra reading holds anything else goes to the
@@ -2364,7 +2365,9 @@ instead.
   the square call `sq_sweep_a_quarter`, which the square-call name reader
   reads with the gloss as its note (`readSquareCallName`, ADR-010 §9, "The
   Caller's Box's glossed sweep a quarter"), so a contra dance borrows it
-  on every path.
+  on every path. `Broken circle left 1/4 (women draw neighbor clockwise 1/4)`
+  is that call too, with its direction and gloss as the note (ADR-010 §9, "The
+  Caller's Box's broken circle").
 - **Measured** on the full-permission corpus against `main` at 83370986e: 19
   dances change and custom figures fall from 10,196 to 10,168. That is 23 of
   the 27 trade the wave lines and all 4 modified box the gnat lines. The 28th

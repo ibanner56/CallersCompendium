@@ -101,6 +101,43 @@ void main() {
       expect(readSquareCallName('Sweep a quarter:')?.note, isNull);
     });
 
+    test("reads the Caller's Box's broken circle a quarter round as the call, "
+        'its direction and gloss the note', () {
+      // Dances 2052, 171 and 15453.
+      for (final (line, note) in [
+        (
+          'Broken circle left 1/4 (women draw neighbor clockwise 1/4)',
+          'Broken circle left; role2s draw neighbor clockwise 1/4',
+        ),
+        (
+          'Broken circle right 1/4 (men draw partner counterclockwise 1/4)',
+          'Broken circle right; role1s draw partner counterclockwise 1/4',
+        ),
+        (
+          'Broken circle left 1/4 (men draw partner clockwise 1/4) [with N2]',
+          'Broken circle left; role1s draw partner clockwise 1/4; with N2',
+        ),
+      ]) {
+        final call = readSquareCallName(line, beats: 4);
+        expect(call?.move, 'sq_sweep_a_quarter');
+        expect(call?.params, {'beats': 4});
+        expect(call?.note, note);
+      }
+    });
+
+    test('reads no other broken circle, which the call has no words for', () {
+      // Dances 12385, 16439, 11753 and 19061.
+      for (final line in [
+        'Broken circle left 3/4',
+        'Broken circle right 1/2 [with same-role neighbor]',
+        'Partner broken circle right 1/2 (as threesomes)',
+        'In lines of three, broken circle left 1/4 (ends draw lines clockwise '
+            '1/4)',
+      ]) {
+        expect(readSquareCallName(line), isNull, reason: line);
+      }
+    });
+
     test('reads no other gloss, and that gloss under no other heading', () {
       final gloss = sweepGlosses.first;
       for (final line in [

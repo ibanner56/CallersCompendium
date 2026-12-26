@@ -1,0 +1,14 @@
+{
+  "id": "broken-circle-quarter",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "The Caller's Box's broken circle a quarter round, such as `Broken circle left 1/4 (women draw neighbor clockwise 1/4)`, now reads as the square call sweep a quarter, with its direction and the words in brackets kept as the note. It reads so when you import a dance, type the line, or use Re-check unrecognized figures."
+    ]
+  },
+  "core": {
+    "changed": [
+      "`readSquareCallName` reads the Caller's Box's broken circle a quarter round as `sq_sweep_a_quarter`, its direction and gloss as the note (ADR-010 §9)."
+    ]
+  }
+}
