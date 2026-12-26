@@ -1,0 +1,14 @@
+{
+  "id": "spreadsheet-sides-in-dialect",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "A spreadsheet, text or Markdown import now reads each side of a contra line where two things happen at once in your dialect's role words. A Leads/Follows export's `follows allemande left 1½ while leads shift left (one place)` keeps its allemande as a figure; both sides came in as text before."
+    ]
+  },
+  "core": {
+    "changed": [
+      "`csvRowToDraft` reads a contra meanwhile's unread sides with `CsvValueVocabulary.dialects`' role words before asking the lenders."
+    ]
+  }
+}

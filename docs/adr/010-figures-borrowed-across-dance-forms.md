@@ -1616,28 +1616,27 @@ past ([imports.md](../design/imports.md), "Annotations the readers read
 past"), so a square dance's sides could follow; they are still text.
 *Agent's call:* the dance's own reading of a side is left as it was,
 which is stricter than its reading of a line (a balance or a swing with
-words after it, or an either-or, stays custom as a side), and a limit of
-the spreadsheet import is left with it. A sheet's line is read again in
-the caller's dialect only when it reads with a custom at its top level,
-so a contra row's meanwhile keeps unread a side that contra's grammar
-reads only in that dialect's words, and the lenders are then asked for
-the side, as written and then in that dialect's words: `Leads trade ||
-Follows zork` in a contra row of a Leads/Follows sheet is ECD's change
-places beside the text, where `Leads trade` on a line of its own is
-contra's pass by there. Re-check, which reads a stored side with no
-dialect, made the same of that side before this change, so the import
-gives at once what the import and then Re-check gave. A line a
-lender reads whole is still borrowed whole before its sides are looked
-at, as in every path. The rejected alternatives had the row's own grammar
-read such a side in the caller's dialect before any lender is asked. Read
-as a line in that dialect, a side reads that the row's own side reader
-keeps custom, in every sheet the app imports (the app always passes a
-dialect). Taken from the same line read in that dialect, side for side
-by position, a side is given the reading of other words, and the rest of
-the line is lost, where a line holding both `||` and `while` splits at
-one in the reading as written and at the other in the dialect's. Reading
-a meanwhile's sides in the caller's dialect changes the row's own
-reading, which this step does not.
+words after it, or an either-or, stays custom as a side). *The
+maintainer ruled (23 December 2026)* that a spreadsheet meanwhile's
+sides are read in the caller's dialect with the row's own grammar,
+before any lender is asked: `follows allemande left 1½ while leads shift
+left (one place)`, as a Leads/Follows caller's export writes dance
+15257's line, is contra's allemande beside the text, where a contra row
+had kept both sides as text. The line is read again in that dialect, as
+a line that is text already was, and a side it leaves unread keeps the
+sheet's words. A line that reads in full there is taken whole, so
+`balance & box circulate - leads cross while follows loop left` (dance
+10082) is one box circulate, not a box circulate beside a text. *Agent's
+call:* otherwise the two readings' sides are matched by position, and
+only where a side the dialect leaves unread holds the same words in both,
+since a line split at different places would lose some. A line that is one
+text there stays one, in the sheet's words (`leads allemande left 1 to place
+while follows orbit clockwise ½`, dance 9716), unless it has a `;`, and the
+last step of a titled sequence, which this app words with a `while`, is not
+read as a side beside the rest (`Spin the top - partner allemande right ½ and
+leads allemande left ¾ while follows orbit clockwise ¼`, dance 13264). The
+rejected alternative read each side as a line of its own in that dialect, which
+reads a side that the row's own side reader keeps custom.
 *Agent's call:* a side is never kept in the line cache the Caller's
 Companion import shares between dances, which holds contra's or
 English's reading of a whole line: what a side gives depends on the
@@ -1681,12 +1680,14 @@ in the Caller's Box's men/women words, which a sheet reads alike in every
 dialect. Its 3,057 lines that name a role, reworded to Leads/Follows and
 read in a Leads/Follows sheet, gain a borrowed side on 60 lines (149
 uses), each the reading the import and then Re-check gave before. On 17
-of those (26 uses) a lender has a side contra's grammar reads in
-canonical words (`Leads trade by right || Follows trade by right` is
+of those (26 uses) a lender had a side contra's grammar reads in
+canonical words (`Leads trade by right || Follows trade by right` was
 ECD's change places twice, and contra's pass by twice in canonical
-words), and about 400 other lines keep a side as text that reads in
+words), and about 400 other lines kept a side as text that reads in
 canonical words, as they did before this change (between 362 and 424
-lines, by how a line's sides are matched between its two readings).
+lines, by how a line's sides are matched between its two readings). Both
+are now read in the caller's dialect first (above), so that example is
+contra's pass by twice.
 
 **The Caller's Box's glossed sweep a quarter.** *The maintainer asked* (22
 December 2026, in the direction that resumed the Caller's Box import
@@ -1947,6 +1948,7 @@ tracked those of 12 to 14 December 2026):
 | Words in brackets | Typed entry, Re-check and the Caller's Companion and spreadsheet imports keep a bracketed aside they read past as a note, on its side in a meanwhile | #3327 | `74626e79f` | 26 Dec 2026 |
 | Counts | A bracketed count after a figure, or after a side of a meanwhile, is that figure's, a borrowed side has none it does not state, and the text export writes a side's own | #3328 | `0899acf70` | 26 Dec 2026 |
 | Re-check of a Caller's Box dance | Re-check reads the dance's stored text as its import does, so it finds nothing right after an import | #3329 | `481c25648` | 26 Dec 2026 |
+| ContraDB's free-text moves | A `custom` move's words are read by contra's typed grammar before a lender's | #3330 | `7ec76106d` | 26 Dec 2026 |
 
 Follow-ups found during the work #2903 tracked were put to the maintainer
 there. The maintainer ruled (14 December 2026) that none of them is tracked

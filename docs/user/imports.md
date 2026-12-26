@@ -639,7 +639,8 @@ How the values come in:
   stay as written when what they read is a figure squares have one of their own
   for (`partner swing`). Figures in your active [dialect](./dialects.md), as
   the app's own export writes them (such as `follows chain` in Leads/Follows),
-  are read with that dialect's role words.
+  are read with that dialect's role words, and so is each side of a contra line
+  where two things happen at once.
 - **Type** is read as the app names it (**Contra**, **English (ECD)**,
   **Square**), in your language or in English, or as `English` or `ECD`. A
   row that doesn't say is English when its formation is one only English

@@ -227,7 +227,8 @@ class CsvValueVocabulary {
   /// writes them in the importing caller's active dialect. A figure line that
   /// does not read in full as written is read again with that dialect's role
   /// words ([canonicalizeText]): `follows chain` in a Leads/Follows export is
-  /// a `role2s` chain. Null reads lines as written only.
+  /// a `role2s` chain. So is a side of a contra line's meanwhile. Null reads
+  /// lines as written only.
   final DialectsByForm? dialects;
 
   /// The words the same count uses for bars (an English dance's export),
@@ -886,7 +887,34 @@ StructuredDraft csvRowToDraft(
     (text) => _figuresOf(text, vocab, timing: timing, english: english),
   );
 
-  List<Figure> read(String text) => readAs(text, english);
+  List<Figure> read(String text) {
+    final figures = readAs(text, english);
+    // A meanwhile's sides are read in the caller's dialect too (the maintainer,
+    // 23 December 2026), which [inDialect] asks only for a line that is text.
+    if (danceForm != DanceForm.contra ||
+        dialect == null ||
+        !leavesLineUnread(figures)) {
+      return figures;
+    }
+    final again = _figuresOf(
+      canonicalizeText(text, dialect),
+      vocab,
+      timing: timing,
+    );
+    // A line that reads in full there is one reading, not sides to match: the
+    // app words a box circulate and a long wave with a `while` of their own
+    // (`balance & box circulate - leads cross while follows loop left`).
+    if (!leavesLineUnread(again)) return again;
+    // A line that is one text there is one here, in the sheet's words, and not
+    // two sides of text (`leads allemande left 1 to place while follows orbit
+    // clockwise ½`). One with a `;` keeps its sides, since a step of it read on
+    // its own would no longer be beside the other side (`leads allemande right
+    // 3/4; finish in N1 neighbor's place while follows cast right`).
+    if (!text.contains(';') && again.length == 1 && again.single.isCustom) {
+      return _figuresOf(text, vocab, timing: timing, unread: true);
+    }
+    return _withUnreadSidesOf(figures, again, dialect) ?? figures;
+  }
 
   // A line the dance's own grammar leaves unread is read with a lending
   // form's, and kept as that form's figures when the whole line
@@ -952,10 +980,8 @@ StructuredDraft csvRowToDraft(
     // then as a square call's name. The side's count is the one it holds,
     // which is none where the meanwhile holds the line's; the line's phrase
     // label, count and progression mark were read off before it was split.
-    // The row's own grammar is not asked for a side again: a side it would
-    // read only in the caller's dialect is the lenders' to read or stays
-    // text, as it is for Re-check (ADR-010 §9, "Per-side borrowing in every
-    // import").
+    // The row's own grammar has read the line by now, as written and in the
+    // caller's dialect ([read]).
     return withBorrowedSides(
       figures,
       (side, beats) => readUnreadLine(
@@ -1404,6 +1430,43 @@ List<Figure> _figuresOf(
   return figures.isEmpty
       ? [customFigure(line, beats: beats, origin: CustomOrigin.importGap)]
       : figures;
+}
+
+/// [again], a line's reading in the caller's [dialect], where it reads a side
+/// of the meanwhile [figures], the line's reading as written, does not: each
+/// side it leaves unread is [figures]' own, in the caller's words. Null where
+/// that side of [figures] does not hold the same words, as where the two split
+/// the line at different places, and for a titled sequence, whose last step this
+/// app words with a `while`: `Spin the top - partner allemande right ½ and leads
+/// allemande left ¾ while follows orbit clockwise ¼` has no two sides.
+List<Figure>? _withUnreadSidesOf(
+  List<Figure> figures,
+  List<Figure> again,
+  Dialect dialect,
+) {
+  bool isMeanwhile(List<Figure> read) =>
+      read.length == 1 && read.single.isMeanwhile;
+  if (!isMeanwhile(figures) || !isMeanwhile(again)) return null;
+  final written = figures.single.subFigures;
+  final sides = [...again.single.subFigures];
+  for (final (i, side) in sides.indexed) {
+    if (!leavesLineUnread([side])) continue;
+    final text = written.elementAtOrNull(i)?.params['text'];
+    if (text is! String ||
+        canonicalizeText(text, dialect) != side.params['text'] ||
+        i == 0 && text.contains(' - ')) {
+      return null;
+    }
+    sides[i] = written[i];
+  }
+  return [
+    again.single.copyWith(
+      params: {
+        ...again.single.params,
+        'figures': List<Figure>.unmodifiable(sides),
+      },
+    ),
+  ];
 }
 
 /// [text], a `;` line whose clauses state counts of their own
