@@ -8585,9 +8585,9 @@
   "@programsAddDanceButton": {
     "description": "Button that opens the dance picker to add a dance slot to the program."
   },
-  "programsAddNoteBreakButton": "Add note or break",
+  "programsAddNoteBreakButton": "Add note",
   "@programsAddNoteBreakButton": {
-    "description": "Button that adds a free-text note or break slot to the program."
+    "description": "Button that adds a free-text note slot to the program. The Insert break button beside it adds a break."
   },
   "programsInsertBreakButton": "Insert break",
   "@programsInsertBreakButton": {
@@ -8878,17 +8878,17 @@
       }
     }
   },
-  "programsAddNoteBreakDialogTitle": "Add note or break",
+  "programsAddNoteBreakDialogTitle": "Add note",
   "@programsAddNoteBreakDialogTitle": {
-    "description": "Title of the dialog for adding a free-text note or break slot to the program."
+    "description": "Title of the dialog for adding a free-text note slot to the program."
   },
   "programsFreeTextLabel": "Text",
   "@programsFreeTextLabel": {
-    "description": "Field label for the free-text note/break input in the add-note dialog."
+    "description": "Field label for the free-text note input in the add-note dialog."
   },
-  "programsFreeTextHint": "e.g. Break, waltz, announcement",
+  "programsFreeTextHint": "e.g. Waltz, announcement",
   "@programsFreeTextHint": {
-    "description": "Hint text for the free-text note/break input."
+    "description": "Hint text for the free-text note input. Doesn't suggest a break, which has its own button."
   },
   "commonAdd": "Add",
   "@commonAdd": {
@@ -12567,9 +12567,9 @@
   "@importRecordErrorEmptyFile": {
     "description": "Import review: the file or pasted text was empty (ImportErrorCode.emptyFile). Typed; raw error detail is not shown (CWE-209)."
   },
-  "importRecordErrorNotJson": "This isn't a JSON file. Choose the .json file the source exported, or paste its JSON again.",
+  "importRecordErrorNotJson": "This isn't valid JSON. Choose the .json file the source exported, or paste its JSON again.",
   "@importRecordErrorNotJson": {
-    "description": "Import review: the content was not valid JSON (ImportErrorCode.notJson). Typed; raw error detail is not shown (CWE-209)."
+    "description": "Import review: the content was not valid JSON (ImportErrorCode.notJson), whether it came from a file or was pasted. Typed; raw error detail is not shown (CWE-209)."
   },
   "importRecordErrorNotCompendiumArchive": "This isn't a share file. Choose a .json or .ccshare file exported from this app.",
   "@importRecordErrorNotCompendiumArchive": {
@@ -15098,13 +15098,13 @@
   "@figureTextSheetTitle": {
     "description": "Title of the sheet where the user types or pastes several figure lines at once (opened by danceEditorAddFiguresFromText)."
   },
-  "figureTextSheetHelp": "Type or paste one figure per line, such as \"(8) neighbor balance & swing\". Each line is read as the Move box reads a typed line with Free-text entry on, even if it is off. Nothing is saved until you save the dance.",
+  "figureTextSheetHelp": "Type or paste one figure per line, such as \"(8) neighbor balance & swing\". Lines the app can't recognize are kept as you typed them. Nothing is saved until you save the dance.",
   "@figureTextSheetHelp": {
-    "description": "Help text at the top of the Add figures from text sheet, for an English dance. \"Move box\" is the figure editor's field where a move is typed. \"Free-text entry\" is the setting of that name (settingsDefaultsFreeTextEntryTitle); the sheet reads lines this way whether that setting is on or off."
+    "description": "Help text at the top of the Add figures from text sheet, for an English dance. A line the app can't recognize is added as an unrecognized figure that keeps its text."
   },
-  "figureTextSheetHelpDropsLabels": "Type or paste one figure per line, such as \"A1 (8) neighbor balance & swing\". A phrase label such as A1 at the start of a line is left out, and each line is read as the Move box reads a typed line with Free-text entry on, even if it is off. Nothing is saved until you save the dance.",
+  "figureTextSheetHelpDropsLabels": "Type or paste one figure per line, such as \"A1 (8) neighbor balance & swing\". A phrase label such as A1 at the start of a line is left out. Lines the app can't recognize are kept as you typed them. Nothing is saved until you save the dance.",
   "@figureTextSheetHelpDropsLabels": {
-    "description": "Help text at the top of the Add figures from text sheet, for a contra or square dance, where a leading phrase label (A1, A2, B1, B2, C1, C2) is dropped from each line. Keep A1 as it is. \"Move box\" is the figure editor's field where a move is typed. \"Free-text entry\" is the setting of that name (settingsDefaultsFreeTextEntryTitle); the sheet reads lines this way whether that setting is on or off."
+    "description": "Help text at the top of the Add figures from text sheet, for a contra or square dance, where a leading phrase label (A1, A2, B1, B2, C1, C2) is dropped from each line. Keep A1 as it is. A line the app can't recognize is added as an unrecognized figure that keeps its text."
   },
   "figureTextSheetFieldLabel": "Figures, one per line",
   "@figureTextSheetFieldLabel": {

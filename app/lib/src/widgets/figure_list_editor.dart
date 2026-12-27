@@ -2173,8 +2173,10 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
     _showWordingOverride =
         widget.draft.wordingOverride?.trim().isNotEmpty ?? false;
     _showSnippet = _resolvedSnippet().trim().isNotEmpty;
-    // Before the first build, so the total already agrees. It is not an edit,
-    // so it reports nothing to the host.
+    // For a host that builds a row without its count. The dance editor's rows
+    // have theirs before this, because the total is worked out before a row is
+    // drawn ([FigureDraft.fromFreeTextFigure]). It is not an edit, so it
+    // reports nothing to the host.
     widget.draft.seedTextCount(widget.taxonomy);
   }
 

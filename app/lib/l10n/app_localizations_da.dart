@@ -6529,7 +6529,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get programsAddDanceButton => 'Tilføj dans';
 
   @override
-  String get programsAddNoteBreakButton => 'Tilføj note eller pause';
+  String get programsAddNoteBreakButton => 'Tilføj note';
 
   @override
   String get programsInsertBreakButton => 'Indsæt pause';
@@ -6743,13 +6743,13 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
-  String get programsAddNoteBreakDialogTitle => 'Tilføj note eller pause';
+  String get programsAddNoteBreakDialogTitle => 'Tilføj note';
 
   @override
   String get programsFreeTextLabel => 'Tekst';
 
   @override
-  String get programsFreeTextHint => 'f.eks. Pause, vals, meddelelse';
+  String get programsFreeTextHint => 'f.eks. Vals, meddelelse';
 
   @override
   String get commonAdd => 'Tilføj';
@@ -9504,7 +9504,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get importRecordErrorNotJson =>
-      'Det er ikke en JSON-fil. Vælg den .json-fil, som kilden har eksporteret, eller indsæt dens JSON igen.';
+      'Det er ikke gyldig JSON. Vælg den .json-fil, som kilden har eksporteret, eller indsæt dens JSON igen.';
 
   @override
   String get importRecordErrorNotCompendiumArchive =>
@@ -11397,11 +11397,11 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get figureTextSheetHelp =>
-      'Skriv eller indsæt én figur pr. linje, f.eks. „(8) neighbor balance & swing“. Hver linje læses, som bevægelsesfeltet læser en skrevet linje med Fri tekstindtastning slået til, også når den er slået fra. Intet gemmes, før du gemmer dansen.';
+      'Skriv eller indsæt én figur pr. linje, f.eks. „(8) neighbor balance & swing“. Linjer, som appen ikke kan genkende, beholdes, som du skrev dem. Intet gemmes, før du gemmer dansen.';
 
   @override
   String get figureTextSheetHelpDropsLabels =>
-      'Skriv eller indsæt én figur pr. linje, f.eks. „A1 (8) neighbor balance & swing“. En frasebetegnelse som A1 i starten af en linje udelades, og hver linje læses, som bevægelsesfeltet læser en skrevet linje med Fri tekstindtastning slået til, også når den er slået fra. Intet gemmes, før du gemmer dansen.';
+      'Skriv eller indsæt én figur pr. linje, f.eks. „A1 (8) neighbor balance & swing“. En frasebetegnelse som A1 i starten af en linje udelades. Linjer, som appen ikke kan genkende, beholdes, som du skrev dem. Intet gemmes, før du gemmer dansen.';
 
   @override
   String get figureTextSheetFieldLabel => 'Figurer, én pr. linje';

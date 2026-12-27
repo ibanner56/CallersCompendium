@@ -134,9 +134,11 @@ class FigureDraft {
   /// picking a move applies them (AUTH-7): each fills a parameter the line
   /// did not state, and a stated one (`half hey`, `16 hey`) is kept. A
   /// default count is the user's own, so it is touched. A custom keeps its
-  /// text as parsed; a container's sides each take their own move's defaults,
-  /// and its own shared count, unstated, follows them
-  /// ([syncContainerBeats]).
+  /// text as parsed, and gets its default count here ([seedTextCount]) rather
+  /// than when its row is first drawn: by then the total and the warnings have
+  /// been worked out, and a save can already have been made. A container's
+  /// sides each take their own move's defaults, and its own shared count,
+  /// unstated, follows them ([syncContainerBeats]).
   factory FigureDraft.fromFreeTextFigure(
     Figure figure,
     Taxonomy taxonomy, {
@@ -151,6 +153,7 @@ class FigureDraft {
       moveParamDefaults,
       requireStatedParams,
     );
+    draft.seedTextCount(taxonomy);
     return draft;
   }
 
