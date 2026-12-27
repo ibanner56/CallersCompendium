@@ -785,7 +785,9 @@ already means the dancers end where the line began. It doesn't take
   it when another value is chosen, as it does a fraction's amount
   (`applyParamChange`). The line reader keeps a stated place it can't name
   ("to new places") as `custom` words rather than leaving the line unread;
-  it reads only words that end in "place" or "position" this way.
+  it reads only words that end in "place" or "position" this way, and after a
+  `lead`, "to the top" and "to bottom", since the values `top` and `bottom` are a
+  cast's alone.
 - **`placeOf` names any selector.** `destinationOf` holds it, and the editor
   shows it only while `placeOf` is chosen. `partnersPlace`, `neighborsPlace`
   and `diagonalsPlace` stay, and `placeOf` with `partners`, `neighbors` or

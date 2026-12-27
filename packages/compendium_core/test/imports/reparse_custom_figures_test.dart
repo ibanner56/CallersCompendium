@@ -706,8 +706,8 @@ void main() {
           'Bouquet waltz: Partners basket swing while rings orbit '
               'counterclockwise 1/2; face next',
           'Stomp; stomp; stomp while falling back from partner',
-          // 13271, as a build with no meanwhile stored its `||` line.
-          'Others arch || Ones lead down to bottom',
+          // 10383, as a build with no meanwhile stored its `||` line.
+          'Left-hand side turn as couples || Right-hand side turn alone',
         ]) {
           final original = importGap(line, beats: 4);
           final result = reparseImportGapFigures([original]);

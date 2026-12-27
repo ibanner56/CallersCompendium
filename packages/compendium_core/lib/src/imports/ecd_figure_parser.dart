@@ -1210,7 +1210,8 @@ final Map<String, String> _destinationPhrases = {
   'end improper': 'allImproper',
   'all proper': 'allProper',
   'ending proper': 'allProper',
-  // The ends of the set, which only a cast takes (ADR-006 §9.4). "The top"
+  // The ends of the set, values only a cast takes (ADR-006 §9.4); a lead reads
+  // them first, as words ([_Reader.takeEndOfSet]). "The top"
   // is never a dancer phrase, so no other movement's line reads differently;
   // a bare `to top`/`to bottom` reaches a cast as dancers instead.
   'to the top': 'top',
@@ -2745,7 +2746,8 @@ final Map<String, _MoveRule> _rules = {
         ? 'down'
         : where;
     // A bare `to top`/`to bottom` reaches the step as dancers after `to`;
-    // only a cast reads it as where it ends, so other movements keep reading
+    // only a cast and a lead ([_Reader.takeEndOfSet]) read it as where they end,
+    // so other movements keep reading
     // `set to top` as setting to the top couple.
     var end = _dest(b);
     Object? whom;
@@ -3097,7 +3099,7 @@ class _Reader {
     pos++;
     final bag = _Bag();
     if (move == 'ecd_lead' && !atEnd && !_boundaryWords.contains(at(pos))) {
-      takeDestination(bag);
+      if (!takeEndOfSet(bag)) takeDestination(bag);
     }
     if (!atEnd && !_boundaryWords.contains(at(pos))) {
       pos = start;
@@ -3235,6 +3237,7 @@ class _Reader {
         continue;
       }
       if (_boundaryWords.contains(word)) break;
+      if (verb.rule == 'lead' && takeEndOfSet(bag)) continue;
       if (!takePostModifier(bag) &&
           !(_turns.contains(verb.rule) && takeTimesRound(bag))) {
         pos = start;
@@ -3763,6 +3766,26 @@ class _Reader {
       takePlaceOf(bag) ||
       takeCustomPlace(bag);
 
+  /// `to [the] top` or `to [the] bottom` after a lead, where it ends, as the
+  /// words of a `custom` destination: only a cast has the ends of the set as
+  /// values (ADR-006 §9.4). Words that go on to name a place (`to top place`,
+  /// `to top couple's place`) are that place, [takeDestination]'s to read.
+  bool takeEndOfSet(_Bag bag) {
+    if (at(pos) != 'to') return false;
+    final end = at(pos + 1) == 'the' ? pos + 2 : pos + 1;
+    if (!const {'top', 'bottom'}.contains(at(end)) ||
+        _placeNoun(pos + 1) != null ||
+        !bag.put('destination', 'custom')) {
+      return false;
+    }
+    bag.put(
+      ecdDestinationTextParam,
+      tokens.sublist(pos + 1, end + 1).join(' '),
+    );
+    pos = end + 1;
+    return true;
+  }
+
   /// A phrase after a movement that starts with a comma or `and`: `and back`,
   /// `and face up`, `and balance`, `, to progressed place`, `, robins push`.
   bool takeContinuation(_Bag bag, String rule) {
@@ -3804,7 +3827,8 @@ class _Reader {
       // `and` a destination that says it ends the movement (`and finish in
       // original places`).
       final ends = at(start) == ','
-          ? takeDestination(bag) ||
+          ? (rule == 'lead' && takeEndOfSet(bag)) ||
+                takeDestination(bag) ||
                 takeStyleWho(bag, last: true) ||
                 takeShoulder(bag) ||
                 (const {'by', 'giving'}.contains(at(pos)) && takeHand(bag))
@@ -3847,7 +3871,7 @@ class _Reader {
       takeNamedDestination(bag) || takePlaceOf(bag) || takeCustomPlace(bag);
 
   /// A destination one of [_destinationPhrases] names. A step's words after
-  /// its movement try this first, and [takePlaceOf] and [takeCustomPlace]
+  /// its movement try this first (a lead's, [takeEndOfSet] before it), and [takePlaceOf] and [takeCustomPlace]
   /// only once every other reading has failed ([takePostModifier]), so `to
   /// the left three places` stays a side and a count.
   bool takeNamedDestination(_Bag bag) {
@@ -3929,7 +3953,8 @@ class _Reader {
   /// `ending in Jane's place`), kept as a `custom` destination's words rather
   /// than leaving the line unread (ECD v2, #2860). Only words that end in
   /// `place` or `position` are read so: `to` before anything else is a
-  /// preposition the movement reads, or the line is not read.
+  /// preposition the movement reads, or the line is not read. The ends of the
+  /// set after a lead are [takeEndOfSet]'s.
   bool takeCustomPlace(_Bag bag) {
     final lead = _placeLead(pos);
     if (lead == null) return false;

@@ -2339,7 +2339,9 @@ class CallersBoxAdapter implements SourceAdapter {
   ///    claim the swing pair's balance, and — for `Balance wave of four` /
   ///    `Ones swing` — lose the twos' balance outright. It stays its own figure
   ///    instead, which [_promoteBalanceWaveLines] maps onto the wave-formation
-  ///    move with `balance: true` when it can decode the line.
+  ///    move with `balance: true` when it can decode the line. A box circulate
+  ///    has no field for the pair it holds, which is its note
+  ///    ([tcbCirculateBalanceNote]).
   ///  * A custom balance line naming the ring folds only into petronella.
   ///  * Any other custom balance line names a formation we do not identify,
   ///    so it never folds: merging would drop the formation word and assert a
@@ -2391,7 +2393,13 @@ class CallersBoxAdapter implements SourceAdapter {
     final beats = _sumBeats(balance, move);
     // `N3 women balance` before `N3 women swing; …` says `with N3` once.
     final said = move.note?.split('; ').contains(balance.note) ?? false;
-    final note = said ? move.note : combineFigureNotes(move.note, balance.note);
+    var note = said ? move.note : combineFigureNotes(move.note, balance.note);
+    if (move.move == 'box_circulate') {
+      note = combineFigureNotes(
+        note,
+        tcbCirculateBalanceNote(balance, _effectiveWho(move)),
+      );
+    }
     // v25 (#870): thread the balance line's `hand` into the merged figure when
     // the balance states one, the move accepts a handedness param, and the move
     // did not already state one. A balance with `(RH)` folded into

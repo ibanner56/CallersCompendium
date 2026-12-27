@@ -1,0 +1,14 @@
+{
+  "id": "english-lead-to-an-end",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "An English lead to the top or bottom of the set, like `Ones lead down to bottom`, now reads as a lead that says where it ends, in an English dance and in a contra dance, typed or imported. It was kept as text."
+    ]
+  },
+  "core": {
+    "changed": [
+      "The English figure reader reads `to [the] top` and `to [the] bottom` after a lead as its `custom` destination."
+    ]
+  }
+}

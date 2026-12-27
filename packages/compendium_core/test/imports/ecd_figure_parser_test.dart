@@ -1420,13 +1420,13 @@ void main() {
       // Other movements still read `to top` as dancers.
       expect(_one('1s set to top').params['whom'], 'top');
       expect(_one('2s honour to bottom couple').move, 'ecd_honor');
-      // `the top` is no dancer phrase, so only a cast reads it.
+      // `the top` is no dancer phrase, so only a cast or a lead reads it.
       expect(_one('1s set to the top').isCustom, isTrue);
       expect(cast('1s cast'), {
         'who': ['ones'],
       });
       // A way to travel is not a shoulder; a shoulder and a way up or down
-      // can't both be held; the ends of the set are a cast's alone.
+      // can't both be held.
       for (final line in [
         '1s cast to the left',
         '1s cast down right',
@@ -1434,7 +1434,63 @@ void main() {
         '1s cast left clockwise',
         '1s cast around',
         '1s cast to the bottom to 2nd place',
-        '1s lead down to the bottom',
+      ]) {
+        expect(_one(line).isCustom, isTrue, reason: line);
+      }
+    });
+
+    // The maintainer, 25 December 2026: "ECD lead has a destination". The ends of
+    // the set are values of a cast's destination alone, so a lead's are words. The
+    // Caller's Box dances that write each line are named.
+    test('a lead to an end of the set holds where it ends', () {
+      for (final (line, who, where, end) in [
+        ('Ones lead down to bottom', 'ones', 'down', 'bottom'), // 11878
+        ('Ones lead up to top', 'ones', 'up', 'top'), // 11879
+        ('Top couple lead down to bottom', 'top', 'down', 'bottom'), // 14975
+        // As the figure's own summary writes it.
+        ('ones lead down, to bottom', 'ones', 'down', 'bottom'),
+        ('1s lead down to the bottom', 'ones', 'down', 'the bottom'),
+      ]) {
+        final f = _one(line);
+        expect(f.move, 'ecd_lead', reason: line);
+        expect(f.params, {
+          'who': [who],
+          'where': where,
+          'destination': 'custom',
+          'destinationText': end,
+        }, reason: line);
+      }
+      // The lead back of a lead down the middle and back ends there too.
+      for (final (line, end) in [
+        ('Ones lead down the middle and back to the top', 'the top'),
+        ('Ones lead down the middle and back to top', 'top'),
+      ]) {
+        final back = _leaves(_typed(line)).last;
+        expect(back.move, 'ecd_lead', reason: line);
+        expect(back.params['where'], 'back', reason: line);
+        expect(back.params['destination'], 'custom', reason: line);
+        expect(back.params['destinationText'], end, reason: line);
+      }
+      // Words that go on to name a place are that place, not the end of the set;
+      // the first is how a lead's summary writes a custom `top place`.
+      expect(_one('ones lead up, to top place').params, {
+        'who': ['ones'],
+        'where': 'up',
+        'destination': 'custom',
+        'destinationText': 'top place',
+      });
+      expect(_one("ones lead up, to top couple's place").params, {
+        'who': ['ones'],
+        'where': 'up',
+        'destination': 'placeOf',
+        'destinationOf': 'top',
+      });
+      // Titles over steps of their own (dances 19171 and 18311), not a lead to a
+      // place, and a lead to a dancer (dance 10904).
+      for (final line in [
+        'Lead out sides',
+        'Ones lead out at sides',
+        'Ones lead down to N2',
       ]) {
         expect(_one(line).isCustom, isTrue, reason: line);
       }
