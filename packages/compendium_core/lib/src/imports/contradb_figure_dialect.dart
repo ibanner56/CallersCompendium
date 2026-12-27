@@ -7,6 +7,7 @@ import '../taxonomy/dance_vocabulary.dart'
 import '../taxonomy/param_opposites.dart';
 import '../taxonomy/param_types.dart';
 import '../taxonomy/taxonomy.dart';
+import 'callersbox_figure_dialect.dart' show hasTopLevelSeparator;
 import 'contradb_dancer_vocab.dart';
 import 'figure_parser.dart';
 import 'figure_text_scrub.dart';
@@ -253,6 +254,11 @@ Figure? parseContraDbFigureLine(
   // completely unmodified.
   if (!whole.isCustom && !noteSwallowedConnective) return whole;
 
+  // A `||` line's sides meet at the `||`, which ContraDB never writes: a `while`
+  // in one of them (`Men petronella turn || Women trade by left while spinning
+  // right`, the Caller's Box 10171) is that side's own, and the Caller's Box
+  // reader splits the line.
+  if (hasTopLevelSeparator(rawText, '||')) return whole;
   final sides = splitTopLevelOnWord(rawText, _whileConnective);
   // No top-level connective, or a degenerate split (`while B` / `A while`,
   // i.e. one side empty) → decline the fan-out and keep the original
