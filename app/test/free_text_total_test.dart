@@ -38,7 +38,7 @@ void main() {
               params: const {'who': 'neighbors', 'beats': 16},
             ),
           if (uncounted)
-            Figure(move: customMove, params: const {'text': 'qwerty zzz'}),
+            testFigure(move: customMove, params: const {'text': 'qwerty zzz'}),
         ],
         createdAt: now,
         updatedAt: now,
