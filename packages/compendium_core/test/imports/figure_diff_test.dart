@@ -553,6 +553,100 @@ void main() {
     });
   });
 
+  group('a line of two things at once kept as text matches the pair it was '
+      'stored as', () {
+    // Until an import kept such a line whole, neither side of which it reads, it
+    // stored a meanwhile of two texts.
+    Figure text(String words) => customFigure(words, beats: 8);
+    Figure pair(List<String> sides) => Figure.meanwhile(
+      figures: [
+        for (final side in sides)
+          customFigure(side, origin: CustomOrigin.importGap),
+      ],
+      beats: 8,
+    );
+    bool same(Figure a, Figure b) =>
+        figuresCanonicallyIdentical(
+          oldFigures: [a],
+          newFigures: [b],
+          taxonomy: tax,
+        ) &&
+        diff([a], [b]).identical;
+
+    // Dances 12616, 6590 and 16493, in The Caller's Box's words.
+    for (final (line, sides) in [
+      (
+        'Left-hand side turn as couples || Right-hand side turn alone',
+        ['Left-hand side turn as couples', 'Right-hand side turn alone'],
+      ),
+      (
+        'Stomp; stomp; stomp while falling back from partner',
+        ['Stomp; stomp; stomp', 'falling back from partner'],
+      ),
+      (
+        'role1 one go down center to bottom || role2 one go down outside to '
+            'bottom || Others arch',
+        [
+          'role1 one go down center to bottom',
+          'role2 one go down outside to bottom',
+          'Others arch',
+        ],
+      ),
+    ]) {
+      test('"$line"', () {
+        expect(same(pair(sides), text(line)), isTrue);
+        expect(same(text(line), pair(sides)), isTrue);
+        // Other words, or the sides the other way round, are another line.
+        expect(same(pair(sides.reversed.toList()), text(line)), isFalse);
+        expect(same(pair([sides.first, 'Twos meet']), text(line)), isFalse);
+      });
+    }
+
+    test('but not where a side reads', () {
+      final read = Figure.meanwhile(
+        figures: [
+          testFigure(move: 'swing', params: const {'who': 'partners'}),
+          customFigure('Twos meet', origin: CustomOrigin.importGap),
+        ],
+        beats: 8,
+      );
+      expect(same(read, text('Partner swing || Twos meet')), isFalse);
+      expect(same(read, text('Twos meet')), isFalse);
+    });
+
+    test('nor where a side is a figure of your own, or the pair says where it '
+        'ends', () {
+      // Not corpus wording but for dance 12616's words: no import gives either.
+      const words = ['Left-hand side turn as couples', 'Twos meet'];
+      final own = Figure.meanwhile(
+        figures: [
+          userFigureUseFigure(
+            id: 'turn-id',
+            args: const {'who': 'neighbors'},
+            text: words.first,
+          ),
+          customFigure(words.last, origin: CustomOrigin.importGap),
+        ],
+        beats: 8,
+      );
+      final line = text(words.join(' || '));
+      expect(same(own, line), isFalse);
+      final ending = pair(words);
+      final placed = ending.copyWith(
+        params: {...ending.params, 'destination': 'allImproper'},
+      );
+      expect(same(ending, line), isTrue);
+      expect(same(placed, line), isFalse);
+    });
+
+    test('with a key no longer than the line, however many connectives', () {
+      // Not corpus wording: imported text can be anything.
+      final line = List.filled(2000, 'zork').join(' while ');
+      final key = figureCanonicalKey(text(line), tax);
+      expect(key.length, lessThan(line.length * 2));
+    });
+  });
+
   // F27 (#3119): a hey whose only change is its second pair, or a figure's
   // note, must not read the same on both sides of the comparison.
   group('comparison lines that would read alike (#3119)', () {

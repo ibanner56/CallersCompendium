@@ -791,13 +791,15 @@ void main() {
     }
 
     // The maintainer, 27 December 2026: "if neither side reads the whole thing
-    // should stay text".
-    group('a `while` line neither side of which reads is one text', () {
-      // Dances 6590 and 20161, in The Caller's Box's words.
+    // should stay text", and the same day of a `||`.
+    group('a `while` or `||` line neither side of which reads is one text', () {
+      // Dances 6590, 20161, 18293 and 12616, in The Caller's Box's words.
       const lines = [
         'Stomp; stomp; stomp while falling back from partner',
         'Ones turn away from each other under own hands, forming arch while '
             'still holding onto other lines',
+        'Ones push back from each other || Twos meet',
+        'Left-hand side turn as couples || Right-hand side turn alone',
       ];
       for (final line in lines) {
         test('"$line"', () async {
@@ -861,9 +863,10 @@ void main() {
         expect(moves(contraDbImported([(12, line)])), split);
       });
 
-      test('nor is one with a side that reads on a line of its own', () async {
+      test('also where a side reads on a line of its own, which Re-check then '
+          'reads', () async {
         // Dance 16357. A side's own reader leaves the roll away's brackets
-        // unread, and Re-check reads it.
+        // unread.
         const line =
             '[All eight] In a ring, go forward and back while partner roll away '
             '(M roll L, W side-step R)';
@@ -887,7 +890,7 @@ void main() {
                 .figures,
           ),
         ]) {
-          expect(moves(read), ['meanwhile(custom, custom)'], reason: path);
+          expect(moves(read), ['custom'], reason: path);
           expect(
             moves(
               reparseImportGapFigures(
@@ -903,6 +906,72 @@ void main() {
         expect(moves(contraDbImported([(8, line)])), [
           'meanwhile(custom, roll_away)',
         ]);
+      });
+
+      test(
+        'and where Re-check reads no side, though one reads on a line of its '
+        'own',
+        () async {
+          // Dance 10834, whose first side The Caller's Box import reads.
+          const line =
+              '(4) Men walk forward; form long wave in center || Women stay';
+          expect(moves(tcbImported([line])), [
+            'meanwhile(form_a_long_wave, custom)',
+          ]);
+          for (final (path, read) in [
+            (
+              'typed',
+              parseFreeTextFigureEntry(
+                line,
+                taxonomy: contra,
+                danceForm: DanceForm.contra,
+              ),
+            ),
+            // (Among other lines: a cell of one line is read at its `;` before
+            // its `||`.)
+            (
+              'spreadsheet',
+              (await imported(
+                DanceForm.contra,
+                'A1  $line\nA2  (8) Neighbor swing',
+              )).take(1).toList(),
+            ),
+            (
+              "Caller's Companion",
+              (ccImported('Contra', [line]).figuresSource as DecodedFigures)
+                  .figures,
+            ),
+          ]) {
+            expect(moves(read), ['custom'], reason: path);
+            expect(
+              moves(
+                reparseImportGapFigures(
+                  read,
+                  taxonomy: contra,
+                  phraseStructure: PhraseStructure.standard,
+                ).figures,
+              ),
+              ['custom'],
+              reason: path,
+            );
+          }
+        },
+      );
+
+      test('a facing on each side is one text with its count in front', () {
+        // Dance 18327. A `Women face up` typed as a line of its own is English's
+        // face.
+        const line = '(0) Men face down || Women face up';
+        expect(
+          moves(
+            parseFreeTextFigureEntry(
+              line,
+              taxonomy: contra,
+              danceForm: DanceForm.contra,
+            ),
+          ),
+          ['custom'],
+        );
       });
 
       test('a line with both `||` and `while` is split at the `||`', () async {
@@ -949,7 +1018,7 @@ void main() {
         );
       });
 
-      test('also where neither side of the `||` reads', () {
+      test('and is one text where neither side of the `||` reads', () {
         // Dance 10171's line in Leads and Follows, words the Caller's Companion
         // import does not know.
         const sides = [
@@ -961,11 +1030,105 @@ void main() {
             (ccImported('Contra', ['(4) ${sides.join(' || ')}']).figuresSource
                     as DecodedFigures)
                 .figures;
-        expect(moves(read), ['meanwhile(custom, custom)']);
+        expect(moves(read), ['custom']);
         expect(read.single.beats, 4);
-        expect([
-          for (final side in read.single.subFigures) side.params['text'],
-        ], sides);
+        expect(read.single.params['text'], sides.join(' || '));
+      });
+
+      test('three things at once are one text too', () {
+        // Dance 16493.
+        const line =
+            '(8) Man one go down center to bottom || Woman one go down outside '
+            'to bottom || Others arch';
+        final read = tcbImported([line]).single;
+        expect(read.isCustom, isTrue);
+        expect(read.beats, 8);
+        expect(
+          read.params['text'],
+          'role1 one go down center to bottom || role2 one go down outside to '
+          'bottom || Others arch',
+        );
+      });
+
+      test('a step under a title keeps its two sides, so the steps beside it '
+          'that read stay', () {
+        // Dance 17611. A block with a step of text is all text.
+        final block = tcbImported([
+          '(8) [Bottom two couples] Modified ladies chain to neighbor (along the '
+              'set):',
+          '     (4) Women pull by right',
+          '     (4) Bottom couple courtesy turn || Center couple allemande left 1',
+        ]).single;
+        expect(moves([block]), [
+          'sequence(pull_by, meanwhile(custom, custom))',
+        ]);
+        expect(
+          block.params['title'],
+          '[Bottom two couples] Modified role2s chain to neighbor (along the '
+          'set)',
+        );
+      });
+
+      test('the one text keeps a note and a progression mark', () {
+        // No import gives such a pair either today; dance 12616's words.
+        final pair = Figure.meanwhile(
+          figures: [
+            for (final side in [
+              'Left-hand side turn as couples',
+              'Right-hand side turn alone',
+            ])
+              customFigure(side, origin: CustomOrigin.importGap),
+          ],
+          beats: 4,
+          progression: true,
+        ).copyWith(note: 'with N2');
+        final one = withUnreadPairsWhole([pair]).single;
+        expect(
+          one.params['text'],
+          'Left-hand side turn as couples || Right-hand side turn alone',
+        );
+        expect(one.beats, 4);
+        expect(one.note, 'with N2');
+        expect(one.progression, isTrue);
+        expect(one.customOrigin, CustomOrigin.importGap);
+        // A side the caller wrote as a custom figure of their own is not unread.
+        final own = pair.copyWith(
+          params: {
+            ...pair.params,
+            'figures': [pair.subFigures.first, customFigure('Twos meet')],
+          },
+        );
+        expect(withUnreadPairsWhole([own]).single, own);
+      });
+
+      test("a caller's shorthand for two such texts keeps them", () {
+        // Dance 12616's words, as a shorthand saved while a line gave the pair.
+        final pair = Figure.meanwhile(
+          figures: [
+            for (final side in [
+              'Left-hand side turn as couples',
+              'Right-hand side turn alone',
+            ])
+              customFigure(side, origin: CustomOrigin.importGap),
+          ],
+          beats: 4,
+        );
+        final shorthands = ShorthandMappings([
+          ShorthandMapping(token: 'HST', figures: [pair]),
+        ]);
+        for (final form in [null, DanceForm.contra]) {
+          for (final (line, beats) in [('hst', 4), ('(8) hst', 8)]) {
+            final read = parseFreeTextFigureEntry(
+              line,
+              taxonomy: contra,
+              danceForm: form,
+              shorthands: shorthands,
+            ).single;
+            expect(moves([read]), ['meanwhile(custom, custom)'], reason: line);
+            expect(read.subFigures, pair.subFigures, reason: line);
+            expect(read.beats, beats, reason: line);
+          }
+        }
       });
 
       test(
@@ -1011,8 +1174,8 @@ void main() {
                 .figures;
         expect(moves(counted), ['custom']);
         expect(counted.single.beats, 8);
-        // Dance 1340's line in Follows and Leads. English lends the first side,
-        // so the line keeps its sides.
+        // Dance 1340's line in Follows and Leads. English reads the first side on
+        // a line of its own.
         expect(
           moves(
             (ccImported('Square', [
@@ -1021,21 +1184,8 @@ void main() {
                     as DecodedFigures)
                 .figures,
           ),
-          ['meanwhile(custom, custom)'],
+          ['custom'],
         );
-      });
-
-      test('and a `||` line keeps its two sides of text', () async {
-        // Dance 12616.
-        const line =
-            'Left-hand side turn as couples || Right-hand side turn alone';
-        const split = ['meanwhile(custom, custom)'];
-        expect(moves(parseFreeTextFigureEntry(line, taxonomy: contra)), split);
-        expect(
-          moves(await imported(DanceForm.contra, 'A1  $line (4 beats)')),
-          split,
-        );
-        expect(moves(tcbImported(['(4) $line'])), split);
       });
     });
 
@@ -1104,8 +1254,8 @@ void main() {
         DanceForm.contra,
         'A1  (8) Ones zork || $side',
       );
-      expect(moves(figures), ['meanwhile(custom, custom)']);
-      expect(figures.single.subFigures.last.params['text'], side);
+      expect(moves(figures), ['custom']);
+      expect(figures.single.params['text'], 'Ones zork || $side');
     });
 
     test('a side that reads as one sequence is that sequence', () async {
@@ -1270,8 +1420,8 @@ void main() {
       final whole = (await inSheet(text)).single;
       expect(whole.params['text'], text);
       expect(whole.beats, 8);
-      // With a `;` it keeps its sides: the turn, which reads on its own, is
-      // beside the cast, not before it (dance 9578).
+      // One with a `;` is one text too, not the turn and then the cast (dance
+      // 9578).
       expect(
         moves(
           await inSheet(
@@ -1279,19 +1429,16 @@ void main() {
             'follows cast right',
           ),
         ),
-        ['meanwhile(custom, custom)'],
+        ['custom'],
       );
       // The last step of a titled sequence is not a side beside the rest
       // (dance 13264).
       const titled =
           'Spin the top - partner allemande right ½ and leads allemande left ¾ '
           'while follows orbit clockwise ¼';
-      final sides = (await inSheet(titled)).single.subFigures;
-      expect(moves(sides), ['custom', 'custom']);
-      expect(
-        [for (final side in sides) side.params['text']].join(' while '),
-        titled,
-      );
+      final spin = (await inSheet(titled)).single;
+      expect(spin.isCustom, isTrue);
+      expect(spin.params['text'], titled);
       // Dance 100: read as written, with the words after the wave as its note.
       final waves = await inSheet(
         'form long waves - second neighbor by the left, follows facing in, '
@@ -1315,9 +1462,7 @@ void main() {
       expect(moves(await inRow(DanceForm.contra)), [
         'meanwhile(allemande, orbit)',
       ]);
-      expect(moves(await inRow(DanceForm.square)), [
-        'meanwhile(custom, custom)',
-      ]);
+      expect(moves(await inRow(DanceForm.square)), ['custom']);
     });
 
     test("no word or count of a line in a caller's dialect is lost", () async {
@@ -1465,38 +1610,40 @@ void main() {
       expect(text.params['beats'], 4);
     });
 
-    test('a side whose `;` steps read only as several figures stays custom, '
-        'as a typed side does', () async {
-      // Not corpus wording. Pins what the import did before it read sides,
-      // against a reader that would join the steps: a row's English reading
-      // reads this side's clauses as two figures, and a side is one figure
-      // or none ([withBorrowedSides]). The second line keeps the cell from
-      // being read as one line, which the import would split at its `;`.
+    test('a side whose `;` steps read only as several figures is not read, as a '
+        'typed side is not', () async {
+      // Dance 9705. Read alone, each side is two figures, and a side is one
+      // figure or none ([withBorrowedSides]), so the line is one text. The
+      // second line keeps the cell from being read as one line, which the import
+      // would split at its `;`.
+      const line =
+          'Ones go up outside; turn alone || Twos lead down; turn alone';
+      List<Figure> typed(String text) => parseFreeTextFigureEntry(
+        text,
+        taxonomy: contra,
+        danceForm: DanceForm.contra,
+      );
+      for (final side in line.split(' || ')) {
+        final alone = typed(side);
+        expect(alone, hasLength(2), reason: side);
+        expect(alone.any((f) => f.isCustom), isFalse, reason: side);
+      }
       final figures = await imported(
         DanceForm.contra,
-        'A1  (8) Men zork || Women set; turn single\n'
-        'A2  (8) Neighbor swing',
+        'A1  (8) $line\nA2  (8) Neighbor swing',
       );
-      expect(moves(figures), ['meanwhile(custom, custom)', 'swing']);
-      expect(
-        figures.first.subFigures.last.params['text'],
-        'role2s set; turn single',
-      );
-      expect(
-        moves(
-          parseFreeTextFigureEntry(
-            '(8) Men zork || Women set; turn single',
-            taxonomy: contra,
-            danceForm: DanceForm.contra,
-          ),
-        ),
-        ['meanwhile(custom, custom)'],
-      );
+      expect(moves(figures), ['custom', 'swing']);
+      expect(figures.first.params['text'], line);
+      expect(figures.first.beats, 8);
+      // Typed, a line kept as text keeps its count's words too.
+      final text = typed('(8) $line').single;
+      expect(text.params['text'], '(8) $line');
+      expect(text.beats, 8);
     });
 
-    test("a square row's sides stay as they were read", () async {
+    test("a square row's sides are not offered to the lenders", () async {
       // Not corpus wording, but for the arch line. Control: the same sides
-      // are read in a contra row.
+      // are read in a contra row. With no side read, the line is one text.
       const called = 'A1  (32) Ones zork || Grand square';
       expect(moves(await imported(DanceForm.contra, called)), [
         'meanwhile(custom, sq_grand_square)',
@@ -1506,11 +1653,9 @@ void main() {
       ]);
       const waved = 'Men walk forward; form long wave in center (2H)';
 
-      expect(moves(await imported(DanceForm.square, called)), [
-        'meanwhile(custom, custom)',
-      ]);
+      expect(moves(await imported(DanceForm.square, called)), ['custom']);
       expect(moves(await imported(DanceForm.square, 'A1  (8) $archLine')), [
-        'meanwhile(custom, custom)',
+        'custom',
       ]);
       // (Among other lines: a cell of one line is read at its `;` before
       // its `||`.)
@@ -1518,10 +1663,10 @@ void main() {
         DanceForm.square,
         'A1  (8) Heads zork || $waved\nA2  (8) Sides zork',
       );
-      expect(moves(kept), ['meanwhile(custom, custom)', 'custom']);
+      expect(moves(kept), ['custom', 'custom']);
       expect(
-        kept.first.subFigures.last.params['text'],
-        'role1s walk forward; form long wave in center (2H)',
+        kept.first.params['text'],
+        'Heads zork || role1s walk forward; form long wave in center (2H)',
       );
       expect(kept.first.params['beats'], 8);
     });
@@ -1535,9 +1680,7 @@ void main() {
           Dialect(name: 'Custom', moves: const {'sq_grand_square': 'big box'}),
         ),
       );
-      expect(moves(await imported(DanceForm.contra, boxed)), [
-        'meanwhile(custom, custom)',
-      ]);
+      expect(moves(await imported(DanceForm.contra, boxed)), ['custom']);
       final read = await imported(DanceForm.contra, boxed, vocabulary: bigBox);
       expect(moves(read), ['meanwhile(custom, sq_grand_square)']);
       expect(read.single.params['beats'], 32);
@@ -1554,8 +1697,8 @@ void main() {
         DanceForm.contra,
         'A1  (8) Men zork || $side',
       );
-      expect(moves(looped), ['meanwhile(custom, custom)']);
-      expect(looped.single.subFigures.last.params['text'], side);
+      expect(moves(looped), ['custom']);
+      expect(looped.single.params['text'], 'role1s zork || $side');
       // The word on one side does not keep the other from being read.
       expect(
         moves(
@@ -1623,11 +1766,11 @@ void main() {
         DanceForm.contra,
         'A1  (8) Women turn single right ¶ || Men zork',
       );
-      expect(moves(marked), ['meanwhile(custom, custom)']);
+      expect(moves(marked), ['custom']);
       // (A custom figure's text holds the import's canonical role words.)
       expect(
-        marked.single.subFigures.first.params['text'],
-        'role2s turn single right ¶',
+        marked.single.params['text'],
+        'role2s turn single right ¶ || role1s zork',
       );
       expect(marked.single.progression, isFalse);
     });
@@ -1738,7 +1881,12 @@ void main() {
           'A1  $line\nA2  (8) Neighbor swing',
         );
         expect(moves(sheet), hasLength(2), reason: side);
-        expect(moves(sheet).first, 'meanwhile(custom, $reading)', reason: side);
+        // Where neither side reads, the line is one text.
+        expect(
+          moves(sheet).first,
+          reading == 'custom' ? 'custom' : 'meanwhile(custom, $reading)',
+          reason: side,
+        );
         final read = [sheet.first];
         expect(
           (ccImported('Contra', [line]).figuresSource as DecodedFigures)
@@ -1746,8 +1894,7 @@ void main() {
           read,
           reason: side,
         );
-        // A ContraDB row joins the two with `while`, which is one text where
-        // neither reads.
+        // A ContraDB row joins the two with `while`.
         final row = contraDbImported([(8, 'Men zork while $side')]);
         if (reading == 'custom') {
           expect(moves(row), ['custom'], reason: side);
@@ -3237,13 +3384,12 @@ void main() {
         ]) {
           final line = '(8) Men zork || Women $side';
           final read = figures(imported('Contra', [line]));
-          expect(moves(read), ['meanwhile(custom, custom)'], reason: side);
+          expect(moves(read), ['custom'], reason: side);
           expect(
-            read.single.subFigures.last.params['text'],
-            'role2s $side',
+            read.single.params['text'],
+            'role1s zork || role2s $side',
             reason: side,
           );
-          // Joined with `while`, the two are one text.
           expect(moves(contraDbImported([(8, 'Men zork while Women $side')])), [
             'custom',
           ], reason: side);
@@ -3300,9 +3446,9 @@ void main() {
         expect(read.single.subFigures.last.note, isNull);
       });
 
-      test("a square dance's sides stay as they were read", () {
+      test("a square dance's sides are not offered to the lenders", () {
         // Not corpus wording, but for the arch line. Control: the same sides
-        // are read in a contra dance.
+        // are read in a contra dance. With no side read, a line is one text.
         const lines = ['(32) Ones zork || Grand square', '(8) $archLine'];
         expect(moves(figures(imported('Contra', lines))), [
           'meanwhile(custom, sq_grand_square)',
@@ -3315,14 +3461,10 @@ void main() {
           '(8) Heads zork || $waved',
         ]);
         expect(dance.form, DanceForm.square);
-        expect(moves(figures(dance)), [
-          'meanwhile(custom, custom)',
-          'meanwhile(custom, custom)',
-          'meanwhile(custom, custom)',
-        ]);
+        expect(moves(figures(dance)), ['custom', 'custom', 'custom']);
         expect(
-          figures(dance).last.subFigures.last.params['text'],
-          'role1s walk forward; form long wave in center (2H)',
+          figures(dance).last.params['text'],
+          'Heads zork || role1s walk forward; form long wave in center (2H)',
         );
         expect(figures(dance).last.params['beats'], 8);
       });
@@ -3353,8 +3495,8 @@ void main() {
         const side = '1s and 2s loop right';
         expect(moves(readEcdLineFigures(side, beats: 0)), ['ecd_turn_single']);
         final looped = figures(imported('Contra', ['(8) Men zork || $side']));
-        expect(moves(looped), ['meanwhile(custom, custom)']);
-        expect(looped.single.subFigures.last.params['text'], side);
+        expect(moves(looped), ['custom']);
+        expect(looped.single.params['text'], 'role1s zork || $side');
         // The word on one side does not keep the other from being read.
         expect(
           moves(
@@ -3380,7 +3522,7 @@ void main() {
           'meanwhile(custom, ecd_back_to_back)',
         ]);
         final squareDance = imported('Square', [line], lineCache: cache);
-        expect(moves(figures(squareDance)), ['meanwhile(custom, custom)']);
+        expect(moves(figures(squareDance)), ['custom']);
         // And back: the contra dance's side borrows again, from the cache.
         expect(moves(figures(imported('Contra', [line], lineCache: cache))), [
           'meanwhile(custom, ecd_back_to_back)',
@@ -3397,13 +3539,13 @@ void main() {
         const line = '(8) Ones zork || Neighbors back to back';
         final cache = CcFigureLineCache();
         expect(moves(figures(imported('Square', [line], lineCache: cache))), [
-          'meanwhile(custom, custom)',
+          'custom',
         ]);
         expect(moves(figures(imported('Contra', [line], lineCache: cache))), [
           'meanwhile(custom, ecd_back_to_back)',
         ]);
         expect(moves(figures(imported('Square', [line], lineCache: cache))), [
-          'meanwhile(custom, custom)',
+          'custom',
         ]);
       });
 

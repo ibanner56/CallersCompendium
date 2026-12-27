@@ -32,7 +32,8 @@ import 'while_container.dart'
         everySideFaces,
         parseMeanwhileSide,
         whileConnective,
-        whileModifierContainer;
+        whileModifierContainer,
+        withUnreadPairsWhole;
 import '../taxonomy/contra_taxonomy.dart' show contraTaxonomy;
 import '../taxonomy/param_types.dart'
     show
@@ -483,7 +484,9 @@ class CallersBoxAdapter implements SourceAdapter {
       previousWaveLines = waveLines;
       previousPhraseHadFigures = phraseFigures.isNotEmpty;
     }
-    return _promoteRoleCentreWaveBalances(figures, batchDCentreWaveLines);
+    return withUnreadPairsWhole(
+      _promoteRoleCentreWaveBalances(figures, batchDCentreWaveLines),
+    );
   }
 
   /// Whether the folds across a phrase boundary may join the last figure of

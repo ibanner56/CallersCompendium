@@ -33,7 +33,7 @@ import 'formation_set_names.dart';
 import 'free_text_entry.dart' show readTypedSquareCall;
 import 'structured_draft.dart';
 import 'title_article.dart';
-import 'while_container.dart' show withUnreadWhileWhole;
+import 'while_container.dart' show withUnreadSidesWhole;
 
 /// The reusable Caller's Companion (CC) → Compendium mapping layer.
 ///
@@ -780,14 +780,6 @@ CcDanceMapping mapCallersCompanionDance(
     },
   );
 
-  // [side], one side of a `while` line, read as a line of its own.
-  List<Figure> readAlone(String side) {
-    final own = ecd
-        ? readEnglish(side, ringDancers: ring, beatsPerBar: bar)
-        : readContra(side);
-    return leavesLineUnread(own) ? readSide(side, 0) ?? own : own;
-  }
-
   for (final section in record.body) {
     final firstFigure = figures.length;
     for (final rawLine in section.lines) {
@@ -847,9 +839,9 @@ CcDanceMapping mapCallersCompanionDance(
       // dancers to count a circle's places by. A contra dance's line that
       // is not borrowed whole has each unread side of a meanwhile (`A || B`,
       // `A while B`) read the same way on its own ([withBorrowedSides]), and a
-      // `while` line neither side of which reads is one text. A
-      // square dance's sides stay as they were read (ADR-010 §9, "Per-side
-      // borrowing in every import").
+      // line neither side of which reads is one text ([withUnreadSidesWhole]). A
+      // square dance's sides are not borrowed (ADR-010 §9, "Per-side borrowing in
+      // every import").
       // A contra dance's line that only says which way the dancers face is
       // not borrowed ([isBorrowedFacingLine]).
       var read = own;
@@ -865,7 +857,7 @@ CcDanceMapping mapCallersCompanionDance(
         } else if (form == DanceForm.contra) {
           read = withBorrowedSides(own, readSide);
         }
-        read = withUnreadWhileWhole(read, line, asText, alone: readAlone);
+        read = withUnreadSidesWhole(read, line, asText);
       }
       if (form == DanceForm.contra) {
         addContraLine(figures, read);

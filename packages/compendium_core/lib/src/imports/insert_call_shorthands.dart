@@ -5,6 +5,7 @@ import '../taxonomy/taxonomy.dart';
 import 'callers_companion_usr_archive.dart';
 import 'figure_front_end_fan_out.dart';
 import 'shorthand_mappings.dart';
+import 'while_container.dart' show isUnreadPair;
 
 /// One proposed shorthand seeded from a CC `InsertCall` button (issue #562).
 ///
@@ -164,7 +165,8 @@ int countUnreadableInsertCalls(
 
 /// Structures [text] through the free-text fan-out and returns the expansion
 /// only when it is a usable seed: non-empty, within [maxShorthandTargetFigures],
-/// and entirely non-custom. Returns `null` otherwise.
+/// and entirely non-custom. Returns `null` otherwise, also for a `||` or `while`
+/// call neither side of which reads, which is text in every import.
 ///
 /// A button states one count for its whole call, so a `;` call's later
 /// clauses share it and store 0 (`laterClausesShareLineCount`, #2602); left
@@ -179,7 +181,7 @@ List<Figure>? _parseExpansion(String text, int beats, Taxonomy taxonomy) {
   if (figures.isEmpty || figures.length > maxShorthandTargetFigures) {
     return null;
   }
-  if (figures.any((f) => f.isCustom)) return null;
+  if (figures.any((f) => f.isCustom || isUnreadPair(f))) return null;
   return figures;
 }
 

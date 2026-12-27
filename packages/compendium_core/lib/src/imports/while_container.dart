@@ -1,19 +1,19 @@
 import '../model/figure.dart';
 import '../taxonomy/contra_taxonomy.dart';
 import '../taxonomy/taxonomy.dart';
-import 'borrowed_figure_reading.dart' show leavesLineUnread;
 import 'callersbox_figure_dialect.dart'
     show
         forwardAndBackSideFrontEnd,
+        hasTopLevelSeparator,
         isTcbFacingStatement,
         lineWithTrailingFacings,
-        splitTopLevel,
         tcbFigureFrontEnd,
         tcbNamedModifier;
 import 'figure_parser.dart';
 import 'figure_text_scrub.dart';
 import 'free_text_entry.dart' show displayedForwardAndBackSide;
 import 'recognizer_guard.dart';
+import 'structured_draft.dart' show customFigure;
 
 /// Moves that can be the CORE of a `while` modifier: whole-set moves whose
 /// dancing another group can change without becoming a separate group. A
@@ -76,46 +76,40 @@ bool everySideFaces(List<String> sides, {String Function(String)? scrub}) =>
     sides.every((s) => isTcbFacingStatement((scrub ?? scrubFigureText)(s)));
 
 /// [figures], a line's reading once nothing more can read its sides, or, where
-/// the line is an `A while B` neither side of which reads as a figure, the line
-/// as one text, [whole]: split, it is still only text, and it may not be two
-/// things at once at all (the maintainer, 27 December 2026: "if neither side reads
-/// the whole thing should stay text"). Every import and typed entry end their
-/// reading of a line here, but the Caller's Box, which splits a `while` line only
-/// where both sides read ([readTcbWhileLine]).
+/// the line is an `A || B` or an `A while B` neither side of which reads as a
+/// figure, the line as one text, [whole]: split, it is still only text (the
+/// maintainer, 27 December 2026, of a `while`: "if neither side reads the whole
+/// thing should stay text", and the same day of a `||`). Every import and typed
+/// entry end their reading of a line here, but the Caller's Box, which reads some
+/// sides by the figure before the line and so ends a dance's with
+/// [withUnreadPairsWhole].
 ///
-/// [alone] reads a side as a line of its own. A side's own reader is stricter: it
-/// leaves `partner roll away (M roll L, W side-step R)` (the Caller's Box 16357)
-/// as text, which a line of its own is not. Such a line keeps its two sides, so
-/// Re-check can still read the one it knows. Null where the sides were already
-/// read that way.
+/// A side counts as read only where the line's own reading made it a figure. Some
+/// would read as a line of their own, and don't here. Re-check splits a stored line
+/// itself, so in a contra dance it finds in the one text what it found in the two:
+/// one side of `[All eight] In a ring, go forward and back while partner roll away
+/// (M roll L, W side-step R)` (the Caller's Box 16357), and none of `Men walk
+/// forward; form long wave in center || Women stay` (10834) *(agent's call, over
+/// keeping both lines split)*.
+///
+/// [line] is what was read. A caller's shorthand that stands for two such texts has
+/// neither a `||` nor a `while`, so it still gives the figure the caller saved, not
+/// its token.
 ///
 /// The text keeps the count the split line stated where [whole] reads less off
-/// the line. A line split at a `||` keeps its two sides of text, also where one
-/// of them holds a `while` *(agent's call: its author wrote two things at
-/// once)*.
-List<Figure> withUnreadWhileWhole(
+/// the line.
+List<Figure> withUnreadSidesWhole(
   List<Figure> figures,
   String line,
-  Figure Function() whole, {
-  List<Figure> Function(String side)? alone,
-}) {
+  Figure Function() whole,
+) {
   if (figures.length != 1) return figures;
   final read = figures.single;
-  if (!read.isMeanwhile ||
-      !read.subFigures.every(
-        (side) => side.isCustom && side.customOrigin == CustomOrigin.importGap,
-      )) {
+  if (!isUnreadPair(read)) return figures;
+  if (!hasTopLevelSeparator(line, '||') &&
+      splitTopLevelOnWord(line, whileConnective) == null) {
     return figures;
   }
-  if (splitTopLevel(line, '||').length > 1) return figures;
-  final sides = splitTopLevelOnWord(line, whileConnective);
-  if (sides == null) return figures;
-  bool readsAlone(String side) {
-    final figures = alone!(side);
-    return figures.isNotEmpty && !leavesLineUnread(figures);
-  }
-
-  if (alone != null && sides.any(readsAlone)) return figures;
   final text = whole();
   return [
     if (read.beats > text.beats)
@@ -124,6 +118,35 @@ List<Figure> withUnreadWhileWhole(
       text,
   ];
 }
+
+/// [figures], the figures of a dance from the Caller's Box once every pass has
+/// read them, with each `A || B` no side of which reads as the one text it was
+/// written as (see [withUnreadSidesWhole]). A step of a titled block keeps its
+/// sides, as before: a block is never half-structured, so one with a step of text
+/// would be text itself, and four of the corpus's ten blocks with such a step have
+/// one that reads, as dance 17611 does *(agent's call)*.
+List<Figure> withUnreadPairsWhole(List<Figure> figures) => [
+  for (final figure in figures)
+    if (isUnreadPair(figure))
+      customFigure(
+        [
+          for (final side in figure.subFigures) side.params['text'],
+        ].join(' || '),
+        beats: figure.beats,
+        progression: figure.progression,
+        origin: CustomOrigin.importGap,
+      ).copyWith(note: figure.note)
+    else
+      figure,
+];
+
+/// Whether [figure] is two or more things at once, none of which an import read. A
+/// side of the caller's own, a custom figure they wrote, is not one.
+bool isUnreadPair(Figure figure) =>
+    figure.isMeanwhile &&
+    figure.subFigures.every(
+      (side) => side.isCustom && side.customOrigin == CustomOrigin.importGap,
+    );
 
 /// One side of a meanwhile (`A || B`, `A while B`) or of a `while` modifier,
 /// read with [frontEnd] as [parseFigureLine] reads it. A side that reads as

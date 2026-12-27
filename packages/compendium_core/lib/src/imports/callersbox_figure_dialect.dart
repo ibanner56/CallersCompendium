@@ -1963,7 +1963,9 @@ final RegExp _numberedRoleRe = RegExp(r'^(?:prev|next)Role([12])s$');
 ///   #2808), so a side that fails to structure becomes its own custom sub-figure (already
 ///   scrubbed/sanitised — parity with #444/#611 is automatic, since
 ///   [parseFigureLine] always scrubs first) — it is kept inside the
-///   container, never collapsed back to one whole-line custom.
+///   container beside a side that did. A line no side of which reads is one
+///   whole-line custom in the end, which each caller sees to once nothing more
+///   can read its sides ([withUnreadSidesWhole], [withUnreadPairsWhole]).
 /// - **Shared container beats.** The source states ONE combined total for
 ///   the whole `||` line (never per-side), so that total rides on the
 ///   **container's** `beats` ([Figure.meanwhile]'s `beats` parameter); every

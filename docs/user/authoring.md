@@ -1121,7 +1121,7 @@ then English. That happens only when the whole line reads as that type's
 figures and the dance's own type has no figure like any of them. In a
 contra or square dance, a line where two things happen at once (`||` or
 `while`) has each side tried on its own the same way: `Men allemande left 1/2 || Women turn single right` in a contra
-dance gives contra's allemande beside the English turn single. A `while` line
+dance gives contra's allemande beside the English turn single. A line
 neither side of which the app can read stays one line of text. In a contra dance, a
 side that only says which way its dancers face (`Men face down`) stays as you
 wrote it. A line the dance's own
@@ -1356,7 +1356,8 @@ with the note "smile". Otherwise, if any part can't be read as a figure, or a
 count can't be matched to a figure (a part that became a note on the one before
 it), the whole line is kept as one unrecognized figure instead.
 
-A `||` makes its two sides a [meanwhile](./glossary.md#meanwhile):
+A `||` makes its two sides a [meanwhile](./glossary.md#meanwhile) when the app
+can read at least one of them:
 `circle left || neighbor swing` gives one meanwhile group whose sides are the
 circle and the swing. A count in brackets after a side is that side's own, and
 the group's leads the line: `(16) circle left (4) || neighbor swing (8)` is 4

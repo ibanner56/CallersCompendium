@@ -23,7 +23,7 @@ import 'import_error.dart';
 import 'raw_record.dart';
 import 'source_adapter.dart';
 import 'structured_draft.dart';
-import 'while_container.dart' show withUnreadWhileWhole;
+import 'while_container.dart' show withUnreadSidesWhole;
 
 /// A [SourceAdapter] that imports a single dance from **ContraDB** by scraping
 /// the **server-rendered HTML** at `contradb.com/dances/N` (the page a normal
@@ -337,7 +337,7 @@ class ContraDbHtmlAdapter implements SourceAdapter {
       // shadowed in a contra dance (ADR-010 §4.4). A row neither reads whole
       // has each unread side of its `while` read the same way on its own
       // ([withBorrowedSides]), and is one text when neither reads
-      // ([withUnreadWhileWhole]); the row's count and
+      // ([withUnreadSidesWhole]); the row's count and
       // progression mark stay on the meanwhile. A row that only says which way
       // the dancers face is not borrowed ([isBorrowedFacingLine]).
       List<Figure>? borrowed;
@@ -356,7 +356,7 @@ class ContraDbHtmlAdapter implements SourceAdapter {
                 danceForm: danceForm,
               );
         if (borrowed == null || isBorrowedFacingLine(danceForm, borrowed)) {
-          borrowed = withUnreadWhileWhole(
+          borrowed = withUnreadSidesWhole(
             withBorrowedSides([figure], (side, sideBeats) {
               final typed = _contraFigure(side, beats: sideBeats);
               return typed != null

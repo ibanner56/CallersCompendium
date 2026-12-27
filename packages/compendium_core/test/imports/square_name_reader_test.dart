@@ -339,11 +339,8 @@ void main() {
 
     test("each unread side of a meanwhile that is a call's name is that "
         'call, as Re-check makes it', () {
-      // Control: contra's grammar splits the line into two sides and reads
-      // neither of them.
-      expect(moves(parseFreeTextFigureEntry('hey || hey')), [
-        'meanwhile(custom, custom)',
-      ]);
+      // Control: contra's grammar reads neither side, so the line is one text.
+      expect(moves(parseFreeTextFigureEntry('hey || hey')), ['custom']);
       expect(readSquareCallName('hey')?.move, 'sq_hey');
       final typed = inSquare('hey || hey');
       expect(moves(typed), ['meanwhile(sq_hey, sq_hey)']);

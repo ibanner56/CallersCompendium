@@ -1,0 +1,16 @@
+{
+  "id": "unread-double-bar-line-stays-whole",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "A line that The Caller's Box writes with a `||`, for two things danced at once, is now one unrecognized figure when the app can't read either side: `Left-hand side turn as couples || Right-hand side turn alone`. It was two, side by side. The same goes for such a line you type or paste, or import from Caller's Companion, Dance Organiser, a spreadsheet, a text file or a photo. A line with one side the app knows is still split, and so is a step under a title in a Caller's Box dance."
+    ]
+  },
+  "core": {
+    "changed": [
+      "`CallersBoxAdapter`, `parseFreeTextFigureEntry` and the Caller's Companion and spreadsheet imports give one custom figure for an `A || B` line no side of which reads, where they gave a meanwhile of customs (a step under a title in a Caller's Box dance keeps its two sides). In typed entry and those two imports, a side that would read only as a line of its own no longer keeps an unread `||` or `while` line split; in a contra dance, Re-check finds in the one text what it found in the two.",
+      "`buildInsertCallShorthandCandidates` offers no shorthand for a Caller's Companion button whose call is such a line, as for any call that doesn't read.",
+      "`figureCanonicalKey`, `figuresCanonicallyIdentical` and `diffFigures` count a meanwhile whose sides are all text as the one line it makes (`A || B` or `A while B`), so a dance stored with such a pair still matches a copy that keeps the line whole."
+    ]
+  }
+}

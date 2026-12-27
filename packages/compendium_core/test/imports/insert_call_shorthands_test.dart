@@ -63,6 +63,29 @@ void main() {
       expect(candidates, isEmpty);
     });
 
+    test('nor does one for two things at once neither of which reads', () {
+      // Dances 12616 and 18293, in The Caller's Box's words, as buttons.
+      final candidates = build([
+        CcInsertCall(
+          label: 'HST',
+          text: 'Left-hand side turn as couples || Right-hand side turn alone',
+          beats: 4,
+        ),
+        CcInsertCall(
+          label: 'Push',
+          text: 'Ones push back from each other while twos meet',
+          beats: 4,
+        ),
+        // Control: one with a side that reads (dance 10171).
+        CcInsertCall(
+          label: 'Pet',
+          text: 'Men petronella turn || Women trade by left',
+          beats: 4,
+        ),
+      ]);
+      expect([for (final c in candidates) c.token], ['Pet']);
+    });
+
     test('a multi-figure button expands to multiple ordered figures', () {
       final candidate = build([
         CcInsertCall(

@@ -184,8 +184,8 @@ as `(8) Ones lead down through twos; separate; cast up to place`, becomes one
 step that forms a wave stays text. A
 line where two things happen at once (`A || B` in a Caller's Box dance, `A
 while B` in a ContraDB one) that is not taken whole has each side tried on
-its own the same way, and a ContraDB one neither side of which is a figure stays
-one line of text. An `A while B` line in a Caller's Box dance is split
+its own the same way, and one neither side of which is a figure stays one line of
+text. An `A while B` line in a Caller's Box dance is split
 only when both sides read: `Neighbor do-si-do while ones arch` is a do si do
 and an arch, at the same time. Whatever is not taken is kept as text, as before.
 
@@ -645,8 +645,8 @@ How the values come in:
   is not, in a contra dance: see
   [Import a dance by link or ID](#import-a-dance-by-link-or-id). In a contra
   dance, a line where two things happen at once (`A || B` or `A while B`) that
-  is not taken whole has each side tried on its own the same way. An `A while B`
-  line neither side of which is a figure stays one line of text. In a square
+  is not taken whole has each side tried on its own the same way. One neither
+  side of which is a figure stays one line of text. In a square
   dance, a line that is just a square call's name, such as `grand square (16
   beats)` or `allemande left`, is that square call, as a typed line is (and so
   are the two longer lines [Free-text entry](./authoring.md#free-text-entry)
@@ -1061,8 +1061,8 @@ dancers face is not, in a contra dance: see
 [Import a dance by link or ID](#import-a-dance-by-link-or-id). In a contra
 dance, a line where two things happen at once ("A || B" or "A while B") that is
 not taken whole has each side tried on its own the same way, but a side that
-only says which way its dancers face ("Men face down") stays as written, and an
-"A while B" line neither side of which is a figure stays one line. In a
+only says which way its dancers face ("Men face down") stays as written, and a
+line neither side of which is a figure stays one line. In a
 square dance, a line that is just a square call's name, such as "(16) Grand
 square" or "(8) Allemande left", comes across as that square call, as a typed
 line does (and so do the two longer lines [Free-text
