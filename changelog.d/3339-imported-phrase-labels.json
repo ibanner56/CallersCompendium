@@ -1,0 +1,28 @@
+{
+  "id": "3339-imported-phrase-labels",
+  "user_visible": true,
+  "app": {
+    "added": [
+      "Importing an English dance from a spreadsheet, a text file or a photo asks about figures under a heading such as \"Last time\" that use a phrase of the tune again. Tick the box if they are danced in place of others, and they are left out of the dance's count."
+    ],
+    "changed": [
+      "Importing an English dance from a spreadsheet, a text file or a photo keeps the phrase labels in your text where the app would show others: A3 stays A3, and a dance with no counts keeps its A1, B1 and B2. **Add figures from text** does the same. In contra and square dances labels are still left out.",
+      "In a spreadsheet or text file, a phrase label on a line of its own, such as \"A1\" above its figures, no longer comes in as an unrecognized figure.",
+      "Importing an English dance keeps a dancer's code at the start of a figure, such as \"C1 cast off\" or \"R1 set\". The code was taken for a phrase label and lost.",
+      "In a text file, a line that starts with a label such as A3 or D1 is read as a figure, as one that starts with A1 is."
+    ],
+    "fixed": [
+      "In the dance editor, the figure after a combination of your own that goes on into another phrase always shows its phrase label. It had none when its label was the one the combination starts with, such as A1 when the tune starts again."
+    ]
+  },
+  "core": {
+    "added": [
+      "`StructuredDraft.repeatedPassages` lists the passages of an imported dance that use a phrase of the tune again, and `leavingOut` leaves some of them out of the count (ADR-014 §7).",
+      "`TuneWalk.copy` gives a walk that goes on by itself, and `withNeededPhraseLabels(carriedOn: true)` reads a step with no label as under the one above it (ADR-014 §6)."
+    ],
+    "changed": [
+      "The spreadsheet import, and the text import that goes through it, store the phrase label of an English dance's step where it would otherwise show another (ADR-014 §6). `readTextDocument` gives a heading that names a phrase (`### A1`) as a line above its first step, where it was left out. `splitFigureTextLines` gives an English step's label as `phraseLabel`.",
+      "In the same imports a phrase label alone on a line is no figure, in any form of dance. In an English line a dancer's code at the start (`C1 cast off`, `R1 set`) stays in it, and a label after a `;` starts a step. `readTextDocument` reads a line that starts with a label a plain tune hasn't (`A3`, `D1`) as a step's too."
+    ]
+  }
+}
