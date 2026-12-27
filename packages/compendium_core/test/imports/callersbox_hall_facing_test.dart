@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:isolate';
 
 import 'package:compendium_core/compendium_core.dart';
 import 'package:test/test.dart';
@@ -43,6 +44,12 @@ int _total(List<Figure> figures) => figures.fold(0, (sum, f) => sum + f.beats);
 
 const _up = '(6) In a line of four, go up the hall (W2-M1-W1-M2)';
 const _down = '(6) In a line of four, go down the hall (M1-W1-M2-W2)';
+
+/// The order [_up] and [_down] state, as the start of the walk's note.
+const _order = {
+  _up: 'second role2, first role1, first role2, second role1',
+  _down: 'first role1, first role2, second role1, second role2',
+};
 
 void main() {
   group('a counted facing line folds into the hall walk as its face ender', () {
@@ -102,7 +109,7 @@ void main() {
         expect(walk.move, move);
         expect(walk.params['ender'], hallEnderFace);
         expect(walk.params[hallFaceWhomParam], whom);
-        expect(walk.note, note);
+        expect(walk.note, [_order[hall]!, ?note].join('; '));
         expect(walk.beats, 8);
         expect(contraTaxonomy.validateFigure(walk), isEmpty);
       });
@@ -245,7 +252,7 @@ void main() {
         });
         expect(figures, hasLength(1));
         expect(figures.single.params['ender'], 'bendTheLine');
-        expect(figures.single.note, note);
+        expect(figures.single.note, '${_order[_up]}; $note');
         expect(figures.single.beats, 8);
       });
     }
@@ -290,7 +297,6 @@ void main() {
         null,
         null,
       ),
-      // The order the dancers stand in was in the text, so it is in the note.
       (
         '16274',
         '(4) In a line of four, go up the hall (M1-W1-M2-W2) [with N2]; bend '
@@ -298,7 +304,7 @@ void main() {
         'up_the_hall',
         'bendTheLine',
         null,
-        'M1-W1-M2-W2; with N2',
+        'first role1, first role2, second role1, second role2; with N2',
       ),
       (
         '3258',
@@ -333,7 +339,8 @@ void main() {
         'down_the_hall',
         'none',
         null,
-        'M1-W1-M2-W2; in shoulder/waist position with partner',
+        'first role1, first role2, second role1, second role2; in '
+            'shoulder/waist position with partner',
       ),
     ]) {
       test('dance $id: $line', () async {
@@ -357,7 +364,7 @@ void main() {
       });
       expect(figures, hasLength(1));
       expect(figures.single.params['ender'], 'bendTheLine');
-      expect(figures.single.note, 'W2-M1-W1-M2; hopping');
+      expect(figures.single.note, '${_order[_up]}; hopping');
       expect(figures.single.beats, 8);
     });
 
@@ -379,6 +386,122 @@ void main() {
     }
   });
 
+  // The maintainer, 27 December 2026, on the order in a line of four: "This
+  // detail should not be lost", then that it is kept in words every dialect shows
+  // as its own.
+  group('the order the dancers stand in is the note, in role words', () {
+    for (final (id, line, note) in const [
+      (
+        '1',
+        '(6) In a line of four, go down the hall (M1-W2-M2-W1)',
+        'first role1, second role2, second role1, first role2',
+      ),
+      // Beside another bracket, first as written.
+      (
+        '1004',
+        '(4) In a line of four, go down the hall (W2-M1-W1-M2) [with N2]',
+        'second role2, first role1, first role2, second role1; with N2',
+      ),
+      (
+        '10802',
+        '(4) [Ones and threes] In a line of four, go down the hall '
+            '(W3-M1-W1-M3)',
+        'third role2, first role1, first role2, third role1; Ones and threes',
+      ),
+    ]) {
+      test('dance $id: $line', () async {
+        final figures = await _import({
+          'A1': [line],
+        });
+        expect(figures.single.move, 'down_the_hall');
+        expect(figures.single.note, note);
+      });
+    }
+
+    test('shown as each dialect names the roles', () async {
+      final note = (await _import({
+        'A1': [_up],
+      })).single.note!;
+      final renderer = FigureRenderer(contraTaxonomy);
+      for (final (dialect, shown) in [
+        (
+          Dialect.larksRobins,
+          'second robin, first lark, first robin, second lark',
+        ),
+        (
+          Dialect.leadsFollows,
+          'second follow, first lead, first follow, second lead',
+        ),
+      ]) {
+        expect(renderer.renderFreeText(note, dialect), shown);
+      }
+    });
+
+    test('whatever the number of dancers', () {
+      // Not corpus wording: every line there with another number stays text.
+      for (final (line, note) in const [
+        (
+          'Ones go up the hall (M1-W1); bend the line',
+          'first role1, first role2',
+        ),
+        (
+          'In a line of four, go down the hall (M1-W1-M4-W4), hopping',
+          'first role1, first role2, fourth role1, fourth role2; hopping',
+        ),
+      ]) {
+        expect(parseFreeTextFigureEntry(line).single.note, note, reason: line);
+      }
+    });
+
+    for (final (how, brackets) in [
+      ('repeats', '(M1-W1-M2-W2) (backwards) ' * 6),
+      ('nests', '${'(M1' * 18}(M1-W1)${'-W1)' * 18}'),
+      ('alternates', '${'(back(M1' * 8}(M1-W1)${'-W1)wards)' * 8}'),
+    ]) {
+      test('a line that $how its brackets is read once', () async {
+        // Not corpus wording. With a reader for each kind, taking one bracket off at
+        // a time, each of these lines takes longer than the deadline. Read once, it
+        // takes well under a second.
+        final done = ReceivePort();
+        final reader = await Isolate.spawn(_readHostileLine, (
+          'In a line of four, modified zork $brackets',
+          done.sendPort,
+        ));
+        addTearDown(() {
+          reader.kill(priority: Isolate.immediate);
+          done.close();
+        });
+        expect(await done.first.timeout(const Duration(seconds: 25)), 'custom');
+      });
+    }
+
+    test('a line that stays text keeps its own words', () async {
+      for (final line in const [
+        // Dance 1431.
+        'In a line of three, go up the hall (W1-M1-W2)',
+        // Dance 10818.
+        'In a line of six, go down the hall (M3-W3-M1-W1-M2-W2)',
+      ]) {
+        final figures = await _import({
+          'A1': ['(6) $line'],
+        });
+        expect(figures.single.isCustom, isTrue, reason: line);
+        expect(figures.single.params['text'], line);
+      }
+    });
+
+    test('typed too, and by Re-check', () {
+      const line = 'In a line of four, go up the hall (W2-M1-W1-M2)';
+      final typed = parseFreeTextFigureEntry(line).single;
+      expect(typed.note, _order[_up]);
+      final read = reparseImportGapFigures([
+        customFigure(line, beats: 6, origin: CustomOrigin.importGap),
+      ], taxonomy: contraTaxonomy).figures.single;
+      expect(read.move, 'up_the_hall');
+      expect(read.note, _order[_up]);
+    });
+  });
+
   // The walk has a field for it, as `up the hall backward` fills when typed.
   group("a walk's `(backwards)` is its facing, not a note", () {
     for (final (id, line, params, note) in const [
@@ -393,14 +516,14 @@ void main() {
         '(4) In a line of four, go down the hall (W1-M1-W2-M2) (backwards); '
             'turn alone',
         {'ender': 'turnAlone', 'facing': 'backward'},
-        null,
+        'first role2, first role1, second role2, second role1',
       ),
       (
         '13900',
         '(4) In a line of four, go up the hall (M2-W2-M1-W1) (backwards) '
             '[with N2]',
         {'ender': 'none', 'facing': 'backward'},
-        'with N2',
+        'second role1, second role2, first role1, first role2; with N2',
       ),
       (
         '17271',
@@ -426,6 +549,17 @@ void main() {
       });
     }
 
+    test('on a promenade it is still the note', () async {
+      final figures = await _import({
+        'A1': [
+          '(4) Neighbor promenade clockwise around the major set (backwards)',
+        ],
+      });
+      expect(figures.single.move, 'promenade');
+      expect(figures.single.params.containsKey('facing'), isFalse);
+      expect(figures.single.note, contains('backwards'));
+    });
+
     test('dance 1013, typed', () {
       final typed = parseFreeTextFigureEntry(
         'In a line of four, go up the hall (backwards)',
@@ -436,3 +570,6 @@ void main() {
     });
   });
 }
+
+void _readHostileLine((String, SendPort) message) =>
+    message.$2.send(parseFreeTextFigureEntry(message.$1).single.move);

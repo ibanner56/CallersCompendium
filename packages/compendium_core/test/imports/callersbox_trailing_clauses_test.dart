@@ -806,7 +806,7 @@ void main() {
       // understood and standard for contra dance".
       final f = _one('In a line of four, go down the hall (M1-W2-M2-W1)');
       expect(f.move, 'down_the_hall');
-      expect(f.note, isNull);
+      expect(f.note, 'first role1, second role2, second role1, first role2');
     });
 
     test('another hall prefix keeps its reading (the coordinator)', () {

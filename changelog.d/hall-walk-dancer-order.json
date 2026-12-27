@@ -1,0 +1,14 @@
+{
+  "id": "hall-walk-dancer-order",
+  "user_visible": true,
+  "app": {
+    "added": [
+      "A walk up or down the hall now keeps the order the dancers stand in, in the note, in your own words for the roles. `In a line of four, go down the hall (W2-M1-W1-M2)` from The Caller's Box shows \"second robin, first lark, first robin, second lark\" for a Larks/Robins caller. The import left it out before, and a line you typed, or imported from elsewhere, kept the letters. Dances already in your library stay as they are until you import them again."
+    ]
+  },
+  "core": {
+    "changed": [
+      "`tcbFigureFrontEnd` puts the order a hall walk's dancers stand in at the start of the walk's note in role words, for `CallersBoxAdapter`, `parseFreeTextFigureEntry`, Re-check and every import that reads through it."
+    ]
+  }
+}

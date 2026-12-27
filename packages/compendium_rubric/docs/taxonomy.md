@@ -3215,8 +3215,8 @@ To be defined later with worked examples.
   beside the dancer on their own side, and everyone faces the travel. After "Ones swing"
   (ones facing down, toward the twos) "go down the hall" lines up twos on the ends and ones in
   the middle — the maintainer's own grid, `L2-B R1-A . L1-A R2-B`, written Caller's Box style
-  as "W2-M1-W1-M2" read from the east. The import drops that stated order, so the rule reads
-  it from where the dancers stand and face. This was the maintainer's pick of a positional
+  as "W2-M1-W1-M2" read from the east. The import keeps that stated order only in the walk's
+  note, where no rule reads it, so this one takes it from where the dancers stand and face. This was the maintainer's pick of a positional
   guess over carrying the order through the import, knowing a set that starts facing along
   the hall (a Caller's Box improper start) now gathers this way too: "Merry Dance"'s opening
   "(M1-W2-M2-W1)" line, which wants the ones on the ends, is the known casualty. The twos

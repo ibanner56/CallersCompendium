@@ -1938,10 +1938,8 @@ Who decided each reading:
   2026-12-11: "Just drop the 'In a line of four' - it's understood and
   standard for contra dance". The other hall prefixes (`In a line of two`,
   `In a line of three`) keep their line custom, as before *(the
-  coordinator's call on the ruling's scope)*. The hall reading that existed
-  before also drops a line-of-four hall's dancer order (`(M1-W2-M2-W1)`);
-  batch D does not change that. (`_hallWithTail` keeps it, for lines that were
-  text: *A hall walk's closing facing*, below.)
+  coordinator's call on the ruling's scope)*. The walk's order of dancers is its
+  note (`(M1-W2-M2-W1)`: *A hall walk's closing facing*, below).
 - **Trailing clauses.** On the Caller's Box only, a trailing clause that is
   not on the shared note allowlist is still a note after a `contra_corners`
   (any clause: the maintainer, "recognize the semicolon split as two separate
@@ -2522,12 +2520,20 @@ The maintainer's rulings (2026-12-13, on the issue):
 - **A bend at the end of the walk's own line** is that ender too: `In a line of
   four, go up the hall (backwards); bend the line` (dance 1421). Words that say how
   or how far the line goes, `to new neighbors`, `to bottom`, `hopping` or `in
-  shoulder/waist position with partner`, are the walk's note. On these lines the order of the
-  dancers (`(M1-W1-M2-W2)`) is in the note as well *(agent's call: they were text
-  that held it)*, though the import still leaves it out of every walk that read
-  before, `…; turn alone` (dance 10475) included. *The
+  shoulder/waist position with partner`, are the walk's note. *The
   maintainer, 25 December 2026: "Lines of four up or down the hall are the standard
   down/up the hall. Lines of three stay custom."*
+- **The order the dancers stand in** (`In a line of four, go down the hall
+  (W2-M1-W1-M2)`) starts the walk's note, in role words that every dialect shows
+  as its own: `second role2, first role1, first role2, second role1` is "second
+  robin, first lark, first robin, second lark". The maintainer, 27 December 2026:
+  "This detail should not be lost", and that it be stored so, over a field for the
+  letters in each dialect, which would change the dialect format. Typed entry,
+  Re-check and the other imports read a line in these words the same way
+  (`_tcbHallBrackets`); `down the hall (W2-M1-W1-M2)`, typed without `go`,
+  keeps the letters. A line of three or of six stays text, in the source's own
+  letters, and so does a line of four that is offered as either of two figures
+  (`A // B`).
 - **A facing along the hall's own axis stays its own figure** *(agent's
   call; no ruling covers it)*: `Face up`, `Face down the hall (in a line of
   four)`, `Face back up`, `Face the music`, `Face the other way`

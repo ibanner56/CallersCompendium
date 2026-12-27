@@ -693,7 +693,8 @@ void main() {
       );
       expect(
         one('In a line of four, go down the hall (M1-W2-M2-W1)').note,
-        'M1-W2-M2-W1',
+        'first role1, second role2, second role1, first role2',
+        reason: "the walk's own reader puts it in role words",
       );
       expect(
         parseFigureLineFanOut('Cross trails (PR, NL)')!.note,
@@ -769,7 +770,11 @@ void main() {
           'Neighbor right shoulder round 1 & 1/4; form line of four; '
           'In a line of four, go down the hall (M1-W2-W1-M2); Turn alone',
         ).map((f) => f.note),
-        ['form line of four', 'M1-W2-W1-M2', null],
+        [
+          'form line of four',
+          'first role1, second role2, first role2, second role1',
+          null,
+        ],
       );
     });
 
