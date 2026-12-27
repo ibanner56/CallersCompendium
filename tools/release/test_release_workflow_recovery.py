@@ -99,7 +99,7 @@ def _concurrency_group(text: str, event: str, ref: str, ref_type: str, tag: str)
 
 
 def _run_guard_script(
-    script: str, is_draft: str, curl_ok: bool
+    script: str, is_draft: str, curl_ok: bool, edit_ok: bool = True
 ) -> tuple[subprocess.CompletedProcess[str], list[str]]:
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory)
@@ -109,7 +109,16 @@ def _run_guard_script(
         (fake_bin / "gh").write_text(
             '#!/usr/bin/env bash\n'
             'printf "gh %s\\n" "$*" >> "$CALLS"\n'
-            'printf "%s\\n" "$IS_DRAFT"\n',
+            'case "$2" in\n'
+            '  view) [ "$IS_DRAFT" != "error" ] || exit 1\n'
+            '    state="$IS_DRAFT"\n'
+            '    if [ "$state" = "stale" ]; then\n'
+            '      state=true; [ "$(grep -c "^gh release view" "$CALLS")" -lt 3 ] || state=false\n'
+            '    fi\n'
+            '    printf "%s\\n" "$state" ;;\n'
+            '  edit) [ "$EDIT_OK" = "1" ] ;;\n'
+            '  *) exit 2 ;;\n'
+            'esac\n',
             encoding="utf-8",
         )
         (fake_bin / "curl").write_text(
@@ -118,7 +127,8 @@ def _run_guard_script(
             '[ "$CURL_OK" = "1" ]\n',
             encoding="utf-8",
         )
-        for name in ("gh", "curl"):
+        (fake_bin / "sleep").write_text("#!/usr/bin/env bash\n", encoding="utf-8")
+        for name in ("gh", "curl", "sleep"):
             (fake_bin / name).chmod(0o755)
         environment = bash_environ(stub_dir=fake_bin)
         environment.update(
@@ -126,6 +136,7 @@ def _run_guard_script(
                 "CALLS": str(calls),
                 "IS_DRAFT": is_draft,
                 "CURL_OK": "1" if curl_ok else "0",
+                "EDIT_OK": "1" if edit_ok else "0",
                 "GH_TOKEN": "secret-token",
                 "CHANNELS": "stable beta",
                 "TAG": "v0.1.0",
@@ -736,31 +747,62 @@ def main() -> None:
             item.strip() for item in needs.group(1).split(",")
         }, f"{downstream} must wait for the server deploy"
 
-    # Issues 04/05/06: the channel advances only after verification and public
-    # release. Ordering against publish_mobile is deliberately NOT asserted.
+    # Issues 04/05/06: one approval publishes the draft and then advances the
+    # channel, only after verification. Ordering against publish_mobile is deliberately NOT asserted.
     pages_job = _job_section(text, "pages")
     pages_needs = re.search(r"^    needs:\s*\[([^\]]+)\]\s*$", pages_job, re.MULTILINE)
     assert pages_needs is not None and {"meta", "publish_draft", "verify"}.issubset(
         {item.strip() for item in pages_needs.group(1).split(",")}
     ), "pages must wait for provenance verification"
     assert "    environment: release-manifest\n" in pages_job, (
-        "pages must sit behind the post-publication approval"
+        "pages publishes the release, so it must sit behind its approval"
     )
+    draft_step = "Publish the draft release"
     public_step = "Require a public release with downloadable manifests"
     install_step = "Install Ed25519 verification dependency"
     verify_step = "Verify manifest signatures before publishing"
     publish_step = "Publish signed manifests to gh-pages"
     assert (
-        _step_index(pages_job, public_step)
-        < _step_index(pages_job, install_step)
+        _step_index(pages_job, install_step)
         < _step_index(pages_job, verify_step)
+        < _step_index(pages_job, draft_step)
+        < _step_index(pages_job, public_step)
         < _step_index(pages_job, publish_step)
-    ), "pages must check publicity and signatures before it publishes"
+    ), "pages must check signatures, publish the draft, check it is public, then move the channel"
+    assert "continue-on-error" not in pages_job
+    assert not re.search(r"^ {6}(?:- |  )if:", pages_job, re.MULTILINE), (
+        "a step condition could publish the release after the signature check failed"
+    )
+    assert "    name: Publish release and update manifest\n" in pages_job, (
+        "docs/dev/agents/release-gates.md tells the pipelines apart by this name"
+    )
+    assert text.count("--draft=false") == 1 and "--draft=false" in pages_job, (
+        "only the approved pages job may publish a release"
+    )
     assert (
-        "python3 tools/release/check_pages_signature_files.py manifest"
-        in _step_script(pages_job, verify_step)
+        _step_script(pages_job, verify_step).splitlines()[0]
+        == "python3 tools/release/check_pages_signature_files.py manifest"
     )
     assert "publish_pages_manifest.sh" not in pages_job[: _step_index(pages_job, publish_step)]
+
+    publish_release = _step_script(pages_job, draft_step)
+    edit_call = "gh release edit v0.1.0 --repo ibanner56/CallersCompendium --draft=false"
+    result, calls = _run_guard_script(publish_release, "true", True)
+    assert result.returncode == 0, (result.stdout, result.stderr)
+    assert calls[-1] == edit_call and len(calls) == 2, calls
+    result, _ = _run_guard_script(publish_release, "true", True, edit_ok=False)
+    assert result.returncode != 0, "a refused publish must fail the job"
+    # A re-run, or a release published by hand, is already public.
+    result, calls = _run_guard_script(publish_release, "false", True)
+    assert result.returncode == 0 and "already public" in result.stdout, (
+        result.stdout,
+        result.stderr,
+    )
+    assert edit_call not in calls, calls
+    # An unreadable or unexpected state publishes nothing and is not a success.
+    for state in ("error", "", "null"):
+        result, calls = _run_guard_script(publish_release, state, True)
+        assert result.returncode != 0 and edit_call not in calls, (state, calls)
 
     guard = _step_script(pages_job, public_step)
     result, calls = _run_guard_script(guard, "false", True)
@@ -768,9 +810,18 @@ def main() -> None:
     curls = [call for call in calls if call.startswith("curl ")]
     assert len(curls) == 2 and all("token=unset" in call for call in curls), calls
     assert any(call.endswith("/v0.1.0/stable.json") for call in curls), calls
+    assert all("--retry-all-errors" in call for call in curls), (
+        "a release published seconds ago can 404 briefly, which plain --retry does not retry"
+    )
     result, calls = _run_guard_script(guard, "true", True)
     assert result.returncode != 0 and "still a draft" in result.stdout + result.stderr
     assert not any(call.startswith("curl ") for call in calls), calls
+    # A read that lags the publish step is retried, not taken as a failure.
+    result, calls = _run_guard_script(guard, "stale", True)
+    assert result.returncode == 0, (result.stdout, result.stderr)
+    assert sum(call.startswith("gh release view") for call in calls) == 3, calls
+    result, calls = _run_guard_script(guard, "error", True)
+    assert result.returncode != 0 and not any(call.startswith("curl ") for call in calls)
     result, _ = _run_guard_script(guard, "false", False)
     assert result.returncode != 0 and "not publicly downloadable" in (
         result.stdout + result.stderr

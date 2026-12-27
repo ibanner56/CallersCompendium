@@ -1744,9 +1744,9 @@ theoretical one.
 
 **Only the standing checks W17 owns run in CI** — one sync-ID normaliser, one
 `normalizeTitle`, and W18's write-path routing. Of the rest, S3 is the one worth
-building a detector for. The release workflow holds the mobile uploads and the
-update manifest until the hosted server is deployed, but not the release a person
-publishes by hand, and self-hosters upgrade themselves. Nothing recognises the
+building a detector for. The release workflow holds the mobile uploads, the
+published release and the update manifest until the hosted server is deployed, but
+self-hosters upgrade themselves. Nothing recognises the
 change that needs the order: a PR adding a `shareable` field, settings key or key prefix, or a
 new record kind is mechanically recognisable from the field and settings
 registry diffs, and recent history shows

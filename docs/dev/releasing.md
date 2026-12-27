@@ -125,13 +125,15 @@ no-op and produces no Android artifact.
   job is read-only (`attestations: read` to query the
   attestations API — no write, no `id-token`); and the `pages` job elevates to
   `contents: write`
-  **only** — just enough to push the manifest to the `gh-pages` branch (see
+  **only**, to publish the draft release and push the manifest to the `gh-pages` branch (see
   [Publishing the update manifest (GitHub Pages)](#publishing-the-update-manifest-github-pages)).
 - Every job is guarded to the canonical repo on a tag ref (or a manual
   dispatch), so **forks and PRs can never trigger a release** or mint an
   elevated token.
-- The release is always created as a **DRAFT** — nothing is public until a
-  maintainer clicks Publish.
+- The release is always created as a **DRAFT**: nothing is public until a
+  maintainer approves the `release-manifest` environment (or publishes the
+  draft by hand). That environment's required reviewer is what holds a release
+  back, so never remove it.
 
 ## Cutting a release
 
@@ -499,19 +501,29 @@ no-op and produces no Android artifact.
    `deploy_server` then waits for the `release-server` approval; see step 8.
 8. **Approve the `deploy_server` job** (`release-server` environment) once
    `verify` is green, and **wait for it to go green before publishing**. It
-   deploys this tag's Athenaeum server, and the mobile uploads and the update
-   manifest cannot start until it succeeds. Publishing the draft is a manual step
-   the workflow cannot gate, and it makes the desktop binaries public, so
-   publishing first would let people run a client ahead of its server. See
+   deploys this tag's Athenaeum server, and the mobile uploads and the `pages`
+   job, which publishes the release, cannot start until it succeeds. Do not
+   publish the draft by hand before then: the workflow cannot stop that, and it
+   would let people run a client ahead of its server. See
    [Deploying the Athenaeum server](#deploying-the-athenaeum-server).
-9. **Publish** the draft manually once `deploy_server` is green and the draft
-   looks right.
-10. **Approve the `pages` job** (`release-manifest` environment) **after** the
-   draft is public. `pages` needs `verify`, checks that the release is no longer a
-   draft and that its manifests download anonymously, verifies every manifest
-   signature against the pinned key, and only then pushes `gh-pages`. Approving
-   before publishing fails closed without changing the update channel; publish the
-   draft, then re-run the failed `pages` job.
+9. **Approve the `pages` job** (`release-manifest` environment) once the draft
+   looks right. **This publishes the release.** The job verifies every manifest
+   signature against the pinned key, publishes the draft, checks that the release
+   is public and that its manifests download anonymously, and only then pushes
+   `gh-pages`. If it fails after publishing, the release is public but the update
+   channel has not moved: re-run the failed job, which does not publish a release
+   that is already public. If the publish step itself is what fails, publish
+   the draft by hand and re-run the job. GitHub re-runs jobs only once the whole
+   run has finished, so if `publish_mobile` still waits for its approval, approve
+   or reject that first (a rejected upload can be re-run too, behind its approval
+   again). The signed manifests are kept for 7 days, so re-run within that time.
+
+   If the run names the job `Publish update manifest to Pages`, its pipeline is
+   older (a tag push of `v1.0.1` or earlier, or of any tag on `release/1.0` until
+   the change is cherry-picked there; a recovery dispatched from `main` has the
+   new job). That job only checks that the release is public: publish the draft
+   by hand **before** approving it. Approved too early, it fails without changing
+   the channel, and can be re-run.
 
 Runs are serialized **per target tag**: a tag push and a recovery dispatch for the
 same tag share one concurrency group and queue rather than racing on the draft.
@@ -862,8 +874,8 @@ make the maintainer's own soak and the mechanical gates carry the weight.
 ## Deploying the Athenaeum server
 
 The `deploy_server` job puts the server for the tagged commit into production
-before the mobile uploads and the update manifest. `publish_mobile` (TestFlight, Google
-Play) and `pages` (the update manifest) both `need` it, so a failed deploy stops
+before the mobile uploads, the published release and the update manifest. `publish_mobile` (TestFlight, Google
+Play) and `pages` (the release and the update manifest) both `need` it, so a failed deploy stops
 the run before either starts. It runs after `verify`, behind its own
 `release-server` approval, and it also runs on an existing-tag recovery
 (rebuilding the same commit under the same image tag is idempotent while that
@@ -1054,11 +1066,10 @@ runs in two places (#300):
   attestations, the **`verify` job** re-downloads every `CallersCompendium-*`
   binary and runs `gh attestation verify` against both the build provenance and
   the SBOM attestation, pinned to this repo (`--repo ibanner56/CallersCompendium`).
-  A broken, missing, or repo-mismatched attestation **fails the run**. Because the
-  release is a human-published **draft**, this runs immediately after the
-  attestations are minted rather than on a true post-publish trigger — treat a
-  green `verify` job as a **mandatory precondition for clicking Publish** (see
-  [Cutting a release](#cutting-a-release) step 7).
+  A broken, missing, or repo-mismatched attestation **fails the run**, and the
+  `pages` job, which publishes the draft, never starts. Publishing by hand
+  bypasses that, so a green `verify` is a **mandatory precondition** for it too
+  (see [Cutting a release](#cutting-a-release) step 7).
 - **Out of band, by testers and downloaders.** Anyone who downloads a release
   asset can independently verify it with the GitHub CLI (no extra tooling). Note
   the in-app assisted-download flow can't shell out to `gh` — it already enforces
@@ -1095,15 +1106,16 @@ while Pages "Enforce HTTPS" is on: with it off, Pages 301s to
 `http://callerscompendium.com/…` and those clients refuse the non-https
 hop and silently report no update.
 
-On every real tagged release the `pages` job publishes the selected manifests
-to those URLs. The channel advances only after verification and public release (it is not
+On every real tagged release the `pages` job publishes the draft release, then
+the selected manifests to those URLs. The channel advances only after verification and public release (it is not
 ordered against the mobile store uploads (TestFlight / Google Play), which run independently after
-`deploy_server`): the job needs `verify` and `deploy_server`, waits behind the `release-manifest` approval (granted after
-the draft is published), and fails closed unless the release is public and its
-manifests download anonymously. It then downloads the `channel-manifests`
-artifact (the exact signed `stable.json` / `beta.json` files that `publish_draft`
-generated), verifies each manifest/signature pair with
-`tools/release/check_pages_signature_files.py` **before** publishing, and
+`deploy_server`): the job needs `verify` and `deploy_server` and waits behind the
+`release-manifest` approval, which is the decision to publish. It downloads the
+`channel-manifests` artifact (the exact signed `stable.json` / `beta.json` files
+that `publish_draft` generated) and verifies each manifest/signature pair with
+`tools/release/check_pages_signature_files.py` **before** publishing anything. It
+then publishes the draft, fails closed unless the release is public and its
+manifests download anonymously, and
 calls `tools/release/publish_pages_manifest.sh` to commit it to the persistent
 **`gh-pages`** branch at the site **root**. For a project Pages site the branch
 root maps 1:1 to the base URL (root `stable.json` → `https://callerscompendium.com/stable.json`),
@@ -1597,7 +1609,9 @@ build reached TestFlight), do not move or re-push the tag and do not rerun the
 unchanged failed job. Land the workflow fix on `main` (and cherry-pick it onto
 the tag's `release/X.Y` line, if it has one), then dispatch the fixed workflow
 with the existing tag, from `main` or from the tag's line; `meta` refuses any
-other ref:
+other ref. The exception is a `pages` job that failed once the release was
+public: recovery refuses a published release, so re-run that job instead
+([Cutting a release](#cutting-a-release) step 9).
 
 ```sh
 gh workflow run release.yml --ref main -f release_tag=v0.1.1-beta
