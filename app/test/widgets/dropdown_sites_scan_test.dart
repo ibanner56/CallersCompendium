@@ -125,6 +125,8 @@ const _sites = <String, List<(String, String)>>{
     ),
   ],
   'lib/src/screens/settings/program_section.dart': [
+    // Three fixed choices: select-only.
+    ("const ValueKey('program-repeated-dances')", 'false'),
     ("const ValueKey('program-venue-call-count')", 'false'),
   ],
   'lib/src/screens/settings/regional_settings_tiles.dart': [

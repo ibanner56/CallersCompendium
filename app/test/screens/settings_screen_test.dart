@@ -72,6 +72,7 @@ import '../support/controllable_sync_transport.dart';
 import '../support/noop_sync_transport.dart';
 import '../support/fail_once_interceptor.dart';
 import '../support/test_repositories.dart';
+import '../support/finders.dart';
 import '../support/l10n_harness.dart';
 
 import 'package:compendium_app/src/screens/theme_editor_screen.dart';
@@ -566,7 +567,7 @@ void main() {
             showProgramPay: showProgramPay,
           );
           final semantics = tester.ensureSemantics();
-          final scrollable = find.byType(Scrollable).last;
+          final scrollable = verticalScrollable();
           final pay = find.byKey(const ValueKey('settings-show-program-pay'));
           await tester.scrollUntilVisible(pay, 200, scrollable: scrollable);
           await tester.pumpAndSettle();

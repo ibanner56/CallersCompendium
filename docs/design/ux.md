@@ -39,7 +39,11 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   from the first letter, Tab, Control, Command or Alt key until the app is
   next hidden (sent to the background or the screen locked), then again from
   the next such key (keys an on-screen keyboard or Android's volume and Back
-  buttons also send do not count). On a desktop, the "Horizontal navigation
+  buttons also send do not count). The in-app guide leaves out its passages about a
+  hardware keyboard on a phone (maintainer): Android or iOS on a display with a
+  shortest side under 600 px, whether or not a keyboard is attached. A tablet keeps
+  them, in split screen too, as many have a keyboard (Claude's call). The page, Find and links all use the shortened text; the docs/user style
+  guide ("Passages about a keyboard") says how to mark one. On a desktop, the "Horizontal navigation
   bar" setting in Settings ▸ Appearance (off by default) moves the
   destinations, then Guide, into a bar across the top, with the brand at its
   leading edge and Search at the far right; its "Navigation bar size" setting
@@ -457,8 +461,8 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   **Why?** lists the rule first. The ranking shows unmarked first and the
   marks follow when the check finishes. See [suggestions.md](suggestions.md).
 - Event rules (#2340, Experimental, off by default): with Settings ▸
-  Experimental ▸ Event rules on, the Build tab's button row (after Add note or
-  break and Insert break) gains **Rules** ("Rules (2)" with two applied). It
+  Experimental ▸ Event rules on, the Build tab's button row (after Add note
+  and Insert break) gains **Rules** ("Rules (2)" with two applied). It
   opens a picker sheet titled "Rules for this program": a pinned **New
   rule…** row first (it opens the rule editor and applies the saved rule;
   when the search matches nothing it reads **New rule "*typed*"…** and
@@ -665,7 +669,9 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   only where undo is impossible. One named exception, by maintainer decision
   (N3-4): the add-to-program sheet asks "Add it again?" before adding a dance
   the program already holds, though the add is undoable. Cancel keeps the sheet
-  open. Other flows do not cite the exception.
+  open. The program builder's picker asks the same question while Settings ▸
+  Program ▸ Repeated dances is Ask first, by a later maintainer decision
+  (2026-12-27). Other flows do not cite the exception.
 - **One rule for delete**, in `utils/confirm_delete.dart`: Undo wherever the
   data can be restored, one shared permanent-delete confirmation for
   everything else, swipe-to-delete left as it is, and a setting for how long

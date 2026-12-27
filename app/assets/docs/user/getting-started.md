@@ -98,14 +98,14 @@ A fifth destination, **Glossary**, appears between **Programs** and **Settings**
 if you turn it on; see [Glossary & Custom Figures](./custom-figures.md).
 
 To jump straight to a dance or program by name, choose **Search** in the
-navigation rail (or at the right end of the bar across the top), or press
-**Ctrl-K** (**Cmd-K** on macOS). With the bottom navigation bar, use the
+navigation rail (or at the right end of the bar across the top)<!-- keyboard -->, or press
+**Ctrl-K** (**Cmd-K** on macOS)<!-- /keyboard -->. With the bottom navigation bar, use the
 search box at the top of **Collection** or **Programs**.
 See
-[Jump straight to a dance or program](./collection.md#jump-straight-to-a-dance-or-program).
+[Jump straight to a dance or program](./collection.md#jump-straight-to-a-dance-or-program).<!-- keyboard -->
 On a computer you can also use keyboard shortcuts, your mouse's **Back** button
 and right-click menus; the
-[Accessibility guide](./accessibility.md#using-the-keyboard) lists them.
+[Accessibility guide](./accessibility.md#using-the-keyboard) lists them.<!-- /keyboard -->
 
 ### Collection: your dances
 
@@ -257,7 +257,7 @@ own, and how to give one program its own wording.
 - **Keep it safe:** [Backup & portability](./backup-portability.md) and
   [Device Sync](./device-sync.md)
 - **Make it yours:** [Dialect](./dialects.md) and [Settings](./settings.md)
-- **Use a screen reader, large text or the keyboard:**
+- **Use a screen reader or large text<!-- keyboard -->, or the keyboard<!-- /keyboard -->:**
   [Accessibility](./accessibility.md)
 
 If a word is unfamiliar, [App terms](./glossary.md) defines every term these

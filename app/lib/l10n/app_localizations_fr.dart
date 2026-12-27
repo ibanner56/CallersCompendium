@@ -3408,6 +3408,22 @@ class AppLocalizationsFr extends AppLocalizations {
       'Lorsque cette option est désactivée, l’éditeur, le résumé et le tableur des programmes masquent le cachet. Un cachet déjà saisi est conservé et réapparaît lorsque vous la réactivez.';
 
   @override
+  String get settingsProgramRepeatedDancesTitle => 'Danses répétées';
+
+  @override
+  String get settingsProgramRepeatedDancesSubtitle =>
+      'Ce que fait l’éditeur de programme quand vous ajoutez une danse que le programme contient déjà.';
+
+  @override
+  String get settingsProgramRepeatedDancesAsk => 'Demander d’abord';
+
+  @override
+  String get settingsProgramRepeatedDancesMark => 'Signaler dans la liste';
+
+  @override
+  String get settingsProgramRepeatedDancesAdd => 'Ajouter sans demander';
+
+  @override
   String get settingsMatrixColumnsHeader => 'Colonnes de la matrice';
 
   @override
@@ -6223,6 +6239,21 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String programsSlotRepeated(int count, String slots) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Aussi dans les créneaux $slots',
+      one: 'Aussi dans le créneau $slots',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get programsSlotRepeatedElsewhere =>
+      'Aussi ailleurs dans ce programme';
+
+  @override
   String get programsAddAgain => 'Ajouter à nouveau';
 
   @override
@@ -6462,7 +6493,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get programsAddDanceButton => 'Ajouter une danse';
 
   @override
-  String get programsAddNoteBreakButton => 'Ajouter une note ou une pause';
+  String get programsAddNoteBreakButton => 'Ajouter une note';
 
   @override
   String get programsInsertBreakButton => 'Insérer une pause';
@@ -6673,13 +6704,13 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get programsAddNoteBreakDialogTitle => 'Ajouter une note ou une pause';
+  String get programsAddNoteBreakDialogTitle => 'Ajouter une note';
 
   @override
   String get programsFreeTextLabel => 'Texte';
 
   @override
-  String get programsFreeTextHint => 'ex. Pause, valse, annonce';
+  String get programsFreeTextHint => 'ex. Valse, annonce';
 
   @override
   String get commonAdd => 'Ajouter';
@@ -9419,7 +9450,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get importRecordErrorNotJson =>
-      'Ce n’est pas un fichier JSON. Choisissez le fichier .json exporté par la source, ou collez à nouveau son JSON.';
+      'Ce n’est pas du JSON valide. Choisissez le fichier .json exporté par la source, ou collez à nouveau son JSON.';
 
   @override
   String get importRecordErrorNotCompendiumArchive =>
@@ -11246,11 +11277,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get figureTextSheetHelp =>
-      'Saisissez ou collez une figure par ligne, par exemple « (8) neighbor balance & swing ». Chaque ligne est lue comme le champ du mouvement lit une ligne saisie avec la saisie en texte libre activée, même si elle est désactivée. Rien n’est enregistré tant que vous n’avez pas enregistré la danse.';
+      'Saisissez ou collez une figure par ligne, par exemple « (8) neighbor balance & swing ». Les lignes que l’application ne reconnaît pas sont conservées telles que vous les avez saisies. Rien n’est enregistré tant que vous n’avez pas enregistré la danse.';
 
   @override
   String get figureTextSheetHelpDropsLabels =>
-      'Saisissez ou collez une figure par ligne, par exemple « A1 (8) neighbor balance & swing ». Une étiquette de phrase comme A1 en début de ligne est ignorée, et chaque ligne est lue comme le champ du mouvement lit une ligne saisie avec la saisie en texte libre activée, même si elle est désactivée. Rien n’est enregistré tant que vous n’avez pas enregistré la danse.';
+      'Saisissez ou collez une figure par ligne, par exemple « A1 (8) neighbor balance & swing ». Une étiquette de phrase comme A1 en début de ligne est ignorée. Les lignes que l’application ne reconnaît pas sont conservées telles que vous les avez saisies. Rien n’est enregistré tant que vous n’avez pas enregistré la danse.';
 
   @override
   String get figureTextSheetFieldLabel => 'Figures, une par ligne';

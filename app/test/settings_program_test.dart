@@ -16,6 +16,7 @@ import 'package:compendium_app/src/data/require_event_date_for_history_scope.dar
 import 'package:compendium_app/src/data/require_performed_for_history_scope.dart';
 import 'package:compendium_app/src/data/mark_all_sets_status_scope.dart';
 import 'package:compendium_app/src/data/set_list_share_scope.dart';
+import 'package:compendium_app/src/data/repeated_dance_scope.dart';
 import 'package:compendium_app/src/data/show_performed_toggles_scope.dart';
 import 'package:compendium_app/src/data/show_program_pay_scope.dart';
 import 'package:compendium_app/src/data/track_history_for_all_callers_scope.dart';
@@ -59,6 +60,7 @@ Future<ValueNotifier<bool>> _pumpProgram(
   final trackAllCallers = ValueNotifier<bool>(false);
   final showPerformedToggles = ValueNotifier<bool>(true);
   final showProgramPay = ValueNotifier<bool>(true);
+  final repeatedDances = ValueNotifier(RepeatedDanceHandling.ask);
   final markAllSetsStatus = ValueNotifier<bool>(true);
   final shareTitle = ValueNotifier<bool>(true);
   final shareCallerBand = ValueNotifier<bool>(true);
@@ -77,6 +79,7 @@ Future<ValueNotifier<bool>> _pumpProgram(
   addTearDown(trackAllCallers.dispose);
   addTearDown(showPerformedToggles.dispose);
   addTearDown(showProgramPay.dispose);
+  addTearDown(repeatedDances.dispose);
   addTearDown(markAllSetsStatus.dispose);
   addTearDown(shareTitle.dispose);
   addTearDown(shareCallerBand.dispose);
@@ -141,7 +144,10 @@ Future<ValueNotifier<bool>> _pumpProgram(
                     notifier: shareDateVenue,
                     child: ShowProgramPayScope(
                       notifier: showProgramPay,
-                      child: const SettingsScreen(),
+                      child: RepeatedDanceScope(
+                        notifier: repeatedDances,
+                        child: const SettingsScreen(),
+                      ),
                     ),
                   ),
                 ),
@@ -275,6 +281,32 @@ void main() {
     expect(
       find.byKey(const ValueKey('general-show-performed-toggles')),
       findsOneWidget,
+    );
+  });
+
+  testWidgets('Repeated dances shows its choice, and another persists', (
+    tester,
+  ) async {
+    final repos = openTestRepositories();
+    await _pumpProgram(tester, repos);
+    final menu = find.byKey(const ValueKey('program-repeated-dances'));
+    await tester.scrollUntilVisible(
+      menu,
+      200,
+      scrollable: verticalScrollable(),
+    );
+    expect(
+      find.descendant(of: menu, matching: find.text('Ask first')),
+      findsWidgets,
+    );
+    await tester.tap(menu);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Mark in the list').last);
+    await tester.pumpAndSettle();
+    expect(await repos.settings.get(kRepeatedDanceHandlingKey), 'mark');
+    expect(
+      RepeatedDanceScope.of(tester.element(menu)),
+      RepeatedDanceHandling.mark,
     );
   });
 

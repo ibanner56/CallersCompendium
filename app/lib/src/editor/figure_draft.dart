@@ -108,9 +108,11 @@ class FigureDraft {
   /// picking a move applies them (AUTH-7): each fills a parameter the line
   /// did not state, and a stated one (`half hey`, `16 hey`) is kept. A
   /// default count is the user's own, so it is touched. A custom keeps its
-  /// text as parsed; a container's sides each take their own move's defaults,
-  /// and its own shared count, unstated, follows them
-  /// ([syncContainerBeats]).
+  /// text as parsed, and gets its default count here ([seedTextCount]) rather
+  /// than when its row is first drawn: by then the total and the warnings have
+  /// been worked out, and a save can already have been made. A container's
+  /// sides each take their own move's defaults, and its own shared count,
+  /// unstated, follows them ([syncContainerBeats]).
   factory FigureDraft.fromFreeTextFigure(
     Figure figure,
     Taxonomy taxonomy, {
@@ -125,6 +127,7 @@ class FigureDraft {
       moveParamDefaults,
       requireStatedParams,
     );
+    draft.seedTextCount(taxonomy);
     return draft;
   }
 
@@ -621,6 +624,20 @@ class FigureDraft {
   /// a span, entered without bars of its own ([stepStatesTiming]).
   bool get untimed =>
       !isContainerDraft && compound == null && params['beats'] is! int;
+
+  /// Gives this row, if it is a custom figure that carries no count, the
+  /// default one of [taxonomy], and so each such step of a sequence. The row
+  /// shows that count, so it is saved too, not left to read as 0 (#795). A
+  /// sequence with a span of its own lets its steps go untimed, so those get
+  /// none. The count isn't one the user typed, so [beatsTouched] stays as it
+  /// is.
+  void seedTextCount(Taxonomy taxonomy) {
+    final beats = taxonomy.resolve(customMove)?.params['beats']?.defaultValue;
+    if (beats == null || sequenceSpanStated) return;
+    for (final row in [this, ...?sequenceFigures]) {
+      if (row.move == customMove) row.params.putIfAbsent('beats', () => beats);
+    }
+  }
 
   /// The draft's beat count. A compound placeholder's is the count its
   /// expansion last had ([CompoundPlaceholder.beats]); a sequence's is its

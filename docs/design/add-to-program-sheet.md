@@ -258,8 +258,11 @@ accepted by the maintainer 2026-10-30* (`design-work-plan.md` ambiguity 4):
   so should the docs: §5 adds a line to `ux.md` saying the sheet asks before
   adding a dance a program already holds. Rejected: leaving `ux.md` silent, which
   would let the next note cite the rule against this prompt.
-- The editor's picker is unchanged. It still adds on every tap and shows its
-  count, because it builds one program and shows "in program ×N" on every row.
+- The editor's picker follows **Settings ▸ Program ▸ Repeated dances**, added
+  later: Ask first (a new installation's choice) asks this same question, Mark
+  in the list adds and marks the slots, and Just add it adds. When this design
+  was written it always added on a tap. It still shows "in program ×N" on every
+  row, because it builds one program.
 
 **Order is not affected.** A marked program does not sort to the top or bottom.
 Moving rows by a property the user is not looking at makes the list unstable

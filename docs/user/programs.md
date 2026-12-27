@@ -384,8 +384,8 @@ To build the evening:
 1. Give the program a title. A program needs one before it can be saved.
 2. Find a dance in the picker and add it. On a narrow screen, choose **Add
    dance** first to open the picker. New slots go at the end of the program.
-3. Choose **Add note or break** for a free-text slot (a note, a waltz, an
-   announcement), or **Insert break** for a break.
+3. Choose **Add note** for a free-text slot (a note, a waltz, an announcement),
+   or **Insert break** for a break.
 4. Fill in the [event details](#event-details).
 5. Choose **Save** (see [Save your program](#save-your-program)).
 
@@ -399,6 +399,11 @@ planned dance, never an alternate: **before** puts it ahead of the slot's
 alternates, and **after** puts it after the last of them. Screen readers
 announce where it went: *Added Rory O'More before Chorus Jig*. To put a note or
 break in the middle, add it and then [move it](#reorder-and-remove-slots).
+
+**Add a dance twice.** When you add a dance the program already has, the
+builder can ask first, or add it and mark each slot that holds it with *Also in
+slot 7*. Choose which under
+[Settings ▸ Program ▸ Repeated dances](./settings.md#program).
 
 **Bring in a dance you don't have yet.** Choose the **Online search** icon at
 the end of the picker's row of search tools to search The Caller's Box or
@@ -612,8 +617,8 @@ set to it, and otherwise your language's usual form.
 
 ### Save your program
 
-Choose **Save** at the end of the top bar. On a phone it shows as a check mark.
-On a computer, **Ctrl-S** (**Cmd-S** on a Mac) does the same. **Save** is there
+Choose **Save** at the end of the top bar. On a phone it shows as a check mark.<!-- keyboard -->
+On a computer, **Ctrl-S** (**Cmd-S** on a Mac) does the same.<!-- /keyboard --> **Save** is there
 on the **Matrix** tab too: it takes you back to the **Build** tab and saves from
 there. If something needs fixing first, such as a missing title, you stay on
 **Build** with the cursor in that field, and your dances are all still there.

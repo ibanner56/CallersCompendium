@@ -3193,6 +3193,22 @@ class AppLocalizationsJa extends AppLocalizations {
       'オフにすると、エディター・概要・プログラムの表計算ファイルで報酬が非表示になります。入力済みの報酬は保持され、再びオンにすると表示されます。';
 
   @override
+  String get settingsProgramRepeatedDancesTitle => 'ダンスの重複';
+
+  @override
+  String get settingsProgramRepeatedDancesSubtitle =>
+      'プログラムにすでにあるダンスを追加したときの、ビルダーの動作です。';
+
+  @override
+  String get settingsProgramRepeatedDancesAsk => '先に確認する';
+
+  @override
+  String get settingsProgramRepeatedDancesMark => 'リストに印を付ける';
+
+  @override
+  String get settingsProgramRepeatedDancesAdd => 'そのまま追加する';
+
+  @override
   String get settingsMatrixColumnsHeader => 'マトリクスの列';
 
   @override
@@ -5860,6 +5876,19 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String programsSlotRepeated(int count, String slots) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'スロット$slotsにもあります',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get programsSlotRepeatedElsewhere => 'このプログラムの別の場所にもあります';
+
+  @override
   String get programsAddAgain => 'もう一度追加';
 
   @override
@@ -6092,7 +6121,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get programsAddDanceButton => 'ダンスを追加';
 
   @override
-  String get programsAddNoteBreakButton => 'ノートまたはブレイクを追加';
+  String get programsAddNoteBreakButton => 'ノートを追加';
 
   @override
   String get programsInsertBreakButton => 'ブレイクを挿入';
@@ -6297,13 +6326,13 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get programsAddNoteBreakDialogTitle => 'ノートまたはブレイクを追加';
+  String get programsAddNoteBreakDialogTitle => 'ノートを追加';
 
   @override
   String get programsFreeTextLabel => 'テキスト';
 
   @override
-  String get programsFreeTextHint => '例: ブレイク、ワルツ、アナウンス';
+  String get programsFreeTextHint => '例: ワルツ、アナウンス';
 
   @override
   String get commonAdd => '追加';
@@ -8922,7 +8951,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get importRecordErrorNotJson =>
-      'JSONファイルではありません。取得元がエクスポートした .json ファイルを選ぶか、JSONをもう一度貼り付けてください。';
+      '有効なJSONではありません。取得元がエクスポートした .json ファイルを選ぶか、JSONをもう一度貼り付けてください。';
 
   @override
   String get importRecordErrorNotCompendiumArchive =>
@@ -10645,11 +10674,11 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get figureTextSheetHelp =>
-      '「(8) neighbor balance & swing」のように、1行に1つのフィギュアを入力または貼り付けてください。フリーテキスト入力がオフでも、各行はオンのときにムーブ欄に入力した行と同じように読み取られます。ダンスを保存するまで何も保存されません。';
+      '「(8) neighbor balance & swing」のように、1行に1つのフィギュアを入力または貼り付けてください。アプリが認識できない行は、入力したとおりに保持されます。ダンスを保存するまで何も保存されません。';
 
   @override
   String get figureTextSheetHelpDropsLabels =>
-      '「A1 (8) neighbor balance & swing」のように、1行に1つのフィギュアを入力または貼り付けてください。行頭のA1のようなフレーズラベルは省かれます。フリーテキスト入力がオフでも、各行はオンのときにムーブ欄に入力した行と同じように読み取られます。ダンスを保存するまで何も保存されません。';
+      '「A1 (8) neighbor balance & swing」のように、1行に1つのフィギュアを入力または貼り付けてください。行頭のA1のようなフレーズラベルは省かれます。アプリが認識できない行は、入力したとおりに保持されます。ダンスを保存するまで何も保存されません。';
 
   @override
   String get figureTextSheetFieldLabel => 'フィギュア(1行に1つ)';

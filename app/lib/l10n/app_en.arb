@@ -4248,6 +4248,26 @@
   "@settingsProgramShowPaySubtitle": {
     "description": "Subtitle of the Show pay switch: turning it off hides pay in the program editor, on the summary and in the programs CSV export; stored pay is never cleared."
   },
+  "settingsProgramRepeatedDancesTitle": "Repeated dances",
+  "@settingsProgramRepeatedDancesTitle": {
+    "description": "Title of the Settings > Program > Programs choice of what the program builder does when a dance is added that the program already holds."
+  },
+  "settingsProgramRepeatedDancesSubtitle": "What the program builder does when you add a dance the program already has.",
+  "@settingsProgramRepeatedDancesSubtitle": {
+    "description": "Subtitle of the Repeated dances choice."
+  },
+  "settingsProgramRepeatedDancesAsk": "Ask first",
+  "@settingsProgramRepeatedDancesAsk": {
+    "description": "Repeated dances choice: a dialog asks before the dance is added again (programsAddAgainBody)."
+  },
+  "settingsProgramRepeatedDancesMark": "Mark in the list",
+  "@settingsProgramRepeatedDancesMark": {
+    "description": "Repeated dances choice: the dance is added, and the builder's list marks each slot that holds a repeated dance (programsSlotRepeated)."
+  },
+  "settingsProgramRepeatedDancesAdd": "Just add it",
+  "@settingsProgramRepeatedDancesAdd": {
+    "description": "Repeated dances choice: the dance is added with no question and no mark in the builder's list."
+  },
   "settingsMatrixColumnsHeader": "Matrix columns",
   "@settingsMatrixColumnsHeader": {
     "description": "Header for the Program settings editor that reorders, renames, and removes program-matrix columns."
@@ -8041,6 +8061,22 @@
       }
     }
   },
+  "programsSlotRepeated": "{count, plural, =1{Also in slot {slots}} other{Also in slots {slots}}}",
+  "@programsSlotRepeated": {
+    "description": "Mark on a slot in the program builder whose dance is in other slots too, while Repeated dances is set to Mark in the list. {slots} is the other slots' numbers as the list shows them, such as 3 or 3, 7; {count} is how many there are.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "slots": {
+        "type": "String"
+      }
+    }
+  },
+  "programsSlotRepeatedElsewhere": "Also elsewhere in this program",
+  "@programsSlotRepeatedElsewhere": {
+    "description": "As programsSlotRepeated, where there is no other slot number to name: the other slots are alternates of this one, or under a break."
+  },
   "programsAddAgain": "Add again",
   "@programsAddAgain": {
     "description": "Primary button of the add-to-program sheet's already-in-this-program dialog: adds the dance a second time."
@@ -8393,9 +8429,9 @@
   "@programsAddDanceButton": {
     "description": "Button that opens the dance picker to add a dance slot to the program."
   },
-  "programsAddNoteBreakButton": "Add note or break",
+  "programsAddNoteBreakButton": "Add note",
   "@programsAddNoteBreakButton": {
-    "description": "Button that adds a free-text note or break slot to the program."
+    "description": "Button that adds a free-text note slot to the program. The Insert break button beside it adds a break."
   },
   "programsInsertBreakButton": "Insert break",
   "@programsInsertBreakButton": {
@@ -8682,17 +8718,17 @@
       }
     }
   },
-  "programsAddNoteBreakDialogTitle": "Add note or break",
+  "programsAddNoteBreakDialogTitle": "Add note",
   "@programsAddNoteBreakDialogTitle": {
-    "description": "Title of the dialog for adding a free-text note or break slot to the program."
+    "description": "Title of the dialog for adding a free-text note slot to the program."
   },
   "programsFreeTextLabel": "Text",
   "@programsFreeTextLabel": {
-    "description": "Field label for the free-text note/break input in the add-note dialog."
+    "description": "Field label for the free-text note input in the add-note dialog."
   },
-  "programsFreeTextHint": "e.g. Break, waltz, announcement",
+  "programsFreeTextHint": "e.g. Waltz, announcement",
   "@programsFreeTextHint": {
-    "description": "Hint text for the free-text note/break input."
+    "description": "Hint text for the free-text note input. Doesn't suggest a break, which has its own button."
   },
   "commonAdd": "Add",
   "@commonAdd": {
@@ -12338,9 +12374,9 @@
   "@importRecordErrorEmptyFile": {
     "description": "Import review: the file or pasted text was empty (ImportErrorCode.emptyFile). Typed; raw error detail is not shown (CWE-209)."
   },
-  "importRecordErrorNotJson": "This isn't a JSON file. Choose the .json file the source exported, or paste its JSON again.",
+  "importRecordErrorNotJson": "This isn't valid JSON. Choose the .json file the source exported, or paste its JSON again.",
   "@importRecordErrorNotJson": {
-    "description": "Import review: the content was not valid JSON (ImportErrorCode.notJson). Typed; raw error detail is not shown (CWE-209)."
+    "description": "Import review: the content was not valid JSON (ImportErrorCode.notJson), whether it came from a file or was pasted. Typed; raw error detail is not shown (CWE-209)."
   },
   "importRecordErrorNotCompendiumArchive": "This isn't a share file. Choose a .json or .ccshare file exported from this app.",
   "@importRecordErrorNotCompendiumArchive": {
@@ -14741,13 +14777,13 @@
   "@figureTextSheetTitle": {
     "description": "Title of the sheet where the user types or pastes several figure lines at once (opened by danceEditorAddFiguresFromText)."
   },
-  "figureTextSheetHelp": "Type or paste one figure per line, such as \"(8) neighbor balance & swing\". Each line is read as the Move box reads a typed line with Free-text entry on, even if it is off. Nothing is saved until you save the dance.",
+  "figureTextSheetHelp": "Type or paste one figure per line, such as \"(8) neighbor balance & swing\". Lines the app can't recognize are kept as you typed them. Nothing is saved until you save the dance.",
   "@figureTextSheetHelp": {
-    "description": "Help text at the top of the Add figures from text sheet, for an English dance. \"Move box\" is the figure editor's field where a move is typed. \"Free-text entry\" is the setting of that name (settingsDefaultsFreeTextEntryTitle); the sheet reads lines this way whether that setting is on or off."
+    "description": "Help text at the top of the Add figures from text sheet, for an English dance. A line the app can't recognize is added as an unrecognized figure that keeps its text."
   },
-  "figureTextSheetHelpDropsLabels": "Type or paste one figure per line, such as \"A1 (8) neighbor balance & swing\". A phrase label such as A1 at the start of a line is left out, and each line is read as the Move box reads a typed line with Free-text entry on, even if it is off. Nothing is saved until you save the dance.",
+  "figureTextSheetHelpDropsLabels": "Type or paste one figure per line, such as \"A1 (8) neighbor balance & swing\". A phrase label such as A1 at the start of a line is left out. Lines the app can't recognize are kept as you typed them. Nothing is saved until you save the dance.",
   "@figureTextSheetHelpDropsLabels": {
-    "description": "Help text at the top of the Add figures from text sheet, for a contra or square dance, where a leading phrase label (A1, A2, B1, B2, C1, C2) is dropped from each line. Keep A1 as it is. \"Move box\" is the figure editor's field where a move is typed. \"Free-text entry\" is the setting of that name (settingsDefaultsFreeTextEntryTitle); the sheet reads lines this way whether that setting is on or off."
+    "description": "Help text at the top of the Add figures from text sheet, for a contra or square dance, where a leading phrase label (A1, A2, B1, B2, C1, C2) is dropped from each line. Keep A1 as it is. A line the app can't recognize is added as an unrecognized figure that keeps its text."
   },
   "figureTextSheetFieldLabel": "Figures, one per line",
   "@figureTextSheetFieldLabel": {

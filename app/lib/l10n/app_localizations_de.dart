@@ -3378,6 +3378,22 @@ class AppLocalizationsDe extends AppLocalizations {
       'Wenn deaktiviert, blenden Editor, Übersicht und Programmtabelle die Gage aus. Bereits eingetragene Gagen bleiben erhalten und erscheinen wieder, wenn du dies erneut aktivierst.';
 
   @override
+  String get settingsProgramRepeatedDancesTitle => 'Wiederholte Tänze';
+
+  @override
+  String get settingsProgramRepeatedDancesSubtitle =>
+      'Was der Programmeditor tut, wenn du einen Tanz hinzufügst, der bereits im Programm ist.';
+
+  @override
+  String get settingsProgramRepeatedDancesAsk => 'Erst fragen';
+
+  @override
+  String get settingsProgramRepeatedDancesMark => 'In der Liste markieren';
+
+  @override
+  String get settingsProgramRepeatedDancesAdd => 'Einfach hinzufügen';
+
+  @override
   String get settingsMatrixColumnsHeader => 'Matrixspalten';
 
   @override
@@ -6188,6 +6204,21 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String programsSlotRepeated(int count, String slots) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Auch in den Slots $slots',
+      one: 'Auch in Slot $slots',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get programsSlotRepeatedElsewhere =>
+      'Auch an anderer Stelle in diesem Programm';
+
+  @override
   String get programsAddAgain => 'Erneut hinzufügen';
 
   @override
@@ -6427,7 +6458,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get programsAddDanceButton => 'Tanz hinzufügen';
 
   @override
-  String get programsAddNoteBreakButton => 'Notiz oder Pause hinzufügen';
+  String get programsAddNoteBreakButton => 'Notiz hinzufügen';
 
   @override
   String get programsInsertBreakButton => 'Pause einfügen';
@@ -6639,13 +6670,13 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get programsAddNoteBreakDialogTitle => 'Notiz oder Pause hinzufügen';
+  String get programsAddNoteBreakDialogTitle => 'Notiz hinzufügen';
 
   @override
   String get programsFreeTextLabel => 'Text';
 
   @override
-  String get programsFreeTextHint => 'z. B. Pause, Walzer, Ankündigung';
+  String get programsFreeTextHint => 'z. B. Walzer, Ankündigung';
 
   @override
   String get commonAdd => 'Hinzufügen';
@@ -9383,7 +9414,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get importRecordErrorNotJson =>
-      'Das ist keine JSON-Datei. Wähle die .json-Datei, die die Quelle exportiert hat, oder füge ihr JSON erneut ein.';
+      'Das ist kein gültiges JSON. Wähle die .json-Datei, die die Quelle exportiert hat, oder füge ihr JSON erneut ein.';
 
   @override
   String get importRecordErrorNotCompendiumArchive =>
@@ -11200,11 +11231,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get figureTextSheetHelp =>
-      'Gib eine Figur pro Zeile ein oder füge sie ein, z. B. „(8) neighbor balance & swing“. Jede Zeile wird so gelesen, wie das Bewegungsfeld eine eingegebene Zeile bei eingeschalteter Freitexteingabe liest, auch wenn sie ausgeschaltet ist. Nichts wird gespeichert, bevor du den Tanz speicherst.';
+      'Gib eine Figur pro Zeile ein oder füge sie ein, z. B. „(8) neighbor balance & swing“. Zeilen, die die App nicht erkennt, bleiben so erhalten, wie du sie eingegeben hast. Nichts wird gespeichert, bevor du den Tanz speicherst.';
 
   @override
   String get figureTextSheetHelpDropsLabels =>
-      'Gib eine Figur pro Zeile ein oder füge sie ein, z. B. „A1 (8) neighbor balance & swing“. Eine Phrasenbezeichnung wie A1 am Zeilenanfang wird weggelassen, und jede Zeile wird so gelesen, wie das Bewegungsfeld eine eingegebene Zeile bei eingeschalteter Freitexteingabe liest, auch wenn sie ausgeschaltet ist. Nichts wird gespeichert, bevor du den Tanz speicherst.';
+      'Gib eine Figur pro Zeile ein oder füge sie ein, z. B. „A1 (8) neighbor balance & swing“. Eine Phrasenbezeichnung wie A1 am Zeilenanfang wird weggelassen. Zeilen, die die App nicht erkennt, bleiben so erhalten, wie du sie eingegeben hast. Nichts wird gespeichert, bevor du den Tanz speicherst.';
 
   @override
   String get figureTextSheetFieldLabel => 'Figuren, eine pro Zeile';

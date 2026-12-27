@@ -3336,6 +3336,26 @@
   "@settingsProgramShowPaySubtitle": {
     "x-sourceSha256": "6ba2d11c7b6b6e8c97a9f75f39a04666e8e08949c1742bb5ecac07e25f607768"
   },
+  "settingsProgramRepeatedDancesTitle": "Wiederholte Tänze",
+  "@settingsProgramRepeatedDancesTitle": {
+    "x-sourceSha256": "2810dfaf9c9ccd85e6e98e834b6a8c31f23dfe55a22f21b64546c6504e4a98e1"
+  },
+  "settingsProgramRepeatedDancesSubtitle": "Was der Programmeditor tut, wenn du einen Tanz hinzufügst, der bereits im Programm ist.",
+  "@settingsProgramRepeatedDancesSubtitle": {
+    "x-sourceSha256": "0db691d4a9a51afc942dfa8109e4197daf0189e0a43cd573d302500af355e1aa"
+  },
+  "settingsProgramRepeatedDancesAsk": "Erst fragen",
+  "@settingsProgramRepeatedDancesAsk": {
+    "x-sourceSha256": "4a9e8cf39abb59f1792cd4332a1dbc88491ebb708b83d6f6190ff6216afe7985"
+  },
+  "settingsProgramRepeatedDancesMark": "In der Liste markieren",
+  "@settingsProgramRepeatedDancesMark": {
+    "x-sourceSha256": "3fa34e3a50709fc903dec55e6ba2cefb9bee94ae3729d38759db2523e613a6bd"
+  },
+  "settingsProgramRepeatedDancesAdd": "Einfach hinzufügen",
+  "@settingsProgramRepeatedDancesAdd": {
+    "x-sourceSha256": "8f0f32f59e0961689b9f3acd849bbc621d1beb59f73c3702273d39acceb29bb1"
+  },
   "settingsMatrixColumnsHeader": "Matrixspalten",
   "@settingsMatrixColumnsHeader": {
     "x-sourceSha256": "97677d73528538ac01a2289458bc8a0e7a0fd937d5306437fc4b6cd98b617f94"
@@ -6048,6 +6068,14 @@
   "@programsAddAgainBody": {
     "x-sourceSha256": "489e328703df7401f74e0d08100e3ed5f693229fa2296e272b58d3bf737011c9"
   },
+  "programsSlotRepeated": "{count, plural, =1{Auch in Slot {slots}} other{Auch in den Slots {slots}}}",
+  "@programsSlotRepeated": {
+    "x-sourceSha256": "fe90393322632a520724692c064b0f5f6e021417517a439c76de01c0a99c5aa5"
+  },
+  "programsSlotRepeatedElsewhere": "Auch an anderer Stelle in diesem Programm",
+  "@programsSlotRepeatedElsewhere": {
+    "x-sourceSha256": "d6c0d73fc082755594696b05aab72a7412484bafa005d58fcad2275c839f3897"
+  },
   "programsAddAgain": "Erneut hinzufügen",
   "@programsAddAgain": {
     "x-sourceSha256": "7cfbee3aafa052fb0bd1adaa3e07514abc389966d5adec7e1a88ce02e15e9b25"
@@ -6312,9 +6340,9 @@
   "@programsAddDanceButton": {
     "x-sourceSha256": "285e08017a7bc3224020ed6f9cb6597913092f8028f2573691fd50543e51d08d"
   },
-  "programsAddNoteBreakButton": "Notiz oder Pause hinzufügen",
+  "programsAddNoteBreakButton": "Notiz hinzufügen",
   "@programsAddNoteBreakButton": {
-    "x-sourceSha256": "38dcd86d40719d360404e7a5788aa1d9754cb2054f0515f9e3147a0c7ab24738"
+    "x-sourceSha256": "63565c0485fec4f743719849734553a5d7947f5962ec9e831e3bce131b3c47fb"
   },
   "programsInsertBreakButton": "Pause einfügen",
   "@programsInsertBreakButton": {
@@ -6554,17 +6582,17 @@
   "@programsWarningCount": {
     "x-sourceSha256": "7f05e54a2893e67cbc9b430e4241be22129ef91244315d13ad8a33a56cb1bb5a"
   },
-  "programsAddNoteBreakDialogTitle": "Notiz oder Pause hinzufügen",
+  "programsAddNoteBreakDialogTitle": "Notiz hinzufügen",
   "@programsAddNoteBreakDialogTitle": {
-    "x-sourceSha256": "38dcd86d40719d360404e7a5788aa1d9754cb2054f0515f9e3147a0c7ab24738"
+    "x-sourceSha256": "63565c0485fec4f743719849734553a5d7947f5962ec9e831e3bce131b3c47fb"
   },
   "programsFreeTextLabel": "Text",
   "@programsFreeTextLabel": {
     "x-sourceSha256": "71988c4d8e0803ba4519f0b2864c1331c14a1890bf8694e251379177bfedb5c3"
   },
-  "programsFreeTextHint": "z. B. Pause, Walzer, Ankündigung",
+  "programsFreeTextHint": "z. B. Walzer, Ankündigung",
   "@programsFreeTextHint": {
-    "x-sourceSha256": "198f32e0c9bb4b9dbc1b1c92316d199fdee925b5444af959ee7e060fca5d50c2"
+    "x-sourceSha256": "f991a0e18b195114bc4d9f1b252be54b25fe27cd146c6e8f729658dbca203f76"
   },
   "commonAdd": "Hinzufügen",
   "@commonAdd": {
@@ -8978,9 +9006,9 @@
   "@importRecordErrorEmptyFile": {
     "x-sourceSha256": "864910073cbdd31979a1b09d2efea78caef549e877a561a87bad61eabbf0842c"
   },
-  "importRecordErrorNotJson": "Das ist keine JSON-Datei. Wähle die .json-Datei, die die Quelle exportiert hat, oder füge ihr JSON erneut ein.",
+  "importRecordErrorNotJson": "Das ist kein gültiges JSON. Wähle die .json-Datei, die die Quelle exportiert hat, oder füge ihr JSON erneut ein.",
   "@importRecordErrorNotJson": {
-    "x-sourceSha256": "9b1a830696880db88b8a5bcb4cb3cbeaa9215b51fce0a0946cc8d1281a5a213d"
+    "x-sourceSha256": "b3bf123324d358fae5ecfea18ffec6a555da14c855dfb6a14273665ee4e14674"
   },
   "importRecordErrorNotCompendiumArchive": "Das ist keine Freigabedatei. Wähle eine .json- oder .ccshare-Datei, die aus dieser App exportiert wurde.",
   "@importRecordErrorNotCompendiumArchive": {
@@ -10606,13 +10634,13 @@
   "@figureTextSheetTitle": {
     "x-sourceSha256": "16fe82c061e1e702e837551405086ab2837909dd63cca58d58f9203a4325a493"
   },
-  "figureTextSheetHelp": "Gib eine Figur pro Zeile ein oder füge sie ein, z. B. „(8) neighbor balance & swing“. Jede Zeile wird so gelesen, wie das Bewegungsfeld eine eingegebene Zeile bei eingeschalteter Freitexteingabe liest, auch wenn sie ausgeschaltet ist. Nichts wird gespeichert, bevor du den Tanz speicherst.",
+  "figureTextSheetHelp": "Gib eine Figur pro Zeile ein oder füge sie ein, z. B. „(8) neighbor balance & swing“. Zeilen, die die App nicht erkennt, bleiben so erhalten, wie du sie eingegeben hast. Nichts wird gespeichert, bevor du den Tanz speicherst.",
   "@figureTextSheetHelp": {
-    "x-sourceSha256": "b70b8b6217d32cf7ede39377160bdf83e8c8bdc955157327c679396a147589ac"
+    "x-sourceSha256": "55e5b18639a3f22732ed42d87a73eb03ece64288f4eb64fc5455c50a35e0da9c"
   },
-  "figureTextSheetHelpDropsLabels": "Gib eine Figur pro Zeile ein oder füge sie ein, z. B. „A1 (8) neighbor balance & swing“. Eine Phrasenbezeichnung wie A1 am Zeilenanfang wird weggelassen, und jede Zeile wird so gelesen, wie das Bewegungsfeld eine eingegebene Zeile bei eingeschalteter Freitexteingabe liest, auch wenn sie ausgeschaltet ist. Nichts wird gespeichert, bevor du den Tanz speicherst.",
+  "figureTextSheetHelpDropsLabels": "Gib eine Figur pro Zeile ein oder füge sie ein, z. B. „A1 (8) neighbor balance & swing“. Eine Phrasenbezeichnung wie A1 am Zeilenanfang wird weggelassen. Zeilen, die die App nicht erkennt, bleiben so erhalten, wie du sie eingegeben hast. Nichts wird gespeichert, bevor du den Tanz speicherst.",
   "@figureTextSheetHelpDropsLabels": {
-    "x-sourceSha256": "b7c9b5a463322917bfc2bc008a83faba9c4b6e26fe2ec7f5853b365d025d033e"
+    "x-sourceSha256": "45fa4b1e76d8e33a698260bfeabe954ea3f4c8e8dbdb5a5c3e48383d87ffc88c"
   },
   "figureTextSheetFieldLabel": "Figuren, eine pro Zeile",
   "@figureTextSheetFieldLabel": {
