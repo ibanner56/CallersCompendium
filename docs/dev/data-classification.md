@@ -543,7 +543,7 @@ fvm dart run packages/compendium_core/tool/generate_data_classification_doc.dart
 
 Declared as a `const String …Key` in `app/lib` or a `packages/*/lib` library; classified here so the catalogue has one source of truth. `settings.value_json` is `deviceLocal` at the column level so a blanket sync cannot happen by accident — these entries decide what actually travels.
 
-**161 settings keys**: 103 shareable, 15 device-local, 41 device-scoped, 1 protocol-identifier, 1 store-address. 5 personal data by category.
+**162 settings keys**: 103 shareable, 16 device-local, 41 device-scoped, 1 protocol-identifier, 1 store-address. 5 personal data by category.
 
 | Key | Category | Subject | Egress | Why |
 | --- | --- | --- | --- | --- |
@@ -666,6 +666,7 @@ Declared as a `const String …Key` in `app/lib` or a `packages/*/lib` library; 
 | `recency_require_event_date` | `dpv:NonPersonalData` | app user | shareable |  |
 | `recency_require_performed` | `dpv:NonPersonalData` | app user | shareable |  |
 | `reduce_motion` | `dpv:NonPersonalData` | app user | **device-local** | Screen-bound: an override set against one screen or one device's system Reduce Motion setting is not an answer for another. deviceLocal, not deviceScoped: it is withheld for what it means on another screen, not for what it contains, and deviceScoped would also drop it from the user's own backups, which should give it back on restore. Per-device by the maintainer's decision (settings-sync-scope, 2026-10-29). |
+| `repeated_dance_handling` | `dpv:NonPersonalData` | app user | **device-local** | What the program builder does with a dance the program already holds. A new installation writes this on its first launch, so synced it would carry the newest timestamp and replace what the owner chose on their other devices. deviceLocal, not deviceScoped: a backup should give it back on restore. Keeping it off sync is the implementer's call, not a maintainer decision. |
 | `require_event_date_for_history` | `dpv:NonPersonalData` | app user | shareable |  |
 | `require_performed_for_history` | `dpv:NonPersonalData` | app user | shareable |  |
 | `seed.initialCollection.completed` | `dpv:NonPersonalData` | — | **device-local** | Non-shareable installation state intentionally retained in a user-controlled local backup, but not sent to project infrastructure. |

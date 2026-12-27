@@ -3435,6 +3435,22 @@ class AppLocalizationsDe extends AppLocalizations {
       'Wenn deaktiviert, blenden Editor, Übersicht und Programmtabelle die Gage aus. Bereits eingetragene Gagen bleiben erhalten und erscheinen wieder, wenn du dies erneut aktivierst.';
 
   @override
+  String get settingsProgramRepeatedDancesTitle => 'Wiederholte Tänze';
+
+  @override
+  String get settingsProgramRepeatedDancesSubtitle =>
+      'Was der Programmeditor tut, wenn du einen Tanz hinzufügst, der bereits im Programm ist.';
+
+  @override
+  String get settingsProgramRepeatedDancesAsk => 'Erst fragen';
+
+  @override
+  String get settingsProgramRepeatedDancesMark => 'In der Liste markieren';
+
+  @override
+  String get settingsProgramRepeatedDancesAdd => 'Einfach hinzufügen';
+
+  @override
   String get settingsMatrixColumnsHeader => 'Matrixspalten';
 
   @override
@@ -6343,6 +6359,21 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String programsSlotRepeated(int count, String slots) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Auch in den Slots $slots',
+      one: 'Auch in Slot $slots',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get programsSlotRepeatedElsewhere =>
+      'Auch an anderer Stelle in diesem Programm';
 
   @override
   String get programsAddAgain => 'Erneut hinzufügen';

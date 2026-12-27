@@ -62,6 +62,7 @@ import 'src/data/persisted_preference.dart';
 import 'src/data/colour_dance_theme_scope.dart';
 import 'src/data/reduce_motion_scope.dart';
 import 'src/data/regional_formats.dart';
+import 'src/data/repeated_dance_scope.dart';
 import 'src/data/repositories_scope.dart';
 import 'src/data/require_event_date_for_history_scope.dart';
 import 'src/data/calling_history_tracking_scope.dart';
@@ -297,7 +298,8 @@ Future<void> main(List<String> args) async {
             ),
           );
         },
-        seedInitialCollection: (repos) => SeedService(repos).ensureSeeded(),
+        seedInitialCollection: (repos, onNewInstall) =>
+            SeedService(repos, onNewInstall: onNewInstall).ensureSeeded(),
         noBackupMarker: platformNoBackupMarker(),
         incomingFileChannel: incomingFileChannel,
         installPlatformMenuBar:
@@ -498,11 +500,15 @@ class CompendiumApp extends StatefulWidget {
 
   /// One-time first-run collection seed, run during bootstrap right after the
   /// schema migration so the app never opens to a completely empty collection
-  /// (seeds "The Baby Rose" by David Kaynor on a fresh, empty install; a no-op
-  /// on every later launch — see [SeedService]). Injected from [main]; left
+  /// (seeds "The Baby Rose" by David Kaynor on a fresh, empty install, and
+  /// stores the settings only a new install starts with; a no-op on every later
+  /// launch — see [SeedService]). Injected from [main]; left
   /// `null` in tests that don't exercise it (the step is then skipped), so a
   /// seed failure is non-fatal to startup, mirroring [integrityCheck].
-  final Future<void> Function(CompendiumRepositories repos)?
+  final Future<void> Function(
+    CompendiumRepositories repos,
+    Future<void> Function() onNewInstall,
+  )?
   seedInitialCollection;
 
   /// This installation's device-backup marker, which start-up uses to
@@ -874,6 +880,12 @@ class _CompendiumAppState extends State<CompendiumApp>
     defaultValue: true,
     decode: (Object? v) => v is bool ? v : true,
     encode: (v) => v,
+  );
+  final _repeatedDanceNotifier = PreferenceNotifier<RepeatedDanceHandling>(
+    key: kRepeatedDanceHandlingKey,
+    defaultValue: RepeatedDanceHandling.add,
+    decode: RepeatedDanceHandling.fromStored,
+    encode: (v) => v.name,
   );
   final _showProgramPayNotifier = PreferenceNotifier<bool>(
     key: kShowProgramPayKey,
@@ -1531,6 +1543,7 @@ class _CompendiumAppState extends State<CompendiumApp>
     _horizontalTopNavNotifier,
     _horizontalTopNavSizeNotifier,
     _showPerformedTogglesNotifier,
+    _repeatedDanceNotifier,
     _showProgramPayNotifier,
     _markAllSetsStatusNotifier,
     _shareSetListTitleNotifier,
@@ -2104,14 +2117,18 @@ class _CompendiumAppState extends State<CompendiumApp>
     }
     // First-run seed (issue: "first launch is never empty"): insert exactly one
     // seed dance on a fresh, empty install so the collection is never empty,
-    // and never again thereafter (idempotent via a settings latch; safe to skip
+    // store the settings only a new install starts with, and never again
+    // thereafter (idempotent via a settings latch; safe to skip
     // for an already-populated collection). Best-effort: a failure to load the
     // bundled seed asset must not brick startup, so it is caught and swallowed
     // here (advisory, like the integrity probe below) rather than routed to the
     // error/retry screen. The seam is null in tests that don't exercise it.
     if (widget.seedInitialCollection != null) {
       try {
-        await widget.seedInitialCollection!(_appData.repositories);
+        await widget.seedInitialCollection!(
+          _appData.repositories,
+          _storeNewInstallSettings,
+        );
       } catch (error, stackTrace) {
         // Intentionally non-fatal: the app still opens (empty at worst), and
         // the seed latch stays unset so a later launch can retry. Log the
@@ -2483,6 +2500,16 @@ class _CompendiumAppState extends State<CompendiumApp>
     }
   }
 
+  /// Stores the settings a new installation starts with that differ from their
+  /// unset value, so a library from before such a setting keeps what it did.
+  /// One stored already, by a launch whose seed failed, is left alone.
+  Future<void> _storeNewInstallSettings() async {
+    final settings = _appData.repositories.settings;
+    if (await settings.contains(kRepeatedDanceHandlingKey)) return;
+    _repeatedDanceNotifier.value = RepeatedDanceHandling.ask;
+    await _repeatedDanceNotifier.persist(settings);
+  }
+
   /// Loads every persisted preference and app-local controller from the
   /// `settings` table into the live notifiers/controllers. Extracted from the
   /// startup sequence so a backup restore (ROADMAP G.5) can re-run exactly this
@@ -2666,6 +2693,7 @@ class _CompendiumAppState extends State<CompendiumApp>
     _horizontalTopNavNotifier.dispose();
     _horizontalTopNavSizeNotifier.dispose();
     _showPerformedTogglesNotifier.dispose();
+    _repeatedDanceNotifier.dispose();
     _showProgramPayNotifier.dispose();
     _markAllSetsStatusNotifier.dispose();
     _shareSetListTitleNotifier.dispose();
@@ -3430,6 +3458,8 @@ class _CompendiumAppState extends State<CompendiumApp>
       notifier: _showPerformedTogglesNotifier,
       child: child,
     ),
+    (child) =>
+        RepeatedDanceScope(notifier: _repeatedDanceNotifier, child: child),
     (child) =>
         ShowProgramPayScope(notifier: _showProgramPayNotifier, child: child),
     (child) => MarkAllSetsStatusScope(

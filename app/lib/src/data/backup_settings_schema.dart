@@ -99,6 +99,7 @@ import 'set_list_share_scope.dart'
         kShareSetListIncludeDateVenueKey,
         kShareSetListIncludeTitleKey;
 import 'reduce_motion_scope.dart' show kReduceMotionKey;
+import 'repeated_dance_scope.dart' show kRepeatedDanceHandlingKey;
 import 'perform_text_scale.dart' show kPerformMinScale;
 import 'regional_formats.dart'
     show kDateFormatCustomPatternKey, kDateFormatKey, kFirstDayOfWeekKey;
@@ -214,6 +215,9 @@ final Map<String, bool Function(Object?)> _backupSettingValidators = {
   for (final key in const <String>[
     kAppThemeKey,
     kHorizontalTopNavSizeKey,
+    // ask / mark / add; `RepeatedDanceHandling.fromStored` reads any other
+    // token as add.
+    kRepeatedDanceHandlingKey,
     kDateFormatKey,
     kDateFormatCustomPatternKey,
     kFirstDayOfWeekKey,

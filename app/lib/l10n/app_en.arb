@@ -4302,6 +4302,26 @@
   "@settingsProgramShowPaySubtitle": {
     "description": "Subtitle of the Show pay switch: turning it off hides pay in the program editor, on the summary and in the programs CSV export; stored pay is never cleared."
   },
+  "settingsProgramRepeatedDancesTitle": "Repeated dances",
+  "@settingsProgramRepeatedDancesTitle": {
+    "description": "Title of the Settings > Program > Programs choice of what the program builder does when a dance is added that the program already holds."
+  },
+  "settingsProgramRepeatedDancesSubtitle": "What the program builder does when you add a dance the program already has.",
+  "@settingsProgramRepeatedDancesSubtitle": {
+    "description": "Subtitle of the Repeated dances choice."
+  },
+  "settingsProgramRepeatedDancesAsk": "Ask first",
+  "@settingsProgramRepeatedDancesAsk": {
+    "description": "Repeated dances choice: a dialog asks before the dance is added again (programsAddAgainBody)."
+  },
+  "settingsProgramRepeatedDancesMark": "Mark in the list",
+  "@settingsProgramRepeatedDancesMark": {
+    "description": "Repeated dances choice: the dance is added, and the builder's list marks each slot that holds a repeated dance (programsSlotRepeated)."
+  },
+  "settingsProgramRepeatedDancesAdd": "Just add it",
+  "@settingsProgramRepeatedDancesAdd": {
+    "description": "Repeated dances choice: the dance is added with no question and no mark in the builder's list."
+  },
   "settingsMatrixColumnsHeader": "Matrix columns",
   "@settingsMatrixColumnsHeader": {
     "description": "Header for the Program settings editor that reorders, renames, and removes program-matrix columns."
@@ -8232,6 +8252,22 @@
         "example": "2"
       }
     }
+  },
+  "programsSlotRepeated": "{count, plural, =1{Also in slot {slots}} other{Also in slots {slots}}}",
+  "@programsSlotRepeated": {
+    "description": "Mark on a slot in the program builder whose dance is in other slots too, while Repeated dances is set to Mark in the list. {slots} is the other slots' numbers as the list shows them, such as 3 or 3, 7; {count} is how many there are.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "slots": {
+        "type": "String"
+      }
+    }
+  },
+  "programsSlotRepeatedElsewhere": "Also elsewhere in this program",
+  "@programsSlotRepeatedElsewhere": {
+    "description": "As programsSlotRepeated, where there is no other slot number to name: the other slots are alternates of this one, or under a break."
   },
   "programsAddAgain": "Add again",
   "@programsAddAgain": {

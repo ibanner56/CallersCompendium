@@ -588,6 +588,12 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
     keywords: ['pay', 'fee', 'money'],
   ),
   SettingsSearchEntry(
+    'program.repeatedDances',
+    SettingsSection.program,
+    (l) => l.settingsProgramRepeatedDancesTitle,
+    keywords: ['repeat', 'duplicate', 'twice', 'again'],
+  ),
+  SettingsSearchEntry(
     'program.matrixColumns',
     SettingsSection.program,
     (l) => l.settingsMatrixColumnsHeader,
