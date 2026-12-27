@@ -3019,7 +3019,8 @@ English shape marked improper, optionally followed by ` — ` and a detail, as
 `commonFormationWithDetail` writes one in every language; a row with no
 readable formation gets `offeredFormationShapes(form).first`. A leading
 phrase label (a numbered dancer, `N2 swing`, is not one unless written with a
-`:`, a `.` or the export's two spaces), a leading `(8)` count, and the export's own trailing
+`:`, a `.` or the export's two spaces; what an English dance does with it is
+[below](#a-sources-phrase-labels-and-repeated-passages)), a leading `(8)` count, and the export's own trailing
 `(16 beats) ¶` or `(1½ bars) ¶` are read off first. A trailing bracket is read
 off only when its unit is a beat or bar word (`CsvValueVocabulary.beatWords`
 and `barWords`, in the export's languages and English), so `(3 places)` stays
@@ -3206,8 +3207,10 @@ lines kept (the ADR author's call): it only names the list (`## Figures`), a
 phrase, with or without its length (`### A1 (16)`), or the notes (`## Notes`),
 in each of the app's languages, or has no word. A list marker makes a line a
 figure anywhere, so a bulleted note under `## Notes` comes in as a figure; with
-the heading kept, the figures after it would read as part of the notes. For the
-same reason, a heading that names the list or the notes is kept where it ends a
+the heading kept, the figures after it would read as part of the notes. A phrase's
+name goes above its first step as a line of its own (`_phraseLabelOf`: `A1`,
+`B1 & B2`), as a file without headings writes one, for the CSV adapter to read.
+For the same reason, a heading that names the list or the notes is kept where it ends a
 part whose heading was kept (`## Figures` after `## Introduction`). A phrase's
 never is, so in a dance with `### Intro` and then `### A1`, the figures of A1 are
 under the heading "Intro" too. A one-dance file whose parts have names of their own (`## Lead couple`), each over
@@ -3732,8 +3735,8 @@ A1  partner swing (16 beats)
 - **Brackets say a label is its author's** (`stepLineLead`), on every step the
   label holds for. An import keeps such a label only where the app wouldn't show
   it otherwise (`withNeededPhraseLabels`), so in the lines above `A3` is stored
-  once. A label with no brackets is one the app worked out, or a source's, and
-  is dropped as before.
+  once. A label with no brackets is one the app worked out, or a source's: see
+  the next section.
 - **The count says that a step is left out of the total**, in the app's
   language (`DanceExportLabels.notCounted`). The spreadsheet and text imports read it
   in any of the app's languages (`CsvValueVocabulary.notCountedEndings`), and
@@ -3747,6 +3750,46 @@ A1  partner swing (16 beats)
   neither is, and the second has no label of its own.
 - The set-list layout has no counts, so it shows the labels and can't be read
   back for the marks.
+
+### A source's phrase labels, and repeated passages
+
+The spreadsheet import, and the text import that goes through it, keep the
+phrase labels of an **English dance** (`csvRowToDraft`; the maintainer's
+decision, [ADR-014](../adr/014-lines-that-are-not-steps.md) §6). In a contra or
+a square dance they are left out.
+
+- **Where a label is read** (`imports/phrase_label_text.dart`). At the start of a
+  step's line (`splitEnglishPhraseLabel`: `A1 `, `A1: `, `A1) `, `A1+2 `) or of a
+  heading (`phraseLabelOfHeading`), alone on a line (`phraseLabelAlone`: `A1`,
+  `B2:`, `B1 & B2`), or from a column mapped to a phrase, which adds its label as
+  such a line. A label alone is over the next step and is never a step, in any
+  form: a contra's or a square's cell reads as it would without it. One inside a
+  `;` line starts a step of its own (`splitAtPhraseLabels`). After one in brackets
+  (`[A3]`) the rest is the step's words.
+- **Which codes are dancers.** With one space after it, only a letter from A to D
+  is a phrase, and a C only where the dance's other labels show a C part
+  (`englishCodesArePhrases`). Any other code (`C1 cast off`, `R1 set`) stays in the
+  step's words, which may then not read as a figure.
+- **In a text file** a line that is one letter (`B`) is a phrase only among the
+  dance's figures, with no blank line above it. Anywhere else, and under a label
+  (`Key:`), it may be the tune's key, and is a note.
+- **Which are stored.** `withNeededPhraseLabels(carriedOn: true)` stores a label
+  only on a step that would show another without it. A step with no label is
+  under the one above it, until a heading.
+- **Repeated passages.** `passagesUsedAgain` finds each run of steps under a
+  heading or a comment that uses a phrase of the tune again (the test is in
+  ADR-014 §7). `StructuredDraft.repeatedPassages` lists them, and
+  `leavingOut(...)` gives the draft with some of them left out of the count and
+  its labels worked out again, since such a passage has a place of its own in the
+  tune.
+- **The review screen asks** with a checkbox to a passage, off by default, on
+  each dance it will import, and a note above **Import** counts those dances. The
+  comparison with a dance you may have already is made again when a box changes.
+  A variation already chosen stays on offer, with its link back, if that makes
+  the two alike.
+- **Add figures from text** reads an English dance's labels with the same
+  functions, and asks nothing.
+- The Caller's Companion and Dance Organiser imports store no labels.
 
 ### Shared free-text figure parser (cross-cutting)
 
@@ -4100,14 +4143,13 @@ has to be judged in its own context.
   with `splitFigureTextLines` (`imports/figure_text_lines.dart`), which refuses
   text over `maxFigureTextLines` lines, `maxFigureTextLength` characters, or a
   line over `maxFreeTextEntryLength` (which the parser would read as nothing),
-  skips a line that is only a phrase label, and, in a contra or square dance
-  (the forms whose phrases are unnamed), drops a leading `A1`…`C2` label with
-  `splitPhraseLabel`, the splitter the Caller's Companion text adapter reads
-  its sections with, but keeps a `C1` or `C2` followed by `corner(s)`, a
-  corner dancer as The Caller's Box writes one (`C2 corner allemande left
-  1`). English dances keep the label: the ECD bar reader drops
-  one only in front of a bar range (`A1 1-8 lead up`), and other labelled
-  lines stay custom. A contra or square line written as this app's card
+  skips a line that is only a phrase label, and takes a phrase label off the
+  start of a line. An English dance keeps it as the step's own
+  ([above](#a-sources-phrase-labels-and-repeated-passages)). In a contra or square
+  dance a leading `A1`…`C2` label is dropped with `splitPhraseLabel`, the splitter
+  the Caller's Companion text adapter reads its sections with, except a `C1` or
+  `C2` followed by `corner(s)`, a corner dancer as The Caller's Box writes one
+  (`C2 corner allemande left 1`). There, a line written as this app's card
   writes one (a dropped label, exactly two spaces, and an English `(N beats)`
   with an optional ` ¶` at the end; `FigureTextLine.sharedBeats`) is read by
   `readFigureTextLine` as the card meant it (#2602): `(N)` leads the text

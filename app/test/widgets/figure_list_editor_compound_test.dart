@@ -1,6 +1,7 @@
 import 'package:compendium_app/src/editor/figure_draft.dart';
 import 'package:compendium_app/src/widgets/figure_list_editor.dart';
 import 'package:compendium_core/compendium_core.dart';
+import 'package:compendium_core/testing.dart' show testFigure;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -202,6 +203,32 @@ void main() {
       );
       await tester.tapAt(Offset.zero);
       await tester.pumpAndSettle();
+    }
+  });
+
+  testWidgets('the row after a placeholder that goes on into another phrase '
+      'shows its own label, though the placeholder has the same', (
+    tester,
+  ) async {
+    // Once through the tune (A1 to B2) and then once more from A1, or within A1.
+    for (final (beats, labels) in [(16, 2), (2, 1)]) {
+      final once = CompoundDefinition(
+        params: const [],
+        bindings: const [],
+        figures: [
+          for (var i = 0; i < 4; i++)
+            testFigure(
+              move: 'pull_by',
+              params: {'who': 'neighbors', 'hand': 'right', 'beats': beats},
+            ),
+        ],
+      );
+      await pump(tester, [
+        placeholder()..compound!.count(once.figures, contraTaxonomy),
+        FigureDraft(move: 'swing', params: {'who': 'partners', 'beats': 8}),
+      ], resolve: (_) => once);
+      expect(find.text('A1'), findsNWidgets(labels), reason: '$beats beats');
+      await tester.pumpWidget(const SizedBox());
     }
   });
 

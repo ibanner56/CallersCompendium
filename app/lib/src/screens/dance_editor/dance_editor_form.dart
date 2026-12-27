@@ -274,19 +274,18 @@ class DanceEditorForm extends StatelessWidget {
   /// shorthand nor a figure the parser structures leaves the line to the
   /// ordinary path. Returns the rows inserted, 0 when nothing was.
   int _insertShorthandClauses(String line, FigureDraft? replacing) {
-    final timing = _barTimingForBars;
     final drafts = _shorthandClauseDrafts(
       line,
-      timing: timing,
-      lineStart: timing == null
-          ? 0
-          : figureStartBeat(
-              replacing == null
-                  ? controller.figureDrafts
-                  : controller.figureDrafts.takeWhile((d) => d != replacing),
-              structure: controller.figurePhraseStructure,
-              replacing: replacing,
-            ),
+      timing: _barTimingForBars,
+      startAfter: (rows) =>
+          figureStartBeat(
+            replacing == null
+                ? controller.figureDrafts
+                : controller.figureDrafts.takeWhile((d) => d != replacing),
+            structure: controller.figurePhraseStructure,
+            replacing: replacing,
+          ) +
+          figureStartBeat(rows),
     );
     if (drafts == null) return 0;
     return controller.placeShorthandDrafts(drafts, replacing: replacing)
@@ -296,12 +295,13 @@ class DanceEditorForm extends StatelessWidget {
 
   /// The rows for a `;` line some of whose clauses are compound or own-figure
   /// shorthands (#1866), built but not placed; null when the line is not one
-  /// ([_insertShorthandClauses]). [lineStart] is the beat the line starts on,
-  /// which a bar range counts from where the dance's [timing] needs it.
+  /// ([_insertShorthandClauses]). [startAfter] gives the beat a clause starts on
+  /// after the line's rows before it, which a bar range counts from where the
+  /// dance's [timing] needs it.
   List<FigureDraft>? _shorthandClauseDrafts(
     String line, {
     required BarTiming? timing,
-    required int lineStart,
+    required int Function(List<FigureDraft> rows) startAfter,
   }) {
     final clauses = splitShorthandClauses(line);
     if (clauses == null || clauses.length < 2) return null;
@@ -330,7 +330,7 @@ class DanceEditorForm extends StatelessWidget {
         formationDetail: controller.formationDetailController.text,
         meter: _meterForBars,
         timing: timing,
-        startBeat: timing == null ? 0 : lineStart + figureStartBeat(drafts),
+        startBeat: timing == null ? 0 : startAfter(drafts),
       );
       if (figures.isEmpty ||
           (!_isPlainShorthandClause(clause) &&
@@ -349,10 +349,10 @@ class DanceEditorForm extends StatelessWidget {
   /// Builds rows without placing them, so the sheet can preview them on every
   /// change and the dance changes only on **Add figures**. Each line is placed
   /// after the lines before it, or where its own marks put it ([TuneWalk]), so
-  /// a bar range counts from where it will start. Contra and square dances,
-  /// whose phrases are unnamed, drop a leading `A1`…`C2` phrase label first (but
-  /// not a `C1`/`C2` corner code, `C2 corner …`); English dances keep it, because
-  /// the parser reads `A1 1-8 lead up`.
+  /// a bar range counts from where it will start. A phrase label is taken off a
+  /// line first. Contra and square dances, whose phrases are unnamed, drop it; an
+  /// English dance's step keeps it where the editor would show another (ADR-014
+  /// §6).
   FigureTextReading _readFigureText(BuildContext context, String text) {
     final split = splitFigureTextLines(
       text,
@@ -375,16 +375,42 @@ class DanceEditorForm extends StatelessWidget {
     }
 
     goPast(controller.figureDrafts);
+    String? label;
     final lines = <FigureTextLineReading>[];
     for (final line in split.lines) {
       final uncounted = line.uncounted;
-      // The line's own label where its first step, of [beats] beats, needs it.
-      String? labelFor(int beats) {
-        final label = line.phraseLabel;
-        final needed =
-            label != null &&
-            walk.needsLabel(label, beats, uncounted: uncounted);
-        return needed ? label : null;
+      // An English step with no label of its own is under the one above it, as
+      // an import reads it ([withNeededPhraseLabels]).
+      final shown = line.phraseLabel ?? label;
+      // The label of the line's next step, of [beats] beats, where it needs one.
+      String? labelFor(TuneWalk walk, int beats, {required bool first}) =>
+          shown != null &&
+              (first || controller.offersNamedPhrases) &&
+              walk.needsLabel(shown, beats, uncounted: uncounted)
+          ? shown
+          : null;
+
+      // Marks [rows], the line's from its first, and goes past them.
+      void goPastLine(TuneWalk walk, List<FigureDraft> rows) {
+        for (final (i, row) in rows.indexed) {
+          row
+            ..uncounted = uncounted
+            ..phraseLabel = labelFor(walk, row.firstBeats, first: i == 0);
+          walkDraft(walk, row);
+        }
+      }
+
+      // Where the line's next step, of [beats] beats, starts after [rows]: a
+      // label that such a step is given moves it.
+      int startAfter(List<FigureDraft> rows, int beats) {
+        final ahead = walk.copy();
+        goPastLine(ahead, rows);
+        return ahead
+            .nextStart(
+              phraseLabel: labelFor(ahead, beats, first: rows.isEmpty),
+              uncounted: uncounted,
+            )
+            .beat;
       }
 
       // Read as a line whose first step has [beats] beats.
@@ -392,11 +418,7 @@ class DanceEditorForm extends StatelessWidget {
         line,
         ownShorthands: ownShorthands,
         timing: timing,
-        lineStart: timing == null
-            ? 0
-            : walk
-                  .nextStart(phraseLabel: labelFor(beats), uncounted: uncounted)
-                  .beat,
+        startAfter: (rows) => startAfter(rows, rows.isEmpty ? beats : 1),
       );
       var reading = read(1);
       // Only a step with none is placed otherwise ([TunePlace.labelAt]).
@@ -404,15 +426,13 @@ class DanceEditorForm extends StatelessWidget {
         reading = read(0);
       }
       lines.add(reading);
-      if (reading.drafts.firstOrNull case final first? when line.line == null) {
-        for (final draft in reading.drafts) {
-          draft.uncounted = uncounted;
-        }
-        if (labelFor(first.firstBeats) case final label?) {
-          first.phraseLabel = label;
-        }
+      if (line.line case final written?) {
+        if (written.lineKind == FigureLineKind.heading) label = null;
+        goPast(reading.drafts);
+        continue;
       }
-      goPast(reading.drafts);
+      goPastLine(walk, reading.drafts);
+      if (controller.offersNamedPhrases) label = shown;
     }
     return FigureTextReading(lines: lines);
   }
@@ -422,7 +442,7 @@ class DanceEditorForm extends StatelessWidget {
     FigureTextLine line, {
     required bool ownShorthands,
     required BarTiming? timing,
-    required int lineStart,
+    required int Function(List<FigureDraft> rows) startAfter,
   }) {
     final text = line.text;
     // As [_shorthandSubmit]: a plain shorthand that is the whole line wins
@@ -433,7 +453,11 @@ class DanceEditorForm extends StatelessWidget {
       final draft = _shorthandDraft(text);
       final drafts = draft != null
           ? [draft]
-          : _shorthandClauseDrafts(text, timing: timing, lineStart: lineStart);
+          : _shorthandClauseDrafts(
+              text,
+              timing: timing,
+              startAfter: startAfter,
+            );
       if (drafts != null) {
         return FigureTextLineReading(
           line: line,
@@ -456,7 +480,7 @@ class DanceEditorForm extends StatelessWidget {
         formationDetail: controller.formationDetailController.text,
         meter: _meterForBars,
         timing: timing,
-        startBeat: timing == null ? 0 : lineStart,
+        startBeat: timing == null ? 0 : startAfter(const []),
       ),
     );
     return FigureTextLineReading(

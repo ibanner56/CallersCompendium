@@ -605,7 +605,7 @@ void main() {
         '[B]  5-8 lead up (4 bars)',
         // Over again from the start of B, though the count is past its end.
         '1-4 set (4 bars, not counted)',
-        '1-4 lead up',
+        '[A1]  1-4 lead up (4 bars)',
         // A phrase of 3 beats a bar, and then the one after it.
         '[A2+B]  1-4 set (4 bars)',
         '[A2+B]  5-8 lead up (4 bars)',
@@ -669,6 +669,55 @@ void main() {
         for (final figure in await _saveAndRead(tester, repos))
           (figure.move, figure.beats, figure.phraseLabel),
       ], figures);
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('a contra line written with a label gives it to its first figure '
+      'only', (tester) async {
+    final repos = await _repos(freeText: false);
+    await _pumpEditor(tester, repos);
+    await _openSheet(tester);
+    // The second figure is past the end of B1. The label would take it back to
+    // the start, and so the figure after it, which has no label to undo that.
+    await _enterSheetText(
+      tester,
+      '[B1]  circle left 3 places; partner swing (32 beats)\n'
+      'do si do (8 beats)',
+    );
+    await _tapAdd(tester);
+    final figures = await _saveAndRead(tester, repos);
+    expect(
+      [for (final f in figures) (f.beats, f.phraseLabel)],
+      [(32, 'B1'), (0, null), (8, null)],
+    );
+  });
+
+  testWidgets('an English line gives its steps its phrase label where the app '
+      'would show another (ADR-014 §6)', (tester) async {
+    const text =
+        'A1\nhonor partner (16 beats)\nB1: honor corner (16 beats)\n'
+        'honor partner (16 beats)\nhonor corner (16 beats)\n'
+        '— Slower —\nhonor partner (16 beats)\n'
+        'C1 cast off (16 beats)';
+    for (final (form, labels) in [
+      (DanceForm.ecd, [null, 'B1', 'B1', 'B1', null, null, null]),
+      (DanceForm.contra, List.filled(7, null)),
+    ]) {
+      final repos = await _repos(freeText: false, form: form);
+      await _pumpEditor(tester, repos);
+      await _openSheet(tester);
+      await _enterSheetText(tester, text);
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('figure-text-sheet-line-1')),
+          matching: find.textContaining('B1'),
+        ),
+        form == DanceForm.ecd ? findsOneWidget : findsNothing,
+      );
+      await _tapAdd(tester);
+      final figures = await _saveAndRead(tester, repos);
+      expect([for (final f in figures) f.phraseLabel], labels, reason: '$form');
       await tester.pumpWidget(const SizedBox());
     }
   });
