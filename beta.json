@@ -1,37 +1,37 @@
 {
   "manifestSchemaVersion": 1,
   "channel": "beta",
-  "version": "1.0.0",
-  "releaseNotesUrl": "https://github.com/ibanner56/CallersCompendium/releases/tag/v1.0.0",
-  "pubDate": "2026-12-22T01:17:23Z",
+  "version": "1.0.1",
+  "releaseNotesUrl": "https://github.com/ibanner56/CallersCompendium/releases/tag/v1.0.1",
+  "pubDate": "2026-12-27T19:55:27Z",
   "artifacts": [
     {
       "platform": "android",
       "arch": "universal",
-      "url": "https://github.com/ibanner56/CallersCompendium/releases/download/v1.0.0/CallersCompendium-1.0.0-android-universal.apk",
-      "sha256": "ce0254eb5193cc2c6150b7037986093b51783bd1a6930612a784c761ac430311",
-      "size": 133994787
+      "url": "https://github.com/ibanner56/CallersCompendium/releases/download/v1.0.1/CallersCompendium-1.0.1-android-universal.apk",
+      "sha256": "145584b0347e974f5e69e8441866ec9120830bb1a88ea961d5127516ffb69c3d",
+      "size": 134028515
     },
     {
       "platform": "linux",
       "arch": "x64",
-      "url": "https://github.com/ibanner56/CallersCompendium/releases/download/v1.0.0/CallersCompendium-1.0.0-linux-x64.AppImage",
-      "sha256": "b622b69c09e39fca53bf01af0dcda9ffbc981e015d6f0aff51fa106a70f9e59c",
-      "size": 25414136
+      "url": "https://github.com/ibanner56/CallersCompendium/releases/download/v1.0.1/CallersCompendium-1.0.1-linux-x64.AppImage",
+      "sha256": "7a87ea203617f574e6312a3a7ad3d8512e3d4f370ab99cd03b850935d8538427",
+      "size": 25418232
     },
     {
       "platform": "macos",
       "arch": "universal",
-      "url": "https://github.com/ibanner56/CallersCompendium/releases/download/v1.0.0/CallersCompendium-1.0.0-macos-universal.dmg",
-      "sha256": "da09276895568fdcc673ab6ad99a5eb4885eb17677d751d9274af103dd76b4cd",
-      "size": 48829815
+      "url": "https://github.com/ibanner56/CallersCompendium/releases/download/v1.0.1/CallersCompendium-1.0.1-macos-universal.dmg",
+      "sha256": "a4a5e7d127286fd40465b1b6638485a8e30b45d0865931b4a7be4f9fbf8d850a",
+      "size": 48887129
     },
     {
       "platform": "windows",
       "arch": "x64",
-      "url": "https://github.com/ibanner56/CallersCompendium/releases/download/v1.0.0/CallersCompendium-1.0.0-windows-x64.exe",
-      "sha256": "99c41f9b997f62a421b518edc4b28b7743d412cffc63f96d9934273ad7e995cb",
-      "size": 22759400
+      "url": "https://github.com/ibanner56/CallersCompendium/releases/download/v1.0.1/CallersCompendium-1.0.1-windows-x64.exe",
+      "sha256": "89d53931503a56df3dfadb38c1ec5dfd11d4a8bd66e55e2d7d2883b271812198",
+      "size": 22765920
     }
   ],
   "codename": "Hands Four",
