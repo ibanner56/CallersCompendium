@@ -247,7 +247,7 @@ islands with `SelectionContainer.disabled`.
   omits its `SelectionContainer.disabled` (`AGENTS.md` "Tests must be shown to
   fail").
 - **Docs.** `ux.md`, "2. Dance detail / card", gets one sentence; `accessibility.md`
-  "Using the keyboard" section gets Cmd/Ctrl-C and Cmd/Ctrl-A for selected
+  "Choosing, reordering and copying" section gets Cmd/Ctrl-C and Cmd/Ctrl-A for selected
   text, and the screen-reader limit on figures; the user docs name the canonical
   toggle's effect on a copy. The implementation PR adds its own
   `changelog.d/<id>.json` fragment, since it is user-visible. This note adds

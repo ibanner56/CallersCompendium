@@ -62,7 +62,7 @@ Everything else can wait until you need it.
 | Keep my library in step across my own devices | [Device Sync](device-sync.md) |
 | **Make the app mine** | |
 | Call it "larks and robins" (or anything else) | [Dialect](dialects.md) |
-| Use a screen reader, large text or only the keyboard | [Accessibility](accessibility.md) |
+| Use a screen reader or large text<!-- keyboard -->, or only the keyboard<!-- /keyboard --> | [Accessibility](accessibility.md) |
 | Change how the app looks or behaves | [Settings](settings.md) |
 | **Get help** | |
 | Send an error report to the developers | [Settings — Diagnostics](settings.md#diagnostics) |
@@ -109,7 +109,7 @@ Everything else can wait until you need it.
 |---|---|
 | [Dialect](dialects.md) | Put the app in your own words: role names and phrasing |
 | [Settings](settings.md) | Every setting and its default, section by section |
-| [Accessibility](accessibility.md) | Screen readers, large text, high contrast and keyboard use |
+| [Accessibility](accessibility.md) | Screen readers, large text and high contrast<!-- keyboard -->, and keyboard use<!-- /keyboard --> |
 
 ### Look something up
 
@@ -124,7 +124,10 @@ Every guide on this page also ships **inside** Caller's Compendium, so you have
 it on stage with no signal. Choose **Guide** in the app's main navigation, or
 go to **Settings ▸ About ▸ User guide**.
 
-The in-app copy is the same text you are reading now:
+The in-app copy is the same text you are reading now, except that on a phone it
+leaves out the parts about using a keyboard, which you can read in the
+[online guide](https://callerscompendium.com/guide/) if you use one with your
+phone:
 
 - Screenshots are included and work offline. Each has a text description that
   screen readers announce, and if a picture can't be shown, the description
@@ -136,7 +139,7 @@ The in-app copy is the same text you are reading now:
   when you choose them.
 
 To look something up, choose **Find** (the magnifying glass at the top of the
-guide), or press **Ctrl-F** (**Cmd-F** on a Mac):
+guide)<!-- keyboard -->, or press **Ctrl-F** (**Cmd-F** on a Mac)<!-- /keyboard -->:
 
 - **This guide** searches the text of the guide you have open. It lists each
   section that contains your words, with a short extract and how many times
@@ -150,9 +153,9 @@ guide), or press **Ctrl-F** (**Cmd-F** on a Mac):
   in the guide you have open.
 
 Find ignores capitals and accents, so "cafe" finds "Café", and it works
-offline. Press **Esc** to close it. This page and its
-[I want to…](#i-want-to) table are another quick way in. The app's Quick search
-(**Ctrl-K** / **Cmd-K**) searches your dances and programs, not the guide.
+offline.<!-- keyboard --> Press **Esc** to close it.<!-- /keyboard --> This page and its
+[I want to…](#i-want-to) table are another quick way in. The app's Quick
+search<!-- keyboard --> (**Ctrl-K** / **Cmd-K**)<!-- /keyboard --> searches your dances and programs, not the guide.
 
 ## Looking deeper
 
@@ -168,8 +171,3 @@ offline. Press **Esc** to close it. This page and its
   standards the app holds itself to.
 - **Transparency:** the [break-glass access record](breakglass-access-record.md)
   lists every time an operator has accessed the hosted Device Sync service.
-
----
-
-*Contributing to these guides? Read the [style guide](style-guide.md) first. It
-covers voice, terminology, and the alt-text policy for images.*

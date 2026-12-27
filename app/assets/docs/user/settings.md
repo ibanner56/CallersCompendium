@@ -20,10 +20,10 @@ section.*
 **Settings** is one of the app's main destinations, marked with a gear icon and
 labeled **Settings**. On a phone held upright it is a tab in the bottom
 navigation; on a wider screen it is in the side navigation rail, or a tab in
-the bar across the top if you turned **Horizontal navigation bar** on. With a
+the bar across the top if you turned **Horizontal navigation bar** on.<!-- keyboard --> With a
 keyboard you can also press **Ctrl-,** (**Cmd-,** on a Mac), or choose
 **Settings…** in the **Caller's Compendium** menu on a Mac (see
-[Using the keyboard](./accessibility.md#using-the-keyboard)).
+[Using the keyboard](./accessibility.md#using-the-keyboard)).<!-- /keyboard -->
 
 On a wide screen, the list of sections sits beside the controls of the section
 you choose, and Settings opens on **General**. On a narrower screen, or with
@@ -71,13 +71,13 @@ them: **larks**, **robins**, **leads**, **follows** or **role names**, in your
 app language as well as in English, go to
 [Dialects](#dialect). **Text size** finds the settings that size text in
 Perform and on calling cards, and **spreadsheet**, **CSV** or the name of an
-archive or program you're moving from finds **Import dances**.
+archive or program you're moving from finds **Import dances**.<!-- keyboard -->
 On a computer, **Ctrl-F** (**Cmd-F** on a Mac) puts the cursor in the search bar
 from Settings or from one of its sections (see
 [Using the keyboard](./accessibility.md#using-the-keyboard)). If you choose a
 result with the keyboard (**Tab** to it, then **Enter**), the keyboard focus
 moves to that setting, so you can change it straight away; choosing it with a
-tap or click leaves the focus where it was.
+tap or click leaves the focus where it was.<!-- /keyboard -->
 
 ## General
 
@@ -147,10 +147,10 @@ deleted, Import, and Backup & restore.
   [Motion, deleting, and other comforts](./accessibility.md#motion-deleting-and-other-comforts).
 - **Undo prompt** (**10 seconds**) — how long the **Undo** message stays on
   screen after you delete or change something: **2**, **5**, **10** or **15
-  seconds**, or **Until I close it**. It also stays while you point at it or
-  move to it with the keyboard, and with a screen reader running it stays until
-  you act on it. While it shows, **Ctrl-Z** (**Cmd-Z** on a Mac) presses its
-  **Undo**. A change nothing else can reverse (deleting a venue or tag, or
+  seconds**, or **Until I close it**. It also stays while you point at it<!-- keyboard --> or
+  move to it with the keyboard<!-- /keyboard -->, and with a screen reader running it stays until
+  you act on it.<!-- keyboard --> While it shows, **Ctrl-Z** (**Cmd-Z** on a Mac) presses its
+  **Undo**.<!-- /keyboard --> A change nothing else can reverse (deleting a venue or tag, or
   renaming or merging a tag, author or source, for example) keeps its **Undo**
   when a new message replaces its own: the new message says "Undo also reverses
   1 earlier change." See
@@ -1139,8 +1139,8 @@ What you're running, and where it comes from.
 
 ## Where to go next
 
-- [Accessibility](./accessibility.md) — reduce motion, verbose figure text,
-  high-contrast themes and the keyboard.
+- [Accessibility](./accessibility.md) — reduce motion, verbose figure text
+  and high-contrast themes<!-- keyboard -->, and the keyboard<!-- /keyboard -->.
 - [Programs & matrix](./programs.md) — templates, calling history, the calendar
   import, suggestions and event rules in context.
 - [Dialect](./dialects.md) — customize the role names and wording your dances

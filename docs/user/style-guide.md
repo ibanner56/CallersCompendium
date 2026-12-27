@@ -356,6 +356,63 @@ so that a reader on any platform feels the docs are for them.
 - **Avoid platform-loaded verbs** like "force-quit" or OS-specific menu names
   unless the guide is specifically about that platform.
 
+## Passages about a keyboard
+
+The app leaves passages about a hardware keyboard out of its guides on a phone,
+where they are in the way. Mark such a passage with two comments. GitHub, the
+website, and the app on a tablet or computer show the passage and hide the
+comments.
+
+```markdown
+Choose **Find**<!-- keyboard -->, or press **Ctrl-F**<!-- /keyboard -->.
+
+<!-- keyboard -->
+
+## Using the keyboard
+
+Press **Esc** to close it.
+
+<!-- /keyboard -->
+```
+
+- **Mark what is only about pressing keys**: shortcuts, **Esc**, moving with
+  **Tab**. Don't mark the on-screen keyboard (Enter included), screen readers,
+  a mouse, or a page-turner pedal, which people use with phones.
+- **Read it both ways.** What is left must still be whole sentences, with no
+  empty list and no link to a heading that has gone. Giving the keyboard a
+  sentence of its own usually works best.
+- **Around whole blocks**, put each comment alone on its line with a blank line
+  above it.
+- **Open and close a passage the same way**: both comments alone on their lines,
+  or both inside a line. A mixed pair would run the paragraphs on either side
+  together on a phone, and so would a passage inside a line that spans a blank
+  line and has text after it.
+- **Inside a paragraph, list or table**, a comment never comes first on its line:
+  GitHub would then show the rest of that line as raw text. To hide a whole
+  list item or table row, start at the end of the one before it (inside the last
+  cell, for a row).
+- **Don't put one passage inside another.** If a guide's comments don't pair up,
+  the app shows all of it.
+
+`python3 tools/ci/sync_user_docs.py --check` fails on comments that break these
+rules, on any other HTML comment, and on text a phone shows that names one of
+these keys:
+
+- a modifier (Ctrl, Control, Cmd, Command, Alt, Option or Shift) joined by `-` or
+  `+` to another key, as in Ctrl-K or Shift+F3, or one of the symbols ⌘ ⌥ ⌃ ⎋
+- F1 to F24
+- Esc, Escape or Tab, but only in bold or right after "press" (in any form) or
+  "with", because they are ordinary words too
+
+It does not notice anything else, such as "Tab to the button" or an arrow key, so
+read those passages yourself.
+`python3 tools/site/render_user_docs.py --check` fails on a link that a phone
+shows to a heading it hides.
+
+The maintainer decided that phones leave these passages out. That tablets keep
+them, because many are used with a keyboard, is Claude's call. A phone is told
+from a tablet by its display, not by the size of the app's window.
+
 ## App strings: straight quotes
 
 The English strings in `app/lib/l10n/app_en.arb` use **straight** quotes and
@@ -435,7 +492,9 @@ Four things follow from that:
   python3 tools/site/render_user_docs.py --check
   ```
 
-- **Write for all three.** A guide must read correctly on GitHub, in the app's
+- **Write for all three.** Mark
+  [passages about a keyboard](#passages-about-a-keyboard), which the app leaves
+  out on a phone. A guide must read correctly on GitHub, in the app's
   panel, and on the web. GitHub, Pages and the app all show the image assets (the
   app falls back to the alt text as a caption if one cannot load, and screen
   readers get the alt text), so every image needs useful descriptive alt text

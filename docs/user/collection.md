@@ -200,9 +200,9 @@ too: if your dialect calls the swing a "buzz", searching **buzz** finds every
 dance with a swing. You do not have to remember how a dance was originally
 written down.
 
-Clear the search bar to return to your whole collection. On a computer,
+Clear the search bar to return to your whole collection.<!-- keyboard --> On a computer,
 **Ctrl-F** (**Cmd-F** on macOS) puts the cursor in the search bar and selects
-what is already there.
+what is already there.<!-- /keyboard -->
 
 Use **Search in**, beside the search bar (above it on a narrow screen or with
 large text), to choose where your words are looked for: **All fields**,
@@ -525,7 +525,7 @@ it once and choose it from then on.
   the By phrase rows, the Advanced rows and the sort. It's offered once you've
   typed something or set a filter or row. Two searches may share a name.
   Once you've typed or changed a name, the dialog stays open on a stray tap
-  outside, **Esc** or **Back**; use **Cancel** to close it on purpose.
+  outside or **Back**<!-- keyboard --> (or **Esc**)<!-- /keyboard -->; use **Cancel** to close it on purpose.
 - **A calling-history window is kept as a distance.** "Since a date" is saved
   as the whole number of months back from today, and the save dialog says what
   is kept, for example "Not called in the last 12 months". Each time you use
@@ -540,9 +540,9 @@ it once and choose it from then on.
   saved and run it against your collection as it is now: a dance you tag later
   shows up in it. The settings under Settings ▸ Program ▸ Calling history are the ones in
   force when you use it. Choosing one doesn't change the sort the Collection
-  opens in. With a keyboard, the arrow keys move through the list and
+  opens in.<!-- keyboard --> With a keyboard, the arrow keys move through the list and
   **Enter** chooses the highlighted row; **Escape** closes the list. With the
-  list closed, Escape goes back, or closes the sheet the dance list is in.
+  list closed, Escape goes back, or closes the sheet the dance list is in.<!-- /keyboard -->
 - **While a saved search is in use**, the ⋮ menu also offers **Update "…"**
   (once you've changed the search) to save the change into it, **Save as a new
   search…** to keep the changed search as another one, **Rename "…"…** and
@@ -744,11 +744,11 @@ phone, the same actions are in the **⋮** menu except Perform and Add to progra
 
 ## Add a dance
 
-To put in a dance by hand, choose **New dance** (or press **Ctrl-N**, **Cmd-N**
-on macOS). It floats at the bottom of the list; while the Collection is empty,
+To put in a dance by hand, choose **New dance**<!-- keyboard --> (or press **Ctrl-N**, **Cmd-N**
+on macOS)<!-- /keyboard -->. It floats at the bottom of the list; while the Collection is empty,
 or holds only the sample dance with no search or filter set, it is a button on
 the page instead. This opens the editor, where the
-**title** is the only required field. Figure entry is keyboard-first: start
+**title** is the only required field. You put figures in by typing: start
 typing a move and accept a match from the type-ahead, with a running beat count
 keeping you honest as you go. If a move is unusual and nothing matches, type it
 in as free text — it is still recorded as a figure. With **Free-text entry** on,
@@ -902,8 +902,8 @@ and By phrase included — and says how many that is (for example **Select all
 on the toolbar when the screen is wide enough and the first entry of **More
 batch actions** when it is not. It is unavailable while a search is still
 running or **Online search** is on. To select the whole collection, clear the
-filters first. On a computer, **Ctrl-A** (**Cmd-A** on a Mac) selects them all
-from the list; see [Using the keyboard](./accessibility.md#using-the-keyboard).
+filters first.<!-- keyboard --> On a computer, **Ctrl-A** (**Cmd-A** on a Mac) selects them all
+from the list; see [Using the keyboard](./accessibility.md#using-the-keyboard).<!-- /keyboard -->
 
 The search box stays live while you select, and a dance you picked stays picked
 when a search hides it, so you can build a selection across several searches.
@@ -949,7 +949,7 @@ The changes:
 
 The **Add tags**, **Add tunes** and **Edit custom field** dialogs stay open once
 you have typed in them (a new tag's name, a tune, or a field's value), so a stray
-tap outside, **Esc** or **Back** doesn't lose it; use the dialog's **Cancel** to close it on
+tap outside or **Back**<!-- keyboard --> (or **Esc**)<!-- /keyboard --> doesn't lose it; use the dialog's **Cancel** to close it on
 purpose. Ticking tags or choosing a field does not hold a dialog open. A
 dialog you have not typed in closes with a tap outside as usual. The **+** button that adds an option to a choice
 field works the same way.
@@ -1025,15 +1025,15 @@ this search over it.
 
 Anywhere in the app except Perform mode, the **Search** button in the
 navigation rail (or at the right end of the bar across the top, if you turned
-that on), or the keyboard shortcut **Ctrl-K** (**Cmd-K** on macOS), opens
+that on)<!-- keyboard -->, or the keyboard shortcut **Ctrl-K** (**Cmd-K** on macOS),<!-- /keyboard --> opens
 a single search box over whatever you are doing. Type, and matching **Dances**
 and **Programs** are listed in groups; choose one and you go straight there.
 
 On a phone held upright, where the navigation is a bar along the bottom, there is no
 **Search** button for dances and programs together: the Collection's own search
 box is how you find a dance, and the search button at the top of **Programs**
-finds programs only. With a keyboard attached, **Ctrl-K** (**Cmd-K**) still
-searches both.
+finds programs only.<!-- keyboard --> With a keyboard attached, **Ctrl-K** (**Cmd-K**) still
+searches both.<!-- /keyboard -->
 
 It searches titles across your collection and your programs, so it is the fastest
 way to reach a dance you can name. A program is also found by the types of
@@ -1062,7 +1062,7 @@ level, by tag — use the Collection search and filters above.
   [Settings](./settings.md)
 - **Using assistive technology or large text?** The
   [Accessibility guide](./accessibility.md) covers screen readers, text
-  size, high contrast, and keyboard use.
+  size and high contrast<!-- keyboard -->, and keyboard use<!-- /keyboard -->.
 
 Not sure what a word means? [App terms](./glossary.md) has plain
 definitions for every term used across these guides.

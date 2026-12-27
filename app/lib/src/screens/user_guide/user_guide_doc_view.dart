@@ -37,9 +37,10 @@ import '../../theme/app_shapes.dart';
 ///   where the reader is as the heading above the top of the view plus the
 ///   distance scrolled past it, and [restore] puts them back there. Anchoring to
 ///   a heading rather than a raw offset keeps the passage on screen when a
-///   screenshot above it lays out late. If the view's width or text size has
-///   changed since, the passage has reflowed and the distance means nothing,
-///   so the reader lands on the heading instead. A heading opened by
+///   screenshot above it lays out late. If the view's width, text size or
+///   text has changed since, the passage has reflowed and the distance means
+///   nothing, so the reader lands on the heading instead, or on the nearest
+///   one before it that is still there. A heading opened by
 ///   [anchor] (from Find or a link) is held the same way (#3156): the
 ///   screenshots above it take no space until they have loaded, so without
 ///   the hold they would push it down, off screen in a desktop window.
@@ -63,7 +64,7 @@ class UserGuideDocView extends StatefulWidget {
   /// The id of the guide being shown (relative to `assets/docs/user`).
   final String docId;
 
-  /// The raw Markdown source of [docId].
+  /// The Markdown of [docId], as `UserGuideDocs.read` returns it.
   final String data;
 
   /// Called with the raw `href` of any tapped link.
@@ -99,6 +100,8 @@ class GuideReadingPoint {
     required this.pastHeading,
     required this.width,
     required this.textScale,
+    required this.data,
+    this.earlier = const [],
   });
 
   /// The heading's anchor slug, or `null` above the first heading, where
@@ -114,6 +117,14 @@ class GuideReadingPoint {
 
   /// The text scale when measured (the scaled size of 1 logical pixel).
   final double textScale;
+
+  /// The guide's text when measured. A phone and a tablet show different text
+  /// (`guideTextFor`), so a foldable can change it.
+  final String data;
+
+  /// The headings before [slug], nearest first, for when the reader comes back
+  /// to text that has left [slug] out.
+  final List<String> earlier;
 }
 
 class UserGuideDocViewState extends State<UserGuideDocView> {
@@ -272,6 +283,7 @@ class UserGuideDocViewState extends State<UserGuideDocView> {
       pastHeading: controller.position.pixels + below - base,
       width: context.size?.width ?? 0,
       textScale: _textScale,
+      data: widget.data,
     );
   }
 
@@ -293,15 +305,20 @@ class UserGuideDocViewState extends State<UserGuideDocView> {
     final controller = _controller;
     if (!mounted || !controller.hasClients) return null;
     final pixels = controller.position.pixels;
-    final width = context.size?.width ?? 0;
+    // Not `context.size`: the panel also asks while it is being rebuilt for a
+    // new screen size, before that size is laid out.
+    final box = context.findRenderObject();
+    final width = box is RenderBox && box.hasSize ? box.size.width : 0.0;
     String? slug;
     var top = 0.0;
+    final earlier = <String>[];
     // Headings register in document order, so the last one at or above the
     // top of the view is the section being read.
     for (final entry in _headingKeys.keys) {
       final offset = _headingOffset(entry);
       if (offset == null) continue;
       if (offset <= pixels + 0.5 && (slug == null || offset >= top)) {
+        if (slug != null) earlier.insert(0, slug);
         slug = entry;
         top = offset;
       }
@@ -311,6 +328,8 @@ class UserGuideDocViewState extends State<UserGuideDocView> {
       pastHeading: pixels - (slug == null ? 0 : top),
       width: width,
       textScale: _textScale,
+      data: widget.data,
+      earlier: earlier,
     );
   }
 
@@ -319,19 +338,21 @@ class UserGuideDocViewState extends State<UserGuideDocView> {
     if (point == null) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || widget.restore != point) return;
-      // Reflowed text (another width or text size) moves the passage within
-      // its section by an amount nobody measured: land on the heading.
+      // Reflowed text (another width, text size or text) moves the passage
+      // within its section by an amount nobody measured: land on the heading,
+      // or on the nearest one before it if this text leaves it out.
       final reflowed =
           (point.width - (context.size?.width ?? 0)).abs() > 0.5 ||
-          (point.textScale - _textScale).abs() > 0.001;
-      _pinned = reflowed
-          ? GuideReadingPoint(
-              slug: point.slug,
-              pastHeading: 0,
-              width: point.width,
-              textScale: point.textScale,
-            )
-          : point;
+          (point.textScale - _textScale).abs() > 0.001 ||
+          point.data != widget.data;
+      if (!reflowed) {
+        _pinned = point;
+      } else {
+        for (final slug in [?point.slug, ...point.earlier]) {
+          _pinned = _anchorPin = _pointAtTop(slug);
+          if (_pinned != null) break;
+        }
+      }
       _applyPin();
     });
   }

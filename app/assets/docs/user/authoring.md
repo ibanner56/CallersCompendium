@@ -44,8 +44,8 @@ On a wide window, with
 on, **Title** sits above the **Figures** in a column of their own, and
 **Details** (the credits, formation and music panel), **Notes** and **More
 details** sit beside them. **Title** still comes first, and **Next** on it
-still takes you to the first figure; **Tab** goes on through the figures
-before it reaches the other column.
+still takes you to the first figure.<!-- keyboard --> **Tab** goes on through the figures
+before it reaches the other column.<!-- /keyboard -->
 
 ## Enter the figures
 
@@ -55,11 +55,12 @@ up to as you go.
 
 ### Type and press Enter
 
-Figure entry is keyboard-first. Choose **Add figure** (or **Add first figure** on
+You put a figure in by typing its name. Choose **Add figure** (or **Add first figure** on
 an empty dance). When the dance can also hold a meanwhile, a modifier or a
-sequence, the button opens a small menu: press Space or Enter on it and focus
+sequence, the button opens a small menu.<!-- keyboard --> From the
+keyboard, press Space or Enter on the button and focus
 lands on **Add figure**. Press Enter to choose it, use the up and down arrow keys
-to reach the other choices, and press Escape to close the menu.
+to reach the other choices, and press Escape to close the menu.<!-- /keyboard -->
 
 **Add figure** adds a row with its **Move** box focused. As you type, the app
 offers matching [moves](./glossary.md#move); press Enter to accept one and it is
@@ -134,7 +135,7 @@ beat total visible below the list.*
 The box stays open after each figure so you can keep going: type, Enter, type,
 Enter. When you have entered all your figures, choose **Finish adding**: it adds
 a line still in the box, as Enter would, and then closes the box. Press Enter on
-a blank box to close it too. Escape closes the box without adding what is in it.
+a blank box to close it too.<!-- keyboard --> Escape closes the box without adding what is in it.<!-- /keyboard -->
 
 A line you have typed but not added is not lost if you move on. **Save** adds it
 first, as Enter would, and leaving the editor with a line in the box asks
@@ -240,9 +241,10 @@ still reorder and delete it in the meantime.
 
 ### Reorder, cut, and duplicate
 
-Each figure row has a drag handle and an actions menu. From the keyboard, Tab to
-the row's **⋮** button and press Space or Enter to open it; the arrow keys move
-between actions, Enter runs one, and Escape closes the menu:
+Each figure row has a drag handle and a **⋮** button, which opens its actions
+menu.<!-- keyboard --> From the keyboard, Tab to
+the button and press Space or Enter to open the menu; the arrow keys move
+between actions, Enter runs one, and Escape closes the menu.<!-- /keyboard --> The actions are:
 
 | Action | What it does |
 |---|---|
@@ -670,7 +672,11 @@ referenced. To combine two copies of the same source, use **Merge into…** in
 
 ### Undo and redo
 
-**Undo** and **Redo** sit in the editor's top bar, with keyboard shortcuts:
+**Undo** and **Redo** sit in the editor's top bar.
+
+<!-- keyboard -->
+
+Each has a keyboard shortcut:
 
 | Action | Linux / Windows | macOS |
 |---|---|---|
@@ -679,10 +685,14 @@ referenced. To combine two copies of the same source, use **Merge into…** in
 
 The tooltips on the Undo and Redo buttons show the shortcut for your platform.
 
+<!-- /keyboard -->
+
 Undoing every change back to the dance as you last saved it leaves nothing
 unsaved: leaving the editor does not ask **Discard changes?**, and the
 [draft](#your-work-is-kept-while-you-type) is cleared. Redo makes the change
 unsaved again.
+
+<!-- keyboard -->
 
 ### Figure keyboard shortcuts
 
@@ -697,6 +707,8 @@ On a computer, Ctrl-S (Cmd-S on a Mac) saves the dance, as **Save** does, and
 Ctrl-N (Cmd-N) starts a new dance. The
 [Accessibility guide](./accessibility.md#using-the-keyboard) lists every
 shortcut.
+
+<!-- /keyboard -->
 
 ### Your work is kept while you type
 
@@ -827,7 +839,7 @@ fix. **Add figures** adds them all at the end of the figure list as one step,
 so a single Undo takes them out again. **Cancel** adds nothing. Nothing is
 saved until you save the dance.
 
-While the box holds text, **Back**, **Esc** or a tap outside the sheet asks
+While the box holds text, **Back** or a tap outside the sheet<!-- keyboard --> (or **Esc**)<!-- /keyboard --> asks
 **Discard changes?** first, so a stray tap doesn't lose what you typed or
 pasted. The sheet doesn't close when swiped down.
 
@@ -1663,8 +1675,8 @@ tells you when its figures cannot be read.
 - **Build an evening from your dances:** [Programs & matrix](./programs.md)
 - **Hand a dance to someone else:** [Share, print & export](./sharing.md)
 - **Using assistive technology or large text?** The
-  [Accessibility guide](./accessibility.md) covers screen readers, text size,
-  high contrast, and keyboard use.
+  [Accessibility guide](./accessibility.md) covers screen readers, text size
+  and high contrast<!-- keyboard -->, and keyboard use<!-- /keyboard -->.
 
 Not sure what a word means? [App terms](./glossary.md) has plain definitions
 for every term used across these guides.
