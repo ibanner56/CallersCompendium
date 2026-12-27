@@ -381,6 +381,12 @@ Settings that shape how you build, share, perform and track your
   that can't be saved yet — a blank title, or a pay amount the app can't
   read — is held: a line at the top of the editor says **Auto-save is
   paused** and why, the field shows what to fix, and leaving still asks.
+- **Repeated dances** — what the program builder does when you add a dance the
+  program already has. **Ask first** asks before adding it again. **Mark in the
+  list** adds it and shows *Also in slot 7* on each slot that holds a repeated
+  dance. **Just add it** does neither. A new installation starts on **Ask
+  first**; one that had the app before this setting starts on **Just add it**,
+  which is what it did before.
 - **Show pay** (on) — shows the [Pay](./programs.md#event-details) field in the
   program editor and the pay line on the program's summary. Off, both are
   hidden, and so is pay in the

@@ -3464,6 +3464,22 @@ class AppLocalizationsFr extends AppLocalizations {
       'Lorsque cette option est désactivée, l’éditeur, le résumé et le tableur des programmes masquent le cachet. Un cachet déjà saisi est conservé et réapparaît lorsque vous la réactivez.';
 
   @override
+  String get settingsProgramRepeatedDancesTitle => 'Danses répétées';
+
+  @override
+  String get settingsProgramRepeatedDancesSubtitle =>
+      'Ce que fait l’éditeur de programme quand vous ajoutez une danse que le programme contient déjà.';
+
+  @override
+  String get settingsProgramRepeatedDancesAsk => 'Demander d’abord';
+
+  @override
+  String get settingsProgramRepeatedDancesMark => 'Signaler dans la liste';
+
+  @override
+  String get settingsProgramRepeatedDancesAdd => 'Ajouter sans demander';
+
+  @override
   String get settingsMatrixColumnsHeader => 'Colonnes de la matrice';
 
   @override
@@ -6372,6 +6388,21 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String programsSlotRepeated(int count, String slots) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Aussi dans les créneaux $slots',
+      one: 'Aussi dans le créneau $slots',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get programsSlotRepeatedElsewhere =>
+      'Aussi ailleurs dans ce programme';
 
   @override
   String get programsAddAgain => 'Ajouter à nouveau';

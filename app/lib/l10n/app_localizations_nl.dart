@@ -3431,6 +3431,22 @@ class AppLocalizationsNl extends AppLocalizations {
       'Als dit uitstaat, verbergen de editor, het overzicht en de programmaspreadsheet de gage. Al ingevoerde gages blijven bewaard en verschijnen weer als je dit opnieuw aanzet.';
 
   @override
+  String get settingsProgramRepeatedDancesTitle => 'Herhaalde dansen';
+
+  @override
+  String get settingsProgramRepeatedDancesSubtitle =>
+      'Wat de programma-editor doet als je een dans toevoegt die al in het programma staat.';
+
+  @override
+  String get settingsProgramRepeatedDancesAsk => 'Eerst vragen';
+
+  @override
+  String get settingsProgramRepeatedDancesMark => 'In de lijst markeren';
+
+  @override
+  String get settingsProgramRepeatedDancesAdd => 'Gewoon toevoegen';
+
+  @override
   String get settingsMatrixColumnsHeader => 'Matrixkolommen';
 
   @override
@@ -6328,6 +6344,20 @@ class AppLocalizationsNl extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String programsSlotRepeated(int count, String slots) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ook in slots $slots',
+      one: 'Ook in slot $slots',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get programsSlotRepeatedElsewhere => 'Ook elders in dit programma';
 
   @override
   String get programsAddAgain => 'Opnieuw toevoegen';

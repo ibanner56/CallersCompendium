@@ -120,6 +120,7 @@ String? syncSettingLabel(AppLocalizations l10n, String key) => switch (key) {
   'program_template_default' => l10n.settingsProgramTemplateDefaultTitle,
   'program_template_order' => l10n.settingsProgramTemplatesTitle,
   'reduce_motion' => l10n.settingsGeneralReduceMotionTitle,
+  'repeated_dance_handling' => l10n.settingsProgramRepeatedDancesTitle,
   'recency_require_event_date' => l10n.settingsRecencyRequireEventDateTitle,
   'recency_require_performed' => l10n.settingsRecencyRequirePerformedTitle,
   'history_order_ignore_undated' => l10n.settingsHistoryOrderIgnoreUndatedTitle,

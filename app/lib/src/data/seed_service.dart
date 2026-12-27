@@ -30,7 +30,8 @@ typedef SeedAssetLoader = Future<String> Function(String assetKey);
 /// Contract (ROADMAP: "first launch is never empty"):
 /// - **Fresh install** (seed latch unset *and* collection empty): the bundled
 ///   seed archive is loaded and its single dance is inserted, then the latch is
-///   set.
+///   set. `onNewInstall`, which stores the settings a new installation
+///   starts with, runs first.
 /// - **Already populated first run** (latch unset but collection non-empty —
 ///   e.g. an upgrade from a build without seeding): nothing is injected into
 ///   the user's data; the latch is set so this check never runs again.
@@ -45,11 +46,19 @@ typedef SeedAssetLoader = Future<String> Function(String assetKey);
 /// the asset I/O and orchestration live here in the app; decode/restore are
 /// core.
 class SeedService {
-  SeedService(this._repos, {SeedAssetLoader? assetLoader})
-    : _assetLoader = assetLoader ?? rootBundle.loadString;
+  SeedService(
+    this._repos, {
+    SeedAssetLoader? assetLoader,
+    this._onNewInstall,
+  }) : _assetLoader = assetLoader ?? rootBundle.loadString;
 
   final CompendiumRepositories _repos;
   final SeedAssetLoader _assetLoader;
+
+  /// Stores the settings a new installation starts with that differ from their
+  /// unset value. Awaited on a fresh install, before the seed. A launch that
+  /// retries a failed seed calls it again.
+  final Future<void> Function()? _onNewInstall;
 
   /// Applies the first-run seed if and only if this is a fresh, empty first
   /// launch. Idempotent across launches via [kInitialSeedCompletedKey].
@@ -70,6 +79,7 @@ class SeedService {
       return;
     }
 
+    await _onNewInstall?.call();
     await _seedFromAsset();
     await _repos.settings.set(kInitialSeedCompletedKey, true);
   }
