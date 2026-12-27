@@ -1325,8 +1325,8 @@ class CallersBoxAdapter implements SourceAdapter {
   /// [_fitPassListSequences].
   ///
   /// A line this reading leaves unrecognized (a custom anywhere in it) is read
-  /// again as figures borrowed from English dances ([readTcbBorrowedFigures],
-  /// ADR-010 §4.4), and the folds after this see that reading in its place.
+  /// again as one sequence of its steps ([readTcbSteps]), then as figures
+  /// borrowed from English dances ([readTcbBorrowedFigures], ADR-010 §4.4), and the folds after this see that reading in its place.
   List<Figure> _parseFigureLine(
     String line,
     Map<Figure, String> standaloneSquareThroughs, [
@@ -1381,15 +1381,23 @@ class CallersBoxAdapter implements SourceAdapter {
     }
     final own = withBeatImpliedBalance(text, figures);
     final out = leavesLineUnread(own)
-        ? readTcbBorrowedFigures(text, beats: beats, danceForm: danceForm) ??
-              switch (readTcbWhileLine(
-                text,
-                beats: beats,
-                danceForm: danceForm,
-              )) {
-                final read? => [read],
-                null => _withBorrowedSides(own, danceForm),
-              }
+        ? switch (readTcbSteps(text, beats: beats, danceForm: danceForm)) {
+            final read? => [read],
+            null =>
+              readTcbBorrowedFigures(
+                    text,
+                    beats: beats,
+                    danceForm: danceForm,
+                  ) ??
+                  switch (readTcbWhileLine(
+                    text,
+                    beats: beats,
+                    danceForm: danceForm,
+                  )) {
+                    final read? => [read],
+                    null => _withBorrowedSides(own, danceForm),
+                  },
+          }
         : own;
     if (eitherOrFigures != null && hasTopLevelSeparator(text, '//')) {
       eitherOrFigures.addAll(out);
@@ -4678,13 +4686,12 @@ Figure? readTcbWhileLine(
 }
 
 /// [side], a side of a meanwhile left as text, as the import reads the same words
-/// on a line of their own after the figure [previous], where that gives one
-/// figure: `Men slide right (past M) || Women slide left (past W)` is two Rory
-/// O'Mores (dance 244), and `Twos lead up; turn as couples` up the hall ending
-/// with the turn (dance 1235). The maintainer's ruling, 23 December 2026. Null for
-/// a side of several figures (`Men orbit clockwise 1/4; form wave of four`), whose
-/// later steps would be figures of their own, and for a list of passes
-/// ([isPassListSequence]), which a side has no count to divide among.
+/// on a line of their own after the figure [previous], where that gives one figure
+/// or one sequence ([readTcbSteps]): `Men slide right (past M) || Women slide left
+/// (past W)` is two Rory O'Mores (dance 244), and `Twos lead up; turn as couples` up
+/// the hall ending with the turn (dance 1235). The maintainer's ruling, 23 December
+/// 2026. Null for a list of passes ([isPassListSequence]), which a side has no count
+/// to divide among.
 Figure? _sideAsLine(Figure side, Figure? previous) {
   final text = side.params['text'];
   if (!side.isCustom ||
@@ -4695,11 +4702,128 @@ Figure? _sideAsLine(Figure side, Figure? previous) {
   var read = parseFigureLines(text, frontEnd: tcbFigureFrontEnd);
   // Steps the import joins into one figure (`lead up; turn as couples`).
   if (read.length > 1) read = CallersBoxAdapter._mergeCrossLineFigures(read);
-  if (read.length != 1 || isPassListSequence(read.single)) return null;
-  return read.single.isCustom
-      ? CallersBoxAdapter._oneRoleSlideAsRory(side, previous)
-      : read.single;
+  if (read case [final figure] when !figure.isCustom) {
+    return isPassListSequence(figure) ? null : figure;
+  }
+  return CallersBoxAdapter._oneRoleSlideAsRory(side, previous) ??
+      readTcbSteps(text, beats: 0, danceForm: DanceForm.contra);
 }
+
+/// [text], a Caller's Box line of several `;` steps that its own reading leaves as
+/// text, as one sequence of them: `Ones lead down through twos; separate; cast up to
+/// place` (dance 985). The maintainer's ruling, 26 December 2026: "Import as one
+/// sequence". Null unless every step reads, as contra's or as a borrowed figure, and
+/// where there are more than a sequence holds.
+///
+/// A step that names no dancers is danced by the last couples or role named, where it
+/// reads so: the ones cast up. Partners, neighbors and two groups named together are
+/// not carried on, as the next step may not be theirs: `Partner swing (in center);
+/// change places` (dance 17511) does not say who changes places *(agent's call)*. A
+/// clause that only says which way the dancers face goes with the step before it, as
+/// such a line of no beats does. Steps the import joins into one figure across lines
+/// (`Ones lead up (past twos); turn alone`, dance 18263) are that figure.
+///
+/// The first step holds the line's [beats] and the others 0, as a line's later figures
+/// do. A contra sequence is always the sum of its steps (ADR-006 §5.5), so with no
+/// counts the dance editor would give each step its move's usual one and make an
+/// 8-beat line 16 *(agent's call; rejected: a sequence with a count of its own, which
+/// contra does not have and version 1.0 would change on the next save)*.
+///
+/// The whole line stays text *(agent's call)* where a step
+///
+/// * forms a wave: the next line balances it, which joins a wave formed on a line of
+///   its own but not a step, so the dance would hold the wave twice (`Ones cast off;
+///   go forward; form long wave in center`, then `Balance long wave in center`, dance
+///   10701);
+/// * is a facing the English grammar makes a figure of its own, beside a contra
+///   figure (`Middle couple face up; ladies chain to neighbor`, dance 6565);
+/// * is a walk that leaves its dancers in the note (`Men turn single right; walk
+///   forward to neighbor`, dance 5915).
+Figure? readTcbSteps(
+  String text, {
+  required int beats,
+  required DanceForm? danceForm,
+}) {
+  final clauses = splitTopLevel(text, ';');
+  if (clauses.length < 2) return null;
+  // English alone may read the whole of a line whose steps don't all read here
+  // (`Face neighbor; clap (…)`, dance 18837).
+  final steps =
+      _readTcbSteps(clauses, danceForm) ??
+      readTcbBorrowedFigures(text, beats: 0, danceForm: danceForm);
+  if (steps == null || steps.length < 2) return null;
+  final joined = CallersBoxAdapter._mergeCrossLineFigures(steps);
+  // A sequence can't hold a sequence, nor a side's sequence a meanwhile.
+  if (joined.length > kMaxSequenceFigures || joined.any((f) => f.isContainer)) {
+    return null;
+  }
+  if (joined case [final figure]) {
+    return beats > 0
+        ? figure.copyWith(params: {...figure.params, 'beats': beats})
+        : figure;
+  }
+  return Figure.sequence(
+    beats: beats,
+    figures: [
+      for (final (i, step) in joined.indexed)
+        step.copyWith(params: {...step.params, 'beats': i == 0 ? beats : 0}),
+    ],
+  );
+}
+
+/// [clauses] for [readTcbSteps], each read on its own as one step, or null where one
+/// doesn't read or the line is to stay text.
+List<Figure>? _readTcbSteps(List<String> clauses, DanceForm? danceForm) {
+  Figure? read(String clause) {
+    final own = parseFigureLines(clause, frontEnd: tcbFigureFrontEnd);
+    final figures = leavesLineUnread(own)
+        ? readTcbBorrowedFigures(clause, beats: 0, danceForm: danceForm)
+        : own;
+    if (figures == null || figures.length != 1) return null;
+    final step = figures.single;
+    return step.isContainer ||
+            step.move == 'ecd_face' ||
+            _waveMoves.contains(step.move)
+        ? null
+        : step;
+  }
+
+  final steps = <Figure>[];
+  String? dancers;
+  for (final raw in clauses) {
+    final clause = scrubFigureText(raw);
+    if (steps.isNotEmpty) {
+      final faced = CallersBoxAdapter._foldFacingStarFormingIntoPrevious(
+        steps.last,
+        customFigure(clause, beats: 0),
+      );
+      if (faced != null) {
+        steps.last = faced;
+        continue;
+      }
+    }
+    final named = _stepDancersRe.firstMatch(clause);
+    final step =
+        (named == null && dancers != null ? read('$dancers $clause') : null) ??
+        read(clause);
+    if (step == null ||
+        dancers != null && (step.note?.startsWith('$dancers ') ?? false)) {
+      return null;
+    }
+    steps.add(step);
+    if (named != null) dancers = named[2] == null ? named[1] : null;
+  }
+  return steps;
+}
+
+/// The couples or role a step names, and whether it names others with them (`Twos and
+/// threes turn alone; …`, dance 8143), which are not carried on.
+final RegExp _stepDancersRe = RegExp(
+  r'^(ones|twos|threes|role1s|role2s)\b(,| and\b)?',
+  caseSensitive: false,
+);
+
+const _waveMoves = {'form_short_waves', 'form_long_waves', 'form_a_long_wave'};
 
 /// [f] with `balance: false` on a long wave in the center, its own or that of a
 /// side or a step, whose line states no balance. The move's default is a balance,
@@ -4779,6 +4903,16 @@ void addContraLine(List<Figure> figures, List<Figure> line) {
   figures.addAll(line);
 }
 
+/// Whether [text] says `turn right` or `turn left`, which in a Caller's Box line turns
+/// the dancers (`Partner lead down; turn right`, dance 15495; `Turn left (in place)`,
+/// dance 18122), where the English grammar reads a hand turn.
+bool isTcbBodyTurn(String text) => _bodyTurnRe.hasMatch(text);
+
+final RegExp _bodyTurnRe = RegExp(
+  r'\bturn (?:left|right)\b',
+  caseSensitive: false,
+);
+
 /// The figures [text], a Caller's Box line of [beats] beats (its `(beats)`
 /// prefix taken off) that the import's own reading left unrecognized, gives
 /// as every text import reads such a line ([readUnreadLine]), or null when
@@ -4819,7 +4953,8 @@ List<Figure>? readTcbBorrowedFigures(
     line: text,
     counterparts: counterparts,
     (grammar) => switch (grammar.form) {
-      DanceForm.ecd => readEcdLineFigures(text, beats: beats),
+      DanceForm.ecd =>
+        isTcbBodyTurn(scrubbed) ? null : readEcdLineFigures(text, beats: beats),
       DanceForm.contra => withBeatImpliedBalance(
         text,
         parseFigureLines(

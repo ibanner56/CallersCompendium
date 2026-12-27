@@ -363,7 +363,9 @@ void main() {
       expect(castParams('Ones cast back'), {'who': 'ones'});
     });
 
-    test('the groups the maintainer kept custom stay custom', () {
+    test('the groups the maintainer kept custom stay custom in this grammar', () {
+      // The Caller's Box import makes one sequence of the line (the maintainer,
+      // 26 December 2026; callersbox_line_of_steps_test.dart).
       expect(
         tcb(
           'Ones lead down through twos; separate; cast back to place',
