@@ -8632,7 +8632,7 @@ abstract class AppLocalizations {
   /// **'{beats, plural, =1{1 beat} other{{beats} beats}}'**
   String danceFigureBeats(int beats);
 
-  /// A step the dance's author left out of the dance's length, such as another ending: {count} is its own length, such as '8 beats' or '4 bars' (or '1 figure' in the Add figures from text sheet, or the step's own words, such as 'partners swing', where two versions of a dance are compared). Used in exported text, where it is in brackets after the step, and an import reads it back by the words after the count: keep {count} first and use no brackets. Also a figure's count in a printed dance, and what a screen reader says of the count on the dance's page and in Perform.
+  /// A step the dance's author left out of the dance's length, such as another ending: {count} is its own length, such as '8 beats' or '4 bars' (or '1 figure' in the Add figures from text sheet, or the step's own words, such as 'partners swing', where two versions of a dance are compared). Used in exported text, where it is in brackets after the step, and an import reads it back by the words after the count: keep {count} first and use no brackets. Also a figure's count in a printed dance, in brackets too, and, without brackets, what a screen reader says of the count on the dance's page and in Perform.
   ///
   /// In en, this message translates to:
   /// **'{count}, not counted'**
@@ -11503,7 +11503,7 @@ abstract class AppLocalizations {
   /// **'Progression'**
   String get performProgression;
 
-  /// Screen-reader label for one figure row on the perform-mode card: the figure text, an optional import-gap note, an optional progression marker, the count, and an optional caller note. {timing} is the count as the screen shows it, such as "16 beats", or "4 bars" for an English dance.
+  /// Screen-reader label for one figure row on the perform-mode card: the figure text, an optional import-gap note, an optional progression marker, the count, and an optional caller note. {timing} is the count as the screen shows it, such as "16 beats", or "4 bars" for an English dance, in danceFigureNotCounted for a figure left out of the count.
   ///
   /// In en, this message translates to:
   /// **'{main}{importGap, select, yes{, {importGapText}} other{}}{progression, select, yes{, progression} other{}}, {timing}{hasNote, select, yes{, note: {note}} other{}}'**
@@ -16715,7 +16715,7 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{Counted 1 figure again.} other{Counted {count} figures again.}}'**
   String danceEditorCountedAnnouncement(int count);
 
-  /// Small text under a figure's words in the dance editor's figure list, on the dance's page, in Perform and on a printed calling card: the figure is left out of the dance's length. It follows the figure's own count, so it starts in lower case.
+  /// Small text under a figure's words in the dance editor's figure list, on the dance's page and in Perform, and after them on a printed calling card: the figure is left out of the dance's length. It follows the figure's own count, so it starts in lower case.
   ///
   /// In en, this message translates to:
   /// **'not counted'**

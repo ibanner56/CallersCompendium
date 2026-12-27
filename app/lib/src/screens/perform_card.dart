@@ -143,7 +143,7 @@ class _OsTextScale extends InheritedWidget {
 ///
 /// The fit's floor ([_autoScaleFloor]) is computed from the figure lines, the
 /// card's main text. Text drawn smaller than the figure lines (figure notes,
-/// the figure count, the status banner) would otherwise sit below the OS body
+/// "not counted", the figure count, the status banner) would otherwise sit below the OS body
 /// size at that floor. Raising each of them to the OS body size on its own
 /// keeps the floor's promise for every line of the card without lowering the
 /// floor for the figures.

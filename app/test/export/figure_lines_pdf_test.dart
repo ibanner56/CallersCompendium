@@ -160,7 +160,7 @@ void main() {
     expect(
       pdfText(await sheet(marked)),
       contains(
-        'A1 lead 8 bars Tag set 4 bars, not counted Part 2 A2 set 8 bars',
+        'A1 lead 8 bars Tag set (4 bars, not counted) Part 2 A2 set 8 bars',
       ),
     );
     expect(
@@ -179,7 +179,7 @@ void main() {
     ]);
     expect(
       pdfText(await sheet(marked)),
-      contains('A2 lead 4 bars A2 set 4 bars, not counted A2 set 4 bars'),
+      contains('A2 lead 4 bars A2 set (4 bars, not counted) A2 set 4 bars'),
     );
     expect(
       pdfText(await card(marked)),
@@ -187,7 +187,56 @@ void main() {
     );
   });
 
-  test('a card says a figure is not counted between its words and its note, '
+  test(
+    "a program's figures say a figure is not counted, as a text export does, "
+    'so an import reads the mark',
+    () async {
+      final marked = dance([
+        leadStep(48),
+        setStep().withStepMarks(uncounted: true),
+      ]);
+      final text = pdfText(
+        await buildProgramPdf(
+          Program(
+            id: 'p',
+            title: 'Friday',
+            slots: [ProgramSlot(id: 's', position: 0, danceId: marked.id)],
+            createdAt: now,
+            updatedAt: now,
+          ),
+          titleFor: (_) => marked.title,
+          appendDances: [(dance: marked, isAlternate: false)],
+          theme: plain,
+        ),
+      );
+      const line = 'set (4 bars, not counted)';
+      expect(text, contains('lead 16 bars A1 $line'));
+      expect(readStepMarks(line).uncounted, isTrue);
+    },
+  );
+
+  test('a card with figures left out of the count fits as well as one without '
+      'the marks', () async {
+    Future<double> scaleOf({required bool uncounted}) async {
+      final report = CallingCardFitReport();
+      await card(
+        dance([
+          for (var i = 0; i < 18; i++)
+            setStep().withStepMarks(uncounted: uncounted && i >= 6),
+        ]).copyWith(phraseStructure: '9*8*3'),
+        report: report,
+      );
+      expect(report.overflowed, isEmpty);
+      return report.scales.single;
+    }
+
+    final plainScale = await scaleOf(uncounted: false);
+    // Without room to spare, or a line more for each mark would fit too.
+    expect(plainScale, lessThan(0.8));
+    expect(await scaleOf(uncounted: true), closeTo(plainScale, 0.05));
+  });
+
+  test('a card says a figure is not counted beside its words, before its note, '
       'and only where it shows the counts', () async {
     final marked = dance([
       leadStep(48),
@@ -206,6 +255,15 @@ void main() {
       allOf(contains('4 set not counted'), isNot(contains('second time'))),
     );
     expect(await laidOut('figures beats=off'), contains('set the second time'));
+    // With no count to say it of, nothing.
+    expect(
+      pdfText(
+        await card(
+          dance([leadStep(48), setStep(0).withStepMarks(uncounted: true)]),
+        ),
+      ),
+      isNot(contains('not counted')),
+    );
   });
 
   test('a card without notes leaves a heading\'s note out too', () async {

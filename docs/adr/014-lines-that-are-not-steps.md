@@ -337,13 +337,18 @@ is not upgraded to `ecd_swing`.
   page has no total. Beside bars, steps that don't come to half bars are given
   in beats, and it says so. Steps that have no beats leave nothing out of it.
 - **Where the mark shows.** Under the step's words on the dance's page and in
-  Perform, as in the editor, and beside its count in the printed dance and a
-  program's figures. On a calling card it is under the words, and only when the
-  layout shows the counts, since it says something about a count. For the same
-  reason, copying figures from the dance's page leaves out both. Added after
-  the rest of this section was built. Rejected: the editor alone, as first
-  built, since a caller reading a card could not tell a passage danced only
-  some times through from the rest of the dance.
+  Perform, as in the editor. In the printed dance and a program's figures it is
+  with the count, in the words and brackets of a text export (§7), so that a
+  line copied from the page reads back (but not one with a progression mark,
+  which print puts before the count). On a calling card it follows the words on
+  their line, since a line more for each step would push steps off a full card.
+  It says something about a count, so a card that leaves the counts out leaves
+  it out too, and only the heading or the comment tells such a passage apart
+  there; and text selected on the dance's page copies neither (**Copy dance**
+  writes both). Added after the rest of this section was built. Rejected: the
+  mark in the editor and the exports alone, as first built, since the dance's
+  page, Perform and a printed dance then showed a count that the total left out,
+  and didn't say so.
 - **A copy of a step** keeps the mark, and not the label, since one that names
   a phrase, stored again, would start the phrase over. The copy reads as the next
   step does: with the same label while the phrase goes on (§6, rule 3), or the
@@ -451,7 +456,7 @@ label the app works out can't. That is the cost of D3.
 | Rubric (ADR-008) | Skipped, so such a line no longer stops the check | Left out of the check (author's call) |
 | Comparing two versions | Ignored, as notes are | The mark is a difference; the label alone isn't (author's call) |
 | Duplicate detection | Part of the fingerprint, on every build | Part of the fingerprint |
-| Display, Perform, PDF and print | A heading as a heading, a comment in its own style, a diagram in a monospace font | In place, with its label and a "not counted" mark (§5) |
+| Display, Perform, PDF and print | A heading as a heading, a comment in its own style, a diagram in a monospace font | In place, with its label and a "not counted" mark (the mark is the author's call, §5) |
 | Text and spreadsheet export | On a line of its own, marked for what it is, with no count (see below) | With its label and "not counted" beside its count (see below) |
 | Device Sync, backup, share file | Kept | Kept |
 | A build without this | Shows the words, or a diagram's caption, as a free-text line | Counts the step, as today; keeps the mark |

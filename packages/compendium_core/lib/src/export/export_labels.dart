@@ -165,7 +165,7 @@ class DanceExportLabels {
   /// take the rest off its end ([readStepMarks]).
   final String Function(String count) notCounted;
 
-  /// The same in a place of its own, away from the count: under a step's words
+  /// The same in a place of its own, away from the count: after a step's words
   /// on a calling card, whose count is a bare number.
   final String notCountedMark;
 

@@ -590,8 +590,8 @@ class _CardBuilder {
   /// column, thin lines between phrases. A part's heading
   /// is across the card, above its first phrase; a comment or a diagram is in
   /// the group of the phrase it is in, or across the card before the first one.
-  /// A figure left out of the dance's count says so under its words, on a card
-  /// that shows the counts (ADR-014 §5).
+  /// A figure left out of the dance's count says so after its words, where the
+  /// card shows its count (ADR-014 §5).
   pw.Widget? _figures(CallingCardBlock b) {
     if (content.figures.isEmpty) return null;
     final sectioned = deriveSections(
@@ -759,6 +759,17 @@ class _CardBuilder {
     final s = b.size;
     final marker = figure.progression ? ' ¶' : '';
     final note = figure.note?.trim() ?? '';
+    final count = _countText(figure, timing, startBeat);
+    // On the figure's own line: a line more for each would push figures off a
+    // card that was full without it.
+    final tail = [
+      pw.TextSpan(text: marker),
+      if (b.beats && count.isNotEmpty && figure.isUncounted)
+        pw.TextSpan(
+          text: '  ${labels.notCountedMark}',
+          style: pw.TextStyle(fontSize: s * 0.8, color: _muted),
+        ),
+    ];
     return pw.Padding(
       padding: pw.EdgeInsets.symmetric(vertical: s * 0.08),
       child: pw.Row(
@@ -768,7 +779,7 @@ class _CardBuilder {
             pw.SizedBox(
               width: s * 1.6,
               child: pw.Text(
-                _countText(figure, timing, startBeat),
+                count,
                 textAlign: pw.TextAlign.right,
                 style: pw.TextStyle(
                   fontSize: s * 0.8,
@@ -803,16 +814,17 @@ class _CardBuilder {
                             text: span.text,
                             style: _highlightStyle(span.kind),
                           ),
-                        pw.TextSpan(text: marker),
+                        ...tail,
                       ],
                     ),
                   )
                 else
-                  pw.Text('${_render(figure)}$marker', style: _style(b)),
-                if (b.beats && figure.isUncounted)
-                  pw.Text(
-                    labels.notCountedMark,
-                    style: pw.TextStyle(fontSize: s * 0.8, color: _muted),
+                  pw.RichText(
+                    text: pw.TextSpan(
+                      text: _render(figure),
+                      style: _style(b),
+                      children: tail,
+                    ),
                   ),
                 if (b.figureNotes && note.isNotEmpty) _note(b, note),
               ],
