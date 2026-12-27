@@ -56,7 +56,8 @@ import 'recognizer_guard.dart';
 /// amount into the line and reads the result through every other entry.
 /// `_tcbBalanceShapeGroups` is next: it reads a line with `[…]` groups before
 /// a balance through every other entry without them, and claims it only when
-/// that reading is a balance in a shape, so it must come before the entries
+/// that reading is a balance in a shape, or any balance with a role-set
+/// descriptor before it, so it must come before the entries
 /// that would claim the bracket (`_balanceCustomShapeAnnotation`,
 /// `_bracketAnnotation`) and otherwise takes nothing from them. The
 /// four T6 batch D entries after it (`_tcbModified`, `_tcbFormationPrefix`,
@@ -2634,13 +2635,14 @@ final RegExp _castStatedZeroRe = RegExp(
 /// bracket is left alone, so two brackets never meet, and a remainder no entry
 /// or shared recognizer reads stays custom.
 ///
-/// A remainder with its own `(…)` annotation also stays custom (`N3 Men
-/// balance (RH)`): the readers of those annotations do not all keep a square
-/// bracket beside them, so the number could be dropped, and some drop the
-/// annotation itself. An amount choice is the exception: `N2 Women allemande
-/// right (1 or 2)` reaches this entry with the choice already written into the
-/// line by `_amountAlternativeAnnotation`, which adds the choice to the note
-/// this entry returns. On the fallback reading the result must still carry
+/// A remainder with its own `(…)` annotation also stays custom: the readers of
+/// those annotations do not all keep a square bracket beside them, so the
+/// number could be dropped, and some drop the annotation itself. Two are
+/// exceptions, since their readers take the annotation off before the rest of
+/// the line reaches this entry: an amount choice (`N2 Women allemande right (1
+/// or 2)`, `_amountAlternativeAnnotation`, which adds the choice to the note
+/// this entry returns) and a balance's hand (`N3 Men balance (RH)`,
+/// [_balanceBesideHand]). On the fallback reading the result must still carry
 /// the number as its note, or the line stays custom rather than losing it.
 /// *(User-ruled 2026-11-27: a bare `N2 Men roll away`, done with partners,
 /// keeps the note reading; a counterpart's default counts, so a bare `N2 Men cross
@@ -3144,6 +3146,7 @@ FigureMatch? _readEitherOr(String scrubbed) {
   }
   // A group's note on the first alternative would decline the line, so a
   // balance in a shape is read here as it was before [_tcbBalanceShapeGroups].
+  // One with a hand annotation keeps its note, and so stays text.
   final first = _tcbReadWithout(
     alternatives.first,
     _tcbEitherOr,
@@ -4239,8 +4242,8 @@ final RegExp _castPastItemRe = RegExp(
 /// duplicating parsed data into prose is the outcome #744's triage rules out.
 ///
 /// Returns `null` (→ the normal path) unless the line contains a `balance`
-/// anchor AND a `(RH)` or `(LH)` annotation AND the annotation-stripped text
-/// resolves to the `balance` move through the shared recognizers.
+/// anchor AND a `(RH)` or `(LH)` annotation AND the line without it reads as the
+/// `balance` move ([_balanceBesideHand]).
 FigureMatch? _balanceHandAnnotation(String scrubbed) {
   if (!_balanceAnchor.hasMatch(scrubbed)) return null;
   final handMatch = _balanceHandRe.firstMatch(scrubbed);
@@ -4248,15 +4251,13 @@ FigureMatch? _balanceHandAnnotation(String scrubbed) {
   final handCode = handMatch.group(1)!.toUpperCase();
   final hand = handCode == 'RH' ? 'right' : 'left';
 
-  // Strip the hand annotation AND any other annotations, then run the shared
-  // recognizer to confirm this is a `balance` line (not, say, "balance the
-  // ring" or a custom balance-wave form).
-  final stripped = scrubbed.replaceFirst(handMatch.group(0)!, ' ').trim();
-  final match = recognizeSharedFigureLine(
-    stripped,
-    recognitionNormalize: _stripAnnotations,
+  // Read without the hand, to confirm this is a `balance` line (not, say,
+  // "balance the ring" or a custom balance-wave form).
+  final match = _balanceBesideHand(
+    scrubbed.replaceFirst(handMatch.group(0)!, ' ').trim(),
+    _balanceHandAnnotation,
   );
-  if (match == null || match.moveId != 'balance') return null;
+  if (match == null || match.forceCustom) return match;
 
   return FigureMatch(
     'balance',
@@ -4264,6 +4265,28 @@ FigureMatch? _balanceHandAnnotation(String scrubbed) {
     note: match.note,
     assumedSubject: match.assumedSubject,
   );
+}
+
+/// The balance [line] reads as, its hand annotation taken off by [reader]: read
+/// through every other entry, so what else the line says beside the hand (`[Ones
+/// and threes]`, `(facing out)`) is the note it is on a line with no hand (the
+/// maintainer, 27 December 2026: "This detail should not be lost"). Null when it
+/// reads as anything else.
+///
+/// A line with a second hand annotation is text: the figure has one hand, and
+/// the two hand readers taking turns on a line of many would read it again and
+/// again (OWASP: untrusted import text). No corpus line has two.
+FigureMatch? _balanceBesideHand(
+  String line,
+  FigureMatch? Function(String) reader,
+) {
+  if (_balanceHandRe.hasMatch(line) || _balancePairHandRe.hasMatch(line)) {
+    return const FigureMatch.customFallback();
+  }
+  final match = _tcbReadWithout(line, reader);
+  return match == null || match.forceCustom || match.moveId != 'balance'
+      ? null
+      : match;
 }
 
 final RegExp _balanceAnchor = RegExp(r'\bbalance\b', caseSensitive: false);
@@ -4276,7 +4299,8 @@ final RegExp _balanceAnchor = RegExp(r'\bbalance\b', caseSensitive: false);
 /// they are not dropped as shorthand on other structured figures is
 /// ([_proseAnnotation]) *(agent's call)*. A `[…]` group before the word
 /// `balance` is [_tcbBalanceShapeGroups]'s, which reads the rest of the line
-/// through this. Null unless the line reads as such a balance and carries an
+/// through this; one after it (`Balance two-faced line (WR) [with N2]`) follows
+/// the codes. Null unless the line reads as such a balance and carries an
 /// annotation.
 FigureMatch? _balanceCustomShapeAnnotation(String scrubbed) {
   if (!_balanceAnchor.hasMatch(scrubbed)) return null;
@@ -4292,7 +4316,17 @@ FigureMatch? _balanceCustomShapeAnnotation(String scrubbed) {
           !isBalanceSubsetShapeNote(match.note))) {
     return null;
   }
-  return _withAnnotationNote(match, _joinAnnotations(annotations));
+  return _withAnnotationNote(
+    match,
+    _joinAnnotations([
+      ...annotations,
+      for (final annotation in _typedAnnotations(scrubbed))
+        if (annotation.isSquare)
+          _isSquareRoleSetDescriptor(annotation.body)
+              ? annotation.body
+              : _canonicalSquareBracketNote(annotation.body),
+    ]),
+  );
 }
 
 /// A balance in a shape (`formation` stated, `balance_the_ring`, or a
@@ -4302,17 +4336,21 @@ FigureMatch? _balanceCustomShapeAnnotation(String scrubbed) {
 /// shape, which must head it: [_groupsInNote]). The maintainer
 /// ruled on #2809's follow-ups that the group goes in a note (2026-12-12),
 /// and so does a role-set descriptor such as `[Heads (ones+fours)]`, as the
-/// source writes it (2026-12-13). A dancer group's note keeps the source's
+/// source writes it (2026-12-13). A role-set descriptor before a balance in no
+/// shape (`[Second corners (W1+M2, W3+M4)] Neighbor balance (RH)`) is its note
+/// too (the maintainer, 27 December 2026, on who dances a balance: "This detail
+/// should not be lost"). A dancer group's note keeps the source's
 /// words ([_canonicalSquareBracketNote]). The balance's `who` is what the
 /// rest of the line says (`everyone` for a whole-set shape), not the
 /// group's (the maintainer's ruling, 2026-12-13). Null on any other line, so
-/// a group before a balance in no shape (`[Heads (ones+fours)] balance`) is
-/// read as before, and so is a line whose group names a dancer that fills a
-/// `who` the rest leaves open (a `Ones` group before `balance ring` is
-/// `who: ones`), as
-/// [_bracketAnnotation] reads it; a bare number is dropped, as there. An
+/// a group with no parentheses before a balance in no shape (`[Ones and
+/// threes] Partner balance`) is [_bracketAnnotation]'s, and so is a line whose
+/// group names a dancer that fills a `who` the rest leaves open (a `Ones`
+/// group before `balance ring` is `who: ones`); a bare number is dropped, as
+/// there. An
 /// either-or line's first alternative is read without this entry
-/// ([_readEitherOr]), as before.
+/// ([_readEitherOr]), as before, but beside a hand annotation, whose reader
+/// reads the rest through it ([_balanceBesideHand]).
 FigureMatch? _tcbBalanceShapeGroups(String scrubbed) {
   final anchor = _balanceAnchor.firstMatch(scrubbed);
   if (anchor == null) return null;
@@ -4325,6 +4363,7 @@ FigureMatch? _tcbBalanceShapeGroups(String scrubbed) {
   final rest = StringBuffer();
   var at = 0;
   var leadingDancer = false;
+  var roleSet = false;
   for (final m in groups) {
     rest.write(scrubbed.substring(at, m.start));
     at = m.end;
@@ -4336,16 +4375,15 @@ FigureMatch? _tcbBalanceShapeGroups(String scrubbed) {
     // (a `Ones` group before `balance ring`), as [_bracketAnnotation] reads
     // it: left to it.
     if (resolveDancerSetPhrase(body) != null) leadingDancer = true;
-    notes.add(
-      _isSquareRoleSetDescriptor(body)
-          ? body
-          : _canonicalSquareBracketNote(body),
-    );
+    final descriptor = _isSquareRoleSetDescriptor(body);
+    if (descriptor) roleSet = true;
+    notes.add(descriptor ? body : _canonicalSquareBracketNote(body));
   }
   rest.write(scrubbed.substring(at));
   final text = rest.toString().replaceAll(_bracketPhraseSpace, ' ').trim();
   final match = _tcbReadWithout(text, _tcbBalanceShapeGroups);
-  if (match == null || match.forceCustom || !_balanceInShape(match)) {
+  if (match == null || match.forceCustom) return null;
+  if (!_balanceInShape(match) && !(roleSet && match.moveId == 'balance')) {
     return null;
   }
   final who = match.params['who'];
@@ -5612,8 +5650,8 @@ const Map<String, (int, int)> _nonQuarterGlyphs = {
 /// only and asserting a formation would fabricate.
 ///
 /// Fires only when (a) the line has a `balance` anchor, (b) it carries a
-/// comma-joined two-cell H-annotation, AND (c) the annotation-stripped text
-/// resolves to the `balance` move.
+/// comma-joined two-cell H-annotation, AND (c) the line without it reads as the
+/// `balance` move ([_balanceBesideHand]).
 FigureMatch? _balancePairHandAnnotation(String scrubbed) {
   if (!_balanceAnchor.hasMatch(scrubbed)) return null;
   final pairMatch = _balancePairHandRe.firstMatch(scrubbed);
@@ -5645,12 +5683,11 @@ FigureMatch? _balancePairHandAnnotation(String scrubbed) {
   final hand1 = handChar1 == 'r' ? 'right' : 'left';
   final hand2 = handChar2 == 'r' ? 'right' : 'left';
   // Strip the pair annotation and confirm the base resolves to `balance`.
-  final stripped = scrubbed.replaceFirst(pairMatch.group(0)!, ' ').trim();
-  final match = recognizeSharedFigureLine(
-    stripped,
-    recognitionNormalize: _stripAnnotations,
+  final match = _balanceBesideHand(
+    scrubbed.replaceFirst(pairMatch.group(0)!, ' ').trim(),
+    _balancePairHandAnnotation,
   );
-  if (match == null || match.moveId != 'balance') return null;
+  if (match == null || match.forceCustom) return match;
 
   return _withAnnotationNote(
     match,
@@ -6434,8 +6471,9 @@ final RegExp _squareBracketRelationRe = RegExp(
 /// TCB's `[Heads (ones+fours)]` form is a role-set descriptor, not a bracket
 /// annotation for display. It has historically structured without surfacing its
 /// nested parenthetical, and the parenthetical extractor similarly masks square
-/// spans before scanning them. Before a balance in a shape it is the note
-/// ([_tcbBalanceShapeGroups], the maintainer's ruling of 2026-12-13).
+/// spans before scanning them. Before a balance it is the note
+/// ([_tcbBalanceShapeGroups], the maintainer's rulings of 13 and 27 December
+/// 2026).
 bool _isSquareRoleSetDescriptor(String body) =>
     body.contains('(') || body.contains(')');
 
