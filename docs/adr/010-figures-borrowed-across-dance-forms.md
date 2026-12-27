@@ -2016,6 +2016,7 @@ tracked those of 12 to 14 December 2026):
 | A line of steps as one sequence | A Caller's Box line or side whose every step reads as one figure is one sequence holding the line's beats; a body turn (`turn right`) is no hand turn | #3358 | `5c9667208` | 27 Dec 2026 |
 | Who a circulate's balance holds hands with | A Caller's Box circulate keeps, as its note, the hands its folded balance line gives | #3361 | `f3d4be1b9` | 27 Dec 2026 |
 | English leads to the top or bottom of the set | An English lead up or down whose line names the end of the set reads with that destination, also from a contra line | #3362 | `e4b1a38ab` | 27 Dec 2026 |
+| The words beside a balance's hand | A Caller's Box balance that names a hand keeps the line's other brackets as its note | #3366 | `8822ca573` | 27 Dec 2026 |
 
 Follow-ups found during the work #2903 tracked were put to the maintainer
 there. The maintainer ruled (14 December 2026) that none of them is tracked

@@ -6644,7 +6644,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get programsAddDanceButton => 'Ajouter une danse';
 
   @override
-  String get programsAddNoteBreakButton => 'Ajouter une note ou une pause';
+  String get programsAddNoteBreakButton => 'Ajouter une note';
 
   @override
   String get programsInsertBreakButton => 'Insérer une pause';
@@ -6859,13 +6859,13 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get programsAddNoteBreakDialogTitle => 'Ajouter une note ou une pause';
+  String get programsAddNoteBreakDialogTitle => 'Ajouter une note';
 
   @override
   String get programsFreeTextLabel => 'Texte';
 
   @override
-  String get programsFreeTextHint => 'ex. Pause, valse, annonce';
+  String get programsFreeTextHint => 'ex. Valse, annonce';
 
   @override
   String get commonAdd => 'Ajouter';
@@ -9640,7 +9640,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get importRecordErrorNotJson =>
-      'Ce n’est pas un fichier JSON. Choisissez le fichier .json exporté par la source, ou collez à nouveau son JSON.';
+      'Ce n’est pas du JSON valide. Choisissez le fichier .json exporté par la source, ou collez à nouveau son JSON.';
 
   @override
   String get importRecordErrorNotCompendiumArchive =>
@@ -11564,11 +11564,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get figureTextSheetHelp =>
-      'Saisissez ou collez une figure par ligne, par exemple « (8) neighbor balance & swing ». Chaque ligne est lue comme le champ du mouvement lit une ligne saisie avec la saisie en texte libre activée, même si elle est désactivée. Rien n’est enregistré tant que vous n’avez pas enregistré la danse.';
+      'Saisissez ou collez une figure par ligne, par exemple « (8) neighbor balance & swing ». Les lignes que l’application ne reconnaît pas sont conservées telles que vous les avez saisies. Rien n’est enregistré tant que vous n’avez pas enregistré la danse.';
 
   @override
   String get figureTextSheetHelpDropsLabels =>
-      'Saisissez ou collez une figure par ligne, par exemple « A1 (8) neighbor balance & swing ». Une étiquette de phrase comme A1 en début de ligne est ignorée, et chaque ligne est lue comme le champ du mouvement lit une ligne saisie avec la saisie en texte libre activée, même si elle est désactivée. Rien n’est enregistré tant que vous n’avez pas enregistré la danse.';
+      'Saisissez ou collez une figure par ligne, par exemple « A1 (8) neighbor balance & swing ». Une étiquette de phrase comme A1 en début de ligne est ignorée. Les lignes que l’application ne reconnaît pas sont conservées telles que vous les avez saisies. Rien n’est enregistré tant que vous n’avez pas enregistré la danse.';
 
   @override
   String get figureTextSheetFieldLabel => 'Figures, une par ligne';

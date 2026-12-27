@@ -1,0 +1,14 @@
+{
+  "id": "short-wave-across-phrases",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "A wave of four that The Caller's Box forms at the end of one phrase and balances at the start of the next is now one figure, in the phrase of the balance, where it was a step with no beats followed by the same wave balanced."
+    ]
+  },
+  "core": {
+    "changed": [
+      "The Caller's Box import folds a balance that opens a phrase into the 0-beat `form_short_waves` that ended the phrase before, as it does within a phrase, also where that figure is the last step of a titled `sequence`; the figure takes the balance's place. A `role1s in center` note goes where the folded figure's `center` says it."
+    ]
+  }
+}
