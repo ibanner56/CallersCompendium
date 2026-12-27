@@ -970,10 +970,15 @@ contra or square dance a phrase label such
 as `A1` or `B2` at the start of a line is left out, so `A1 (8) Ladies chain`
 reads as `(8) Ladies chain`. A `C1` or `C2` followed by "corner", as The
 Caller's Box writes a corner dancer (`C2 corner allemande left 1`), is kept, so
-the line reads as it would in the Move box. English dances keep a phrase label:
-an English line such as `A1 1-8 lead up` is read with its label, because the
-label comes before a bar range; other English lines that start with a label may not be recognized, so
-leave the label off them.
+the line reads as it would in the Move box.
+
+In an English dance, a figure takes the label its line starts with, or the one
+above it, where the app would show another: see
+[A phrase label of your own](#a-phrase-label-of-your-own). A figure with no label
+goes on under the last one, up to the next heading. A combination of your own
+takes a label for its first figure only. `C1` or `C2` with only a
+space after it may be a couple (`C1 cast off`), so unless your other labels show a
+C part it stays in the figure's words. Write `C1:` for the phrase.
 
 A contra dance copied from this app's own dance card in English,
 whose lines read `A1  partner swing; cast down (8 beats)`, comes in as the

@@ -21,6 +21,7 @@ import 'figure_line_text.dart'
 import 'figure_text_lines.dart' show splitPhraseLabel;
 import 'heading_lines.dart';
 import 'label_lines.dart';
+import 'phrase_label_text.dart' show phraseLabelAlone;
 
 /// Most dances one file may hold: the spreadsheet import's row cap, less the
 /// header row the file becomes.
@@ -171,7 +172,8 @@ final RegExp _lineBreak = RegExp('\r\n|[\n\r\u2028\u2029\u0085]');
 /// of the dance: one with figures under it becomes a heading among them
 /// (`### Part 2`, ADR-014 §7). One that only names the list, a phrase or the
 /// dance's notes (`### Figures`, `### A1`, `### Notes`), or has no figure under
-/// it, is left out, its lines kept; but one that names the list or the notes
+/// it, is left out, its lines kept. One that names a phrase is written above its
+/// first figure as a line of its own (`A1`). One that names the list or the notes
 /// is kept where it ends a part whose heading was kept. A shallower one with no
 /// figure under it is the file's title or a section of the file and is left
 /// out, its details and notes kept in the notes of the dance after it. Headings
@@ -661,9 +663,22 @@ bool _isStepLine(String line) =>
 
 /// Whether [line] starts with a phrase label: the tune's, or in brackets one
 /// the dance's author gave the step ([readStepMarks]).
+///
+/// A letter alone is none: it may be the tune's key.
 bool _hasPhraseLabel(String line) =>
     splitPhraseLabel(line).$1 != null ||
+    (phraseLabelAlone(line)?.contains(_digit) ?? false) ||
+    _otherPhraseLabel.hasMatch(line) ||
     readStepMarks(line).phraseLabel != null;
+
+/// A label past the ones of a plain tune, which a line may start with too:
+/// `A3 cast off`, `D1: set`.
+final RegExp _otherPhraseLabel = RegExp(r'^[A-D][1-9][.:)]?\s+\S');
+
+final RegExp _digit = RegExp('[0-9]');
+
+/// `Key:`, `**Key:**`.
+final RegExp _endsAsLabel = RegExp(r':[*_]*$');
 
 /// Whether [line], list marker aside, starts with a phrase label or a count:
 /// a figure for certain, where a bulleted line may be a note.
@@ -689,8 +704,52 @@ bool _isNoPart(String heading) {
   // `(2)` is a number of its own.
   if (_lengthAlone.hasMatch(name) && _letter.hasMatch(name)) return true;
   if (!_phraseStart.hasMatch(name)) return false;
-  return _phraseNames.hasMatch(name.replaceFirst(_countAtEnd, ''));
+  return _phraseNames.hasMatch(_withoutCount(name));
 }
+
+/// [name] without how long the phrase is at its end: `a1` for `a1 (16)`. The `2`
+/// of `a1-2` and `a1 & 2` is a phrase.
+String _withoutCount(String name) =>
+    _secondPhrase.hasMatch(name) ? name : name.replaceFirst(_countAtEnd, '');
+
+final RegExp _secondPhrase = RegExp(
+  r'[a-d][1-4](?:[-–,/]| ?[&+] ?| (?:and|und|og|et|en) )[2-4]$',
+);
+
+/// The phrase label that [heading], one over no part of the dance, gives the
+/// steps under it: `A1` for `### A1 (16)`, `B1 & B2` for `### B1 and B2`. Null
+/// for one that names no phrase.
+String? _phraseLabelOf(String heading) => heading.length > 60
+    ? null
+    : phraseLabelAlone(
+        _withoutCount(
+              // Joined first, or `A 2` would lose its number.
+              _plainName(
+                heading,
+              ).replaceAllMapped(_apart, (one) => '${one[1]}${one[2]}'),
+            )
+            .replaceFirst(_phraseWord, '')
+            .replaceAll(_brackets, '')
+            .replaceAllMapped(_nextTo, (one) => '${one[1] ?? one[2]} & ')
+            .toUpperCase()
+            .replaceAll(_andWord, ' & '),
+      );
+
+/// `b1b2`, `b1 b2`, `a b`: the first of two phrases with no word or mark between.
+final RegExp _nextTo = RegExp(
+  r'([a-d][1-4]) ?(?=[a-d][1-4])|([a-d])\s+(?=[a-d]\b)',
+);
+
+final RegExp _phraseWord = RegExp('^phrases? ');
+final RegExp _brackets = RegExp(r'[()\[\]]');
+final RegExp _andWord = RegExp(r'\s*(?:\b(?:AND|UND|OG|ET|EN)\b|[、と])\s*');
+
+/// `a 1`, but not `a 4 bars`.
+final RegExp _apart = RegExp(
+  '\\b([a-d]) ([1-4])\\b(?! ?(?:$_barsOrBeats|$_times))',
+  caseSensitive: false,
+  unicode: true,
+);
 
 /// Whether [heading] only names the list of figures or the dance's notes.
 bool _namesListOrNotes(String heading) {
@@ -772,8 +831,8 @@ final RegExp _phraseStart = RegExp(r'^(?:phrases? )?[(\[]?[a-d]');
 final RegExp _phraseNames = RegExp(
   r'^(?:phrases? )?[(\[]?(?:'
   r'[a-d](?: ?[1-4])?'
-  r'(?:(?:\s*[,/&+–、と-]\s*|\s+(?:and|und|og|et|en)\s+|\s+)'
-  r'[a-d](?: ?[1-4])?)*'
+  r'(?:(?:\s*[,/&+–、と-]\s*|\s+(?:and|und|og|et|en)\s+)'
+  r'(?:[a-d](?: ?[1-4])?|[1-4])|\s+[a-d](?: ?[1-4])?)*'
   r'|(?:[a-d][1-4]){2,}'
   r'|a+(?:b+(?:c+d*)?)?'
   r')[)\].]?$',
@@ -890,6 +949,10 @@ class _Block {
   /// only when a heading, a comment or a diagram among them shows it.
   List<String>? _list;
 
+  /// Whether the line before ends as a label does: a letter under `Key:` is no
+  /// phrase of the figures above.
+  bool _underLabel = false;
+
   /// Whether a `by Name` line among the details at the top names the authors.
   bool readsCredit = true;
 
@@ -900,6 +963,11 @@ class _Block {
 
   /// The level of the last heading written among the figures, or 0.
   int _writtenLevel = 0;
+
+  /// The phrase label of a heading that names one (`### A1`), and its level,
+  /// until a step follows. The step's line then has it straight above it, as a
+  /// file without headings writes one, below any heading, comment or diagram.
+  ({int level, String label})? _phrase;
 
   /// Starts a section of the dance at a heading deeper than the dances'. It is
   /// kept only once a figure follows ([_addFigureLines]), and not when it names
@@ -919,8 +987,14 @@ class _Block {
       _held = above..addAll(_held);
       _sections.removeRange(ended, _sections.length);
     }
+    if (_phrase case final phrase? when phrase.level >= level) _phrase = null;
     final endsPart = _sections.isEmpty && _writtenLevel >= level;
-    if (_isNoPart(title) && !(endsPart && _namesListOrNotes(title))) return;
+    if (_isNoPart(title) && !(endsPart && _namesListOrNotes(title))) {
+      if (_phraseLabelOf(title) case final label?) {
+        _phrase = (level: level, label: label);
+      }
+      return;
+    }
     // Above the first figure, a line in dashes is a credit.
     if (figureLines.isEmpty) _noteHeld();
     _sections.add((level: level, title: title, above: _held));
@@ -941,7 +1015,14 @@ class _Block {
         );
     }
     _sections.clear();
-    figureLines.addAll(lines);
+    for (final line in lines) {
+      if (_phrase case final phrase?
+          when !opensFigureLine(line) && !isFigureLineRow(line)) {
+        figureLines.add(phrase.label);
+        _phrase = null;
+      }
+      figureLines.add(line);
+    }
   }
 
   /// Ends the dance: a line still held has no figure under it.
@@ -1004,6 +1085,8 @@ class _Block {
   }
 
   void _read(String line, {required bool afterBlank}) {
+    final underLabel = _underLabel;
+    _underLabel = _endsAsLabel.hasMatch(line) && phraseLabelAlone(line) == null;
     if (_held.isNotEmpty) {
       if (_heldAreFigures(line, afterBlank: afterBlank)) {
         // Of two in dashes above the first figure, the first is a credit.
@@ -1059,6 +1142,7 @@ class _Block {
         if (label.$2.isEmpty &&
             _figureListNames.contains(label.$1.toLowerCase())) {
           _list = [];
+          _underLabel = false;
         }
         return;
       }
@@ -1066,7 +1150,8 @@ class _Block {
     // A line that does not look like a figure continues the figures only
     // straight after one (a card's wrapped line); after a blank line it is
     // prose, such as a note under a Markdown list.
-    if (_isFigureLine(line) || continuesFigures) {
+    if (_isFigureLine(line) ||
+        continuesFigures && !(underLabel && phraseLabelAlone(line) != null)) {
       _addFigure(line);
       return;
     }

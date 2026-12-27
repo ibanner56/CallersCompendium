@@ -69,6 +69,10 @@ import '../theme/destructive_button_style.dart';
 import '../theme/state_fills.dart';
 import '../widgets/app_dropdown_field.dart';
 
+/// Most characters of a heading that the question about its figures shows
+/// ([RepeatedPassage]): enough to know it by.
+const int _passageHeadingMax = 60;
+
 /// Soft threshold (issue #432) on the number of entities in a **shared** bundle
 /// (dances + choreographers + programs + venues, via
 /// [compendiumArchiveEntityCount]). At or below this the review proceeds
@@ -751,6 +755,55 @@ class _ImportReviewScreenState extends State<ImportReviewScreen>
   /// from under the review) falls back to the pre-#686 plain link option,
   /// conservatively, rather than being guessed at.
   Map<int, Map<String, FigureDiffResult>> _confidentDiffs = const {};
+
+  /// Row → which of its draft's [StructuredDraft.repeatedPassages] the user
+  /// left out of the count (ADR-014 §7). A row with no entry counts them all.
+  Map<int, Set<int>> _leftOutPassages = const {};
+
+  /// Row [i]'s draft as Import would write it.
+  StructuredDraft _draftOf(int i) {
+    final draft = _batch!.records[i].draft;
+    final leftOut = _leftOutPassages[i];
+    return leftOut == null ? draft : draft.leavingOut(leftOut);
+  }
+
+  /// Leaves [passage] of row [i]'s dance out of the count, or counts it again,
+  /// and compares the dance anew with the ones it may be a version of.
+  Future<void> _setPassageLeftOut(int i, int passage, bool leftOut) async {
+    final batch = _batch!;
+    final passages = {...?_leftOutPassages[i]};
+    leftOut ? passages.add(passage) : passages.remove(passage);
+    setState(() => _leftOutPassages = {..._leftOutPassages, i: passages});
+    if (!_confidentDiffs.containsKey(i)) return;
+    Map<String, FigureDiffResult>? diffs;
+    try {
+      diffs = (await _computeConfidentDiffs(
+        ImportBatchResult(
+          records: [
+            ImportRecordPlan(
+              draft: _draftOf(i),
+              verdict: batch.records[i].verdict,
+            ),
+          ],
+        ),
+      ))[0];
+    } catch (error, stackTrace) {
+      logCaughtError(
+        error,
+        stackTrace,
+        source: 'import_review_screen.passage_comparison',
+      );
+    }
+    if (!mounted ||
+        !identical(batch, _batch) ||
+        !identical(passages, _leftOutPassages[i])) {
+      return;
+    }
+    // Without a comparison, none is shown, rather than the one from before.
+    setState(
+      () => _confidentDiffs = {..._confidentDiffs, i: diffs ?? const {}},
+    );
+  }
 
   /// Dance id → what tells that dance apart from another the same row offers
   /// under the same title (#3119 F26): its credit, figure count and source.
@@ -1871,6 +1924,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen>
       _ambiguousReview = ambiguousReview;
       _titlesById = titles;
       _confidentDiffs = confidentDiffs;
+      _leftOutPassages = const {};
       _targetFacts = targetFacts;
       _reimportFormChanges = formChanges;
       _ambiguousGroupOfRow = _groupsForBatch(batch, ambiguousReview);
@@ -2466,7 +2520,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen>
   /// [_editRow] (single-row edit) so the two paths can never drift.
   (ImportRecordPlan, DedupeResolution?)? _planForRow(int i) {
     final record = _batch!.records[i];
-    final draft = record.draft;
+    final draft = _draftOf(i);
     final choice = _choices[i];
     switch (choice.kind) {
       case _ActionKind.create:
@@ -5050,9 +5104,13 @@ class _ImportReviewScreenState extends State<ImportReviewScreen>
     // Re-imports that make an English dance another form, removing its
     // Barnes reference or Starts improper mark (each row names which).
     final removingTargets = <String>{};
+    var dancesWithPassages = 0;
     for (var i = 0; i < _choices.length; i++) {
       if (_committed.contains(i) || _choices[i].kind == _ActionKind.skip) {
         continue;
+      }
+      if (batch.records[i].draft.repeatedPassages.isNotEmpty) {
+        dancesWithPassages++;
       }
       if (i < _ambiguousGroupOfRow.length &&
           _ambiguousGroupOfRow[i] != null &&
@@ -5129,6 +5187,16 @@ class _ImportReviewScreenState extends State<ImportReviewScreen>
               children: [
                 if (_committed.isNotEmpty) ...[
                   _buildAlreadyImportedNote(context, _committed.length),
+                  const SizedBox(height: 8),
+                ],
+                if (dancesWithPassages > 0) ...[
+                  NoticeCard(
+                    key: const ValueKey('import-passages-notice'),
+                    kind: NoticeKind.info,
+                    child: Text(
+                      l10n.importReviewPassagesNotice(dancesWithPassages),
+                    ),
+                  ),
                   const SizedBox(height: 8),
                 ],
                 if (overwriteCount > 0) ...[
@@ -5960,6 +6028,9 @@ class _ImportReviewScreenState extends State<ImportReviewScreen>
               )
             else ...[
               _buildActions(context, i, plan.verdict),
+              if (_choices[i].kind != _ActionKind.skip)
+                for (final (p, passage) in draft.repeatedPassages.indexed)
+                  _buildPassageQuestion(context, i, p, passage),
               // The per-row Edit commits that one dance immediately (issue
               // #266). It is suppressed for a shared bundle (issue #432) so a
               // shared file can never write before the single batch Import
@@ -5994,6 +6065,45 @@ class _ImportReviewScreenState extends State<ImportReviewScreen>
           ],
         ),
       ),
+    );
+  }
+
+  /// Asks whether [passage], the [index]th of row [i]'s that uses a phrase of
+  /// the tune again, adds to the dance's count. It does until the user says
+  /// otherwise: which of the two it is, the file can't say (ADR-014 §7).
+  Widget _buildPassageQuestion(
+    BuildContext context,
+    int i,
+    int index,
+    RepeatedPassage passage,
+  ) {
+    final l10n = AppLocalizations.of(context);
+    final draft = _batch!.records[i].draft;
+    // The first line of the author's words, in this reader's terms.
+    final words = stripInlineEmphasis(
+      UserFiguresScope.rendererOf(context).renderFreeText(
+        passage.opening.split('\n').first,
+        dialectForDance(
+          ActiveDialectScope.of(context).forDance(draft.dance),
+          title: draft.dance.title,
+          authorNames: draft.authorNames,
+        ),
+      ),
+    );
+    final cut = truncateOnRuneBoundary(words, _passageHeadingMax);
+    final heading = cut.length < words.length ? '${cut.trimRight()}…' : words;
+    return CheckboxListTile(
+      key: ValueKey('import-row-$i-passage-$index'),
+      dense: true,
+      contentPadding: EdgeInsets.zero,
+      controlAffinity: ListTileControlAffinity.leading,
+      value: _leftOutPassages[i]?.contains(index) ?? false,
+      title: Text(l10n.importReviewLeaveOutPassage(passage.steps)),
+      subtitle: Text(
+        l10n.importReviewLeaveOutPassageHint(heading, passage.label),
+      ),
+      onChanged: (value) =>
+          unawaited(_setPassageLeftOut(i, index, value ?? false)),
     );
   }
 
@@ -6108,7 +6218,6 @@ class _ImportReviewScreenState extends State<ImportReviewScreen>
   ) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final choice = _choices[i];
     return Card(
       key: ValueKey('import-row-$i-variation'),
       margin: const EdgeInsets.only(bottom: AppSpacing.xs),
@@ -6137,19 +6246,23 @@ class _ImportReviewScreenState extends State<ImportReviewScreen>
             ),
             const SizedBox(height: 6),
             FigureDiffView(result: diff),
-            CheckboxListTile(
-              key: ValueKey('import-row-$i-variation-linkback'),
-              dense: true,
-              contentPadding: EdgeInsets.zero,
-              controlAffinity: ListTileControlAffinity.leading,
-              value: choice.linkBack,
-              title: Text(l10n.importReviewOptionLinkBack(targetTitle)),
-              onChanged: (value) =>
-                  setState(() => choice.linkBack = value ?? true),
-            ),
+            _buildLinkBack(l10n, i, targetTitle),
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildLinkBack(AppLocalizations l10n, int i, String targetTitle) {
+    final choice = _choices[i];
+    return CheckboxListTile(
+      key: ValueKey('import-row-$i-variation-linkback'),
+      dense: true,
+      contentPadding: EdgeInsets.zero,
+      controlAffinity: ListTileControlAffinity.leading,
+      value: choice.linkBack,
+      title: Text(l10n.importReviewOptionLinkBack(targetTitle)),
+      onChanged: (value) => setState(() => choice.linkBack = value ?? true),
     );
   }
 
@@ -6297,8 +6410,15 @@ class _ImportReviewScreenState extends State<ImportReviewScreen>
           }
           final title = _titlesById[c.danceId] ?? c.danceId;
           final details = _targetDetails(l10n, c.danceId);
-          if (diff != null && !diff.identical) {
-            differing.add(c.danceId);
+          final differs = diff != null && !diff.identical;
+          // Leaving figures out of the count can make the two alike. A
+          // variation already chosen stays on offer then, since it is what
+          // Import would do.
+          final chosen =
+              choice.kind == _ActionKind.variation &&
+              choice.linkTargetId == c.danceId;
+          if (differs || chosen) {
+            if (differs) differing.add(c.danceId);
             options.add(
               _option(
                 i,
@@ -6364,6 +6484,8 @@ class _ImportReviewScreenState extends State<ImportReviewScreen>
                         key: ValueKey('import-row-$i-compare-choose'),
                       ),
                     )
+                  : choice.kind == _ActionKind.variation && selected != null
+                  ? _buildLinkBack(l10n, i, _titlesById[selected] ?? selected)
                   : null)
             : _buildVariationBlock(
                 context,
