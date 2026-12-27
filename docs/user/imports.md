@@ -842,12 +842,14 @@ How the file is read:
   it starts like a figure (`-`, `1.`, `A1`, `(8)`) or is a detail line before
   the dance's figures. A heading also starts a new dance, and a line of `---`
   (or `***`, `___`) counts as a blank line. So a note after a blank line
-  starts a new dance; keep notes straight under the dance's lines. One
-  exception: in a file with a single `#` heading whose dance has details or
-  figures, a paragraph of prose after it (more than one line, or ending with
-  `.`, `!` or `?`) with neither is that dance's note. A single `#` heading at
-  the top with nothing but text under it is the file's title and is left out;
-  its text goes into the notes of the dance after it.
+  starts a new dance; keep notes straight under the dance's lines. Two
+  exceptions: the notes and other texts of
+  [a dance this app exported](#a-dance-this-app-exported-as-text), and, in a
+  file with a single `#` heading whose dance has details or figures, a paragraph
+  of prose after it (more than one line, or ending with `.`, `!` or `?`) with
+  neither, which is that dance's note. A single `#` heading at the top with
+  nothing but text under it is the file's title and is left out; its text goes
+  into the notes of the dance after it.
 - **Details** are `Label: value` lines, with a label of up to three words.
   `**Formation:** Improper` and a full-width colon (`：`) work too; a label
   needs a letter in it, so `10:30 start` is a note.
@@ -856,8 +858,8 @@ How the file is read:
   label.
 - **Figures** are lines that start with a list marker (`-`, `*`, `1.`), a phrase
   (`A1`) or a count (`(8)`, or `8` within a dance), and any line straight after
-  one, so a figure that wraps onto a second line stays one figure, even with a
-  colon in it. A detail written as a list item (`- Formation: Improper`) is a
+  one, even with a colon in it. Each line is a figure of its own, so keep a figure
+  on one line: the rest of one that wraps comes in as another. A detail written as a list item (`- Formation: Improper`) is a
   figure line too, so write details without a list marker. Lines
   [marked as a heading, a comment or a diagram](./sharing.md#headings-comments-and-diagrams-in-text)
   come in as what they are when they are among the dance's figures. Above the
@@ -891,6 +893,60 @@ is longer than 65,536 characters.
 A full backup saved with a `.csv`, `.txt` or `.md` name is sent to **Restore from a
 backup**, as a backup with any other name is, up to 50 MB. A larger one is too large
 for Restore.
+
+### A dance this app exported as text
+
+A dance you [copied or shared as text](./sharing.md#share-a-dance) from this app
+comes back with its parts in their places. Its labels and counts are read in the
+language the app is in and in English, so for a dance written in another,
+switch the app to that language first.
+
+The app knows such a dance by how it is written: every figure under `Figures:` ends
+with its count, such as `(8 beats)`, with no `-` or number in front, or `Formation:`
+is on the line straight below `Type:`, under a title with no `#`. Neither label is
+in bold. A dance you typed the same way is read the same way:
+
+- The lines under `Calling notes:`, `Walkthrough:`, `Tunes:` and `Sources:`,
+  each alone on its line after a blank line, belong to the dance above them. The
+  calling notes and the walkthrough may have blank lines. The notes go into the
+  calling notes. The others are labels you can map: **Walkthrough** and **Tunes**
+  are chosen for you, and the sources go into the calling notes with their label.
+- A line indented under a figure is that figure's note. One that ends with a
+  count of its own is a figure.
+- The figures of a square with **Free form** on have no phrase, and are read as
+  figures when they have their counts.
+
+In any dance, `Meter: 9/8 · Counted in 2 · Key: G` fills the meter and the key,
+and in an English dance the beats per bar.
+
+Some of it needs a hand:
+
+- The authors' line under the title has no label, so it goes into the calling
+  notes, as do the interpreters' line and `Mixer`. Type `by` in front of the
+  author's name, and take out any year, to fill **Authors**.
+- The tempo goes into the calling notes with its label, since `112 BPM` isn't only
+  a number, and so do the phrase structure and the Barnes reference.
+- The dances in a [set list](./sharing.md#share-a-program) are written without
+  counts, so a figure's note there comes in as a figure, and the figures of a
+  square with **Free form** on go into the calling notes.
+- If you left **Formation** out of the text, and the dance has no figures or is in
+  a set list, its notes and other texts may come in as dances of their own.
+  **Type** is left out with it, and the counts in bars of an English dance are not
+  read without that.
+- A line of the notes that starts with `#` is a heading, as in any file, and may
+  start a dance. Take out the `#`.
+- To put several dances in one file, leave a line of `---` between them. With only
+  a blank line, a dance below another's notes or walkthrough starts a new one when
+  the app sees `Type:`, `Formation:`, `Author:` or `Figures:` under its title,
+  `by` on the next line, or a figure with a phrase (`A1`) or a count (`(8)`). Any
+  other, such as a title with a plain list, is taken for more of the notes.
+- The other way round, a paragraph of the notes with one of those in it may start a
+  dance. End its first line with `.` or `:` to keep a figure or `by` in the notes.
+- In a file with headings, type a dance's details above these texts. One typed
+  below the calling notes or the walkthrough is taken for more of them.
+
+The [dances spreadsheet](./sharing.md#export-dances-as-a-spreadsheet-csv) brings
+back more, and a share file everything.
 
 ### Bring in a dance from a photo
 
