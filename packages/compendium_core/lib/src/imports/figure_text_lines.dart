@@ -5,6 +5,7 @@ import '../taxonomy/taxonomy_registry.dart' show shippedTaxonomies;
 import 'callersbox_figure_dialect.dart' show splitTopLevel;
 import 'figure_line_text.dart' show readFigureLineText, readStepMarks;
 import 'free_text_entry.dart' show maxFreeTextEntryLength;
+import 'phrase_label_text.dart';
 
 /// A phrase label at the start of a line (`A1`…`C2`), with an optional
 /// closing mark (`A1.`, `B2:`, `A1)`, `B1-`), then the rest of the line.
@@ -22,8 +23,8 @@ final RegExp _leadingPhraseLabel = RegExp(
 /// A label must stand as its own word: `A12 …` and `B1s …` are not labelled.
 /// Shared by the Caller's Companion text adapter, which reads its sections
 /// from these labels, and the dance editor's **Add figures from text** sheet
-/// (#2326), which drops them from contra and square lines before parsing,
-/// except a corner code (`C2 corner …`, [splitFigureTextLines]).
+/// (#2326), which takes them off a line before parsing, except a corner code
+/// (`C2 corner …`, [splitFigureTextLines]).
 (String?, String) splitPhraseLabel(String line) {
   final match = _leadingPhraseLabel.firstMatch(line);
   if (match == null) return (null, line);
@@ -76,14 +77,17 @@ class FigureTextLine {
   /// writes one (ADR-014 §3), or null for a line that is a step.
   final Figure? line;
 
-  /// The phrase label dropped from the line's start, or null when none was.
+  /// The phrase label dropped from the start of a contra's or a square dance's
+  /// line, or null when none was.
   final String? label;
 
   /// Whether the line is a step left out of its dance's count, written as this
   /// app's own dance card writes one ([readStepMarks]).
   final bool uncounted;
 
-  /// The phrase label the step's author gave it, written the same way, or null.
+  /// The phrase label the step's source gives it: one written the same way, or,
+  /// where [splitFigureTextLines] keeps labels, the one its line starts with or
+  /// is under. Null for none.
   final String? phraseLabel;
 
   /// For a line written as this app's own dance card writes one (a phrase
@@ -206,14 +210,19 @@ class FigureTextLines {
 /// comment or a diagram written as this app's text export writes one is one
 /// entry however many lines it takes ([readFigureLineText], which [words]
 /// is for), and a step's marks are read off its line ([readStepMarks]), in
-/// English, as a count is. A line that is
-/// only a phrase label (`A1`) is skipped. With [dropPhraseLabels] (contra
-/// and square dances), a leading `A1`…`C2` label is dropped so the parser
-/// sees the line without it. English dances keep the label, because the
-/// parser reads one in front of a bar range (`A1 1-8 lead up`). A `C1` or
-/// `C2` followed by `corner` or `corners` is a corner dancer, as The Caller's
-/// Box writes one (`C2 corner allemande left 1`), not a label, so it is kept
-/// and the line is read as the Move box reads it.
+/// English, as a count is. A line that is only a phrase label (`A1`) is no
+/// figure.
+///
+/// With [dropPhraseLabels] (contra and square dances) a leading `A1`…`C2` label
+/// is dropped so the parser sees the line without it, and nothing is left of it.
+/// A `C1` or `C2` followed by `corner` or `corners` is a corner dancer, as The
+/// Caller's Box writes one (`C2 corner allemande left 1`), not a label, so it is
+/// kept and the line is read as the Move box reads it.
+///
+/// Without, as for an English dance, the label is taken off the line and kept as
+/// the step's own ([FigureTextLine.phraseLabel]), or else that of a line above
+/// it. The imports read labels the same way ([splitEnglishPhraseLabel],
+/// [splitAtPhraseLabels], ADR-014 §6).
 ///
 /// The text is untrusted input, as an import is: text over
 /// [maxFigureTextLength] characters, with more than [maxFigureTextLines]
@@ -228,7 +237,10 @@ FigureTextLines splitFigureTextLines(
   if (text.length > maxFigureTextLength) {
     return const FigureTextLines._([], FigureTextRefusal.tooLong);
   }
-  final lines = <FigureTextLine>[];
+  // What the text holds, in order: a heading, a comment or a diagram, or a
+  // step's line with its marks read off.
+  final entries =
+      <({Figure? line, String text, bool uncounted, String? marked})>[];
   final raws = text.split(_lineBreak);
   for (var i = 0; i < raws.length; i++) {
     final trimmed = raws[i].trim();
@@ -237,46 +249,106 @@ FigureTextLines splitFigureTextLines(
     if (written != null) {
       final listed = readFigureLineText(raws, i, words: _asWritten)?.line;
       i = written.end - 1;
-      final line = written.line;
-      if (line == null) continue;
-      if (lines.length == maxFigureTextLines) {
-        return const FigureTextLines._([], FigureTextRefusal.tooManyLines);
+      if (written.line case final line?) {
+        entries.add((
+          line: line,
+          text: listed?.lineText ?? '',
+          uncounted: false,
+          marked: null,
+        ));
       }
-      lines.add(FigureTextLine(text: listed?.lineText ?? '', line: line));
       continue;
     }
-    final marks = readStepMarks(trimmed);
-    final step = marks.line;
+    final (line: step, :uncounted, phraseLabel: marked) = readStepMarks(
+      trimmed,
+    );
+    // A line with a mark is one step, as the card writes it.
+    final pieces = dropPhraseLabels || uncounted || marked != null
+        ? [step]
+        : splitAtPhraseLabels(step, endsWithCount: _cardCount.hasMatch);
+    for (final piece in pieces) {
+      entries.add((
+        line: null,
+        text: piece,
+        uncounted: uncounted,
+        marked: marked,
+      ));
+    }
+  }
+  final codesArePhrases = dropPhraseLabels
+      ? null
+      : englishCodesArePhrases([
+          for (final entry in entries)
+            if (entry.line case final line?)
+              line.lineKind == FigureLineKind.heading ? null : const []
+            else
+              [entry.text],
+        ]);
+  final lines = <FigureTextLine>[];
+  // The label on a line or in a heading that the next step is under.
+  String? above;
+  for (final (i, entry) in entries.indexed) {
     // A line that is only a phrase label (a card's `A1` heading) names no
     // figure, in any form.
-    final (label, rest) = splitPhraseLabel(step);
-    if (label != null && rest.isEmpty) continue;
-    final dropped =
-        dropPhraseLabels && label != null && !_cornerCode.hasMatch(step);
-    final text = dropped ? rest : step;
-    final card =
-        dropPhraseLabels &&
-            (marks.phraseLabel != null || dropped && _cardLabel.hasMatch(step))
-        ? _cardCount.firstMatch(text)
-        : null;
-    final line = FigureTextLine(
-      text: text,
-      label: dropped ? label : null,
-      sharedBeats: card == null ? null : int.parse(card.group(1)!),
-      cardText: card == null ? null : text.substring(0, card.start).trim(),
-      progression: card?.group(2) != null,
-      uncounted: marks.uncounted,
-      phraseLabel: marks.phraseLabel,
-    );
-    if (line.text.length > maxFreeTextEntryLength) {
-      return const FigureTextLines._([], FigureTextRefusal.lineTooLong);
+    if (entry.line == null) {
+      if (phraseLabelAlone(entry.text) case final alone?) {
+        above = alone;
+        continue;
+      }
     }
     if (lines.length == maxFigureTextLines) {
       return const FigureTextLines._([], FigureTextRefusal.tooManyLines);
     }
+    final FigureTextLine line;
+    if (entry.line case final written?) {
+      line = FigureTextLine(text: entry.text, line: written);
+      if (written.lineKind == FigureLineKind.heading) {
+        above = phraseLabelOfHeading(entry.text) ?? above;
+      }
+    } else if (codesArePhrases != null) {
+      // What follows a label in brackets is the step's words.
+      final (label, rest) = entry.marked != null
+          ? (null, entry.text)
+          : splitEnglishPhraseLabel(
+              entry.text,
+              codesArePhrases: codesArePhrases[i],
+            );
+      line = FigureTextLine(
+        text: rest,
+        uncounted: entry.uncounted,
+        phraseLabel: entry.marked ?? label ?? above,
+      );
+      above = null;
+    } else {
+      line = _unlabelledLine(entry.text, entry.uncounted, entry.marked);
+      above = null;
+    }
+    if (entry.line == null && line.text.length > maxFreeTextEntryLength) {
+      return const FigureTextLines._([], FigureTextRefusal.lineTooLong);
+    }
     lines.add(line);
   }
   return FigureTextLines._(lines, null);
+}
+
+/// A contra's or a square dance's [step] without the phrase label it starts
+/// with, which nothing is left of. One in brackets ([marked]) is its author's.
+FigureTextLine _unlabelledLine(String step, bool uncounted, String? marked) {
+  final (label, rest) = marked != null || _cornerCode.hasMatch(step)
+      ? (null, step)
+      : splitPhraseLabel(step);
+  final card = marked != null || label != null && _cardLabel.hasMatch(step)
+      ? _cardCount.firstMatch(rest)
+      : null;
+  return FigureTextLine(
+    text: rest,
+    label: label,
+    sharedBeats: card == null ? null : int.parse(card.group(1)!),
+    cardText: card == null ? null : rest.substring(0, card.start).trim(),
+    progression: card?.group(2) != null,
+    uncounted: uncounted,
+    phraseLabel: marked,
+  );
 }
 
 String _asWritten(String text) => text;

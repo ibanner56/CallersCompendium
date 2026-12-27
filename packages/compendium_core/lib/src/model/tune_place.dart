@@ -116,6 +116,15 @@ class TuneWalk {
     _passageStart = _counted;
   }
 
+  /// A walk that is where this one is, and goes on without it: to see where steps
+  /// that aren't in the dance yet would be.
+  TuneWalk copy() => TuneWalk(null)
+    .._counted = _counted
+    .._passageStart = _passageStart
+    .._passage = _passage
+    .._moved = _moved
+    .._leftOut.addAll(_leftOut);
+
   TunePlace _counted;
 
   /// Where a passage after the last counted step starts.
@@ -198,20 +207,28 @@ class TuneWalk {
 /// label its source gives, keeping only the labels that would not be shown
 /// without them (ADR-014 §6, rule 4). [structure] is null for a dance that
 /// follows no phrases, whose steps show none.
+///
+/// With [carriedOn], a step with no label is under the one above it, as a source
+/// that writes a label once for several steps means it. A heading ends that: the
+/// steps of a part the source gives no label have none.
 List<Figure> withNeededPhraseLabels(
   List<Figure> figures,
-  PhraseStructure? structure,
-) {
+  PhraseStructure? structure, {
+  bool carriedOn = false,
+}) {
   final walk = TuneWalk(structure);
+  String? above;
   return [
     for (final figure in figures)
       () {
         if (!figure.isStep) {
           walk.line(endsPassage: figure.lineKind != FigureLineKind.diagram);
+          if (figure.lineKind == FigureLineKind.heading) above = null;
           return figure;
         }
         final uncounted = figure.isUncounted;
-        final label = figure.phraseLabel;
+        final label = figure.phraseLabel ?? above;
+        if (carriedOn) above = label;
         final needed =
             label != null &&
                 walk.needsLabel(label, figure.beats, uncounted: uncounted)

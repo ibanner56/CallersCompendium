@@ -9484,6 +9484,31 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String importReviewLeaveOutPassage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'この$count個のフィギュアを数に含めない',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importReviewLeaveOutPassageHint(String heading, String label) {
+    return '「$heading」は$labelをもう一度使っています。別の終わり方など、上のフィギュアの代わりに踊るものなら、チェックを入れます。ダンスの続きなら、そのままにします。';
+  }
+
+  @override
+  String importReviewPassagesNotice(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件のダンスに、数に含めないかもしれないフィギュアがあります。ダンスごとのチェックを入れないかぎり、数に含めます。',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get importReviewOptionDuplicate => '新しい（重複）ダンスとしてインポート';
 
   @override

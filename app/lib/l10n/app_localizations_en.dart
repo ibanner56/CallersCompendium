@@ -9838,6 +9838,35 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String importReviewLeaveOutPassage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'these $count figures',
+      one: 'this figure',
+    );
+    return 'Leave $_temp0 out of the count';
+  }
+
+  @override
+  String importReviewLeaveOutPassageHint(String heading, String label) {
+    return '\"$heading\" uses $label again. Tick this if it is danced in place of figures above it, such as another ending. If it is more of the dance, leave it.';
+  }
+
+  @override
+  String importReviewPassagesNotice(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count dances have figures that may not add to their count. They do unless you tick the box on each dance.',
+      one:
+          '1 dance has figures that may not add to its count. They do unless you tick the box on that dance.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get importReviewOptionDuplicate => 'Import as a new (duplicate) dance';
 
   @override

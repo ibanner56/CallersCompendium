@@ -14349,6 +14349,24 @@ abstract class AppLocalizations {
   /// **'Takes this file\'s title and author credit for \"{title}\". Your rating, tags, notes and links stay as they are.'**
   String importReviewReimportTitleAndCreditHint(String title);
 
+  /// Checkbox on a dance to import, off by default, for figures that may be another ending rather than more of the dance. Ticked, they add nothing to the dance's count, as 'Leave this figure out of the count' in the dance editor does. The text under it (importReviewLeaveOutPassageHint) names them.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave {count, plural, =1{this figure} other{these {count} figures}} out of the count'**
+  String importReviewLeaveOutPassage(int count);
+
+  /// Explanation under the checkbox importReviewLeaveOutPassage; screen readers read it with the checkbox. The heading is the imported dance's own heading or comment above the figures, untrusted text rendered as plain text. The label is a phrase of the tune.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{heading}\" uses {label} again. Tick this if it is danced in place of figures above it, such as another ending. If it is more of the dance, leave it.'**
+  String importReviewLeaveOutPassageHint(String heading, String label);
+
+  /// Note beside the Import button when dances to import have figures under a heading that uses a phrase of the tune again. The box is importReviewLeaveOutPassage on the dance.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 dance has figures that may not add to its count. They do unless you tick the box on that dance.} other{{count} dances have figures that may not add to their count. They do unless you tick the box on each dance.}}'**
+  String importReviewPassagesNotice(int count);
+
   /// Per-record option: import this record as a new dance even though a match exists.
   ///
   /// In en, this message translates to:

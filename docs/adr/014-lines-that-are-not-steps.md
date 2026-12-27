@@ -1,6 +1,6 @@
 # ADR-014: Lines that aren't steps, and steps left out of the count
 
-- **Status**: Accepted (26 December 2026). The lines of §3.1 and §3.4 are
+- **Status**: Accepted (26 December 2026), and built. The lines of §3.1 and §3.4 are
   built: they are stored, everything that counts, times, searches or compares
   figures skips them, and the editor, the dance page, Perform, print and the
   exports write and show them (§10, 1.1 and 1.2). So is §4 (§10, 1.3), and the
@@ -8,9 +8,9 @@
   importer keeps a Markdown heading over figures (§10, 1.5). The mark of §5 and
   the label of §6 are stored, and everything that counts, labels, searches,
   compares or exports steps goes by them (§10, 2.1). The dance editor sets both
-  (§10, 2.2). A setting shows numbered headings one way (§10, 3). The rest is
-  not implemented: an import asks about no passage and stores no label but one
-  the app exported (§10, 2.3).
+  (§10, 2.2). The text and spreadsheet imports store an English dance's labels,
+  and ask about a passage that may not count (§10, 2.3). A setting shows
+  numbered headings one way (§10, 3).
 - **Roadmap item**: "ECD and Squares support" (Later milestones in
   [ROADMAP.md](../ROADMAP.md))
 - **Deciders**: @ibanner56
@@ -396,9 +396,33 @@ through the tune its count has reached.
 6. **At most 50 characters on one line**, the length Take a Dance allows.
    Rejected: accepting only names like `B2`, which would lose "2nd A1".
 
-*Not established:* whether the importers that read phrase labels today and drop
-them (text and spreadsheets) should store one by rule 4. That is for the work in
-§10, item 2.3.
+*The maintainer decided* on 26 December 2026, after D3, which imports store a
+label by rule 4: the text and spreadsheet imports, for an **English dance** only.
+In a contra or a square dance they leave a source's labels out, as before.
+
+*Author's calls*, made while building that (§10, 2.3):
+
+- **A step with no label of its own is under the label above it**, until the next
+  heading. That is how rule 4 reads "a step the source leaves unlabelled".
+  Rejected: comparing only the steps that have a label, which would show a long
+  A1's last step as A2. In **Add figures from text** a combination of the user's
+  own is one row, with one label, for the first of its figures. Where it runs past
+  the end of its phrase, the figures there show the labels the app works out.
+- **A label may be on its step's line, on a line above it, at the start of the
+  heading above it (`B2 (last time)`) or in the name of a spreadsheet's column.**
+  On a line of its own it is never a step, in any form of dance.
+- **`C1` or `C2` with only a space after it** is a phrase only where the labels
+  show that the tune has a C part: C1 and then C2 come after a B phrase, with no A
+  or B after them, and each A and B is written the same way (`B1 set`, not `B1:
+  set`). Anywhere else it may be a couple or a corner (`C1 cast off`), so it stays
+  in the step's words. So does the code of any other dancer (`R1`, `L1`).
+  Rejected: reading it as a label anywhere, or once there is a B phrase; either
+  would give a couple's steps the label C1.
+- **A label starts a step**, so `A1 lead up; B1 set` is two, except in a line whose
+  one count is at its end, as the app exports a step.
+- **Add figures from text**, in the dance editor, does the same.
+- **The Caller's Companion and Dance Organiser imports are unchanged**: they
+  store none.
 
 A stored label can go stale when someone changes the steps above it, and a
 label the app works out can't. That is the cost of D3.
@@ -453,7 +477,7 @@ label the app works out can't. That is the cost of D3.
   by rule 4 of §6. Rejected: brackets only on the step that stores the label,
   since the text import would then read the next step's `Tag` as words of the
   step; and no brackets at all, since an import couldn't tell an author's label
-  from one the app worked out, which today's importers drop. The words "not
+  from one the app worked out. The words "not
   counted" are written in the app's language, as the count beside them is. The
   spreadsheet and text imports read them in any of the app's languages, and
   **Add figures from text** in English, as it reads a count.
@@ -484,6 +508,23 @@ what is under them would then read as the part before. An import never marks a s
 count by itself. It asks: a test for phrase labels that come round again
 flagged about 30 of Take a Dance's sets, and was right about half the time.
 
+*Author's calls* on how it asks, made while building it (§10, 2.3):
+
+- **The test.** A heading or a comment opens the passage, and its first label is
+  one the dance had moved on from, or, under a heading, the one it was in. A
+  numbered part ("Part 2") starts the tune again, so labels above it don't count
+  as used, unless its heading says which time or version it is for. The passage
+  goes as far as the dance editor's own action would (§5): under a heading, past
+  any comment to the next heading. One with no count isn't asked about, since
+  leaving it out changes nothing.
+- **The question is a checkbox** on the dance in the list of what will be
+  imported, and a note above **Import** says how many dances have one. The
+  passage counts unless the box is ticked. Rejected: holding the import until
+  each is answered, for a test that is wrong half the time.
+- **It is asked where labels are kept**, so of English dances, in the text and
+  spreadsheet imports. **Add figures from text** doesn't ask, since the editor
+  marks a passage in one action.
+
 **Lines already stored as free text.** *Adopted.* Re-check offers to turn the
 ones that read as headings into heading lines, and changes nothing silently.
 The pattern tried recognised about 92% of real headings. Its only matches among
@@ -502,8 +543,8 @@ skips these lines.
 **Alternatives already stored**, as free text or as steps, stay as they are and
 keep counting until someone marks them. *Author's call:* the app doesn't look
 for them. Rejected: offering to mark them. The test above reads the source's phrase
-labels, and a stored dance doesn't have them, because today's importers drop
-them.
+labels, and a stored dance has only those the app wouldn't show by itself, or
+none if it was imported before labels were stored.
 
 **Privacy.** There is no new column or setting for the lines, the mark or the
 label: they travel inside `dances.figures_json` and take its classification.

@@ -9938,6 +9938,35 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String importReviewLeaveOutPassage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Deze $count figuren',
+      one: 'Deze figuur',
+    );
+    return '$_temp0 niet meetellen';
+  }
+
+  @override
+  String importReviewLeaveOutPassageHint(String heading, String label) {
+    return '“$heading” gebruikt $label nog een keer. Vink dit aan als het wordt gedanst in plaats van figuren erboven, zoals een ander slot. Gaat de dans ermee verder, laat het dan zo.';
+  }
+
+  @override
+  String importReviewPassagesNotice(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count dansen hebben figuren die misschien niet meetellen. Ze tellen mee, tenzij je het vakje bij elke dans aanvinkt.',
+      one:
+          '1 dans heeft figuren die misschien niet meetellen. Ze tellen mee, tenzij je het vakje bij de dans aanvinkt.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get importReviewOptionDuplicate =>
       'Importeren als nieuwe (dubbele) dans';
 

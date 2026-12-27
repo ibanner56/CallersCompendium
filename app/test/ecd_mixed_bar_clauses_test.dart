@@ -233,15 +233,20 @@ void main() {
     });
 
     // At the end of A2 a step with no beats is still in it, and one with some
-    // starts B. So the label "A2" moves the second back, and not the first.
-    for (final (line, beats, label) in [
-      ('[A2]  1-4 set (4 bars)', [18, 6, 12], 'A2'),
-      ('[A2]  zm; 1-4 set (4 bars)', [18, 6, 0, 8], null),
-      ('[A2]  late; 1-4 set (4 bars)', [18, 6, 0, 8, 8], null),
+    // starts B. So the label "A2" moves the second back, and not the first. Every
+    // row under the label that would start B is moved back so, and its bars are
+    // A2's, of 3 beats. A combination is one row, placed by its first figure.
+    for (final (text, beats, labels) in [
+      ('[A2]  1-4 set (4 bars)', [12], ['A2']),
+      ('[A2]  zm; 1-4 set (4 bars)', [0, 12], [null, 'A2']),
+      ('[A2]  late; 1-4 set (4 bars)', [0, 8, 12], [null, null, 'A2']),
+      ('A2\nlate; 1-4 set', [0, 8, 12], [null, null, 'A2']),
+      ('A2\n1-4 set\n1-4 lead up', [12, 12], ['A2', 'A2']),
+      // The control: with no label they are in B, of 2 beats.
+      ('late; 1-4 set', [0, 8, 8], [null, null, null]),
     ]) {
-      testWidgets('a pasted line goes by the count of its first step: $line', (
-        tester,
-      ) async {
+      testWidgets('each step of a pasted text is in the bars of the phrase its '
+          'label puts it in: ${text.replaceAll('\n', ' / ')}', (tester) async {
         final repos = await pump(tester, shorthands: [shorthand(beats: 0)]);
         await tester.tap(find.byKey(const ValueKey('figure-add')));
         await tester.pumpAndSettle();
@@ -249,14 +254,17 @@ void main() {
         await tester.pumpAndSettle();
         await tester.enterText(
           find.byKey(const ValueKey('figure-text-sheet-field')),
-          '3-4 lead up\n$line',
+          '3-4 lead up\n$text',
         );
         await tester.pumpAndSettle();
         await tester.tap(find.byKey(const ValueKey('figure-text-sheet-add')));
         await tester.pumpAndSettle();
         final figures = await saved(tester, repos);
-        expect([for (final f in figures) f.beats], beats);
-        expect(figures[2].phraseLabel, label);
+        expect([for (final f in figures) f.beats], [18, 6, ...beats]);
+        expect(
+          [for (final f in figures) f.phraseLabel],
+          [null, null, ...labels],
+        );
       });
     }
   });
