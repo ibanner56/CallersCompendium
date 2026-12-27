@@ -114,12 +114,14 @@ def _fail(msg: str, code: int = 2) -> None:
     sys.exit(code)
 
 
-def _load_excluded_guides() -> frozenset[str]:
-    """The guides deliberately not shipped to users, from ``sync_user_docs``.
+def _load_sync_user_docs():
+    """``tools/ci/sync_user_docs.py``, which owns two facts this file needs.
 
-    Single-sourced rather than re-listed here: ``style-guide.md`` is contributor
-    documentation, and the in-app bundle, the app's link resolver
-    (``kBundleExcludedGuides``) and this site must agree on that.
+    ``EXCLUDED_GUIDES`` is single-sourced rather than re-listed here:
+    ``style-guide.md`` is contributor documentation, and the in-app bundle, the
+    app's link resolver (``kBundleExcludedGuides``) and this site must agree on
+    that. ``phone_text`` is a guide as the app shows it on a phone, for
+    ``check_phone_links``.
     """
     module_path = REPO_ROOT / "tools" / "ci" / "sync_user_docs.py"
     spec = importlib.util.spec_from_file_location("sync_user_docs", module_path)
@@ -128,10 +130,11 @@ def _load_excluded_guides() -> frozenset[str]:
         raise AssertionError  # unreachable; keeps type checkers happy
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    return frozenset(module.EXCLUDED_GUIDES)
+    return module
 
 
-EXCLUDED_GUIDES = _load_excluded_guides()
+_SYNC = _load_sync_user_docs()
+EXCLUDED_GUIDES = frozenset(_SYNC.EXCLUDED_GUIDES)
 
 
 # ---------------------------------------------------------------------------
@@ -541,8 +544,14 @@ def build_page(guide: Guide, entries: list[tuple[str, str]]) -> str:
 # ---------------------------------------------------------------------------
 
 
-def render_guides(user_docs: Path = USER_DOCS) -> list[Guide]:
-    """Render every published guide to HTML (no files written)."""
+def render_guides(
+    user_docs: Path = USER_DOCS, *, phone: bool = False
+) -> list[Guide]:
+    """Render every published guide to HTML (no files written).
+
+    The site shows every guide in full. ``phone`` leaves out the passages about
+    a hardware keyboard, as the app does on a phone, for checking links only.
+    """
     docs = discover_guides(user_docs)
     published = {doc: output_name(doc) for doc in docs}
     # `docs/user` sits two levels under the repo root, in the real tree and in
@@ -569,6 +578,8 @@ def render_guides(user_docs: Path = USER_DOCS) -> list[Guide]:
     guides: list[Guide] = []
     for doc in docs:
         source = (user_docs / doc).read_text(encoding="utf-8")
+        if phone:
+            source = _SYNC.phone_text(source)
         resolver = GuideLinkResolver(doc, published, repo_root)
         image_dir = user_docs / "images"
 
@@ -665,6 +676,21 @@ def check_links(guides: list[Guide]) -> list[str]:
                     f"heading (no #{ref.fragment} in {ref.target_page})"
                 )
     return errors
+
+
+def check_phone_links(user_docs: Path = USER_DOCS) -> list[str]:
+    """No link the app shows on a phone may point at a heading it hides there.
+
+    A phone leaves out the passages about a hardware keyboard
+    (``docs/user/style-guide.md``, "Passages about a keyboard"), headings
+    included. A link broken everywhere is ``check_links``'s to report.
+    """
+    everywhere = set(check_links(render_guides(user_docs)))
+    return [
+        f"{error} on a phone, where keyboard passages are left out"
+        for error in check_links(render_guides(user_docs, phone=True))
+        if error not in everywhere
+    ]
 
 
 # Images that are purely decorative, as ``(guide file, destination as authored)``.
@@ -977,6 +1003,7 @@ def main(argv: list[str] | None = None) -> int:
             guides = build_site(out)
             errors = (
                 check_guides(guides)
+                + check_phone_links()
                 + check_images()
                 + check_site_links(out, guides)
                 + check_repo_urls(out)
@@ -993,6 +1020,7 @@ def main(argv: list[str] | None = None) -> int:
     guides = build_site(args.out)
     errors = (
         check_guides(guides)
+        + check_phone_links()
         + check_images()
         + check_site_links(args.out, guides)
         + check_repo_urls(args.out)

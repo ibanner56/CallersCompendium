@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import importlib.util
+import re
 import tempfile
 from pathlib import Path
 
@@ -83,8 +84,90 @@ def _image_cases() -> None:
         ) = original
 
 
+def _keyboard_cases() -> None:
+    problems = sync_user_docs.keyboard_passage_problems
+    phone = sync_user_docs.phone_text
+
+    good = (
+        "# T\n\nChoose Find<!-- keyboard -->, or press Ctrl-F<!-- /keyboard -->.\n\n"
+        "<!-- keyboard -->\n\n## Keys\n\nPress Esc.\n\n<!-- /keyboard -->\n\nTail.\n"
+    )
+    assert problems(good) == []
+    assert phone(good) == "# T\n\nChoose Find.\n\n\nTail.\n", repr(phone(good))
+
+    def one(text: str, expected: str) -> None:
+        found = problems(text)
+        assert any(expected in p for p in found), (text, found)
+
+    one("a<!-- keyboard --> b\n", "never closed")
+    one("a b<!-- /keyboard -->\n", "never opened")
+    one(
+        "a<!-- keyboard --> b<!-- keyboard --> c<!-- /keyboard --><!-- /keyboard -->\n",
+        "opened inside",
+    )
+    # GitHub would show the Markdown after a line-opening comment as typed.
+    for opening in ("", "- ", "1. ", "> ", "| "):
+        one(f"{opening}<!-- keyboard -->**x**<!-- /keyboard -->\n", "can't come first")
+    one("a\n<!-- keyboard -->\nb\n\n<!-- /keyboard -->\n", "blank line above")
+    one("a <!-- keybord --> b\n", "not a keyboard marker")
+    # A passage that opens in a line and closes on one of its own, or the other
+    # way round, would run two paragraphs together on a phone.
+    one(
+        "First.<!-- keyboard --> Press Ctrl-K.\n\nMore.\n\n<!-- /keyboard -->\n\nNext.\n",
+        "opens inside line 1",
+    )
+    one(
+        "First.\n\n<!-- keyboard -->\n\nPress Ctrl-K.<!-- /keyboard --> Next.\n",
+        "opens alone on line 3",
+    )
+    one(
+        "First.<!-- keyboard --> Press Ctrl-K.\n\nMore.<!-- /keyboard --> Next.\n",
+        "spans a blank line",
+    )
+    for key in (
+        "Ctrl-K", "Ctrl+F", "Control-K", "Cmd-,", "Command-K", "Shift-F3", "\u2318K",
+        "F11", "Esc", "Escape", "Tab", "Alt-\u2191", "Option-\u2191", "Ctrl-Page Up",
+        "Ctrl-Shift-Z", "Ctrl-Enter",
+    ):
+        one(f"One.\n\nUse **{key}** now.\n", "3: a phone shows")
+    for words in ("Press Esc.", "press\nEscape.", "Pressing Tab moves.", "with Tab."):
+        one(f"One.\n\n{words}\n", "3: a phone shows")
+    # The line is the guide's own, with the passages before it still counted.
+    one(
+        "a<!-- keyboard -->\n\n- b\n<!-- /keyboard -->\n".replace("\n<!--", "<!--")
+        + "\nPress F11.\n",
+        "5: a phone shows 'F11'",
+    )
+    one("a\n\nb <!-- keybord --> c\n", "3: a comment that")
+    for words in (
+        "Alt-text is needed.",
+        "Play The Great Escape next.",
+        "An Alt-ernate; the Option-al one; Shift-ing.",
+        "On the **Matrix** tab, or with tabs.",
+        "Contra is in F, F# or Bb.",
+        "Hold Shift.",
+    ):
+        assert problems(words + "\n") == [], (words, problems(words + "\n"))
+    # Keys a phone does have, or a pedal sends to one.
+    assert problems("Press **Enter**, or **Page Down** on a pedal.\n") == []
+
+
+def _dart_key_pattern_case() -> None:
+    """The app's bundled-guide test looks for the same keys as this checker."""
+    root = Path(__file__).resolve().parents[2]
+    dart = (
+        root / "app/test/screens/user_guide/user_guide_keyboard_passages_test.dart"
+    ).read_text(encoding="utf-8")
+    start = dart.index("final _keyboardOnlyKey = RegExp(")
+    declaration = dart[start : dart.index("\n);", start)]
+    pattern = "".join(re.findall(r"r'([^']*)'", declaration))
+    assert pattern == sync_user_docs._KEYBOARD_ONLY_KEY.pattern, pattern
+
+
 def main() -> int:
     _cases()
+    _dart_key_pattern_case()
+    _keyboard_cases()
     _image_cases()
     print("OK: all user-doc sync checker tests passed")
     return 0

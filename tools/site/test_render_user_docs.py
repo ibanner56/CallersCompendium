@@ -1301,6 +1301,68 @@ def test_translation_feedback_link_matches_the_app_and_its_form() -> None:
     assert query and set(query) <= set(ids), (query, ids)
 
 
+# ---------------------------------------------------------------------------
+# Passages about a keyboard (docs/user/style-guide.md)
+# ---------------------------------------------------------------------------
+
+
+def test_keyboard_passages_show_in_full_with_no_marker() -> None:
+    """The site shows what the app leaves out on a phone, and no marker."""
+    with tempfile.TemporaryDirectory() as tmp:
+        user = _make_docs(Path(tmp))
+        (user / "imports.md").write_text(
+            "# Imports\n\n"
+            "Choose Find<!-- keyboard -->, or press Ctrl-F<!-- /keyboard -->.\n\n"
+            "- one<!-- keyboard -->\n- two<!-- /keyboard -->\n- three\n\n"
+            "| A | B |\n|---|---|\n| a | b <!-- keyboard -->|\n"
+            "| c | d <!-- /keyboard -->|\n| e | f |\n\n"
+            "<!-- keyboard -->\n\n## Keys\n\nPress Esc.\n\n<!-- /keyboard -->\n\n"
+            "## Bring dances in\n\nTail.\n",
+            encoding="utf-8",
+        )
+        guides = {guide.doc: guide for guide in rud.render_guides(user)}
+        body = guides["imports.md"].body
+        assert "<p>Choose Find, or press Ctrl-F.</p>" in body, body
+        assert body.count("<ul>") == 1 and body.count("<li>") == 3, body
+        assert body.count("<table>") == 1 and body.count("<tr>") == 4, body
+        assert "keys" in guides["imports.md"].anchors
+        assert "Press Esc." in body
+        assert "<!--" not in body and "keyboard" not in body, body
+
+
+def test_real_guides_show_no_keyboard_marker() -> None:
+    guides = rud.render_guides()
+    assert "Ctrl-F" in {g.doc: g for g in guides}["accessibility.md"].body
+    for guide in guides:
+        assert "keyboard --" not in guide.body, guide.doc
+
+
+def test_a_phone_link_to_a_hidden_heading_fails() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        user = _make_docs(Path(tmp))
+        imports = user / "imports.md"
+        original = imports.read_text(encoding="utf-8")
+        imports.write_text(
+            original.replace("## Bring dances in", "<!-- keyboard -->\n\n## Bring dances in")
+            + "\n<!-- /keyboard -->\n",
+            encoding="utf-8",
+        )
+        assert rud.check_guides(rud.render_guides(user)) == []
+        errors = rud.check_phone_links(user)
+        assert len(errors) == 1, errors
+        assert "installation.md" in errors[0] and "on a phone" in errors[0], errors
+        # The same link, hidden with its target, is fine.
+        install = user / "installation.md"
+        install.write_text(
+            install.read_text(encoding="utf-8").replace(
+                "See [imports](./imports.md#bring-dances-in) and",
+                "See<!-- keyboard --> [imports](./imports.md#bring-dances-in) and<!-- /keyboard -->",
+            ),
+            encoding="utf-8",
+        )
+        assert rud.check_phone_links(user) == []
+
+
 def main() -> int:
     tests = [
         value

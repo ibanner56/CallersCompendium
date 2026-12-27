@@ -166,11 +166,11 @@ teaching lasts only while you teach. That teaching size is never saved; with
 auto-size off, A− and A+ change the shared manual size as they always do.
 
 **Full screen.** On a computer, this takes the window over the whole display,
-covering the taskbar or Dock, and back again. The keyboard does the same:
+covering the taskbar or Dock, and back again.<!-- keyboard --> The keyboard does the same:
 **F11** on Windows and Linux, **Ctrl-Cmd-F** on macOS. **Esc** also leaves full
 screen, once nothing is open on top: it closes an open panel or the
 walkthrough first. It never leaves Perform, which asks first unless you have
-turned that off (see [Leaving Perform](#leaving-perform)). When you exit Perform,
+turned that off (see [Leaving Perform](#leaving-perform)).<!-- /keyboard --> When you exit Perform,
 the window goes back to how it was when you came in. If you close the app while
 it is full screen, it opens in its usual window next time. Phones and tablets
 have no button for this, because Perform is always full screen there.
@@ -198,8 +198,8 @@ control suits you and your setup:
 - the **Previous slot** and **Next slot** buttons at the bottom of the screen;
 - the **giant edge hit zones** — tap the left edge to go back, the right edge
   to go forward — easy to hit without looking; or
-- the **arrow keys** or **Page Up** / **Page Down** on a keyboard, or a
-  page-turner pedal that sends them.
+- a page-turner pedal that sends the **arrow keys** or **Page Up** /
+  **Page Down**<!-- keyboard -->, or those keys on a keyboard<!-- /keyboard -->.
 
 When a card is too long to fit, **down** and **Page Down** scroll it first, and
 move to the next slot only once you can see the end of the card. **Up** and
@@ -212,11 +212,11 @@ at once.
 When you perform a single dance, the same **up**, **down**, **Page Up** and
 **Page Down** keys scroll a long card, most of a screen at a time, or the
 walkthrough while it is open. There is no next slot to move to, so they stop at
-the top and the end. **Esc** closes the walkthrough, as it does when you are
-calling a program.
+the top and the end.<!-- keyboard --> **Esc** closes the walkthrough, as it does when you are
+calling a program.<!-- /keyboard -->
 
 When you are calling a program and the walkthrough overlay is open, the
-**Previous slot** and **Next slot** buttons, the keys and a pedal still change
+**Previous slot** and **Next slot** buttons<!-- keyboard -->, the keys<!-- /keyboard --> and a pedal still change
 your slot, and moving to another slot closes the walkthrough. It stays closed on
 the slot you reach, even if that dance has a walkthrough too. A long walkthrough
 reads like a long card: **down** and **Page Down** scroll it first, and move on
@@ -224,7 +224,7 @@ only once you can see its end; **up** and **Page Up** scroll back to its top
 before going back. **Left** and **right** change slot straight away. Taps are
 different: while the walkthrough is open, the card behind it does not react to
 a tap. A tap on the card, the edge zones included, only closes the walkthrough
-and keeps your slot, as do **Esc** and its close button. A tap on the walkthrough itself does
+and keeps your slot, as does its close button<!-- keyboard --> (or **Esc**)<!-- /keyboard -->. A tap on the walkthrough itself does
 nothing.
 
 Between the two buttons, **Slot N of M** shows where you are. A dance and its
@@ -508,6 +508,8 @@ Choose **Exit Perform mode** and the app checks first:
 > **Exit Perform?** — Leave Perform mode? Your place and the running clock
 > are kept, so you can resume where you left off.
 
+<!-- keyboard -->
+
 On a computer, **Ctrl-W** (**Cmd-W** on a Mac) and a mouse's **Back** button
 ask the same question. **Esc** never leaves Perform. Each press closes one
 thing, in this order, the same whether you are calling a program or a single
@@ -522,6 +524,8 @@ dance:
 After that, Esc does nothing. To leave, use **Exit Perform mode** (the **×** at
 the start of the toolbar, which you can reach with **Tab**), **Ctrl-W**
 (**Cmd-W**), or a mouse's **Back** button.
+
+<!-- /keyboard -->
 
 When the stage theme is on, this question — like the other panels Perform
 opens, such as **Tap tempo** and **Adjust program** — appears in the stage theme
@@ -556,7 +560,7 @@ dance doesn't keep your place, so the next time starts fresh.*
 
 If you would rather leave in one tap, turn off **Confirm before leaving
 Perform mode** in [Settings ▸ Program ▸ Perform mode](./settings.md#perform-mode).
-**Exit Perform mode**, **Ctrl-W** and **Back** then leave straight away. Leaving
+**Exit Perform mode** and **Back**<!-- keyboard --> (and **Ctrl-W**)<!-- /keyboard --> then leave straight away. Leaving
 that way keeps exactly what the question describes above: a program's place and
 clock while the program stays open, and nothing for a single dance.
 
@@ -575,7 +579,7 @@ whose author asked for larks and robins). See
 - **Call in your own words:** [Dialect](./dialects.md)
 - **Hand a dance or set list to someone:**
   [Share, print & export](./sharing.md)
-- **Large text, high contrast, screen readers, keyboard:** the
+- **Large text, high contrast, screen readers<!-- keyboard -->, keyboard<!-- /keyboard -->:** the
   [Accessibility guide](./accessibility.md) and
   [Settings](./settings.md)
 
