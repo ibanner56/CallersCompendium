@@ -89,10 +89,17 @@ String figureCountLabel(BuildContext context, int beats, {int? startBeat}) {
 
 /// What a screen reader hears for the count [figureCountLabel] shows: always
 /// in words, in the unit the row shows ("8 beats" for "(8)", "bars 5 to 8" for
-/// "5–8"), since a bare number or a dash read aloud says nothing about it.
-String figureCountSemantics(BuildContext context, int beats, {int? startBeat}) {
+/// "5–8"), since a bare number or a dash read aloud says nothing about it. With
+/// [uncounted], a figure left out of the dance's count, it says that too, as
+/// [NotCountedMark] shows it.
+String figureCountSemantics(
+  BuildContext context,
+  int beats, {
+  int? startBeat,
+  bool uncounted = false,
+}) {
   final l10n = AppLocalizations.of(context);
-  return switch (_formatOf(context)) {
+  final count = switch (_formatOf(context)) {
     null ||
     FigureCountFormat.bars => timingLabel(context, beats, startBeat: startBeat),
     FigureCountFormat.beats ||
@@ -112,6 +119,7 @@ String figureCountSemantics(BuildContext context, int beats, {int? startBeat}) {
       ),
     },
   };
+  return uncounted ? l10n.danceFigureNotCounted(count) : count;
 }
 
 /// The width of the count column before a figure's words, in [style] at the
@@ -170,6 +178,25 @@ class FigureCountCell extends StatelessWidget {
     child: SizedBox(
       width: figureCountColumnWidth(context, style),
       child: Text(label, textAlign: TextAlign.end, style: style),
+    ),
+  );
+}
+
+/// "not counted", in [style], under the words of a figure left out of the
+/// dance's count (ADR-014 §5), on the dance's page and in Perform as in the
+/// editor. The row's own semantics say it ([figureCountSemantics]).
+///
+/// Excluded from a selection, as the count it is about is ([FigureCountCell]).
+class NotCountedMark extends StatelessWidget {
+  const NotCountedMark({super.key, required this.style});
+
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) => SelectionContainer.disabled(
+    child: Text(
+      AppLocalizations.of(context).danceEditorNotCounted,
+      style: style,
     ),
   );
 }

@@ -590,6 +590,8 @@ class _CardBuilder {
   /// column, thin lines between phrases. A part's heading
   /// is across the card, above its first phrase; a comment or a diagram is in
   /// the group of the phrase it is in, or across the card before the first one.
+  /// A figure left out of the dance's count says so under its words, on a card
+  /// that shows the counts (ADR-014 §5).
   pw.Widget? _figures(CallingCardBlock b) {
     if (content.figures.isEmpty) return null;
     final sectioned = deriveSections(
@@ -807,6 +809,11 @@ class _CardBuilder {
                   )
                 else
                   pw.Text('${_render(figure)}$marker', style: _style(b)),
+                if (b.beats && figure.isUncounted)
+                  pw.Text(
+                    labels.notCountedMark,
+                    style: pw.TextStyle(fontSize: s * 0.8, color: _muted),
+                  ),
                 if (b.figureNotes && note.isNotEmpty) _note(b, note),
               ],
             ),

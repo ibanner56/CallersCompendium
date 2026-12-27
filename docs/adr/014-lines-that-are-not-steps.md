@@ -298,7 +298,8 @@ keeps today's warning.
 - **One action marks a whole passage**, and the mark is stored on each step,
   so moving or deleting a heading never changes the length of the dance.
 - The editor shows a small "not counted" mark, and the total says how much was
-  left out.
+  left out. The dance's page, Perform and print show the mark too (*author's
+  call*, below).
 - An option of one step ("or arm right") stays in the step's note. A whole
   second version of a dance stays a separate, linked dance.
 
@@ -335,6 +336,14 @@ is not upgraded to `ecd_swing`.
   the figures too, with a heading or without, except in a free-form square, whose
   page has no total. Beside bars, steps that don't come to half bars are given
   in beats, and it says so. Steps that have no beats leave nothing out of it.
+- **Where the mark shows.** Under the step's words on the dance's page and in
+  Perform, as in the editor, and beside its count in the printed dance and a
+  program's figures. On a calling card it is under the words, and only when the
+  layout shows the counts, since it says something about a count. For the same
+  reason, copying figures from the dance's page leaves out both. Added after
+  the rest of this section was built. Rejected: the editor alone, as first
+  built, since a caller reading a card could not tell a passage danced only
+  some times through from the rest of the dance.
 - **A copy of a step** keeps the mark, and not the label, since one that names
   a phrase, stored again, would start the phrase over. The copy reads as the next
   step does: with the same label while the phrase goes on (§6, rule 3), or the
@@ -442,7 +451,7 @@ label the app works out can't. That is the cost of D3.
 | Rubric (ADR-008) | Skipped, so such a line no longer stops the check | Left out of the check (author's call) |
 | Comparing two versions | Ignored, as notes are | The mark is a difference; the label alone isn't (author's call) |
 | Duplicate detection | Part of the fingerprint, on every build | Part of the fingerprint |
-| Display, Perform, PDF and print | A heading as a heading, a comment in its own style, a diagram in a monospace font | In place, with its label |
+| Display, Perform, PDF and print | A heading as a heading, a comment in its own style, a diagram in a monospace font | In place, with its label and a "not counted" mark (§5) |
 | Text and spreadsheet export | On a line of its own, marked for what it is, with no count (see below) | With its label and "not counted" beside its count (see below) |
 | Device Sync, backup, share file | Kept | Kept |
 | A build without this | Shows the words, or a diagram's caption, as a free-text line | Counts the step, as today; keeps the mark |

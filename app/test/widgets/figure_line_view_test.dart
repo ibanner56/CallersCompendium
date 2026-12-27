@@ -185,6 +185,37 @@ void main() {
         );
       });
 
+      testWidgets('says under a figure left out of the count that it is not '
+          'counted, before its note (ADR-014 §5)', (tester) async {
+        final semantics = tester.ensureSemantics();
+        await _pump(tester, [
+          leadStep(24),
+          setStep()
+              .copyWith(note: 'the second time')
+              .withStepMarks(uncounted: true),
+          setStep(),
+        ], perform: perform);
+        final mark = find.text('not counted');
+        expect(mark, findsOneWidget);
+        // Between the figure's words and its note, and starting where they do.
+        final words = tester.getRect(find.text('Set').first);
+        final note = tester.getRect(find.text('the second time'));
+        final drawn = tester.getRect(mark);
+        expect(drawn.top, greaterThanOrEqualTo(words.bottom));
+        expect(drawn.bottom, lessThanOrEqualTo(note.top));
+        expect(drawn.left, words.left);
+        // A screen reader hears it beside the count, and on that figure alone.
+        expect(
+          find.bySemanticsLabel(
+            'set, 4 bars, not counted, note: the second time',
+          ),
+          findsOneWidget,
+        );
+        expect(find.bySemanticsLabel('set, 4 bars'), findsOneWidget);
+        expect(find.bySemanticsLabel(RegExp(', not counted')), findsOneWidget);
+        semantics.dispose();
+      });
+
       testWidgets('shows the words as written, in the reader\'s role words', (
         tester,
       ) async {

@@ -159,11 +159,13 @@ void main() {
     ]);
     expect(
       pdfText(await sheet(marked)),
-      contains('A1 lead 8 bars Tag set 4 bars Part 2 A2 set 8 bars'),
+      contains(
+        'A1 lead 8 bars Tag set 4 bars, not counted Part 2 A2 set 8 bars',
+      ),
     );
     expect(
       pdfText(await card(marked)),
-      contains('A1 8 lead Tag 4 set Part 2 A2 8 set'),
+      contains('A1 8 lead Tag 4 set not counted Part 2 A2 8 set'),
     );
   });
 
@@ -177,12 +179,33 @@ void main() {
     ]);
     expect(
       pdfText(await sheet(marked)),
-      contains('A2 lead 4 bars A2 set 4 bars A2 set 4 bars'),
+      contains('A2 lead 4 bars A2 set 4 bars, not counted A2 set 4 bars'),
     );
     expect(
       pdfText(await card(marked)),
-      contains('A2 4 lead A2 4 set A2 4 set'),
+      contains('A2 4 lead A2 4 set not counted A2 4 set'),
     );
+  });
+
+  test('a card says a figure is not counted between its words and its note, '
+      'and only where it shows the counts', () async {
+    final marked = dance([
+      leadStep(48),
+      setStep()
+          .copyWith(note: 'the second time')
+          .withStepMarks(uncounted: true),
+    ]);
+    Future<String> laidOut(String figures) async =>
+        pdfText(await card(marked, layout: 'title\n$figures'));
+    expect(
+      await laidOut('figures'),
+      contains('4 set not counted the second time'),
+    );
+    expect(
+      await laidOut('figures notes=off'),
+      allOf(contains('4 set not counted'), isNot(contains('second time'))),
+    );
+    expect(await laidOut('figures beats=off'), contains('set the second time'));
   });
 
   test('a card without notes leaves a heading\'s note out too', () async {

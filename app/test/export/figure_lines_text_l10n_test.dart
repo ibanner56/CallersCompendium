@@ -70,6 +70,14 @@ void main() {
       expect(dance.figureLines[1], '— Part 2 —');
     });
 
+    test('a printed count and a card say "not counted" in the app\'s language: '
+        '$locale', () {
+      final l10n = lookupAppLocalizations(locale);
+      final labels = danceExportLabels(l10n);
+      expect(labels.notCounted('8'), l10n.danceFigureNotCounted('8'));
+      expect(labels.notCountedMark, l10n.danceEditorNotCounted);
+    });
+
     test("the app's own labels are no part's name: $locale", () {
       final labels = danceExportLabels(lookupAppLocalizations(locale));
       for (final label in [labels.figures, labels.callingNotes]) {

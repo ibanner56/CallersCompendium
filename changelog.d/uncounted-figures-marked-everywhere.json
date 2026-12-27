@@ -1,0 +1,14 @@
+{
+  "id": "uncounted-figures-marked-everywhere",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "A figure left out of the count now says \"not counted\" on the dance's page, in Perform, in a printed dance and program, and on a calling card that shows the counts, as it does in the editor. A screen reader says it beside the count."
+    ]
+  },
+  "core": {
+    "added": [
+      "`DanceExportLabels.notCountedMark`: the words that mark a step left out of the count where they stand apart from the count itself, as on a calling card."
+    ]
+  }
+}

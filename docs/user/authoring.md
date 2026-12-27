@@ -322,13 +322,15 @@ For one figure, choose **Leave this figure out of the count** in its own menu.
 **Undo** takes the mark back, and so does **Count the figures below again** or
 **Count this figure again**, in the same place in the menu.
 
-Each marked figure says **not counted**, and the [Total](#keep-an-eye-on-the-beats)
-says how much was left out, such as **64 bars, twice through the tune; 8 not
-counted**. The number is in bars or beats, whichever the Total is in. Beside a
-Total in bars, a number that doesn't come to whole or half bars says that it is
-in beats. The dance's page says the same under the figures, except for a
-free-form square, whose page has no total. The mark is on the figures and not on
-the heading, so moving or deleting the heading changes nothing.
+Each marked figure says **not counted** here, on the dance's page, in Perform and
+in print. A [calling card](./sharing.md#print-calling-cards) says so only when it
+shows the counts. The [Total](#keep-an-eye-on-the-beats) says how much was left
+out, such as **64 bars, twice through the tune; 8 not counted**. The number is in
+bars or beats, whichever the Total is in. Beside a Total in bars, a number that
+doesn't come to whole or half bars says that it is in beats. The dance's page has
+the same line under the figures, except for a free-form square, whose page has no
+total. The mark is on the figures and not on the heading, so moving or deleting
+the heading changes nothing.
 
 They take the phrase labels of the music they replace. They start with the phrase
 that the last counted figure is in, so another ending written under the end of
