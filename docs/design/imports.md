@@ -4207,10 +4207,10 @@ has to be judged in its own context.
   December 2026). The two are a `while` modifier where any other path makes
   one, and `;` clauses after them that only say which way the dancers face or
   what they form are the pair's note. Re-check of a Caller's Box dance reads
-  such a line the same way. Everywhere else (typed entry, a pasted card, the
-  other imports, and Re-check of any other dance) a `while` line that is read in
-  two sides stays split when either side reads as a figure, and is one text when
-  neither does, once each side has been offered to the lenders
+  such a line the same way. In typed entry, a pasted card and the other
+  imports, a `while` line that is read in two sides stays split when either
+  side reads as a figure, and is one text when neither does, once each side has
+  been offered to the lenders
   (`withUnreadWhileWhole`; the maintainer, 27 December 2026: "if neither side
   reads the whole thing should stay text"):
   `Stomp; stomp; stomp while falling back from partner` (dance 6590) describes
@@ -4222,9 +4222,10 @@ has to be judged in its own context.
   one text, its words unchanged. A line with a `||` and a `while` (`Men petronella
   turn || Women trade by left while spinning right; …`, dance 10171) is split at
   the `||`, as the Caller's Box import splits it, and not at the `while`.
-  Re-check leaves a stored line as it is when no side of it reads as one, by
-  the maintainer's ruling of 23 December 2026: `"Tag the line": as couples, trade while facing
-  down; individually, turn alone`, and a `||` line an early beta stored whole,
+  Re-check doesn't join two sides of text that an import before this rule stored
+  as a meanwhile. It leaves a line stored as one text as it is when no side of it
+  reads as a figure, by the maintainer's ruling of 23 December 2026: `"Tag the
+  line": as couples, trade while facing down; individually, turn alone`, and a `||` line an early beta stored whole,
   `Left-hand side turn as couples || Right-hand side turn alone`, which an import
   now makes a meanwhile of two texts. An English dance's line does not
   borrow per side: its grammar reads a meanwhile only when every side
