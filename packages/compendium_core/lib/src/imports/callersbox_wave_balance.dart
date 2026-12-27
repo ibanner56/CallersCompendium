@@ -440,6 +440,39 @@ Figure? tcbBalanceWaveAsFormMove(Figure f) {
   return (wave: wave, standsAlone: long || read.whole);
 }
 
+/// What a balance in a wave says that the box circulate it folds into has no field
+/// for, as that figure's note: `neighbors by the right` for `Balance long wave (NR,
+/// women face in)` (dance 10630). A wave of two or of four is named first. Who
+/// faces in is left out where they are [crossing], the circulate's own `who`; the
+/// hand is on each hold, since a line may state both. A code that names no dancers
+/// stays as it is written. Null for a line of any other shape: no brackets, a second
+/// one, a diagonal or words after them.
+String? tcbCirculateBalanceNote(Figure balance, Object? crossing) {
+  final m = _circulateBalanceRe.firstMatch(_customText(balance).trim());
+  if (m == null) return null;
+  final holds = <String>[];
+  for (final field in m[2]!.split(',').map((c) => c.trim())) {
+    final lower = field.toLowerCase();
+    final facesIn = _facingInRe.firstMatch(lower)?[1];
+    if (field.isEmpty || (facesIn != null && facesIn == crossing)) continue;
+    final hold = _decodeCode(
+      lower,
+      (code) => tcbWaveRoleCodes[code] ?? _wavePairFor(code),
+    );
+    holds.add(hold == null ? field : tcbHoldNote(hold.who, hold.hand));
+  }
+  return combineFigureNotes(
+    m[1]?.toLowerCase(),
+    holds.isEmpty ? null : holds.join(', '),
+  );
+}
+
+/// A balance in a long wave, or in the wave group 1 names, with one bracket, group 2.
+final RegExp _circulateBalanceRe = RegExp(
+  r'^balance\s+(?:long\s+wave|(wave\s+of\s+(?:two|four)))\s*\(([^()]{1,120})\)$',
+  caseSensitive: false,
+);
+
 /// Group 1 the shape, group 2 its diagonal, group 3 its brackets, of which it has
 /// at least one. Bounded, no nesting.
 final RegExp _waveInPartRe = RegExp(

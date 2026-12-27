@@ -5644,12 +5644,6 @@ FigureMatch? _balancePairHandAnnotation(String scrubbed) {
 
   final hand1 = handChar1 == 'r' ? 'right' : 'left';
   final hand2 = handChar2 == 'r' ? 'right' : 'left';
-  // A role token stays a token, for the reader's dialect to name; any other
-  // set is written as words, since the note is free text and a two-word
-  // token (`oppositeNeighbors`, v41) would otherwise show as it is stored.
-  String words(String token) =>
-      token.replaceAllMapped(_tokenWordStart, (m) => ' ${m[0]!.toLowerCase()}');
-
   // Strip the pair annotation and confirm the base resolves to `balance`.
   final stripped = scrubbed.replaceFirst(pairMatch.group(0)!, ' ').trim();
   final match = recognizeSharedFigureLine(
@@ -5660,8 +5654,20 @@ FigureMatch? _balancePairHandAnnotation(String scrubbed) {
 
   return _withAnnotationNote(
     match,
-    '${words(who1)} by the $hand1, ${words(who2)} by the $hand2',
+    '${tcbHoldNote(who1, hand1)}, ${tcbHoldNote(who2, hand2)}',
   );
+}
+
+/// A hold of the dancers [who] by the [hand], as a note's words: `neighbors by the
+/// right`. A role token stays a token, for the reader's dialect to name; any other
+/// set is written as words, since the note is free text and a two-word token
+/// (`oppositeNeighbors`, v41) would otherwise show as it is stored.
+String tcbHoldNote(String who, String hand) {
+  final words = who.replaceAllMapped(
+    _tokenWordStart,
+    (m) => ' ${m[0]!.toLowerCase()}',
+  );
+  return '$words by the $hand';
 }
 
 /// Where a dancer token's next word starts (`oppositeNeighbors`).
@@ -7172,7 +7178,7 @@ String _otherShoulder(String s) => s == 'right' ? 'left' : 'right';
 /// definition is retained in the figure `note` (unless a trailing bracket
 /// replaces it, below). The CallersBox cross-line merge
 /// then folds a preceding balance line into `balance: true` (box_circulate is
-/// a balance-merge target).
+/// a balance-merge target), and adds the pair it holds to the note.
 ///
 /// Conservative guards: the head before the colon must be EXACTLY `circulate`
 /// (so `box circulate`, `diagonal circulate`, `column circulate 2`, … all

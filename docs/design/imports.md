@@ -4828,7 +4828,8 @@ has to be judged in its own context.
   `with nextNeighbors` until the pre-release audit, finding C-07, where the
   maintainer ruled for the source's words because a note shows a dancer-set
   token raw) and not the definition, which `who` and `hand` already carry; a line with no
-  bracket keeps the definition as its note, as before. (#2160 suggested keeping
+  bracket keeps the definition as its note, as before. Either note goes on with
+  who the preceding balance holds hands with (Fold 1 below). (#2160 suggested keeping
   the raw bracket in the note; this reading does not.)
 
   The author's calls:
@@ -5654,9 +5655,18 @@ role stepping in.
    into a petronella (#2809's follow-ups). The Caller's Companion comma split (`_foldBalance`) applies the
    same rule (`balanceStatesShape`). Measured over the 11,499 full-permission dances: of the
    3,773 balance-wave lines that reach the merge, Fold 1 claims **211** (all
-   before a box circulate); it claimed 353 before this rule, the other 142
+   before a box circulate; 288 since #2160 reads a circulate's trailing
+   bracket); it claimed 353 before this rule, the other 142
    being swings (124), box the gnats (14), swat the fleas (2) and square
-   throughs (2).
+   throughs (2). A box circulate has a hand and who crosses, and no field for
+   the pair whose hands the balance holds, so the hold is its note, worded as a
+   two-hand balance's is: `Balance long wave (NR, women face in)` before
+   `Circulate: Women cross, men loop right` (dance 10630) adds `neighbors by the
+   right` (`tcbCirculateBalanceNote`; keeping it is the maintainer's ruling of
+   27 December 2026, the wording the agent's call). A wave of two or of four is
+   named before the hold, who faces in only where they are not the ones who
+   cross (dance 961), and a code that names no known pair stays as written
+   (`SRN2R`, dance 18635). All 288 circulates have the note.
 2. **Fold 4 (backward, #577)** — a balance-wave line immediately AFTER a
    structured `pass_the_ocean` / `form_short_waves` / `form_a_long_wave` /
    `form_long_waves` folds into that figure with the beats summed, so an

@@ -408,15 +408,19 @@ void main() {
         expect(figure.params['hand'], 'right');
         expect(figure.params['balance'], isTrue);
         expect(figure.params['beats'], 8);
-        expect(figure.note, 'role2s cross, role1s loop right');
+        expect(
+          figure.note,
+          'role2s cross, role1s loop right; '
+          'wave of four; neighbors by the right, role2s by the left',
+        );
       },
     );
 
     // #2160: TCB 18065's exact line pair, with the circulate's trailing
     // bracket. Runs the real adapter, so the balance merge is exercised too.
     const bracketNotes = <String, String>{
-      '[with N2]': 'with N2',
-      '[with shadow]': 'with shadow',
+      '[with N2]': 'with N2; next neighbors by the right',
+      '[with shadow]': 'with shadow; next neighbors by the right',
     };
     for (final MapEntry(key: bracket, value: note) in bracketNotes.entries) {
       test('a long-wave balance folds into "Circulate: … $bracket"', () async {
@@ -430,6 +434,60 @@ void main() {
         expect(figure.isCustom, isFalse);
         expect(figure.params['who'], 'role2s');
         expect(figure.params['hand'], 'right');
+        expect(figure.params['balance'], isTrue);
+        expect(figure.params['beats'], 8);
+        expect(figure.note, note);
+      });
+    }
+
+    // A box circulate has a hand and who crosses, and no field for the pair whose
+    // hands the balance holds.
+    const holds = <(String, String), String>{
+      // Dance 10630.
+      (
+        'Balance long wave (NR, women face in)',
+        'Circulate: Women cross, men loop right',
+      ): 'role2s cross, role1s loop right; neighbors by the right',
+      // Dance 16014: the left hand.
+      (
+        'Balance long wave (PL, women face in)',
+        'Circulate: Women cross, men loop left',
+      ): 'role2s cross, role1s loop left; partners by the left',
+      // Dance 19312: both hands.
+      (
+        'Balance long wave (N2R,N1L, women face in)',
+        'Circulate: Women cross, men loop right [with N2]',
+      ): 'with N2; next neighbors by the right, neighbors by the left',
+      // Dance 17275: a wave of two.
+      (
+        'Balance wave of two (NR, women face in)',
+        'Circulate: Women cross, men loop right',
+      ): 'role2s cross, role1s loop right; wave of two; neighbors by the right',
+      // Dance 17394: a wave of four.
+      (
+        'Balance wave of four (OR, women face in)',
+        'Circulate: Women cross, men loop right',
+      ): 'role2s cross, role1s loop right; '
+          'wave of four; opposite neighbors by the right',
+      // Dance 961: the ones who face in are not the ones who cross.
+      (
+        'Balance long wave (PR, men face in)',
+        'Circulate: Women cross, men loop right [with N2]',
+      ): 'with N2; partners by the right, role1s face in',
+      // Dance 18635: a code no pair is known by.
+      (
+        'Balance long wave (SRN2R, twos face in)',
+        'Circulate: Twos cross, ones loop right',
+      ): 'Twos cross, ones loop right; SRN2R',
+    };
+    for (final MapEntry(key: (balance, circulate), value: note)
+        in holds.entries) {
+      test('"$balance" before "$circulate" keeps who holds hands', () async {
+        final figure = (await _figuresFor([
+          '(4) $balance',
+          '(4) $circulate',
+        ])).single;
+        expect(figure.move, 'box_circulate');
         expect(figure.params['balance'], isTrue);
         expect(figure.params['beats'], 8);
         expect(figure.note, note);
