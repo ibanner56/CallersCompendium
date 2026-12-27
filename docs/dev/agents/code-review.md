@@ -114,7 +114,10 @@ the gate's view (see [Retrying a failed round](#retrying-a-failed-round)) and
 `ci` keeps failing until the next push by a human moves the head. Whether
 re-running the red run instead would pass the action's actor check is
 untested. To re-request a review of a head whose last round succeeded, remove
-the label and add it back; that adds no red run. To stop further rounds,
+the label, wait for the `Claude review status` run that starts, and add the label
+back. Adding it sooner can cancel that run (seen on #3327), and `ci` then fails on
+the cancelled `status` check until its job is re-run, which puts
+`claude: reviewing` back over a verdict already posted. To stop further rounds,
 remove the label. Each round costs a model run on the maintainer's Claude
 subscription, so remove the label once you no longer need reviews.
 

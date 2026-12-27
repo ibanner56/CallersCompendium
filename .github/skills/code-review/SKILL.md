@@ -160,7 +160,11 @@ reported:
    widget (grep for siblings), and every file you have not yet written a
    Coverage line for.
 
-A finding you could not state as *input, path, result* has not survived.
+A finding you could not state as *input, path, result* has not survived. Take the
+input from the code's actual input domain, not from data imagined for the finding
+(the maintainer, 2026-12-25): for example a fixture, what a user can type, what the
+app or an older release writes, a source's own data, or what an untrusted file,
+request, peer or response could hold.
 
 ## Repository-specific hazards (the ones that cause churn here)
 
