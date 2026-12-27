@@ -6172,7 +6172,7 @@ class _ProgramWarningsCard extends StatelessWidget {
   }
 }
 
-/// Dialog for adding a free-text slot (break / waltz / announcement). Owns its
+/// Dialog for adding a free-text slot (a waltz, an announcement). Owns its
 /// [TextEditingController] so it is disposed only after the dialog is gone,
 /// avoiding "controller used after dispose" during the exit animation.
 class _FreeTextSlotDialog extends StatefulWidget {

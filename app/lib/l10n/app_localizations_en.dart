@@ -6487,7 +6487,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get programsAddDanceButton => 'Add dance';
 
   @override
-  String get programsAddNoteBreakButton => 'Add note or break';
+  String get programsAddNoteBreakButton => 'Add note';
 
   @override
   String get programsInsertBreakButton => 'Insert break';
@@ -6701,13 +6701,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get programsAddNoteBreakDialogTitle => 'Add note or break';
+  String get programsAddNoteBreakDialogTitle => 'Add note';
 
   @override
   String get programsFreeTextLabel => 'Text';
 
   @override
-  String get programsFreeTextHint => 'e.g. Break, waltz, announcement';
+  String get programsFreeTextHint => 'e.g. Waltz, announcement';
 
   @override
   String get commonAdd => 'Add';
@@ -9460,7 +9460,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importRecordErrorNotJson =>
-      'This isn\'t a JSON file. Choose the .json file the source exported, or paste its JSON again.';
+      'This isn\'t valid JSON. Choose the .json file the source exported, or paste its JSON again.';
 
   @override
   String get importRecordErrorNotCompendiumArchive =>
@@ -11348,11 +11348,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get figureTextSheetHelp =>
-      'Type or paste one figure per line, such as \"(8) neighbor balance & swing\". Each line is read as the Move box reads a typed line with Free-text entry on, even if it is off. Nothing is saved until you save the dance.';
+      'Type or paste one figure per line, such as \"(8) neighbor balance & swing\". Lines the app can\'t recognize are kept as you typed them. Nothing is saved until you save the dance.';
 
   @override
   String get figureTextSheetHelpDropsLabels =>
-      'Type or paste one figure per line, such as \"A1 (8) neighbor balance & swing\". A phrase label such as A1 at the start of a line is left out, and each line is read as the Move box reads a typed line with Free-text entry on, even if it is off. Nothing is saved until you save the dance.';
+      'Type or paste one figure per line, such as \"A1 (8) neighbor balance & swing\". A phrase label such as A1 at the start of a line is left out. Lines the app can\'t recognize are kept as you typed them. Nothing is saved until you save the dance.';
 
   @override
   String get figureTextSheetFieldLabel => 'Figures, one per line';

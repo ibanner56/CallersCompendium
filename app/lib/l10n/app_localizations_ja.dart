@@ -6250,7 +6250,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get programsAddDanceButton => 'ダンスを追加';
 
   @override
-  String get programsAddNoteBreakButton => 'ノートまたはブレイクを追加';
+  String get programsAddNoteBreakButton => 'ノートを追加';
 
   @override
   String get programsInsertBreakButton => 'ブレイクを挿入';
@@ -6459,13 +6459,13 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get programsAddNoteBreakDialogTitle => 'ノートまたはブレイクを追加';
+  String get programsAddNoteBreakDialogTitle => 'ノートを追加';
 
   @override
   String get programsFreeTextLabel => 'テキスト';
 
   @override
-  String get programsFreeTextHint => '例：ブレイク、ワルツ、アナウンス';
+  String get programsFreeTextHint => '例：ワルツ、アナウンス';
 
   @override
   String get commonAdd => '追加';
@@ -9118,7 +9118,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get importRecordErrorNotJson =>
-      'JSONファイルではありません。インポート元がエクスポートした.jsonファイルを選ぶか、JSONをもう一度貼り付けてください。';
+      '有効なJSONではありません。インポート元がエクスポートした.jsonファイルを選ぶか、JSONをもう一度貼り付けてください。';
 
   @override
   String get importRecordErrorNotCompendiumArchive =>
@@ -10932,11 +10932,11 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get figureTextSheetHelp =>
-      '「(8) neighbor balance & swing」のように、1行に1つのフィギュアを入力または貼り付けてください。「フリーテキスト入力」がオフでも、各行はオンのときにムーブ欄に入力した行と同じように読み取られます。ダンスを保存するまで何も保存されません。';
+      '「(8) neighbor balance & swing」のように、1行に1つのフィギュアを入力または貼り付けてください。アプリが認識できない行は、入力したとおりに保持されます。ダンスを保存するまで何も保存されません。';
 
   @override
   String get figureTextSheetHelpDropsLabels =>
-      '「A1 (8) neighbor balance & swing」のように、1行に1つのフィギュアを入力または貼り付けてください。行頭のA1のようなフレーズラベルは省かれます。「フリーテキスト入力」がオフでも、各行はオンのときにムーブ欄に入力した行と同じように読み取られます。ダンスを保存するまで何も保存されません。';
+      '「A1 (8) neighbor balance & swing」のように、1行に1つのフィギュアを入力または貼り付けてください。行頭のA1のようなフレーズラベルは省かれます。アプリが認識できない行は、入力したとおりに保持されます。ダンスを保存するまで何も保存されません。';
 
   @override
   String get figureTextSheetFieldLabel => 'フィギュア（1行に1つ）';
