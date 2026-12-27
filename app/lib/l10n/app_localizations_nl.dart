@@ -6407,7 +6407,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get programsAddDanceButton => 'Dans toevoegen';
 
   @override
-  String get programsAddNoteBreakButton => 'Notitie of pauze toevoegen';
+  String get programsAddNoteBreakButton => 'Notitie toevoegen';
 
   @override
   String get programsInsertBreakButton => 'Pauze invoegen';
@@ -6618,13 +6618,13 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
-  String get programsAddNoteBreakDialogTitle => 'Notitie of pauze toevoegen';
+  String get programsAddNoteBreakDialogTitle => 'Notitie toevoegen';
 
   @override
   String get programsFreeTextLabel => 'Tekst';
 
   @override
-  String get programsFreeTextHint => 'bijv. Pauze, wals, aankondiging';
+  String get programsFreeTextHint => 'bijv. Wals, aankondiging';
 
   @override
   String get commonAdd => 'Toevoegen';
@@ -9354,7 +9354,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get importRecordErrorNotJson =>
-      'Dit is geen JSON-bestand. Kies het .json-bestand dat de bron heeft geëxporteerd, of plak de JSON opnieuw.';
+      'Dit is geen geldige JSON. Kies het .json-bestand dat de bron heeft geëxporteerd, of plak de JSON opnieuw.';
 
   @override
   String get importRecordErrorNotCompendiumArchive =>
@@ -11165,11 +11165,11 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get figureTextSheetHelp =>
-      'Typ of plak één figuur per regel, bijvoorbeeld “(8) neighbor balance & swing”. Elke regel wordt gelezen zoals het bewegingsveld een getypte regel leest met vrije tekstinvoer aan, ook als die uit staat. Er wordt niets bewaard voordat je de dans bewaart.';
+      'Typ of plak één figuur per regel, bijvoorbeeld “(8) neighbor balance & swing”. Regels die de app niet herkent, blijven staan zoals je ze hebt getypt. Er wordt niets bewaard voordat je de dans bewaart.';
 
   @override
   String get figureTextSheetHelpDropsLabels =>
-      'Typ of plak één figuur per regel, bijvoorbeeld “A1 (8) neighbor balance & swing”. Een fraselabel zoals A1 aan het begin van een regel wordt weggelaten, en elke regel wordt gelezen zoals het bewegingsveld een getypte regel leest met vrije tekstinvoer aan, ook als die uit staat. Er wordt niets bewaard voordat je de dans bewaart.';
+      'Typ of plak één figuur per regel, bijvoorbeeld “A1 (8) neighbor balance & swing”. Een fraselabel zoals A1 aan het begin van een regel wordt weggelaten. Regels die de app niet herkent, blijven staan zoals je ze hebt getypt. Er wordt niets bewaard voordat je de dans bewaart.';
 
   @override
   String get figureTextSheetFieldLabel => 'Figuren, één per regel';

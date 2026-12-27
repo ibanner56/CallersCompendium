@@ -384,8 +384,8 @@ To build the evening:
 1. Give the program a title. A program needs one before it can be saved.
 2. Find a dance in the picker and add it. On a narrow screen, choose **Add
    dance** first to open the picker. New slots go at the end of the program.
-3. Choose **Add note or break** for a free-text slot (a note, a waltz, an
-   announcement), or **Insert break** for a break.
+3. Choose **Add note** for a free-text slot (a note, a waltz, an announcement),
+   or **Insert break** for a break.
 4. Fill in the [event details](#event-details).
 5. Choose **Save** (see [Save your program](#save-your-program)).
 
