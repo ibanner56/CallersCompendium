@@ -14,13 +14,19 @@ import '../figures_support.dart';
 /// should claim.
 ///
 /// Wordings and annotation shapes below are verbatim corpus samples.
-Future<List<Figure>> _figuresFor(List<String> lines) async {
+Future<List<Figure>> _figuresFor(List<String> lines) =>
+    _figuresOfPhrases({'A1': lines});
+
+Future<List<Figure>> _figuresOfPhrases(
+  Map<String, List<String>> phrases,
+) async {
   final payload = jsonEncode({
     'ID': '42',
     'Name': 'Test Dance',
     'Permission': 'full',
     'phrases': [
-      {'name': 'A1', 'figures': lines},
+      for (final MapEntry(key: name, value: lines) in phrases.entries)
+        {'name': name, 'figures': lines},
     ],
   });
   final adapter = CallersBoxAdapter();
@@ -741,6 +747,159 @@ void main() {
         expect(_totalBeats(figures), 8);
       },
     );
+  });
+
+  // The maintainer, 27 December 2026: "These should be one figure, included in
+  // the phrase where the balance happens".
+  group('a wave of four formed as one phrase ends and balanced as the next '
+      'begins', () {
+    List<String> labels(List<Figure> figures) => [
+      for (final s in deriveSections(figures, PhraseStructure.standard))
+        s.label,
+    ];
+
+    test('is one figure, in the phrase of its balance (dance 10434)', () async {
+      final figures = await _figuresOfPhrases({
+        'A1': [
+          '(4) Balance ring',
+          '(4) Petronella turn',
+          '(4) Balance ring',
+          '(4) Petronella turn; form wave of four',
+        ],
+        'A2': [
+          '(4) Balance wave of four (NR,WL)',
+          '(2) Neighbor allemande right 1/2',
+          '(2) Men allemande left 1/2',
+          '(8) Hey 1/2 (PR;WL;NR;ML)',
+        ],
+      });
+      expect(figures.map((f) => f.move), [
+        'petronella',
+        'petronella',
+        'form_short_waves',
+        'allemande',
+        'allemande',
+        'hey',
+      ]);
+      expect(figures[2].params, {
+        'sides': 'neighbors',
+        'center': 'role2s',
+        'centerHand': 'left',
+        'balance': true,
+        'beats': 4,
+      });
+      expect(labels(figures), ['A1', 'A1', 'A2', 'A2', 'A2', 'A2']);
+      expect(_totalBeats(figures), 32);
+    });
+
+    test('keeps the pair its forming line names (dance 18416)', () async {
+      final figures = await _figuresOfPhrases({
+        'A1': ['(4) Walk forward; form wave of four with N2'],
+        'A2': ['(4) Balance wave of four (N2L,MR)', '(6) N2 neighbor swing'],
+      });
+      final waves = figures.where((f) => f.move == 'form_short_waves');
+      expect(waves.single.params['sides'], 'nextNeighbors');
+      expect(waves.single.params['center'], 'role1s');
+      expect(waves.single.params['balance'], isTrue);
+    });
+
+    test('takes the codes a balance alone could not read, as it does within a '
+        'phrase (dance 14181)', () async {
+      const formed = '(6) Circle left 3/4 [with N2]; form wave of four';
+      const balance = '(4) Balance wave of four (SRN2R,2CL)';
+      final across = await _figuresOfPhrases({
+        'A1': [formed],
+        'A2': [balance],
+      });
+      expect(across.map((f) => f.move), ['circle', 'form_short_waves']);
+      expect(across.last.params, {
+        'center': 'secondCorners',
+        'centerHand': 'left',
+        'balance': true,
+        'beats': 4,
+      });
+      expect(across.last.note, 'SRN2R');
+      expect(await _figuresFor([formed, balance]), across);
+    });
+
+    test('names who is in the center once (dance 1000)', () async {
+      final figures = await _figuresOfPhrases({
+        'A1': [
+          '(8) Neighbor allemande right; form wave of four (men in center)',
+        ],
+        'A2': ['(4) Balance wave of four (NR,ML)'],
+      });
+      expect(figures.map((f) => f.move), ['allemande', 'form_short_waves']);
+      expect(figures.last.params['center'], 'role1s');
+      expect(figures.last.note, isNull);
+    });
+
+    test(
+      'leaves a titled block whose last step formed it (dance 6417)',
+      () async {
+        final figures = await _figuresOfPhrases({
+          'A1': [
+            '(8) In long lines, go forward and back',
+            '(8) Right and left by:',
+            '     (6) Right and left through with partner',
+            '     (2) Women pass left; form wave of four',
+          ],
+          'A2': [
+            '(4) Balance wave of four (NR,WL)',
+            '(2) Walk forward to N2',
+            '(10) N2 neighbor swing',
+          ],
+        });
+        expect(figures.map((f) => f.move), [
+          'long_lines',
+          'sequence',
+          'form_short_waves',
+          'pass_through',
+          'swing',
+        ]);
+        final block = figures[1];
+        expect(block.params['title'], 'Right and left by');
+        expect(block.beats, 8);
+        expect(block.subFigures.map((f) => f.move), [
+          'right_left_through',
+          'pass_by',
+        ]);
+        expect(figures[2].params, {
+          'sides': 'neighbors',
+          'center': 'role2s',
+          'centerHand': 'left',
+          'balance': true,
+          'beats': 4,
+        });
+        expect(labels(figures), ['A1', 'A1', 'A2', 'A2', 'A2']);
+      },
+    );
+
+    test('stays two with an empty phrase between them', () async {
+      // Not corpus wording: no dance has an empty phrase after a wave line.
+      final figures = await _figuresOfPhrases({
+        'A1': ['(4) Petronella turn; form wave of four'],
+        'A2': [],
+        'B1': ['(4) Balance wave of four (NR,WL)'],
+      });
+      expect(figures.map((f) => f.move), [
+        'petronella',
+        'form_short_waves',
+        'form_short_waves',
+      ]);
+    });
+
+    test('stays two when the wave has beats of its own (dance 6161)', () async {
+      final figures = await _figuresOfPhrases({
+        'A2': ['(2) Form wave of four with N2'],
+        'B1': ['(4) Balance wave of four (N2L,WR)'],
+      });
+      expect(figures.map((f) => f.move), [
+        'form_short_waves',
+        'form_short_waves',
+      ]);
+      expect(figures.map((f) => f.beats), [2, 4]);
+    });
   });
 
   group('conservative negatives — these stay custom', () {

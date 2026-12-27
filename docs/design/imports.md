@@ -4319,7 +4319,8 @@ has to be judged in its own context.
   bare wave states nothing else), its `Balance long wave (…, <role>
   face in)` fills the facing and the holds — also when the balance opens the
   next phrase, a fold that crosses a section (as a 0-beat centre wave's
-  does, below), since the wave takes no beats — a balance whose other words that wave cannot carry (`Men balance
+  and a 0-beat wave of four's do, below), since the wave takes no beats — a
+  balance whose other words that wave cannot carry (`Men balance
   long wave`, `… for all`) stays custom, and one that says `in center` makes
   the pair the centre wave (or, when that balance cannot be read into it,
   leaves the wave's line as text, decision sheet question 67), `form_a_long_wave`, as `form long wave in center`
@@ -6019,10 +6020,10 @@ Agent's calls:
   corners in its centre and the note `SRN3R`. Straight after a wave already
   balanced, it is a second balance (dance 11168). Where the wave
   is a figure and the two can't be one, as
-  when a wave of four is followed by `Balance long wave (PR,WL)` (dance 494) or
-  its balance opens the next phrase (dance 15052; a bare long wave takes its
-  balance from there, dance 3691), the balance stays text (rejected: a
-  balance beside the wave, which is one balanced wave as two steps).
+  when a wave of four is followed by `Balance long wave (PR,WL)` (dance 494), the
+  balance stays text (rejected: a balance beside the wave, which is one balanced
+  wave as two steps). A balance that opens the next phrase is read the same way
+  (dance 15052; "A wave that ends a phrase", below).
 - After a forming line that stayed text (`Partner allemande left ?; form long wave
   with someone facing in`, dance 14536), or one that is the note of the figure before
   it (dance 2941), the balance is read, since no figure there is the wave.
@@ -6287,6 +6288,29 @@ has beats of its own (`(2) Men walk forward; form long wave in center`, dance
 15285), and when an empty phrase lies between them *(these last three limits
 are agent's calls, 2026-12-11, not the ruling's: each keeps a pair the
 ruling did not describe custom rather than guess)*.
+
+**A wave that ends a phrase.** A 0-beat `form_short_waves` that is the last
+figure of its phrase (`Petronella turn; form wave of four`, dance 10434 A1),
+followed by its balance as the first figure of the next (`Balance wave of four
+(NR,WL)`, A2), is one balanced `form_short_waves` in the next phrase: the
+maintainer's ruling, 27 December 2026, "These should be one figure, included in
+the phrase where the balance happens". Whether the two are one wave, and what the
+figure takes from each line, is Fold 4's decision, as within a phrase
+(`_foldShortWaveAcrossPhrases`), so the pair the forming line names wins (`form
+wave of four with N2`, dance 18416). The pair stays apart when the wave has beats
+of its own (`(2) Form wave of four with N2`, dance 6161), which the fold would
+move into the next phrase, and when an empty phrase lies between them *(agent's
+calls, the limits the centre wave has)*. A wave that is the last step of a titled
+block (`Right and left by:` … `(2) Women pass left; form wave of four`, dance
+6417) leaves the block, which keeps its title, beats and other steps where two or
+more are left. A `pass_the_ocean` that ends a phrase stays there, and so does a
+wave that ends the dance, whose balance opens it the next time through (dance
+18416): the import folds no last line into the first *(agent's call, not the
+ruling's)*.
+
+Here and within a phrase, a forming line's note that only names who is in the
+center (`form wave of four (men in center)`, dance 1000) goes once the balance has
+put them in `center`.
 
 **A group's slide alone** (maintainer's ruling, 2026-12-10: a one-role slide
 reads as that role's Rory O'More). `Women slide right (past W)` on its own
