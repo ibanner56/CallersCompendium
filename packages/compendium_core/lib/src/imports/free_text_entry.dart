@@ -15,7 +15,8 @@ import '../taxonomy/taxonomy_registry.dart' show TaxonomyRegistry;
 import '../validation/validation.dart';
 import 'beat_implied_balance.dart';
 import 'borrowed_figure_reading.dart';
-import 'callersbox_figure_dialect.dart' show hasTopLevelSeparator;
+import 'callersbox_figure_dialect.dart'
+    show hasTopLevelSeparator, isTcbFacingStatement, splitTopLevel;
 import 'ecd_bars.dart';
 import 'ecd_figure_parser.dart';
 import 'contradb_figure_dialect.dart'
@@ -26,12 +27,13 @@ import 'contradb_figure_dialect.dart'
         readDisplayedTradeTheWave;
 import 'callersbox_wave_balance.dart' show readsWaveBalance;
 import 'figure_front_end_fan_out.dart';
+import 'figure_parser.dart' show splitTopLevelOnWord;
 import 'figure_text_scrub.dart';
 import 'shorthand_mappings.dart';
 import 'square_name_reader.dart';
 import 'structured_draft.dart';
 import 'typed_figure_names.dart';
-import 'while_container.dart' show withUnreadWhileWhole;
+import 'while_container.dart' show whileConnective, withUnreadWhileWhole;
 
 /// Longest inline beat count we will parse from a free-text line. Bounds the
 /// digits turned into an int so a hostile/absurd value (`(999999999999)`) can
@@ -497,6 +499,43 @@ List<Figure> parseFreeTextFigureEntry(
     alone: read,
   );
 }
+
+/// [line], one of a contra dance's lines typed or pasted together, as text with
+/// its count as its beats, where it only says which way the dancers face
+/// (`(0) Face neighbor`), for `addContraLine` to fold into the figure above it as
+/// the other imports do; null for any other line.
+///
+/// [read] is what [parseFreeTextFigureEntry] gives [line]. A facing line is one
+/// it reads as English's `face` step ([isBorrowedFacingLine]), or leaves as text
+/// that says no more than a facing ([isTcbFacingStatement]) on every side it has:
+/// `Ones face up || Twos swing` has a figure on the other. A line that is a
+/// shorthand of the caller's is neither. [dialect] reads the caller's role words.
+Figure? readContraFacingLine(
+  String line,
+  List<Figure> read, {
+  Dialect? dialect,
+}) {
+  final asFace = isBorrowedFacingLine(DanceForm.contra, read);
+  if (!asFace && !leavesLineUnread(read)) return null;
+  final split = _splitInlineBeats(line.trim());
+  if (split.unread != null) return null;
+  final words = split.text
+      .replaceFirst(_zeroCountBefore, '')
+      .replaceFirst(_zeroCountAfter, '');
+  final text = scrubFigureText(
+    canonicalizeText(words, dialect ?? Dialect.canonical),
+  );
+  final sides = hasTopLevelSeparator(text, '||')
+      ? splitTopLevel(text, '||')
+      : splitTopLevelOnWord(text, whileConnective) ?? [text];
+  if (!asFace && !sides.every(isTcbFacingStatement)) return null;
+  return customFigure(text, beats: split.beats, origin: CustomOrigin.importGap);
+}
+
+/// A count of none written before or after a line's words, which
+/// [_splitInlineBeats] leaves in them.
+final RegExp _zeroCountBefore = RegExp(r'^[(\[]\s*0+\s*(?:beats?)?\s*[)\]]\s*');
+final RegExp _zeroCountAfter = RegExp(r'\s*[(\[]\s*0+\s*(?:beats?)?\s*[)\]]$');
 
 /// [parseFreeTextFigureEntry], with a `while` line neither side of which reads
 /// still in its two sides.

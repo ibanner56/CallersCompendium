@@ -345,7 +345,9 @@ class DanceEditorForm extends StatelessWidget {
   /// Reads the text of the **Add figures from text** sheet (#2326): each
   /// figure line becomes the rows typing it in the Move box with Free-text
   /// entry on would insert, in the same order of tries ([_shorthandSubmit],
-  /// then [parseFreeTextFigureEntry]), whether or not Free-text entry is on.
+  /// then [parseFreeTextFigureEntry]), whether or not Free-text entry is on. A
+  /// contra dance's line that only says which way the dancers face is part of the
+  /// figure above it instead ([_facingOf]).
   /// Builds rows without placing them, so the sheet can preview them on every
   /// change and the dance changes only on **Add figures**. Each line is placed
   /// after the lines before it, or where its own marks put it ([TuneWalk]), so
@@ -365,18 +367,29 @@ class DanceEditorForm extends StatelessWidget {
         (compoundShorthands != null || userFigureShorthands != null) &&
         customFiguresShown(context);
     final timing = _barTimingForBars;
-    final walk = TuneWalk(
-      controller.isFreeForm ? null : controller.figurePhraseStructure,
-    );
+    late TuneWalk walk;
     void goPast(Iterable<FigureDraft> drafts) {
       for (final draft in drafts) {
         walkDraft(walk, draft);
       }
     }
 
-    goPast(controller.figureDrafts);
     String? label;
     final lines = <FigureTextLineReading>[];
+    // Walks the dance's own rows and those of [lines].
+    void restart() {
+      walk = TuneWalk(
+        controller.isFreeForm ? null : controller.figurePhraseStructure,
+      );
+      goPast(controller.figureDrafts);
+      for (final line in lines) {
+        goPast(line.drafts);
+      }
+    }
+
+    restart();
+    // Which of [lines] a facing line would join: the last that is a figure.
+    int? above;
     for (final line in split.lines) {
       final uncounted = line.uncounted;
       // An English step with no label of its own is under the one above it, as
@@ -425,6 +438,30 @@ class DanceEditorForm extends StatelessWidget {
       if (timing != null && reading.drafts.firstOrNull?.firstBeats == 0) {
         reading = read(0);
       }
+      if (_facingOf(line, reading) case final facing?) {
+        if (above != null) {
+          final joined = _withFacing(lines[above], facing, line);
+          if (joined != null) {
+            lines[above] = joined;
+            lines.add(
+              FigureTextLineReading(
+                line: line,
+                drafts: const [],
+                unrecognized: false,
+                joinsAbove: true,
+              ),
+            );
+            restart();
+            continue;
+          }
+        }
+        // It takes the count it states, or none, as an import has it, not a
+        // text figure's default ([FigureDraft.seedTextCount]).
+        reading = _readingOf(line, [
+          facing.copyWith(params: {...facing.params, 'beats': facing.beats}),
+        ]);
+      }
+      above = line.line == null ? lines.length : null;
       lines.add(reading);
       if (line.line case final written?) {
         if (written.lineKind == FigureLineKind.heading) label = null;
@@ -436,6 +473,63 @@ class DanceEditorForm extends StatelessWidget {
     }
     return FigureTextReading(lines: lines);
   }
+
+  /// The text of [line], read as [reading], where it is a contra dance's line
+  /// that only says which way the dancers face, or null. As a line of its own,
+  /// typed in the Move box, it is English's face; among a dance's lines it is part
+  /// of the figure above it, as every import has it (the maintainer, 27 December
+  /// 2026: "Align on a single import behavior").
+  Figure? _facingOf(FigureTextLine line, FigureTextLineReading reading) {
+    final figures = reading.figures;
+    if (controller.form != DanceForm.contra ||
+        line.line != null ||
+        figures == null) {
+      return null;
+    }
+    final facing = readContraFacingLine(
+      line.cardText == null
+          ? line.text
+          : '(${line.sharedBeats}) ${line.cardText}',
+      figures,
+      dialect: dialect,
+    );
+    return facing?.copyWith(progression: line.progression);
+  }
+
+  /// [above] with [facing], the text of the line [line] after it, in its last
+  /// figure, or null where that figure takes none ([addContraLine]).
+  FigureTextLineReading? _withFacing(
+    FigureTextLineReading above,
+    Figure facing,
+    FigureTextLine line,
+  ) {
+    final figures = above.figures;
+    if (figures == null ||
+        above.line.uncounted != line.uncounted ||
+        line.phraseLabel != null) {
+      return null;
+    }
+    final folded = [...figures];
+    addContraLine(folded, [facing]);
+    if (folded.length != figures.length) return null;
+    final reading = _readingOf(above.line, folded);
+    for (final draft in reading.drafts) {
+      draft.uncounted = above.line.uncounted;
+    }
+    reading.drafts.first.phraseLabel = above.drafts.first.phraseLabel;
+    return reading;
+  }
+
+  /// [line] read as [figures].
+  FigureTextLineReading _readingOf(FigureTextLine line, List<Figure> figures) =>
+      FigureTextLineReading(
+        line: line,
+        drafts: controller.draftsForFreeTextFigures(figures),
+        figures: figures,
+        unrecognized: figures.any(
+          (f) => f.isCustom && f.customOrigin == CustomOrigin.importGap,
+        ),
+      );
 
   /// One line of [_readFigureText].
   FigureTextLineReading _readFigureLine(
@@ -483,13 +577,7 @@ class DanceEditorForm extends StatelessWidget {
         startBeat: timing == null ? 0 : startAfter(const []),
       ),
     );
-    return FigureTextLineReading(
-      line: line,
-      drafts: controller.draftsForFreeTextFigures(figures),
-      unrecognized: figures.any(
-        (f) => f.isCustom && f.customOrigin == CustomOrigin.importGap,
-      ),
-    );
+    return _readingOf(line, figures);
   }
 
   /// Opens the **Add figures from text** sheet (#2326) and appends the rows

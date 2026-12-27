@@ -15194,6 +15194,10 @@
   "@figureTextSheetLineUnrecognized": {
     "description": "Under one line of text in the Add figures from text sheet's preview, when the line did not match any known figure. It is still added, as an unrecognized figure that keeps the typed text."
   },
+  "figureTextSheetLineJoinsAbove": "Added to the figure above",
+  "@figureTextSheetLineJoinsAbove": {
+    "description": "Under one line of text in the Add figures from text sheet's preview, when the line only says which way the dancers face (Face partner). It is part of the figure on the line above it, not a figure of its own."
+  },
   "figureTextSheetTooLong": "This is more than {max} characters, more than can be read at once. Nothing will be added. Add it in parts.",
   "@figureTextSheetTooLong": {
     "description": "Error under the text box of the Add figures from text sheet when the text is over the length limit. Add figures is disabled while it shows.",

@@ -3433,7 +3433,7 @@ void main() {
   group('a contra line that only says which way the dancers face', () {
     // The figures of a spreadsheet row whose A2 column holds [cell], and A1
     // column [a1].
-    List<Figure> csvPhrase(String cell, {String a1 = ''}) =>
+    List<Figure> csvPhrase(String cell, {String a1 = '', Dialect? dialect}) =>
         (csvRowToDraft(
                   ['Probe', a1, cell],
                   CsvImportMapping(
@@ -3444,6 +3444,11 @@ void main() {
                       CsvColumnMapping.phrase('A1'),
                       CsvColumnMapping.phrase('A2'),
                     ],
+                    vocabulary: CsvValueVocabulary(
+                      dialects: dialect == null
+                          ? null
+                          : DialectsByForm.all(dialect),
+                    ),
                   ),
                   raw: const RawRecord(
                     source: ProvenanceSource.manual,
@@ -3529,6 +3534,19 @@ void main() {
         '(Unphrased) Ones face down; progressive dip and dive to place',
       );
       expect(moves(figures), everyElement('custom'));
+    });
+
+    test("is known in the role words of the caller's own sheet", () {
+      // Not corpus wording, which has no Leads/Follows.
+      const lines = 'Neighbor promenade counterclockwise\nLeads face down';
+      final figures = csvPhrase(lines, dialect: Dialect.leadsFollows);
+      expect(moves(figures), ['promenade']);
+      expect(figures.single.note, 'role1s face down');
+      // To another caller, `leads` may be the verb.
+      expect(moves(csvPhrase(lines, dialect: Dialect.larksRobins)), [
+        'promenade',
+        'custom',
+      ]);
     });
 
     test('is the ending facing of a swing', () {

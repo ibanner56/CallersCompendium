@@ -271,6 +271,245 @@ void main() {
     expect(figures.last.progression, isTrue);
   });
 
+  // The maintainer, 27 December 2026, of facing lines in the imports: "Align on
+  // a single import behavior".
+  group('a line that only says which way the dancers face', () {
+    // Dances 14651 and 19455, in The Caller's Box's words.
+    const lines = [
+      '(4) In a line of four, go up the hall (M2-W2-W1-M1)',
+      '(2) Face partner',
+      '(7) Neighbor promenade counterclockwise around the major set',
+      '(0) Face neighbor',
+    ];
+
+    testWidgets('is part of the figure above it', (tester) async {
+      final repos = await _repos(freeText: false);
+      await _pumpEditor(tester, repos);
+      await _openSheet(tester);
+      await _enterSheetText(tester, lines.join('\n'));
+      Finder inLine(int i, String text) => find.descendant(
+        of: find.byKey(ValueKey('figure-text-sheet-line-$i')),
+        matching: find.textContaining(text),
+      );
+      expect(inLine(0, '1 figure'), findsOneWidget);
+      expect(inLine(1, 'Added to the figure above'), findsOneWidget);
+      expect(inLine(2, '1 figure'), findsOneWidget);
+      expect(inLine(3, 'Added to the figure above'), findsOneWidget);
+
+      await _tapAdd(tester);
+      final figures = await _saveAndRead(tester, repos);
+      expect(figures.map((f) => f.move), ['up_the_hall', 'promenade']);
+      expect(figures.first.params['ender'], 'face');
+      expect(figures.first.beats, 6);
+      expect(figures.last.beats, 7);
+      expect(figures.last.note, contains('face neighbor'));
+    });
+
+    testWidgets('is text with no figure above it, where typed in the Move box '
+        "it is English's face", (tester) async {
+      final pasted = await _pasted(tester, 'Face down', freeText: false);
+      expect(pasted.single.isCustom, isTrue);
+      expect(pasted.single.params['text'], 'Face down');
+      final typed = await _typedOneByOne(tester, ['Face down']);
+      expect(typed.single.move, 'ecd_face');
+    });
+
+    // Each figure of [text], pasted: its move, its count, its words, and its
+    // marks.
+    Future<List<Object?>> pastedAs(WidgetTester tester, String text) async => [
+      for (final f in await _pasted(tester, text, freeText: false))
+        (
+          f.move,
+          f.beats,
+          f.isCustom ? f.params['text'] : f.note,
+          f.progression ? 'progresses' : f.phraseLabel,
+          f.isUncounted,
+        ),
+    ];
+
+    testWidgets('left as text takes the count it states, or none', (
+      tester,
+    ) async {
+      // Dance 1431, under a line the app can't read, dance 18327, which it
+      // opens, and dance 11761 as this app exports it, with a note under it.
+      for (final (text, facing) in [
+        (
+          '(6) In a line of three, go up the hall (W1-M1-W2)\n'
+              '(0) Face partner',
+          'Face partner',
+        ),
+        (
+          '(0) Men face down || Women face up',
+          'role1s face down || role2s face up',
+        ),
+        (
+          'A1  everyone balance wave of three (4 beats)\n'
+              '    twos+threes face in',
+          'twos+threes face in',
+        ),
+      ]) {
+        expect((await pastedAs(tester, text)).last, (
+          customMove,
+          0,
+          facing,
+          null,
+          false,
+        ), reason: text);
+      }
+      // Dance 11274's, whose count only a hall walk would take.
+      expect(await pastedAs(tester, '(8) Neighbor swing\n(2) Face partner'), [
+        ('swing', 8, null, null, false),
+        (customMove, 2, 'Face partner', null, false),
+      ]);
+    });
+
+    // Lines as this app exports them.
+    testWidgets('loses no mark, label or note of its own', (tester) async {
+      expect(
+        await pastedAs(
+          tester,
+          'A1  neighbor swing (8 beats)\nA1  face partner (0 beats) ¶',
+        ),
+        [
+          ('swing', 8, null, null, false),
+          (customMove, 0, 'face partner', 'progresses', false),
+        ],
+      );
+      expect(
+        await pastedAs(
+          tester,
+          'A1  neighbor swing (8 beats)\n[Tag]  face partner (0 beats)',
+        ),
+        [
+          ('swing', 8, null, null, false),
+          (customMove, 0, 'face partner', 'Tag', false),
+        ],
+      );
+      expect(
+        await pastedAs(
+          tester,
+          'A1  neighbor swing (8 beats)\nA1  face partner (0 beats, not counted)',
+        ),
+        [
+          ('swing', 8, null, null, false),
+          (customMove, 0, 'face partner', null, true),
+        ],
+      );
+      // The figure it joins keeps its own.
+      expect(
+        await pastedAs(
+          tester,
+          'A1  neighbor swing (8 beats)\n'
+          '[Tag]  neighbor promenade counterclockwise (8 beats, not counted)\n'
+          'A1  face partner (0 beats, not counted)',
+        ),
+        [
+          ('swing', 8, null, null, false),
+          ('promenade', 8, 'face partner', 'Tag', true),
+        ],
+      );
+    });
+
+    testWidgets('does not join across a heading', (tester) async {
+      expect(
+        await pastedAs(tester, 'Neighbor swing\n— Part 2 —\nFace partner'),
+        [
+          ('swing', 8, null, null, false),
+          (customMove, 0, 'Part 2', null, false),
+          (customMove, 0, 'Face partner', null, false),
+        ],
+      );
+    });
+
+    testWidgets("adds a hall walk's count before the lines after it are placed", (
+      tester,
+    ) async {
+      // The label says where A2 starts, so it is needed only where the lines
+      // before it do not fill A1.
+      expect(
+        await pastedAs(
+          tester,
+          'neighbor swing (8 beats)\nIn a line of four, go up the hall (6 beats)\n'
+          'Face partner (2 beats)\n[A2]  partner swing (16 beats)',
+        ),
+        [
+          ('swing', 8, null, null, false),
+          ('up_the_hall', 8, null, null, false),
+          ('swing', 16, null, null, false),
+        ],
+      );
+    });
+
+    testWidgets('has no count of none in the note it becomes', (tester) async {
+      // Dance 19455's line, with its count on either side.
+      for (final line in ['(0) Face neighbor', 'Face neighbor (0 beats)']) {
+        expect(
+          await pastedAs(
+            tester,
+            '(7) Neighbor promenade counterclockwise around the major set\n$line',
+          ),
+          [
+            (
+              'promenade',
+              7,
+              'around the major set; face neighbor',
+              null,
+              false,
+            ),
+          ],
+          reason: line,
+        );
+      }
+    });
+
+    testWidgets("reads the caller's role words", (tester) async {
+      expect(
+        await pastedAs(
+          tester,
+          'Neighbor promenade counterclockwise\nLeads face down',
+        ),
+        [('promenade', 8, 'role1s face down', null, false)],
+      );
+    });
+
+    testWidgets('is no line with a figure on its other side', (tester) async {
+      // Dance 4492's B1.
+      final figures = await _pasted(
+        tester,
+        '(6) [All six] Circle left 1/2\n'
+        '(2) Ones fall back || [Twos and threes] face neighbor',
+        freeText: false,
+      );
+      expect(figures.map((f) => f.move), ['circle', 'meanwhile']);
+      expect(figures.last.subFigures.map((f) => f.move), [
+        'ecd_fall_back',
+        'custom',
+      ]);
+    });
+
+    testWidgets('is a line of its own in a square dance, as it was', (
+      tester,
+    ) async {
+      final figures = await _pasted(
+        tester,
+        'Star through\nFace partner',
+        freeText: false,
+        form: DanceForm.square,
+      );
+      expect(figures.map((f) => f.move), ['star_through', 'custom']);
+    });
+
+    testWidgets("is a figure in an English dance, as it was", (tester) async {
+      final figures = await _pasted(
+        tester,
+        'Partners set\nFace down',
+        freeText: false,
+        form: DanceForm.ecd,
+      );
+      expect(figures.map((f) => f.move), ['ecd_set', 'ecd_face']);
+    });
+  });
+
   testWidgets('it works the same with Free-text entry off', (tester) async {
     final typed = await _typedOneByOne(tester, _lines);
     final pasted = await _pasted(tester, _lines.join('\n'), freeText: false);

@@ -15,6 +15,8 @@ class FigureTextLineReading {
     required this.line,
     required this.drafts,
     required this.unrecognized,
+    this.figures,
+    this.joinsAbove = false,
   });
 
   /// The line as the parser read it, without any phrase label it dropped.
@@ -27,6 +29,14 @@ class FigureTextLineReading {
   /// Whether any of [drafts] is a figure the parser did not recognise, kept
   /// as an unrecognized figure carrying the text.
   final bool unrecognized;
+
+  /// The figures [drafts] were made of, or null for a compound or own-figure
+  /// shorthand, which makes its rows itself.
+  final List<Figure>? figures;
+
+  /// Whether the line only says which way the dancers face and is part of the
+  /// figure above it, in that line's [drafts]. It gives none of its own.
+  final bool joinsAbove;
 }
 
 /// What the text in the **Add figures from text** sheet becomes: a reading
@@ -54,8 +64,9 @@ class FigureTextReading {
 
 /// The dance editor's **Add figures from text** sheet (#2326): a multi-line
 /// text box where each non-empty line is read as one figure line, as typing it
-/// in the Move box with Free-text entry on would read it. A live preview says
-/// how many figures each line gives and marks the lines kept as unrecognized
+/// in the Move box with Free-text entry on would read it, but for a contra
+/// dance's line that only says which way the dancers face, which is part of the
+/// figure above it. A live preview says how many figures each line gives and marks the lines kept as unrecognized
 /// figures. **Add figures** closes the sheet with the rows to insert; Cancel
 /// closes it with nothing.
 ///
@@ -312,6 +323,8 @@ class _LinePreview extends StatelessWidget {
         reading.line.text;
     final gives = line != null
         ? l10n.danceLineKind(line.lineKind!.name)
+        : reading.joinsAbove
+        ? l10n.figureTextSheetLineJoinsAbove
         : reading.unrecognized
         ? l10n.figureTextSheetLineUnrecognized
         : l10n.figureTextSheetLineFigures(count);

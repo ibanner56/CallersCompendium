@@ -10906,6 +10906,10 @@
   "@figureTextSheetLineUnrecognized": {
     "x-sourceSha256": "bc1388947433658b1995ad75b92db5183b3fcedb17225879f503b202423529e6"
   },
+  "figureTextSheetLineJoinsAbove": "Toegevoegd aan de figuur erboven",
+  "@figureTextSheetLineJoinsAbove": {
+    "x-sourceSha256": "46055df48265c78456e9f94c02f86d2a3fa201e4b971e1d55f3c658c93cc8a19"
+  },
   "figureTextSheetTooLong": "Dit is meer dan {max} tekens, meer dan in één keer gelezen kan worden. Er wordt niets toegevoegd. Voeg het in delen toe.",
   "@figureTextSheetTooLong": {
     "x-sourceSha256": "7fa1be36660f7294a0e3098d01851077618d38453897a1c033bf072b2b93c5d7"
