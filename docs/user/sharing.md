@@ -37,11 +37,11 @@ across part of a dance's page and press **Ctrl-C** (**Cmd-C** on macOS). That co
 is what the page shows: it follows your dialect and, once **Canonical figure
 text** is on in [Settings](./settings.md#dance-details--shorthands), the dance
 page's **Canonical** switch. It also carries **Always show verbose figure text**,
-figure capitalization and **Show turns as decimals** when those are on. (Decimal
-turns show only while verbose text is off.) Bold and underline in a figure's
+figure capitalization, **Show turns as decimals** and **Show numbered headings
+one way** when those are on. (Decimal turns show only while verbose text is off.) Bold and underline in a figure's
 note or your own figure text copy as the `*` and `_` marks you typed.
 **Copy dance** applies neither the
-switch nor those three preferences: it always uses your active dialect,
+switch nor any of those preferences: it always uses your active dialect,
 whatever the switch says — see
 [Which words a dance export uses](#which-words-a-dance-export-uses).
 
@@ -93,7 +93,9 @@ does the punctuation after them (in Japanese, a full-width colon:
 
 A PDF or a calling card prints a dance's
 [headings, comments and diagrams](./authoring.md#headings-comments-and-diagrams)
-as a heading, a line in italics and a picture. Text you share or copy, and the
+as a heading, a line in italics and a picture. With **Show numbered headings one
+way** on in [Settings](./settings.md#dances), a printed "Second Figure" reads
+"Part 2", as on the dance's page; text and files keep the words you wrote. Text you share or copy, and the
 [dances spreadsheet](#export-dances-as-a-spreadsheet-csv), mark them, in any
 language:
 

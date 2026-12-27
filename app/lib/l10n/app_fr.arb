@@ -3696,6 +3696,14 @@
   "@settingsGeneralCapitalizeFiguresSubtitle": {
     "x-sourceSha256": "c60e410a32b18b83507626cecc403bf159a4d797127e791405358d0d7ac9e204"
   },
+  "settingsGeneralNumberedHeadingsTitle": "Uniformiser les titres numérotés",
+  "@settingsGeneralNumberedHeadingsTitle": {
+    "x-sourceSha256": "4de9e62dc3c95d3a7edf77771025e7ff9b79ef16e3189a92b668b0e502b1a18e"
+  },
+  "settingsGeneralNumberedHeadingsSubtitle": "Activé : les titres qui numérotent les parties d’une danse, comme « Second Figure » ou « II », s’affichent tous « Part 2 » dans la vue de la danse, le mode Perform et à l’impression. Les autres titres gardent leur texte, de même que tous les titres d’une danse dont les numéros ne se suivent pas (1, 2, 3). Désactivé : les titres s’affichent tels qu’ils sont écrits. La danse elle-même, les exports en texte ou en fichier et les comparaisons de synchronisation restent identiques.",
+  "@settingsGeneralNumberedHeadingsSubtitle": {
+    "x-sourceSha256": "d639f4a17183a10670c36910ff1daddf42dee2273c6ba3f9f8d05a3485bbb664"
+  },
   "settingsGeneralLibraryTagsTitle": "Tags",
   "@settingsGeneralLibraryTagsTitle": {
     "x-sourceSha256": "1331275bc537b4c2bf1e46f7275677967515342e30b572e6852fa6f51b831fe8"

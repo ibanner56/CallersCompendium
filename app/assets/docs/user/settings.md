@@ -218,6 +218,15 @@ the Collection shows.
   the dance view, [Perform mode](./perform.md) and the figure editor. Off,
   figures show as written (built-in figures start in lower case). Exports,
   search, sync comparisons and screen-reader wording are unchanged.
+- **Show numbered headings one way** (off) — a heading that only numbers a part
+  of a dance, such as "Second Figure", "Fig. 2" or "II", reads "Part 2" on the
+  dance's page, in [Perform mode](./perform.md) and in print. A heading that
+  says more ("Part 2: slower", "Chorus") keeps its words, and so do all of a
+  dance's headings when the numbers don't run 1, 2, 3 through it, or when it has
+  parts with letters ("Part A"). The numbers may start at 2 when there are
+  figures above the first numbered heading. Only English headings are read. The
+  dance itself keeps the words you wrote, and so do the editor, text and file
+  exports, and sync comparisons.
 - **Tags** — opens the Tags manager: rename, merge, color and delete your
   tags. **Show dances** in a tag's menu closes Settings and adds that tag to
   your collection's filter. See

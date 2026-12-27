@@ -56,6 +56,7 @@ import 'src/data/migration_error_labels.dart';
 import 'src/data/migration_guard.dart';
 import 'src/data/recovery_copy.dart'
     show prepareRecoveryCopy, shareRecoveryCopyFile;
+import 'src/data/numbered_part_headings_scope.dart';
 import 'src/data/online_search.dart';
 import 'src/data/persisted_preference.dart';
 import 'src/data/colour_dance_theme_scope.dart';
@@ -716,6 +717,12 @@ class _CompendiumAppState extends State<CompendiumApp>
   );
   final _capitalizeFiguresNotifier = PreferenceNotifier<bool>(
     key: kCapitalizeFiguresKey,
+    defaultValue: false,
+    decode: (Object? v) => v is bool ? v : false,
+    encode: (v) => v,
+  );
+  final _numberedPartHeadingsNotifier = PreferenceNotifier<bool>(
+    key: kNumberedPartHeadingsKey,
     defaultValue: false,
     decode: (Object? v) => v is bool ? v : false,
     encode: (v) => v,
@@ -1498,6 +1505,7 @@ class _CompendiumAppState extends State<CompendiumApp>
     _canonicalDiscouragedTermsNotifier,
     _decimalTurnsNotifier,
     _capitalizeFiguresNotifier,
+    _numberedPartHeadingsNotifier,
     _figureCountFormatContraNotifier,
     _figureCountFormatSquareNotifier,
     _figureCountFormatEcdNotifier,
@@ -2632,6 +2640,7 @@ class _CompendiumAppState extends State<CompendiumApp>
     _canonicalDiscouragedTermsNotifier.dispose();
     _decimalTurnsNotifier.dispose();
     _capitalizeFiguresNotifier.dispose();
+    _numberedPartHeadingsNotifier.dispose();
     _figureCountFormatContraNotifier.dispose();
     _figureCountFormatSquareNotifier.dispose();
     _figureCountFormatEcdNotifier.dispose();
@@ -3342,6 +3351,10 @@ class _CompendiumAppState extends State<CompendiumApp>
     (child) => DecimalTurnsScope(notifier: _decimalTurnsNotifier, child: child),
     (child) => CapitalizeFiguresScope(
       notifier: _capitalizeFiguresNotifier,
+      child: child,
+    ),
+    (child) => NumberedPartHeadingsScope(
+      notifier: _numberedPartHeadingsNotifier,
       child: child,
     ),
     (child) => FigureCountFormatScope(

@@ -3679,6 +3679,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'When on, each figure in the dance view, Perform mode and the figure editor starts with a capital letter (\"Neighbors allemande left\"). When off, figures are shown as written; built-in figures start in lower case, as in ContraDB. Only how figures look in those places changes; exports, search, sync comparisons and screen-reader wording are unaffected.';
 
   @override
+  String get settingsGeneralNumberedHeadingsTitle =>
+      'Show numbered headings one way';
+
+  @override
+  String get settingsGeneralNumberedHeadingsSubtitle =>
+      'When on, headings that number a dance\'s parts, such as \"Second Figure\" or \"II\", all read \"Part 2\" in the dance view, Perform mode and print. Other headings keep their words, and so do all of a dance\'s headings when its numbers don\'t run 1, 2, 3. When off, headings are shown as written. The dance itself, text and file exports, and sync comparisons are unaffected.';
+
+  @override
   String get settingsGeneralLibraryTagsTitle => 'Tags';
 
   @override

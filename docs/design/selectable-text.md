@@ -122,7 +122,8 @@ theme, per the "no colour-only meaning" rule (`ux.md`, "Cross-cutting UX rules")
 expect from selection, it agrees with **Copy dance** on the dialect, and a
 caller who wants canonical text flips the Canonical switch, which a selection
 copy follows and **Copy dance** does not. The two differ in that switch and
-in the preferences the screen applies. A selection
+in the preferences the screen applies (since ADR-014's setting, also "show
+numbered headings one way"). A selection
 copy carries "always show verbose figure text" and figure capitalisation,
 because the screen applies both (`_FigureRow` in `figure_table.dart`); **Copy dance**
 applies neither (`danceToPlainText` in `packages/compendium_core/lib/src/export/dance_text.dart`

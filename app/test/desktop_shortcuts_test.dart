@@ -5,6 +5,7 @@ import 'package:compendium_app/main.dart';
 import 'package:compendium_app/src/data/app_database.dart';
 import 'package:compendium_app/src/data/show_glossary_scope.dart';
 import 'package:compendium_app/src/data/suggestions_scope.dart';
+import 'package:compendium_app/src/screens/settings/collection_section.dart';
 import 'package:compendium_app/src/screens/tag_manager_screen.dart';
 import 'package:compendium_app/src/screens/app_shell.dart';
 import 'package:compendium_app/src/screens/dance_detail_screen.dart';
@@ -1091,7 +1092,19 @@ void main() {
       await tester.pumpAndSettle();
       // The tag manager has a search box of its own (once there are tags);
       // leaving it for the Settings search would drop what was typed there.
-      await tester.tap(find.byKey(const ValueKey('collection-library-tags')));
+      final row = find.byKey(const ValueKey('collection-library-tags'));
+      await tester.scrollUntilVisible(
+        row,
+        120,
+        scrollable: find
+            .descendant(
+              of: find.byType(CollectionSection),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(row);
       await tester.pumpAndSettle();
       final tags = find.byType(TagManagerScreen);
       expect(tags, findsOneWidget);

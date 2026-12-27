@@ -11,6 +11,7 @@ import '../../data/collection_tile_fields_scope.dart';
 import '../../data/dance_share_fields_scope.dart';
 import '../../data/figure_count_format.dart';
 import '../../data/figure_count_format_labels.dart';
+import '../../data/numbered_part_headings_scope.dart';
 import '../../data/persisted_preference.dart';
 import '../../data/repositories_scope.dart';
 import '../../data/sort_ignore_articles_scope.dart';
@@ -153,6 +154,12 @@ class _CollectionSectionState extends State<CollectionSection> {
     await persistSetting(repos.settings, kCapitalizeFiguresKey, value);
   }
 
+  Future<void> _onNumberedPartHeadingsChanged(bool value) async {
+    NumberedPartHeadingsScope.notifierOf(context).value = value;
+    final repos = RepositoriesScope.of(context);
+    await persistSetting(repos.settings, kNumberedPartHeadingsKey, value);
+  }
+
   Future<void> _onFigureCountFormatChanged(
     DanceForm form,
     FigureCountFormat format,
@@ -251,6 +258,14 @@ class _CollectionSectionState extends State<CollectionSection> {
           onChanged: _onCapitalizeFiguresChanged,
           title: Text(l10n.settingsGeneralCapitalizeFiguresTitle),
           subtitle: Text(l10n.settingsGeneralCapitalizeFiguresSubtitle),
+          isThreeLine: true,
+        ),
+        SwitchListTile(
+          key: const ValueKey('collection-numbered-part-headings'),
+          value: NumberedPartHeadingsScope.of(context),
+          onChanged: _onNumberedPartHeadingsChanged,
+          title: Text(l10n.settingsGeneralNumberedHeadingsTitle),
+          subtitle: Text(l10n.settingsGeneralNumberedHeadingsSubtitle),
           isThreeLine: true,
         ),
         ListTile(

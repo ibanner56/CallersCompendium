@@ -11,6 +11,7 @@ import 'package:compendium_app/src/data/undo_prompt_duration_scope.dart';
 import 'package:compendium_app/src/data/custom_themes_controller.dart';
 import 'package:compendium_app/src/data/custom_themes_scope.dart';
 import 'package:compendium_app/src/data/decimal_turns_scope.dart';
+import 'package:compendium_app/src/data/numbered_part_headings_scope.dart';
 import 'package:compendium_app/src/data/reduce_motion_scope.dart';
 import 'package:compendium_app/src/data/repositories_scope.dart';
 import 'package:compendium_app/src/data/verbose_figure_rendering_scope.dart';
@@ -56,6 +57,9 @@ Future<void> _pumpGeneral(
   final capitalizeFigures = ValueNotifier<bool>(
     await repos.settings.get(kCapitalizeFiguresKey) == true,
   );
+  final numberedPartHeadings = ValueNotifier<bool>(
+    await repos.settings.get(kNumberedPartHeadingsKey) == true,
+  );
   final undoSeconds = ValueNotifier<int>(
     undoPromptSecondsFromStored(
       await repos.settings.get(kUndoPromptSecondsKey),
@@ -70,6 +74,7 @@ Future<void> _pumpGeneral(
   addTearDown(confirmDelete.dispose);
   addTearDown(decimalTurns.dispose);
   addTearDown(capitalizeFigures.dispose);
+  addTearDown(numberedPartHeadings.dispose);
 
   await tester.pumpWidget(
     RepositoriesScope(
@@ -93,9 +98,12 @@ Future<void> _pumpGeneral(
                       notifier: decimalTurns,
                       child: CapitalizeFiguresScope(
                         notifier: capitalizeFigures,
-                        child: ConfirmBeforeDeleteScope(
-                          notifier: confirmDelete,
-                          child: const SettingsScreen(),
+                        child: NumberedPartHeadingsScope(
+                          notifier: numberedPartHeadings,
+                          child: ConfirmBeforeDeleteScope(
+                            notifier: confirmDelete,
+                            child: const SettingsScreen(),
+                          ),
                         ),
                       ),
                     ),
@@ -127,6 +135,7 @@ void main() {
     // In Settings ▸ Collection ▸ Dances since #2325, beside the other Dances
     // settings.
     'collection-capitalize-figures': kCapitalizeFiguresKey,
+    'collection-numbered-part-headings': kNumberedPartHeadingsKey,
     'general-confirm-before-delete': kConfirmBeforeDeleteKey,
   };
 

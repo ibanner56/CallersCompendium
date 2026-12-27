@@ -19,6 +19,7 @@ import 'package:compendium_app/src/screens/app_shell.dart';
 import 'package:compendium_app/src/screens/collection_shell.dart';
 import 'package:compendium_app/src/screens/dance_list_screen.dart';
 import 'package:compendium_app/src/screens/programs_list_screen.dart';
+import 'package:compendium_app/src/screens/settings/collection_section.dart';
 import 'package:compendium_app/src/theme/app_breakpoints.dart';
 import 'package:compendium_app/src/theme/app_theme.dart';
 import 'package:compendium_app/src/widgets/hardware_keyboard_presence.dart';
@@ -971,9 +972,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('settings-nav-collection')));
     await tester.pumpAndSettle();
-    // The section builds its rows lazily, and the saved searches sit below
-    // the figure-count rows, out of the first screenful: scroll the section's
-    // own list to them.
+    // The section builds its rows lazily, and the saved searches sit out of the
+    // first screenful: scroll the section's own list to them.
     final rename = find.byKey(
       ValueKey('settings-saved-search-rename-${pet.id}'),
     );
@@ -981,8 +981,8 @@ void main() {
       rename,
       240,
       scrollable: find
-          .ancestor(
-            of: find.text('Saved searches'),
+          .descendant(
+            of: find.byType(CollectionSection),
             matching: find.byType(Scrollable),
           )
           .first,

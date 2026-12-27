@@ -5664,6 +5664,18 @@ abstract class AppLocalizations {
   /// **'When on, each figure in the dance view, Perform mode and the figure editor starts with a capital letter (\"Neighbors allemande left\"). When off, figures are shown as written; built-in figures start in lower case, as in ContraDB. Only how figures look in those places changes; exports, search, sync comparisons and screen-reader wording are unaffected.'**
   String get settingsGeneralCapitalizeFiguresSubtitle;
 
+  /// Title of the Settings › Collection › Dances toggle that shows a dance's numbered headings ("Second Figure", "II") all as "Part 2". A heading is a line above a group of figures in a dance.
+  ///
+  /// In en, this message translates to:
+  /// **'Show numbered headings one way'**
+  String get settingsGeneralNumberedHeadingsTitle;
+
+  /// Subtitle explaining the toggle for numbered headings. "Second Figure", "II" and "Part 2" are the English words the app reads and shows in every language, so don't translate them.
+  ///
+  /// In en, this message translates to:
+  /// **'When on, headings that number a dance\'s parts, such as \"Second Figure\" or \"II\", all read \"Part 2\" in the dance view, Perform mode and print. Other headings keep their words, and so do all of a dance\'s headings when its numbers don\'t run 1, 2, 3. When off, headings are shown as written. The dance itself, text and file exports, and sync comparisons are unaffected.'**
+  String get settingsGeneralNumberedHeadingsSubtitle;
+
   /// Settings › Collection › Dances entry that opens the Tags manager. (In Settings › Collection since #2325; the key keeps its General name.)
   ///
   /// In en, this message translates to:

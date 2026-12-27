@@ -14,6 +14,7 @@ import '../data/active_dialect_scope.dart';
 import '../data/calling_card_settings_scope.dart';
 import '../data/canonical_discouraged_terms_scope.dart';
 import '../data/dance_share_fields_scope.dart';
+import '../data/numbered_part_headings_scope.dart';
 import '../data/set_list_share_scope.dart';
 import '../export/calling_card_pdf.dart';
 import '../export/dance_card_labels.dart';
@@ -638,7 +639,16 @@ class ProgramExportMenu extends StatelessWidget {
     final dialects = _dialects(context);
     final renderer = UserFiguresScope.rendererOf(context);
     if (includeFigures) {
-      appendDances = _orderedExportDances();
+      final numberedPartHeadings = NumberedPartHeadingsScope.of(context);
+      appendDances = [
+        for (final entry in _orderedExportDances())
+          (
+            dance: numberedPartHeadings
+                ? danceWithNumberedPartHeadings(entry.dance)
+                : entry.dance,
+            isAlternate: entry.isAlternate,
+          ),
+      ];
     } else {
       appendDances = null;
     }
@@ -749,6 +759,7 @@ class ProgramExportMenu extends StatelessWidget {
       renderer: renderer,
       fields: DanceShareFieldsScope.of(context),
       canonicalizeDiscouragedTerms: CanonicalDiscouragedTermsScope.of(context),
+      numberedPartHeadings: NumberedPartHeadingsScope.of(context),
       programTitle: program.title,
       failureMessage: l10n.exportSetListError,
       source: 'program_export_menu._printCallingCards',

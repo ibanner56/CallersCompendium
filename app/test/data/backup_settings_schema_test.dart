@@ -32,6 +32,8 @@ import 'package:compendium_app/src/data/display_defaults.dart'
         kDefaultProgramSortDirectionKey,
         kDefaultStartingProgramKey,
         ProgramTemplateEntry;
+import 'package:compendium_app/src/data/numbered_part_headings_scope.dart'
+    show kNumberedPartHeadingsKey;
 import 'package:compendium_app/src/screens/settings/settings_keys.dart'
     show
         kCollectionHiddenFacetsKey,
@@ -189,6 +191,21 @@ void main() {
         isFalse,
       );
       expect(validateBackupSettingValue(kCapitalizeFiguresKey, null), isFalse);
+    });
+
+    test('numbered part headings setting accepts only bools', () {
+      for (final value in [true, false]) {
+        expect(
+          validateBackupSettingValue(kNumberedPartHeadingsKey, value),
+          isTrue,
+        );
+      }
+      for (final value in ['true', 1, null]) {
+        expect(
+          validateBackupSettingValue(kNumberedPartHeadingsKey, value),
+          isFalse,
+        );
+      }
     });
 
     test('show glossary setting accepts only bools', () {

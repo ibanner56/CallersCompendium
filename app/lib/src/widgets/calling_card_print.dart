@@ -24,6 +24,9 @@ import 'export_guard.dart';
 /// it asks (on platforms that re-lay a document out, whenever the user
 /// changes the paper).
 ///
+/// With [numberedPartHeadings], a card's numbered headings read `Part 2`
+/// (`NumberedPartHeadingsScope`).
+///
 /// Every context-dependent value is a parameter, resolved by the caller
 /// before any await, as for the other exports.
 Future<void> printCallingCards({
@@ -36,6 +39,7 @@ Future<void> printCallingCards({
   required FigureRenderer? renderer,
   required Set<DanceShareField> fields,
   required bool canonicalizeDiscouragedTerms,
+  required bool numberedPartHeadings,
   required String failureMessage,
   required String source,
   String programTitle = '',
@@ -46,9 +50,20 @@ Future<void> printCallingCards({
   final layout = CallingCardLayout.parse(settings.layoutSource);
   final size = settings.size;
   final onSheets = settings.onSheets;
+  final shown = [
+    for (final entry in entries)
+      if (numberedPartHeadings)
+        CallingCardEntry(
+          dance: danceWithNumberedPartHeadings(entry.dance),
+          number: entry.number,
+          labels: entry.labels,
+        )
+      else
+        entry,
+  ];
   // On card stock the dialog's paper is not used: each page is the card.
   Future<Uint8List> build(PdfPageFormat paper) => buildCallingCardsPdf(
-    entries,
+    shown,
     layout: layout,
     size: size,
     dialects: dialects,

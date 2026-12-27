@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../data/calling_card_settings_scope.dart';
+import '../data/numbered_part_headings_scope.dart';
 import '../data/user_figures_scope.dart';
 import '../data/canonical_discouraged_terms_scope.dart';
 import '../export/json_export.dart';
@@ -115,6 +116,7 @@ class DanceExportMenu extends StatelessWidget {
 
   DanceExportActions _actions({
     required bool canonicalizeDiscouragedTerms,
+    required bool numberedPartHeadings,
     required UserGlossaryEntry? Function(String id) userFigureFor,
   }) => DanceExportActions(
     dance: dance,
@@ -127,6 +129,7 @@ class DanceExportMenu extends StatelessWidget {
     renderer: renderer,
     fields: fields,
     canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
+    numberedPartHeadings: numberedPartHeadings,
     choreographersById: choreographersById,
     tagsById: tagsById,
     sourcesById: sourcesById,
@@ -145,6 +148,7 @@ class DanceExportMenu extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final actions = _actions(
       canonicalizeDiscouragedTerms: CanonicalDiscouragedTermsScope.of(context),
+      numberedPartHeadings: NumberedPartHeadingsScope.of(context),
       userFigureFor: UserFiguresScope.entryLookupOf(context),
     );
     // Capture the button's screen position before any await: on desktop

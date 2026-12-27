@@ -255,6 +255,7 @@ const Set<String> generatedShareableSettingsKeys = {
   'last_used_program_sort_direction',
   'mark_all_sets_status',
   'matrix_exact_beat_collision',
+  'numbered_part_headings',
   'perform_canonical_view',
   'perform_swap_defaults',
   'program_dance_share_fields',

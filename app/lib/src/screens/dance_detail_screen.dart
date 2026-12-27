@@ -18,6 +18,7 @@ import '../data/dance_share_fields_scope.dart';
 import '../data/dialect_library_scope.dart';
 import '../data/display_defaults.dart';
 import '../data/formation_colors_scope.dart';
+import '../data/numbered_part_headings_scope.dart';
 import '../data/related_dance_links.dart';
 import '../data/repositories_scope.dart';
 import '../data/require_event_date_for_history_scope.dart';
@@ -850,6 +851,7 @@ class _DanceDetailScreenState extends State<DanceDetailScreen> {
       renderer: UserFiguresScope.rendererOf(context),
       fields: DanceShareFieldsScope.of(context),
       canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
+      numberedPartHeadings: NumberedPartHeadingsScope.of(context),
       choreographersById: detail.choreographersById,
       tagsById: detail.tagsById,
       sourcesById: detail.sourcesById,
@@ -1601,7 +1603,7 @@ class _DanceDetailScreenState extends State<DanceDetailScreen> {
           DecodedFigures(:final figures) => BarTimingScope.forDance(
             dance,
             child: FigureTable(
-              figures: figures,
+              figures: NumberedPartHeadingsScope.figuresFor(context, figures),
               phraseStructure: dance.phraseStructure,
               renderer: UserFiguresScope.rendererOf(context),
               dialect: dialect,

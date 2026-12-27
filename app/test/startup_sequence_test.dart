@@ -75,6 +75,7 @@ import 'package:compendium_app/src/data/set_list_color_coding_scope.dart';
 import 'package:compendium_app/src/data/dance_side_panel_scope.dart';
 import 'package:compendium_app/src/data/figure_count_format.dart';
 import 'package:compendium_app/src/data/mark_all_sets_status_scope.dart';
+import 'package:compendium_app/src/data/numbered_part_headings_scope.dart';
 import 'package:compendium_app/src/data/show_performed_toggles_scope.dart';
 import 'package:compendium_app/src/data/show_program_pay_scope.dart';
 import 'package:compendium_app/src/data/track_history_for_all_callers_scope.dart';
@@ -2824,6 +2825,11 @@ void main() {
           (
             key: kCapitalizeFiguresKey,
             read: CapitalizeFiguresScope.of,
+            defaultValue: false,
+          ),
+          (
+            key: kNumberedPartHeadingsKey,
+            read: NumberedPartHeadingsScope.of,
             defaultValue: false,
           ),
           (

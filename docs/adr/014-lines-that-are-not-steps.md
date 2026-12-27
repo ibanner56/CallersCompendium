@@ -8,9 +8,9 @@
   importer keeps a Markdown heading over figures (§10, 1.5). The mark of §5 and
   the label of §6 are stored, and everything that counts, labels, searches,
   compares or exports steps goes by them (§10, 2.1). The dance editor sets both
-  (§10, 2.2). The rest is not implemented: an import asks about no passage and
-  stores no label but one the app exported (§10, 2.3), and there is no heading
-  style setting (§10, 3).
+  (§10, 2.2). A setting shows numbered headings one way (§10, 3). The rest is
+  not implemented: an import asks about no passage and stores no label but one
+  the app exported (§10, 2.3).
 - **Roadmap item**: "ECD and Squares support" (Later milestones in
   [ROADMAP.md](../ROADMAP.md))
 - **Deciders**: @ibanner56
@@ -162,6 +162,27 @@ terms it already replaces. Line breaks are kept.
 numbered headings one way ("Part 2"). It is off by default, changes only what
 is shown, and is the last of the three pieces of work. It reads English
 headings only, and leaves a dance alone when its headings are misnumbered.
+
+*Author's calls* on that setting:
+
+- **Plain numbered** is a number and nothing else: "Part 2", "Second Figure",
+  "Fig. ii:", "II" (`partHeadingNumber`). "Part 2: slower" and "Chorus" keep
+  their words. Rejected: changing the number inside a longer heading, which
+  would mix the author's words with the app's.
+- **Misnumbered** is any run of numbered headings that isn't 1, 2, 3 through the
+  dance. It may start at 2 where steps come before that heading, which are then
+  the first part. "Part 2: slower" and "II slower" count in the run, though they
+  keep their words: without them, the figures inside "Part 1: slow" and "Part 2:
+  fast" would read as parts of the dance. A dance with lettered parts ("Part A")
+  is left alone for the same reason. Rejected: numbering the parts afresh, which
+  would hide a slip in the source, or a figure counted inside a part.
+- **What is shown** is the dance's page, Perform, and everything that prints.
+  The dance editor and a comparison of two copies show the stored words, and a
+  text, spreadsheet or file export keeps them, because it can be read back.
+  Rejected: changing exports too, which would store the app's words in the next
+  collection. Text selected on a dance's page and copied is what the page shows.
+- **Always "Part 2" in English**, in every language of the app, as the
+  dance's figures are.
 
 ### 3.3 Phrase labels
 
@@ -486,7 +507,8 @@ them.
 
 **Privacy.** There is no new column or setting for the lines, the mark or the
 label: they travel inside `dances.figures_json` and take its classification.
-The heading style is a new setting, and is classified when it is added.
+The heading style setting (`numbered_part_headings`) is a preference of the app's
+user, and is classified as one.
 
 **Limits.** A drawing keeps ADR-012's 4,000 characters.
 

@@ -1,0 +1,15 @@
+{
+  "id": "3340-numbered-headings-one-way",
+  "user_visible": true,
+  "app": {
+    "added": [
+      "**Settings > Collection > Show numbered headings one way** makes headings such as \"Second Figure\" or \"II\" read \"Part 2\" on a dance's page, in Perform and in print. It is off by default, and a dance keeps the words you wrote."
+    ]
+  },
+  "core": {
+    "added": [
+      "`withNumberedPartHeadings` gives a dance's figures with their plain numbered headings reading \"Part 2\", for showing only, `danceWithNumberedPartHeadings` does so for a dance, and `partHeadingNumber` reads one heading (ADR-014 §3.2).",
+      "The settings registry classifies `numbered_part_headings`, the Show numbered headings one way switch, as a shareable preference, so Device Sync carries it."
+    ]
+  }
+}

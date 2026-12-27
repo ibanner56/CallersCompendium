@@ -101,6 +101,7 @@ DanceExportActions _actions(
   formationLabel: 'Duple improper',
   statusLabel: 'Active',
   canonicalizeDiscouragedTerms: false,
+  numberedPartHeadings: false,
   choreographersById: {'c1': _author},
   customFieldsById: {'f1': _sharedField, 'f2': _hiddenField},
   userFigureFor: (id) => id == 'u1' ? _userFigure : null,
@@ -235,6 +236,7 @@ void main() {
         formationLabel: 'Duple improper',
         statusLabel: 'Active',
         canonicalizeDiscouragedTerms: false,
+        numberedPartHeadings: false,
         choreographersById: {'c1': _author},
         now: () => _now,
       );

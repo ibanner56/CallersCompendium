@@ -3696,6 +3696,14 @@
   "@settingsGeneralCapitalizeFiguresSubtitle": {
     "x-sourceSha256": "c60e410a32b18b83507626cecc403bf159a4d797127e791405358d0d7ac9e204"
   },
+  "settingsGeneralNumberedHeadingsTitle": "Nummerierte Überschriften einheitlich anzeigen",
+  "@settingsGeneralNumberedHeadingsTitle": {
+    "x-sourceSha256": "4de9e62dc3c95d3a7edf77771025e7ff9b79ef16e3189a92b668b0e502b1a18e"
+  },
+  "settingsGeneralNumberedHeadingsSubtitle": "Wenn aktiviert, stehen Überschriften, die die Teile eines Tanzes nummerieren, etwa „Second Figure“ oder „II“, in der Tanzansicht, im Perform-Modus und im Druck alle als „Part 2“ da. Andere Überschriften behalten ihren Wortlaut, ebenso alle Überschriften eines Tanzes, dessen Nummern nicht 1, 2, 3 lauten. Wenn deaktiviert, werden Überschriften so angezeigt, wie sie geschrieben sind. Der Tanz selbst, Text- und Dateiexporte sowie Sync-Vergleiche bleiben unverändert.",
+  "@settingsGeneralNumberedHeadingsSubtitle": {
+    "x-sourceSha256": "d639f4a17183a10670c36910ff1daddf42dee2273c6ba3f9f8d05a3485bbb664"
+  },
   "settingsGeneralLibraryTagsTitle": "Tags",
   "@settingsGeneralLibraryTagsTitle": {
     "x-sourceSha256": "1331275bc537b4c2bf1e46f7275677967515342e30b572e6852fa6f51b831fe8"
