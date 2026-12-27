@@ -154,8 +154,8 @@ setting up a new device or recovering after a problem.
    check (it may be damaged, or was changed after it was exported), is refused
    there and then: its summary says so and why, and **Replace all data** stays
    off, so choose another file. Choose **Clear** to forget the file. Once the box
-   holds text or a file is chosen, a tap outside the dialog, **Esc** or
-   **Back** will not close it, so a stray tap can't lose what you pasted;
+   holds text or a file is chosen, a tap outside the dialog or
+   **Back**<!-- keyboard --> (or **Esc**)<!-- /keyboard --> will not close it, so a stray tap can't lose what you pasted;
    choose **Cancel** to close it on purpose.
 5. Confirm with **Replace all data**. A progress bar counts the restore
    from start to finish; it can't be dismissed, so wait for it to close.

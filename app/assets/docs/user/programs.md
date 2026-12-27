@@ -615,8 +615,8 @@ set to it, and otherwise your language's usual form.
 
 ### Save your program
 
-Choose **Save** at the end of the top bar. On a phone it shows as a check mark.
-On a computer, **Ctrl-S** (**Cmd-S** on a Mac) does the same. **Save** is there
+Choose **Save** at the end of the top bar. On a phone it shows as a check mark.<!-- keyboard -->
+On a computer, **Ctrl-S** (**Cmd-S** on a Mac) does the same.<!-- /keyboard --> **Save** is there
 on the **Matrix** tab too: it takes you back to the **Build** tab and saves from
 there. If something needs fixing first, such as a missing title, you stay on
 **Build** with the cursor in that field, and your dances are all still there.

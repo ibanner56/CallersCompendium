@@ -10,6 +10,7 @@ import '../../widgets/app_shortcuts.dart';
 import 'user_guide_doc_view.dart';
 import 'user_guide_docs.dart';
 import 'user_guide_find_panel.dart';
+import 'user_guide_keyboard_passages.dart';
 import 'user_guide_search.dart';
 
 /// The guide's own commands, for callers above it: the app shell runs
@@ -44,6 +45,9 @@ class GuideCommands {
 /// ([GuideFindPanel]). Each history entry keeps the reader's place
 /// ([GuideReadingPoint]) when they leave it, so Back returns to the passage
 /// they were reading, and to the Find they chose a heading from.
+///
+/// On a phone the guides leave out their passages about a hardware keyboard
+/// ([guideShowsKeyboard]), in the text and in Find alike.
 class UserGuideScreen extends StatefulWidget {
   const UserGuideScreen({
     super.key,
@@ -73,7 +77,8 @@ class UserGuideScreen extends StatefulWidget {
   State<UserGuideScreen> createState() => _UserGuideScreenState();
 }
 
-class _UserGuideScreenState extends State<UserGuideScreen> {
+class _UserGuideScreenState extends State<UserGuideScreen>
+    with WidgetsBindingObserver {
   late final Future<UserGuideDocs> _docsFuture;
   UserGuideDocs? _docs;
   late final List<_GuideRef> _stack;
@@ -92,14 +97,19 @@ class _UserGuideScreenState extends State<UserGuideScreen> {
   final FocusNode _findField = FocusNode(debugLabel: 'user guide find field');
 
   /// The sections of each guide read so far, by doc id.
-  final Map<String, GuideOutline> _outlines = {};
+  Map<String, GuideOutline> _outlines = {};
 
   /// Every guide's headings, read the first time **All guides** is used.
   Future<List<GuideIndexEntry>>? _index;
 
+  /// Whether the guides are read with their keyboard passages; `null` until
+  /// the first [didChangeDependencies].
+  bool? _showKeyboard;
+
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     widget.commands?._screen = this;
     _stack = [_GuideRef(widget.initialDoc ?? kUserGuideHomeDoc)];
     _docsFuture = UserGuideDocs.load(widget.bundle).then((docs) {
@@ -122,6 +132,42 @@ class _UserGuideScreenState extends State<UserGuideScreen> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _updateShowKeyboard();
+  }
+
+  /// The platform reports the display and the window separately, in either
+  /// order, and a change of display alone rebuilds nothing.
+  @override
+  void didChangeMetrics() {
+    if (_showKeyboard != null && guideShowsKeyboard(context) != _showKeyboard) {
+      setState(_updateShowKeyboard);
+    }
+  }
+
+  /// Notes whether this is a phone, and if that has changed (a foldable opened
+  /// or closed, or the window moved to another display), reads the guide again.
+  void _updateShowKeyboard() {
+    final show = guideShowsKeyboard(context);
+    final before = _showKeyboard;
+    if (before == show) return;
+    _showKeyboard = show;
+    // The first call comes before the bundle can have loaded, so before any
+    // guide is read.
+    if (before == null) return;
+    // Come back at the reader's place, measured here while the old layout is
+    // still standing.
+    final reading = _currentRef.viewKey.currentState?.readingPoint();
+    if (reading != null) _currentRef.reading = reading;
+    // A new map, not a cleared one: a read of every guide that is still
+    // running fills the map it started with.
+    _outlines = {};
+    _index = null;
+    _loadCurrent();
+  }
+
+  @override
   void didUpdateWidget(UserGuideScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.commands != widget.commands) {
@@ -134,6 +180,7 @@ class _UserGuideScreenState extends State<UserGuideScreen> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     if (widget.commands?._screen == this) widget.commands?._screen = null;
     _findQuery.dispose();
     _findButton.dispose();
@@ -156,7 +203,7 @@ class _UserGuideScreenState extends State<UserGuideScreen> {
     if (docs == null) return;
     final docId = _current;
     _bodyFuture = docs
-        .read(docId)
+        .read(docId, showKeyboard: _showKeyboard!)
         .then(
           (data) => _GuideBody(
             docId: docId,
@@ -341,10 +388,12 @@ class _UserGuideScreenState extends State<UserGuideScreen> {
   /// from the bundle, in memory.
   Future<List<GuideIndexEntry>> _loadIndex(AppLocalizations l10n) async {
     final docs = _docs!;
+    final outlines = _outlines;
+    final showKeyboard = _showKeyboard!;
     final entries = <GuideIndexEntry>[];
     for (final docId in docs.docIds) {
-      final outline = _outlines[docId] ??= GuideOutline.parse(
-        await docs.read(docId),
+      final outline = outlines[docId] ??= GuideOutline.parse(
+        await docs.read(docId, showKeyboard: showKeyboard),
       );
       entries.add((
         docId: docId,

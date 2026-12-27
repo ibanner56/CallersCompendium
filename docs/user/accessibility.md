@@ -2,8 +2,8 @@
 
 Caller's Compendium is built to be usable at the dance, on stage, and at your
 desk — whatever tools you rely on. This guide gathers the accessibility features
-in one place: larger text, high-contrast themes, screen-reader support, full
-keyboard control, and small comforts like reduced motion and confirmations before
+in one place: larger text, high-contrast themes, screen-reader support,<!-- keyboard --> full
+keyboard control,<!-- /keyboard --> and small comforts like reduced motion and confirmations before
 deleting. The app is built to a **WCAG 2.2 AA** commitment, with extra care given
 to [Perform mode](./glossary.md#perform-mode), because that's the screen you read
 on a dim stage, at arm's length, often one-handed and under pressure.
@@ -88,10 +88,10 @@ five are the ones most people reach for first — see
 [Settings ▸ Appearance ▸ Theme](./settings.md#theme).
 
 For calling on a dim stage, **Dark** and **High contrast** are the natural choices
-— they keep the screen from glaring at the room while staying readable for you. If
+— they keep the screen from glaring at the room while staying readable for you.<!-- keyboard --> If
 you navigate with a keyboard, you'll notice that focus outlines are clearly
 visible as you move between controls, and they're especially strong in **High
-contrast**.
+contrast**.<!-- /keyboard -->
 
 **A stage theme just for calling.** Perform mode opens on its own dark,
 high-contrast look — built for a contrast ratio of at least 7 to 1 under stage
@@ -99,11 +99,11 @@ lighting — without changing the theme you use everywhere else. The **Stage the
 toggle stays in Perform's toolbar even on a phone, so it's always one reach away,
 and its tooltip says which state you're in: *Stage theme on — tap to use app
 theme*, or *Stage theme off — tap for dark stage*. Your choice is remembered, so
-once you've set it for the hall you call in, it's there next time. With the stage
+once you've set it for the hall you call in, it's there next time.<!-- keyboard --> With the stage
 theme on, the keyboard focus outline in Perform, and in its dialogs and sheets, is
 the stage's own bright yellow, whichever theme you use elsewhere. On an **Undo**
 message, in any theme, the outline takes the message's own accent color, so it
-stands out from the message's background.
+stands out from the message's background.<!-- /keyboard -->
 
 ## Using a screen reader
 
@@ -148,6 +148,8 @@ A brief, honest note: screen-reader support is real and actively maintained, but
 we don't claim that every corner of every screen is perfectly covered. If you hit
 a spot that reads poorly, we'd genuinely like to hear about it — see
 [Help us improve](#help-us-improve) below.
+
+<!-- keyboard -->
 
 ## Using the keyboard
 
@@ -223,9 +225,6 @@ there may not be room. In **Settings**' search, **Enter** on a result moves the
 keyboard focus to that setting
 ([Finding Settings](./settings.md#finding-settings)).
 
-**Right-click.** On a computer, right-click a dance in the **Collection**, or a
-program in **Programs**, to open its **⋮** menu.
-
 **The menu bar on a Mac.** The **Caller's Compendium** menu has **Settings…**
 (Cmd-,) beside the system's About, Services, Hide and Quit items. **File** has
 **New Dance** (Cmd-N), **Import Dances…** and **Close** (Cmd-W, which goes
@@ -236,14 +235,6 @@ Cmd-C, Cmd-X, Cmd-V, Cmd-Z and Cmd-A still work in text, and right-clicking
 text offers **Copy**. The system's own items (About, Hide, Quit, full screen,
 Minimize and the like) are named by macOS, so the app's language setting
 doesn't change them.
-
-**Selecting and copying text (Windows, macOS and Linux).** On a dance's page,
-drag across any text to select it, then press **Ctrl-C** (**Cmd-C** on macOS) to
-copy it. **Ctrl-A** (**Cmd-A**) selects everything on the page, and a right-click
-on text offers **Copy** and **Select all**. A figure's beat count and the tags
-are left out of a copy. Screen readers announce each figure as a single item, so
-they can't select part of a figure; use **Copy dance** for a figure's full text.
-Phones and Perform mode don't offer text selection.
 
 **Moving through Perform mode.** In [Perform mode](./glossary.md#perform-mode),
 move between [slots](./glossary.md#slot) with the arrow keys, or with **Page Up**
@@ -264,14 +255,6 @@ focus is in Perform, toolbar included, and so it does when you are performing a
 single dance. The walkthrough's text
 follows the card's text size, so A− and A+ change both.
 
-**Reordering without dragging.** Program slots and figures also offer **move-up**
-and **move-down** actions, and figures additionally offer cut and paste, so you
-never *need* to drag them. The settings lists you can reorder, such as matrix columns,
-difficulty levels and program templates, have the same **Move up** and
-**Move down** buttons beside each item, as well as drag handles. After you use
-one, a screen reader says where the item now is, such as "Intermediate moved to
-position 2 of 5".
-
 **Figure actions menu.** Tab to a figure's **⋮** button and press **Space** or
 **Enter** to open its actions menu. Focus lands on the first action you can use,
 the **up** and **down** arrow keys move between actions (skipping any that are
@@ -286,7 +269,27 @@ figures from text…**, **Add meanwhile**, **Add modifier**, **Add sequence**,
 **Drop-down fields.** Tab to a drop-down field (in an editor, a dialog, the
 **Collection**'s search or **Settings**) and press **Enter** to open its list, the **up** and
 **down** arrow keys to move through it, **Enter** to choose, and **Esc** to
-close it without changing anything. A field with a long list (a dozen entries or
+close it without changing anything. Some also let you type to narrow the list;
+see [Choosing, reordering and copying](#choosing-reordering-and-copying).
+
+**Always know where you are.** As you move through controls with the keyboard,
+the one with focus gets a solid outline drawn just outside it — in the theme's
+accent color, or a thicker yellow ring in **High contrast** — so you can always
+see which control has focus. Text fields show the same ring as their border. The
+outline appears only while you're using the keyboard, not when you tap or click.
+
+On a highlighted background, such as an information notice or the open insertion row
+and banner in a program, the outline and the buttons' borders switch to that
+background's own text color, so focus stays visible there. The Online search button
+while it's on keeps its usual outline, which sits outside it, and only its own border
+changes.
+
+<!-- /keyboard -->
+
+## Choosing, reordering and copying
+
+**Drop-down fields that let you type.** A drop-down field with a long list (a
+dozen entries or
 more, such as months, days, numbers and currencies), or one that grows with your
 own data (your dialects, tags, difficulty levels, custom fields and their
 options, every figure in the glossary, the moves a dialect can rename), also
@@ -303,17 +306,25 @@ On a computer you can still type to narrow them. A few long lists only scroll on
 every device: a dance's **Formation**, the dialect editor's **Add a dancer
 term…**, and a figure's details in the **Collection**'s **Advanced** panel.
 
-**Always know where you are.** As you move through controls with the keyboard,
-the one with focus gets a solid outline drawn just outside it — in the theme's
-accent color, or a thicker yellow ring in **High contrast** — so you can always
-see which control has focus. Text fields show the same ring as their border. The
-outline appears only while you're using the keyboard, not when you tap or click.
+**Reordering without dragging.** Program slots and figures also offer **move-up**
+and **move-down** actions, and figures additionally offer cut and paste, so you
+never *need* to drag them. The settings lists you can reorder, such as matrix columns,
+difficulty levels and program templates, have the same **Move up** and
+**Move down** buttons beside each item, as well as drag handles. After you use
+one, a screen reader says where the item now is, such as "Intermediate moved to
+position 2 of 5".
 
-On a highlighted background, such as an information notice or the open insertion row
-and banner in a program, the outline and the buttons' borders switch to that
-background's own text color, so focus stays visible there. The Online search button
-while it's on keeps its usual outline, which sits outside it, and only its own border
-changes.
+**Right-click.** On a computer, right-click a dance in the **Collection**, or a
+program in **Programs**, to open its **⋮** menu.
+
+**Selecting and copying text (Windows, macOS and Linux).** On a dance's page,
+drag across any text to select it, then right-click it and choose **Copy**.
+**Select all**, in the same menu, selects everything on the page.<!-- keyboard --> The keys are
+**Ctrl-C** (**Cmd-C** on macOS) to copy and **Ctrl-A** (**Cmd-A**) to select
+everything.<!-- /keyboard --> A figure's beat count and the tags
+are left out of a copy. Screen readers announce each figure as a single item, so
+they can't select part of a figure; use **Copy dance** for a figure's full text.
+Phones and Perform mode don't offer text selection.
 
 ## Motion, deleting, and other comforts
 
@@ -348,10 +359,11 @@ A few smaller settings and behaviors round out the experience:
 - **Undo prompt** (**Settings ▸ General**) sets how long the **Undo** message
   stays on screen: 2, 5, 10 (the default) or 15 seconds, or **Until I close
   it**. Whatever you choose, the message also stays while you point at it with
-  a mouse or move to its **Undo** button with the keyboard, and its full time
-  starts again when you move away. Each key you press also starts its full time
+  a mouse, and its full time starts again when you move away.<!-- keyboard --> The same goes
+  for moving to its **Undo** button with the keyboard. Each key you press also
+  starts its full time
   again, so it doesn't go while you're tabbing toward it; and you needn't tab
-  there at all: **Ctrl-Z** (**Cmd-Z** on a Mac) presses its **Undo**. With a
+  there at all: **Ctrl-Z** (**Cmd-Z** on a Mac) presses its **Undo**.<!-- /keyboard --> With a
   screen reader running, it stays until you act on it or close it. A change
   nothing else can reverse (deleting a venue, tag, dialect or custom theme,
   or renaming or merging a tag, for example) keeps its **Undo** when another
@@ -403,8 +415,8 @@ helps make the app better for everyone.
 - [Dialect](./dialects.md) — how figures are worded and how
   [dialect](./glossary.md#dialect) affects what you read.
 - [Programs & matrix](./programs.md) — building and reordering the
-  [matrix](./glossary.md#matrix) by keyboard or pointer.
-- [Write & edit dances](./authoring.md) — the editor, including keyboard-first
-  figure entry and undo.
+  [matrix](./glossary.md#matrix)<!-- keyboard --> by keyboard or pointer<!-- /keyboard -->.
+- [Write & edit dances](./authoring.md) — the editor, including entering figures
+  by typing, and undo.
 - [Getting started](./getting-started.md) — a first tour of the app if you're new
   here.
