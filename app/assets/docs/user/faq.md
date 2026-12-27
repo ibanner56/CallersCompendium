@@ -430,6 +430,6 @@ synced to your other devices is lost.
 - [Device Sync](./device-sync.md) — keep your library in step across your own
   devices.
 - [Settings](./settings.md) — every option, section by section.
-- [Accessibility](./accessibility.md) — text size, contrast, screen readers, and
-  keyboard use.
+- [Accessibility](./accessibility.md) — text size, contrast and screen readers<!-- keyboard -->, and
+  keyboard use<!-- /keyboard -->.
 - [App terms](./glossary.md) — plain definitions of the terms used here.
