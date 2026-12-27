@@ -2500,6 +2500,16 @@ class _CompendiumAppState extends State<CompendiumApp>
     }
   }
 
+  /// Stores the settings a new installation starts with that differ from their
+  /// unset value, so a library from before such a setting keeps what it did.
+  /// One stored already, by a launch whose seed failed, is left alone.
+  Future<void> _storeNewInstallSettings() async {
+    final settings = _appData.repositories.settings;
+    if (await settings.contains(kRepeatedDanceHandlingKey)) return;
+    _repeatedDanceNotifier.value = RepeatedDanceHandling.ask;
+    await _repeatedDanceNotifier.persist(settings);
+  }
+
   /// Loads every persisted preference and app-local controller from the
   /// `settings` table into the live notifiers/controllers. Extracted from the
   /// startup sequence so a backup restore (ROADMAP G.5) can re-run exactly this
@@ -2519,16 +2529,6 @@ class _CompendiumAppState extends State<CompendiumApp>
   /// [includeDeviceState] `false` leaves out the update and Device Sync
   /// controllers: none of their keys is classified `shareable`, so no sync
   /// pass carries them and a reload after one has nothing to refresh there.
-  /// Stores the settings a new installation starts with that differ from their
-  /// unset value, so a library from before such a setting keeps what it did.
-  /// One stored already, by a launch whose seed failed, is left alone.
-  Future<void> _storeNewInstallSettings() async {
-    final settings = _appData.repositories.settings;
-    if (await settings.contains(kRepeatedDanceHandlingKey)) return;
-    _repeatedDanceNotifier.value = RepeatedDanceHandling.ask;
-    await _repeatedDanceNotifier.persist(settings);
-  }
-
   Future<void> _loadPreferences({bool includeDeviceState = true}) async {
     // Phase 1: read everything.
     // Load every dance form's dialect library (custom dialects + active-name
