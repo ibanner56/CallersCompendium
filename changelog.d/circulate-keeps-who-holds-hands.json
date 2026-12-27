@@ -1,0 +1,14 @@
+{
+  "id": "circulate-keeps-who-holds-hands",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "A box circulate imported from The Caller's Box now says in its note who the balance before it holds hands with, like \"neighbors by the right\". The import left that out."
+    ]
+  },
+  "core": {
+    "fixed": [
+      "The Caller's Box import keeps the holds of a balance in a wave when the balance folds into a box circulate, as the circulate's note."
+    ]
+  }
+}
