@@ -1,0 +1,14 @@
+{
+  "id": "balance-hand-keeps-brackets",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "A balance imported from The Caller's Box no longer loses other words in brackets on its line. `[Ones and threes] Partner balance (RH)` keeps \"Ones and threes\" as its note, and `Partner balance (LH) (on side)` keeps \"on side\". `N2 men balance (RH)`, which was an unrecognized figure, now reads too."
+    ]
+  },
+  "core": {
+    "fixed": [
+      "The readers of a balance's hand annotations (`(RH)`, `(MRH,WLH)`) read the rest of the line through the other Caller's Box readers, so its other brackets become the note, and a bracket with parentheses inside it before any balance (`[Second corners (W1+M2, W3+M4)]`) does too."
+    ]
+  }
+}
