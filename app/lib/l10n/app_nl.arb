@@ -9426,6 +9426,18 @@
   "@importReviewReimportTitleAndCreditHint": {
     "x-sourceSha256": "98022c8d2659302f60dd9f7d3b5a3601b664ff80c8e5593d2a0e54f987f1bdb7"
   },
+  "importReviewLeaveOutPassage": "{count, plural, =1{Deze figuur} other{Deze {count} figuren}} niet meetellen",
+  "@importReviewLeaveOutPassage": {
+    "x-sourceSha256": "b320b1731cd1ba23bba83286849f34c6d0c5671051487195960226669ac61144"
+  },
+  "importReviewLeaveOutPassageHint": "“{heading}” gebruikt {label} nog een keer. Vink dit aan als het wordt gedanst in plaats van figuren erboven, zoals een ander slot. Gaat de dans ermee verder, laat het dan zo.",
+  "@importReviewLeaveOutPassageHint": {
+    "x-sourceSha256": "c4751af7d70a17c6030967cdcd189ed18df7fea237406efa2389e2d128923363"
+  },
+  "importReviewPassagesNotice": "{count, plural, =1{1 dans heeft figuren die misschien niet meetellen. Ze tellen mee, tenzij je het vakje bij de dans aanvinkt.} other{{count} dansen hebben figuren die misschien niet meetellen. Ze tellen mee, tenzij je het vakje bij elke dans aanvinkt.}}",
+  "@importReviewPassagesNotice": {
+    "x-sourceSha256": "3b963e21785db7440a5504963969c8d18d4a97e84d57d0d9d0c2dd7baf64df42"
+  },
   "importReviewOptionDuplicate": "Importeren als nieuwe (dubbele) dans",
   "@importReviewOptionDuplicate": {
     "x-sourceSha256": "b4ed3ed8907b60111f687f32d121971db2fd9cf7381dce15d89d00295559c2f1"

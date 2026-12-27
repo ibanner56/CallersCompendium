@@ -9936,6 +9936,35 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String importReviewLeaveOutPassage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Diese $count Figuren',
+      one: 'Diese Figur',
+    );
+    return '$_temp0 nicht mitzählen';
+  }
+
+  @override
+  String importReviewLeaveOutPassageHint(String heading, String label) {
+    return '„$heading“ verwendet $label noch einmal. Ankreuzen, wenn es anstelle von Figuren darüber getanzt wird, etwa als anderer Schluss. Wenn der Tanz damit weitergeht, nicht ankreuzen.';
+  }
+
+  @override
+  String importReviewPassagesNotice(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count Tänze haben Figuren, die vielleicht nicht mitzählen. Ohne Häkchen beim jeweiligen Tanz zählen sie mit.',
+      one:
+          '1 Tanz hat Figuren, die vielleicht nicht mitzählen. Ohne Häkchen beim Tanz zählen sie mit.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get importReviewOptionDuplicate =>
       'Als neuen (doppelten) Tanz importieren';
 

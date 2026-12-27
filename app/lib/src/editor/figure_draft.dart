@@ -1304,6 +1304,19 @@ TunePlace walkDraft(TuneWalk walk, FigureDraft draft) {
   return place;
 }
 
+/// The phrase labels of the figures Save writes for [draft], a figure's row at
+/// [place] ([walkDraft]): more than one only for a combination that goes on into
+/// another phrase.
+Set<String> phraseLabelsOf(FigureDraft draft, TunePlace place) {
+  var beat = place.beat;
+  final labels = <String>{};
+  for (final beats in draft.compound?.figureBeats ?? [draft.beats]) {
+    labels.add(place.labelAt(beat, beats));
+    beat += beats;
+  }
+  return labels;
+}
+
 /// The beat at which a figure placed after [drafts] starts in [structure]
 /// ([walkDraft]). A bar range in an English dance whose phrases differ in beats
 /// per bar counts from here (#2303). [structure] is left out where no row has a

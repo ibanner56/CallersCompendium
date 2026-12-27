@@ -4,7 +4,10 @@ import '../model/dance.dart';
 import '../model/figure.dart';
 import '../model/figure_line.dart';
 import '../model/figure_source.dart';
+import '../model/step_marks.dart';
+import '../model/tune_place.dart' show withNeededPhraseLabels;
 import 'raw_record.dart';
+import 'repeated_passages.dart';
 
 /// Severity of a non-fatal note surfaced while parsing a record.
 enum ImportIssueSeverity { info, warning }
@@ -132,6 +135,8 @@ class StructuredDraft {
     List<String> interpreterNames = const [],
     this.difficultyLevelLabel,
     this.difficultyLevelIdIsCanonical = false,
+    List<Figure>? labelledFigures,
+    this.leftOut = const {},
   }) : dance = _withoutEmptyLines(dance),
        quality =
            quality ??
@@ -141,7 +146,13 @@ class StructuredDraft {
            }),
        issues = List.unmodifiable(issues),
        authorNames = List.unmodifiable(authorNames),
-       interpreterNames = List.unmodifiable(interpreterNames);
+       interpreterNames = List.unmodifiable(interpreterNames),
+       _labelledFigures = labelledFigures,
+       repeatedPassages = List.unmodifiable(
+         labelledFigures == null
+             ? const <RepeatedPassage>[]
+             : passagesUsedAgain(labelledFigures),
+       );
 
   /// [dance] without a heading, a comment or a diagram that holds nothing,
   /// which no source's import keeps (ADR-014 §3.4). Done here, before a draft
@@ -183,6 +194,55 @@ class StructuredDraft {
   /// than an adapter-derived mapping from an external label.
   final bool difficultyLevelIdIsCanonical;
 
+  /// The dance's figures, each with the phrase label its source gives it, where
+  /// the import keeps a source's labels. [dance] stores only the ones the app
+  /// wouldn't show by itself, and which those are depends on [leftOut].
+  final List<Figure>? _labelledFigures;
+
+  /// The passages of the dance that may not add to its count, which the person
+  /// importing is asked about (ADR-014 §7).
+  final List<RepeatedPassage> repeatedPassages;
+
+  /// Which of [repeatedPassages], by index, [dance] leaves out of the count:
+  /// none until the person importing says so ([leavingOut]).
+  final Set<int> leftOut;
+
+  /// This draft with exactly the [passages] of [repeatedPassages], by index,
+  /// left out of the dance's count. Its phrase labels are worked out again,
+  /// since a passage left out has a place in the tune of its own (ADR-014 §6,
+  /// rules 4 and 5).
+  StructuredDraft leavingOut(Set<int> passages) {
+    final labelled = _labelledFigures;
+    if (labelled == null) return this;
+    final out = <int>{
+      for (final passage in passages)
+        for (
+          var i = repeatedPassages[passage].start;
+          i < repeatedPassages[passage].end;
+          i++
+        )
+          i,
+    };
+    return copyWith(
+      dance: dance.copyWith(
+        figures: withNeededPhraseLabels(
+          [
+            for (final (i, figure) in labelled.indexed)
+              out.contains(i) && figure.isStep
+                  ? figure.withStepMarks(
+                      uncounted: true,
+                      phraseLabel: figure.phraseLabel,
+                    )
+                  : figure,
+          ],
+          dance.isFreeForm ? null : dance.phraseStructure,
+          carriedOn: true,
+        ),
+      ),
+      leftOut: Set.unmodifiable(passages),
+    );
+  }
+
   StructuredDraft copyWith({
     Dance? dance,
     RawRecord? raw,
@@ -192,6 +252,7 @@ class StructuredDraft {
     List<String>? interpreterNames,
     String? difficultyLevelLabel,
     bool? difficultyLevelIdIsCanonical,
+    Set<int>? leftOut,
   }) => StructuredDraft(
     dance: dance ?? this.dance,
     raw: raw ?? this.raw,
@@ -202,6 +263,8 @@ class StructuredDraft {
     difficultyLevelLabel: difficultyLevelLabel ?? this.difficultyLevelLabel,
     difficultyLevelIdIsCanonical:
         difficultyLevelIdIsCanonical ?? this.difficultyLevelIdIsCanonical,
+    labelledFigures: _labelledFigures,
+    leftOut: leftOut ?? this.leftOut,
   );
 
   @override

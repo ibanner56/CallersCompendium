@@ -177,6 +177,53 @@ void main() {
       ]);
     });
 
+    test('skips a line of only a phrase label, however it is closed', () {
+      for (final label in ['A1', 'b2', 'D1', 'B1 & B2']) {
+        for (final mark in [
+          '',
+          ':',
+          '.',
+          ')',
+          '-',
+          '–',
+          '—',
+          '--',
+          ' -',
+          ' –',
+        ]) {
+          for (final drop in [true, false]) {
+            final lines = splitFigureTextLines(
+              'lead up\n$label$mark\nset',
+              dropPhraseLabels: drop,
+            ).lines;
+            expect(
+              [for (final line in lines) (line.text, line.phraseLabel)],
+              [('lead up', null), ('set', drop ? null : label.toUpperCase())],
+              reason: '$label$mark',
+            );
+          }
+        }
+      }
+      // A dash that joins a label to words is not at its end, and `A-` may be the
+      // tune's key, A minor.
+      expect(
+        [
+          for (final line in splitFigureTextLines(
+            'A-line\nA1 - lead up\nA:\nset\nA-\nD –',
+            dropPhraseLabels: false,
+          ).lines)
+            (line.text, line.phraseLabel),
+        ],
+        [
+          ('A-line', null),
+          ('lead up', 'A1'),
+          ('set', 'A'),
+          ('A-', null),
+          ('D –', null),
+        ],
+      );
+    });
+
     test('keeps a corner code that opens a line, so the line reads as the '
         'Move box reads it', () {
       final result = splitFigureTextLines(
@@ -205,13 +252,97 @@ void main() {
       }
     });
 
-    test('keeps the label when not asked to drop it (English), but skips a '
-        'label-only line', () {
-      final result = splitFigureTextLines(
-        'A1\nA1 1-8 lead up\nB1:',
-        dropPhraseLabels: false,
+    test("keeps an English step's label, from its line or one above it", () {
+      List<(String, String?)> read(String text) => [
+        for (final line in splitFigureTextLines(
+          text,
+          dropPhraseLabels: false,
+        ).lines)
+          (line.text, line.phraseLabel),
+      ];
+      expect(
+        read(
+          'A1\nlead up\nA2: A1 set\nfall back\nA1 1-8 lead up\nA1 & A2:\n'
+          'hum\nA3 honor corner (16 beats)\nA\nset\nB  hey\nA1+2 turn\nB1:',
+        ),
+        [
+          ('lead up', 'A1'),
+          ('A1 set', 'A2'),
+          ('fall back', null),
+          ('1-8 lead up', 'A1'),
+          ('hum', 'A1 & A2'),
+          ('honor corner (16 beats)', 'A3'),
+          ('set', 'A'),
+          ('hey', 'B'),
+          ('turn', 'A1+2'),
+        ],
       );
-      expect(result.lines, const [FigureTextLine(text: 'A1 1-8 lead up')]);
+      expect(read('A1 - set\nA2) hum\nB1. hey\nB2 -- turn'), [
+        ('set', 'A1'),
+        ('hum', 'A2'),
+        ('hey', 'B1'),
+        ('turn', 'B2'),
+      ]);
+      // Its line's own is nearer than one above it, and a mark nearer still.
+      expect(read('A1\nB1 set\nA2\n[A3]  B2 hum (8 beats)'), [
+        ('set', 'B1'),
+        ('B2 hum (8 beats)', 'A3'),
+      ]);
+      // A mark's line is one step, and a heading's label is for the next.
+      expect(
+        read(
+          '[A3]  set (8 beats); B1 hum (8 beats)\n— B2 (last time) —\nhey\n'
+          'A2\n— Slower —\n— C1 leads —\n» B1 again\nturn',
+        ),
+        [
+          ('set (8 beats); B1 hum (8 beats)', 'A3'),
+          ('B2 (last time)', null),
+          ('hey', 'B2'),
+          ('Slower', null),
+          ('C1 leads', null),
+          ('B1 again', null),
+          ('turn', 'A2'),
+        ],
+      );
+      final marked = splitFigureTextLines(
+        '[A3]  B1 hum (8 beats)',
+        dropPhraseLabels: true,
+      ).lines.single;
+      expect((marked.text, marked.phraseLabel), ('B1 hum (8 beats)', 'A3'));
+      // Each label starts a step, but not in a line the app's card wrote.
+      expect(read('A1 lead up; set; B1 hum'), [
+        ('lead up; set', 'A1'),
+        ('hum', 'B1'),
+      ]);
+      expect(read('A1  lead up; B1 hum (8 beats)'), [
+        ('lead up; B1 hum (8 beats)', 'A1'),
+      ]);
+      // A couple's or a corner's code is no label.
+      expect(read('B1\nC1 cast off\nC2 corner set\nR1 set\nC1: hum'), [
+        ('C1 cast off', 'B1'),
+        ('C2 corner set', null),
+        ('R1 set', null),
+        ('hum', 'C1'),
+      ]);
+      // The control: a tune with a C part.
+      expect(read('A1 set\nB1 hum\nC1 lead up\nC2 fall back\nC2 corner set'), [
+        ('set', 'A1'),
+        ('hum', 'B1'),
+        ('lead up', 'C1'),
+        ('fall back', 'C2'),
+        ('C2 corner set', null),
+      ]);
+      // Another form keeps none.
+      expect(
+        splitFigureTextLines(
+          'A1\nswing\nB2: hey',
+          dropPhraseLabels: true,
+        ).lines,
+        const [
+          FigureTextLine(text: 'swing'),
+          FigureTextLine(text: 'hey', label: 'B2'),
+        ],
+      );
     });
 
     test('empty text reads no lines and is not refused', () {
