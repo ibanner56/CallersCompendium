@@ -1,11 +1,13 @@
 import '../model/figure.dart';
 import '../taxonomy/contra_taxonomy.dart';
 import '../taxonomy/taxonomy.dart';
+import 'borrowed_figure_reading.dart' show leavesLineUnread;
 import 'callersbox_figure_dialect.dart'
     show
         forwardAndBackSideFrontEnd,
         isTcbFacingStatement,
         lineWithTrailingFacings,
+        splitTopLevel,
         tcbFigureFrontEnd,
         tcbNamedModifier;
 import 'figure_parser.dart';
@@ -72,6 +74,56 @@ Figure? whileModifierContainer(
 bool everySideFaces(List<String> sides, {String Function(String)? scrub}) =>
     sides.length > 1 &&
     sides.every((s) => isTcbFacingStatement((scrub ?? scrubFigureText)(s)));
+
+/// [figures], a line's reading once nothing more can read its sides, or, where
+/// the line is an `A while B` neither side of which reads as a figure, the line
+/// as one text, [whole]: split, it is still only text, and it may not be two
+/// things at once at all (the maintainer, 27 December 2026: "if neither side reads
+/// the whole thing should stay text"). Every import and typed entry end their
+/// reading of a line here, but the Caller's Box, which splits a `while` line only
+/// where both sides read ([readTcbWhileLine]).
+///
+/// [alone] reads a side as a line of its own. A side's own reader is stricter: it
+/// leaves `partner roll away (M roll L, W side-step R)` (the Caller's Box 16357)
+/// as text, which a line of its own is not. Such a line keeps its two sides, so
+/// Re-check can still read the one it knows. Null where the sides were already
+/// read that way.
+///
+/// The text keeps the count the split line stated where [whole] reads less off
+/// the line. A line split at a `||` keeps its two sides of text, also where one
+/// of them holds a `while` *(agent's call: its author wrote two things at
+/// once)*.
+List<Figure> withUnreadWhileWhole(
+  List<Figure> figures,
+  String line,
+  Figure Function() whole, {
+  List<Figure> Function(String side)? alone,
+}) {
+  if (figures.length != 1) return figures;
+  final read = figures.single;
+  if (!read.isMeanwhile ||
+      !read.subFigures.every(
+        (side) => side.isCustom && side.customOrigin == CustomOrigin.importGap,
+      )) {
+    return figures;
+  }
+  if (splitTopLevel(line, '||').length > 1) return figures;
+  final sides = splitTopLevelOnWord(line, whileConnective);
+  if (sides == null) return figures;
+  bool readsAlone(String side) {
+    final figures = alone!(side);
+    return figures.isNotEmpty && !leavesLineUnread(figures);
+  }
+
+  if (alone != null && sides.any(readsAlone)) return figures;
+  final text = whole();
+  return [
+    if (read.beats > text.beats)
+      text.copyWith(params: {...text.params, 'beats': read.beats})
+    else
+      text,
+  ];
+}
 
 /// One side of a meanwhile (`A || B`, `A while B`) or of a `while` modifier,
 /// read with [frontEnd] as [parseFigureLine] reads it. A side that reads as

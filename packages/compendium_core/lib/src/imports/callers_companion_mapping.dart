@@ -33,6 +33,7 @@ import 'formation_set_names.dart';
 import 'free_text_entry.dart' show readTypedSquareCall;
 import 'structured_draft.dart';
 import 'title_article.dart';
+import 'while_container.dart' show withUnreadWhileWhole;
 
 /// The reusable Caller's Companion (CC) → Compendium mapping layer.
 ///
@@ -779,6 +780,14 @@ CcDanceMapping mapCallersCompanionDance(
     },
   );
 
+  // [side], one side of a `while` line, read as a line of its own.
+  List<Figure> readAlone(String side) {
+    final own = ecd
+        ? readEnglish(side, ringDancers: ring, beatsPerBar: bar)
+        : readContra(side);
+    return leavesLineUnread(own) ? readSide(side, 0) ?? own : own;
+  }
+
   for (final section in record.body) {
     final firstFigure = figures.length;
     for (final rawLine in section.lines) {
@@ -802,6 +811,16 @@ CcDanceMapping mapCallersCompanionDance(
         // No square grammar yet (ADR-007 §9, phase 3).
         DanceForm.square => readSquare(line),
       };
+      // The line kept whole as text.
+      Figure asText() {
+        final prefix = splitCcBeatPrefix(line);
+        return customFigure(
+          scrubFigureText(prefix.text),
+          beats: prefix.beats,
+          origin: CustomOrigin.importGap,
+        );
+      }
+
       // A square dance's own reading is a square call's name, as every text
       // import reads one ([readSquareDanceLine], ADR-010 §9); of contra's
       // grammar it keeps only what fits a square dance, contra's stand still
@@ -818,14 +837,7 @@ CcDanceMapping mapCallersCompanionDance(
               beatsPerBar: bar,
             ),
             DanceForm.contra => readContra(line),
-            DanceForm.square => squareDanceOwnFigures(readContra(line), () {
-              final prefix = splitCcBeatPrefix(line);
-              return customFigure(
-                scrubFigureText(prefix.text),
-                beats: prefix.beats,
-                origin: CustomOrigin.importGap,
-              );
-            }),
+            DanceForm.square => squareDanceOwnFigures(readContra(line), asText),
           };
       // A line the dance's own reading leaves unrecognized is read as every
       // text import reads one ([readUnreadLine]): as a lending form's line,
@@ -834,7 +846,8 @@ CcDanceMapping mapCallersCompanionDance(
       // is ECD's siding. A contra dance gives an English reading no ring of
       // dancers to count a circle's places by. A contra dance's line that
       // is not borrowed whole has each unread side of a meanwhile (`A || B`,
-      // `A while B`) read the same way on its own ([withBorrowedSides]). A
+      // `A while B`) read the same way on its own ([withBorrowedSides]), and a
+      // `while` line neither side of which reads is one text. A
       // square dance's sides stay as they were read (ADR-010 §9, "Per-side
       // borrowing in every import").
       // A contra dance's line that only says which way the dancers face is
@@ -852,6 +865,7 @@ CcDanceMapping mapCallersCompanionDance(
         } else if (form == DanceForm.contra) {
           read = withBorrowedSides(own, readSide);
         }
+        read = withUnreadWhileWhole(read, line, asText, alone: readAlone);
       }
       if (form == DanceForm.contra) {
         addContraLine(figures, read);

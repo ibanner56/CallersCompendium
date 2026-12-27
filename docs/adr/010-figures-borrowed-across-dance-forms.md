@@ -1650,16 +1650,18 @@ call:* otherwise the two readings' sides are matched by position, and
 only where a side the dialect leaves unread holds the same words in both,
 since a line split at different places would lose some. A line that is one
 text there stays one, in the sheet's words (`leads allemande left 1 to place
-while follows orbit clockwise ½`, dance 9716), unless it has a `;`, and the
+while follows orbit clockwise ½`, dance 9716), or, where it has a `;`, when
+neither side reads as a line of its own, and the
 last step of a titled sequence, which this app words with a `while`, is not
 read as a side beside the rest (`Spin the top - partner allemande right ½ and
 leads allemande left ¾ while follows orbit clockwise ¼`, dance 13264). The
 rejected alternative read each side as a line of its own in that dialect, which
 reads a side that the row's own side reader keeps custom.
-*Agent's call:* a side is never kept in the line cache the Caller's
-Companion import shares between dances, which holds contra's or
-English's reading of a whole line: what a side gives depends on the
-dance's form, as a borrowed line does. Tests guard it in both
+*Agent's call:* what a lender reads a side as is never kept in the line
+cache the Caller's Companion import shares between dances, which holds
+contra's or English's reading of a line, or of a `while` line's side
+tried as a line of its own: what is borrowed depends on the dance's
+form, as a borrowed line does. Tests guard it in both
 directions: a contra dance's borrowed side is not handed to a square
 dance, and a square dance's reading of a line does not keep a contra
 dance from borrowing its side.
@@ -2017,6 +2019,7 @@ tracked those of 12 to 14 December 2026):
 | Who a circulate's balance holds hands with | A Caller's Box circulate keeps, as its note, the hands its folded balance line gives | #3361 | `f3d4be1b9` | 27 Dec 2026 |
 | English leads to the top or bottom of the set | An English lead up or down whose line names the end of the set reads with that destination, also from a contra line | #3362 | `e4b1a38ab` | 27 Dec 2026 |
 | The words beside a balance's hand | A Caller's Box balance that names a hand keeps the line's other brackets as its note | #3366 | `8822ca573` | 27 Dec 2026 |
+| A wave of four and its balance in the next phrase | A Caller's Box wave of four with no beats that ends a phrase, and its balance opening the next, are one figure in the phrase of the balance | #3367 | `ba232958a` | 27 Dec 2026 |
 
 Follow-ups found during the work #2903 tracked were put to the maintainer
 there. The maintainer ruled (14 December 2026) that none of them is tracked

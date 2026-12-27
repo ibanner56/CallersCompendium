@@ -3085,7 +3085,8 @@ full, and otherwise each side it reads is, where the sides it leaves unread
 hold the same words in both (the maintainer, 23 December 2026; ADR-010 §9,
 "Per-side borrowing in every import"). A titled sequence's last step is not taken
 as a side, and a line without a `;` that is one text in that dialect is kept as
-one.
+one (one with a `;` is one text when neither side reads as a line of its own,
+as any `while` line is: "Only the dance's own form's calls", below).
 A side still unread is the lenders' to read, as written and then with those role
 words, or stays text in the sheet's own words. The export's
 join check (`_readsBackJoined`) reads its joined line as the row's own
@@ -4206,11 +4207,25 @@ has to be judged in its own context.
   December 2026). The two are a `while` modifier where any other path makes
   one, and `;` clauses after them that only say which way the dancers face or
   what they form are the pair's note. Re-check of a Caller's Box dance reads
-  such a line the same way; in any other dance it splits one when either side
-  reads as a figure.
-  Re-check leaves a stored line as it is when no side of it reads as one, by
-  the maintainer's ruling of 23 December 2026: `"Tag the line": as couples, trade while facing
-  down; individually, turn alone`, and a `||` line an early beta stored whole,
+  such a line the same way. In typed entry, a pasted card and the other
+  imports, a `while` line that is read in two sides stays split when either
+  side reads as a figure, and is one text when neither does, once each side has
+  been offered to the lenders
+  (`withUnreadWhileWhole`; the maintainer, 27 December 2026: "if neither side
+  reads the whole thing should stay text"):
+  `Stomp; stomp; stomp while falling back from partner` (dance 6590) describes
+  one motion. *Agent's calls:* a side that the import reads only as a line of
+  its own (`partner roll away (M roll L, W side-step R)`, dance 16357) counts as
+  read, so the line stays split and Re-check gives that side its figure. A `||`
+  line stays a meanwhile of two texts, since its author wrote two things at once;
+  the app's own export writes such a pair with a `while`, so read back in it is
+  one text, its words unchanged. A line with a `||` and a `while` (`Men petronella
+  turn || Women trade by left while spinning right; …`, dance 10171) is split at
+  the `||`, as the Caller's Box import splits it, and not at the `while`.
+  Re-check doesn't join two sides of text that an import before this rule stored
+  as a meanwhile. It leaves a line stored as one text as it is when no side of it
+  reads as a figure, by the maintainer's ruling of 23 December 2026: `"Tag the
+  line": as couples, trade while facing down; individually, turn alone`, and a `||` line an early beta stored whole,
   `Left-hand side turn as couples || Right-hand side turn alone`, which an import
   now makes a meanwhile of two texts. An English dance's line does not
   borrow per side: its grammar reads a meanwhile only when every side

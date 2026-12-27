@@ -1,0 +1,15 @@
+{
+  "id": "unread-while-line-stays-whole",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "A line with \"while\" in it that the app can't read on either side now stays one unrecognized figure, in your words, instead of being split into two. `Stomp; stomp; stomp while falling back from partner` is one motion. This applies to lines you type or paste and to imports from ContraDB, Caller's Companion, Dance Organiser, spreadsheets, text files and photos; The Caller's Box import already did it. A line with one side the app knows is still split, and a line with both `||` and \"while\" is now split at the `||` where you type or paste it or import it from Caller's Companion or a spreadsheet, so `Men petronella turn || Women trade by left while spinning right` keeps its petronella."
+    ]
+  },
+  "core": {
+    "changed": [
+      "`parseFreeTextFigureEntry` and the ContraDB, Caller's Companion and spreadsheet imports give one custom figure for an `A while B` line neither side of which reads, where they gave a meanwhile of two customs.",
+      "The ContraDB figure reader no longer splits a line with a `||` at a `while` in one of its sides."
+    ]
+  }
+}
