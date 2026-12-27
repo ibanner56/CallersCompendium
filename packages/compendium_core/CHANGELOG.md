@@ -21,11 +21,12 @@ core version. They are left that way deliberately — do not renumber them.
 
 ## [Unreleased]
 
-## [1.0.1] - 2026-12-25
+## [1.0.1] - 2026-12-27
 
 ### Added
 
 - Add `FigureRenderer.isStartingMoveWording` and `FigureRenderer.withoutStartingMoveWordings`, which tell and drop a dialect's move wordings still as the editor started them.
+- The settings registry classifies `repeated_dance_handling`, the Repeated dances choice, as device-local: backups carry it and Device Sync does not.
 
 ### Fixed
 
