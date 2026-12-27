@@ -3340,7 +3340,7 @@
   "@settingsProgramRepeatedDancesTitle": {
     "x-sourceSha256": "2810dfaf9c9ccd85e6e98e834b6a8c31f23dfe55a22f21b64546c6504e4a98e1"
   },
-  "settingsProgramRepeatedDancesSubtitle": "Hvad programeditoren gør, når du tilføjer en dans, som programmet allerede har.",
+  "settingsProgramRepeatedDancesSubtitle": "Hvad programbyggeren gør, når du tilføjer en dans, som programmet allerede har.",
   "@settingsProgramRepeatedDancesSubtitle": {
     "x-sourceSha256": "0db691d4a9a51afc942dfa8109e4197daf0189e0a43cd573d302500af355e1aa"
   },
