@@ -374,8 +374,9 @@ class CallersBoxAdapter implements SourceAdapter {
   /// The exceptions are a wave ending a phrase and the balance or slide
   /// opening the next: a bare `form long wave` ([_foldLongWaveAcrossPhrases],
   /// #2331), a balance wave and its Rory O'More slide
-  /// ([_foldRoryWaveAcrossPhrases]), and one role's 0-beat centre wave and
-  /// that role's balance ([_foldCentreWaveAcrossPhrases]). The wave takes no
+  /// ([_foldRoryWaveAcrossPhrases]), one role's 0-beat centre wave and
+  /// that role's balance ([_foldCentreWaveAcrossPhrases]), and a 0-beat wave of
+  /// four and its balance ([_foldShortWaveAcrossPhrases]). The wave takes no
   /// beats, so folding it forward moves no beat across the boundary.
   ///
   /// [structure] is the dance's phrase structure: a named compound longer
@@ -475,6 +476,7 @@ class CallersBoxAdapter implements SourceAdapter {
         _foldRoryWaveAcrossPhrases(figures, phraseFigures, roryBalances);
         if (followsFigures) {
           _foldCentreWaveAcrossPhrases(figures, phraseFigures);
+          _foldShortWaveAcrossPhrases(figures, phraseFigures);
         }
       }
       figures.addAll(phraseFigures);
@@ -646,6 +648,47 @@ class CallersBoxAdapter implements SourceAdapter {
     final folded = _foldTrailingBalanceIntoWave(wave, balance);
     if (folded == null) return;
     figures.removeLast();
+    next[0] = folded;
+  }
+
+  /// A 0-beat wave of four that ends one phrase (`Petronella turn; form wave of
+  /// four`, dance 10434 A1) and the balance of it that opens the next (`Balance
+  /// wave of four (NR,WL)`, A2) are one figure, in the phrase the balance is
+  /// danced in, as [_foldCentreWaveAcrossPhrases] makes of a centre wave (the
+  /// maintainer, 27 December 2026: "These should be one figure, included in the
+  /// phrase where the balance happens").
+  ///
+  /// The decision is the in-phrase fold's ([_foldTrailingBalanceIntoWave]), so a
+  /// pair it refuses stays two figures. A wave with beats of its own stays in its
+  /// phrase, since moving it would move those beats *(agent's call)*.
+  ///
+  /// The wave may be the last step of a titled block that ends the phrase
+  /// (`Right and left by:`, whose last step is `(2) Women pass left; form wave of
+  /// four`, dance 6417): the block keeps its title, its beats and its other steps,
+  /// where two or more are left to be one.
+  static void _foldShortWaveAcrossPhrases(
+    List<Figure> figures,
+    List<Figure> next,
+  ) {
+    if (figures.isEmpty || next.isEmpty) return;
+    final last = figures.last;
+    final block = last.isSequence && last.subFigures.length > 2 ? last : null;
+    final wave = block?.subFigures.last ?? last;
+    if (wave.move != 'form_short_waves' || wave.beats != 0) return;
+    if (!_isBalanceWaveLine(next.first)) return;
+    final folded = _foldTrailingBalanceIntoWave(wave, next.first);
+    if (folded == null) return;
+    figures.removeLast();
+    if (block != null) {
+      figures.add(
+        block.copyWith(
+          params: {
+            ...block.params,
+            'figures': [...block.subFigures]..removeLast(),
+          },
+        ),
+      );
+    }
     next[0] = folded;
   }
 
@@ -1700,8 +1743,9 @@ class CallersBoxAdapter implements SourceAdapter {
   /// its own figure (choreography is never dropped). Merged beats are the SUM of
   /// the two consumed lines (source timing preserved). The caller passes one
   /// phrase's figures, so these folds never cross a section boundary (the
-  /// caller's [_foldLongWaveAcrossPhrases], [_foldRoryWaveAcrossPhrases] and
-  /// [_foldCentreWaveAcrossPhrases] are the ones that do).
+  /// caller's [_foldLongWaveAcrossPhrases], [_foldRoryWaveAcrossPhrases],
+  /// [_foldCentreWaveAcrossPhrases] and [_foldShortWaveAcrossPhrases] are the
+  /// ones that do).
   ///
   /// A FINAL pass ([_promoteBalanceWaveLines], #295) then maps the balance-wave
   /// lines that NO fold claimed onto the wave-formation move they balance. It
@@ -2854,7 +2898,9 @@ class CallersBoxAdapter implements SourceAdapter {
   /// `with N2` dancers as `N`; only an `SRN` balance, whose sides no `N`
   /// explains, must agree. What an undecoded line says after the balance
   /// itself becomes the figure's note ([_balanceWaveLeftover]), or refuses
-  /// the fold when the wave cannot hold it.
+  /// the fold when the wave cannot hold it. A forming line's note that only
+  /// names who is in the center (`form wave of four (men in center)`, dance
+  /// 1000) goes once the balance has put them in `center`.
   static Figure? _foldTrailingBalanceIntoWave(Figure wave, Figure balance) {
     if (wave.params['balance'] == true) return null;
     // Dancer-prefix mismatch guard (#872): if the balance line names a specific
@@ -2987,7 +3033,16 @@ class CallersBoxAdapter implements SourceAdapter {
       leftover,
       decoded?.note ?? balance.note,
     );
-    return wave.copyWith(
+    // `form wave of four (men in center)` before `Balance wave of four (NR,ML)`
+    // (dance 1000): the centre the balance fills in is what the note said.
+    final formed = wave.note == '${extra['center']} in center'
+        ? Figure(
+            move: wave.move,
+            params: wave.params,
+            progression: wave.progression,
+          )
+        : wave;
+    return formed.copyWith(
       params: {
         ...wave.params,
         for (final e in extra.entries)
@@ -2998,7 +3053,7 @@ class CallersBoxAdapter implements SourceAdapter {
         'balance': true,
         'beats': ?beats,
       },
-      note: combineFigureNotes(wave.note, balanceNote),
+      note: combineFigureNotes(formed.note, balanceNote),
     );
   }
 
