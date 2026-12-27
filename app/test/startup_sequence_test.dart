@@ -75,6 +75,7 @@ import 'package:compendium_app/src/data/set_list_color_coding_scope.dart';
 import 'package:compendium_app/src/data/dance_side_panel_scope.dart';
 import 'package:compendium_app/src/data/figure_count_format.dart';
 import 'package:compendium_app/src/data/mark_all_sets_status_scope.dart';
+import 'package:compendium_app/src/data/repeated_dance_scope.dart';
 import 'package:compendium_app/src/data/show_performed_toggles_scope.dart';
 import 'package:compendium_app/src/data/show_program_pay_scope.dart';
 import 'package:compendium_app/src/data/track_history_for_all_callers_scope.dart';
@@ -2966,6 +2967,55 @@ void main() {
     }
   });
 
+  group('Repeated dances at the first launch', () {
+    for (final (name, isNew, stored, live) in [
+      ('a new install asks first', true, 'ask', RepeatedDanceHandling.ask),
+      (
+        'a library from before the setting just adds',
+        false,
+        null,
+        RepeatedDanceHandling.add,
+      ),
+    ]) {
+      testWidgets(name, (tester) async {
+        final appData = openTestAppData();
+        final settings = appData.repositories.settings;
+        await tester.pumpWidget(
+          CompendiumApp(
+            appData: appData,
+            windowService: NoopWindowService(settings),
+            seedInitialCollection: (repos, onNewInstall) async {
+              if (isNew) await onNewInstall();
+            },
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(await settings.get(kRepeatedDanceHandlingKey), stored);
+        expect(
+          RepeatedDanceScope.of(tester.element(find.byType(AppShell))),
+          live,
+        );
+      });
+    }
+
+    testWidgets('a retry after a failed seed keeps a choice already made', (
+      tester,
+    ) async {
+      final appData = openTestAppData();
+      final settings = appData.repositories.settings;
+      await settings.set(kRepeatedDanceHandlingKey, 'mark');
+      await tester.pumpWidget(
+        CompendiumApp(
+          appData: appData,
+          windowService: NoopWindowService(settings),
+          seedInitialCollection: (repos, onNewInstall) => onNewInstall(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(await settings.get(kRepeatedDanceHandlingKey), 'mark');
+    });
+  });
+
   // The non-boolean half of the descriptor-list ratchet: each of these live
   // preferences must also return to its default when a restored backup lacks
   // its key, and show a stored non-default value at startup.
@@ -2989,6 +3039,13 @@ void main() {
             read: AppThemeScope.of,
             storedResult: AppThemeSelection.dark,
             defaultValue: AppThemeSelection.system,
+          ),
+          (
+            key: kRepeatedDanceHandlingKey,
+            stored: RepeatedDanceHandling.mark.name,
+            read: RepeatedDanceScope.of,
+            storedResult: RepeatedDanceHandling.mark,
+            defaultValue: RepeatedDanceHandling.add,
           ),
           (
             key: kHorizontalTopNavSizeKey,

@@ -69,6 +69,7 @@ class ProgramSlotListEditor extends StatefulWidget {
     this.onAddDanceAt,
     this.insertionTargetSlotIds = const {},
     this.ruleMarkers = const {},
+    this.markRepeatedDances = false,
     this.onFillPlaceholder,
   });
 
@@ -191,6 +192,11 @@ class ProgramSlotListEditor extends StatefulWidget {
   /// (#2340), by slot id: an icon and a text, never colour alone, with a
   /// screen-reader label naming the rules. Empty while Event rules is off.
   final Map<String, SlotRuleMarker> ruleMarkers;
+
+  /// Whether each slot whose dance is in another slot too says which: the
+  /// **Mark in the list** choice of **Repeated dances**. Counts alternates
+  /// as the picker's marker does ([Program.danceSlotCountsOf]).
+  final bool markRepeatedDances;
 
   /// **Fill** on an unfilled placeholder (#2338, [ProgramSlot.isPlaceholder]):
   /// the host opens its picker with the placeholder's saved search loaded and
@@ -354,6 +360,9 @@ class _ProgramSlotListEditorState extends State<ProgramSlotListEditor> {
     final narrowWindow =
         MediaQuery.sizeOf(context).width < AppBreakpoints.compact;
     final stacks = Program.alternateGroupRanges(slots);
+    final repeats = widget.markRepeatedDances
+        ? repeatedDanceNumbers(slots)
+        : const <String, List<int>>{};
     return Listener(
       onPointerDown: (e) => _lastPointer = e.position,
       onPointerMove: (e) => _lastPointer = e.position,
@@ -419,6 +428,7 @@ class _ProgramSlotListEditorState extends State<ProgramSlotListEditor> {
               slots[i].id,
             ),
             ruleMarker: widget.ruleMarkers[slots[i].id],
+            alsoInSlots: repeats[slots[i].id],
             onFill: widget.onFillPlaceholder == null || !slots[i].isPlaceholder
                 ? null
                 : () => widget.onFillPlaceholder!(i),
@@ -902,11 +912,16 @@ class _SlotTile extends StatelessWidget {
     this.onAddDanceAfter,
     this.insertionTarget = false,
     this.ruleMarker,
+    this.alsoInSlots,
     this.onFill,
   });
 
   /// The slot's event-rule marker, or null (#2340).
   final SlotRuleMarker? ruleMarker;
+
+  /// The numbers of the other slots that hold this dance
+  /// ([repeatedDanceNumbers]), or null when there is nothing to mark.
+  final List<int>? alsoInSlots;
 
   /// Keep only the drag handle and the "…" menu on the row; View details,
   /// move up/down and cut become menu items (see
@@ -1225,6 +1240,12 @@ class _SlotTile extends StatelessWidget {
                             _RuleMarker(
                               slotId: slot.id,
                               marker: marker,
+                              color: targetForeground,
+                            ),
+                          if (alsoInSlots case final numbers?)
+                            _RepeatMarker(
+                              slotId: slot.id,
+                              numbers: numbers,
                               color: targetForeground,
                             ),
                         ],
@@ -1873,6 +1894,74 @@ class SlotRuleMarker {
 
   final bool ifCalled;
   final List<EventRuleName> rules;
+}
+
+class _RepeatMarker extends StatelessWidget {
+  const _RepeatMarker({
+    required this.slotId,
+    required this.numbers,
+    this.color,
+  });
+
+  final String slotId;
+  final List<int> numbers;
+
+  /// The marker's colour on a filled row (the insertion target, #3118), or
+  /// null for the subtitle's colour.
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
+    final color = this.color ?? theme.colorScheme.onSurfaceVariant;
+    return Padding(
+      key: ValueKey('slot-$slotId-repeat-marker'),
+      padding: const EdgeInsets.only(top: AppSpacing.xxs),
+      child: Row(
+        children: [
+          Icon(Icons.playlist_add_check, size: 16, color: color),
+          const SizedBox(width: 4),
+          Flexible(
+            child: Text(
+              numbers.isEmpty
+                  ? l10n.programsSlotRepeatedElsewhere
+                  : l10n.programsSlotRepeated(
+                      numbers.length,
+                      numbers.join(l10n.commonListSeparator),
+                    ),
+              style: theme.textTheme.labelSmall?.copyWith(color: color),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// For each slot of [slots] whose dance is in another slot too, by slot id, the
+/// numbers the list shows for those others, in order and without repeats. An
+/// alternate has no number of its own, so it gives the number of the dance it
+/// stands in for. A number the slot's own group has is left out: "Also in slot
+/// 1" would say nothing on slot 1. Empty when no number is left, as when the
+/// others are its own alternates or stand under a break.
+Map<String, List<int>> repeatedDanceNumbers(List<ProgramSlot> slots) {
+  final counts = Program.danceSlotCountsOf(slots);
+  if (counts.values.every((count) => count < 2)) return const {};
+  final own = Program.danceNumbersForSlots(slots);
+  final numbers = [
+    for (var i = 0; i < slots.length; i++)
+      own[Program.alternateGroupRange(slots, i).start],
+  ];
+  return {
+    for (var i = 0; i < slots.length; i++)
+      if (slots[i].danceId case final danceId? when counts[danceId]! > 1)
+        slots[i].id: {
+          for (var j = 0; j < slots.length; j++)
+            if (slots[j].danceId == danceId && numbers[j] != numbers[i])
+              ?numbers[j],
+        }.toList(),
+  };
 }
 
 class _RuleMarker extends StatelessWidget {

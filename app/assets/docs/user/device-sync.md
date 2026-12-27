@@ -61,6 +61,7 @@ Three things are worth knowing before you start:
   **Auto-size Perform cards**, and Perform's stage theme and text size.
 - Your [calendar address](./settings.md#calendar) and whether the calendar is
   read when the app starts.
+- The **Repeated dances** choice in the program settings.
 - Your update settings, such as **Check automatically** and **Beta channel**.
 - Device Sync's own settings, your sync phrase and the server address.
 - Unsaved edits, the window's size and position, and the

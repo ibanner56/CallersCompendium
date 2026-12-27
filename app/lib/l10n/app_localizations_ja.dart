@@ -3193,6 +3193,22 @@ class AppLocalizationsJa extends AppLocalizations {
       'オフにすると、エディター・概要・プログラムの表計算ファイルで報酬が非表示になります。入力済みの報酬は保持され、再びオンにすると表示されます。';
 
   @override
+  String get settingsProgramRepeatedDancesTitle => 'ダンスの重複';
+
+  @override
+  String get settingsProgramRepeatedDancesSubtitle =>
+      'プログラムにすでにあるダンスを追加したときの、ビルダーの動作です。';
+
+  @override
+  String get settingsProgramRepeatedDancesAsk => '先に確認する';
+
+  @override
+  String get settingsProgramRepeatedDancesMark => 'リストに印を付ける';
+
+  @override
+  String get settingsProgramRepeatedDancesAdd => 'そのまま追加する';
+
+  @override
   String get settingsMatrixColumnsHeader => 'マトリクスの列';
 
   @override
@@ -5858,6 +5874,19 @@ class AppLocalizationsJa extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String programsSlotRepeated(int count, String slots) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'スロット$slotsにもあります',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get programsSlotRepeatedElsewhere => 'このプログラムの別の場所にもあります';
 
   @override
   String get programsAddAgain => 'もう一度追加';

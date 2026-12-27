@@ -3336,6 +3336,26 @@
   "@settingsProgramShowPaySubtitle": {
     "x-sourceSha256": "6ba2d11c7b6b6e8c97a9f75f39a04666e8e08949c1742bb5ecac07e25f607768"
   },
+  "settingsProgramRepeatedDancesTitle": "Herhaalde dansen",
+  "@settingsProgramRepeatedDancesTitle": {
+    "x-sourceSha256": "2810dfaf9c9ccd85e6e98e834b6a8c31f23dfe55a22f21b64546c6504e4a98e1"
+  },
+  "settingsProgramRepeatedDancesSubtitle": "Wat de programma-editor doet als je een dans toevoegt die al in het programma staat.",
+  "@settingsProgramRepeatedDancesSubtitle": {
+    "x-sourceSha256": "0db691d4a9a51afc942dfa8109e4197daf0189e0a43cd573d302500af355e1aa"
+  },
+  "settingsProgramRepeatedDancesAsk": "Eerst vragen",
+  "@settingsProgramRepeatedDancesAsk": {
+    "x-sourceSha256": "4a9e8cf39abb59f1792cd4332a1dbc88491ebb708b83d6f6190ff6216afe7985"
+  },
+  "settingsProgramRepeatedDancesMark": "In de lijst markeren",
+  "@settingsProgramRepeatedDancesMark": {
+    "x-sourceSha256": "3fa34e3a50709fc903dec55e6ba2cefb9bee94ae3729d38759db2523e613a6bd"
+  },
+  "settingsProgramRepeatedDancesAdd": "Gewoon toevoegen",
+  "@settingsProgramRepeatedDancesAdd": {
+    "x-sourceSha256": "8f0f32f59e0961689b9f3acd849bbc621d1beb59f73c3702273d39acceb29bb1"
+  },
   "settingsMatrixColumnsHeader": "Matrixkolommen",
   "@settingsMatrixColumnsHeader": {
     "x-sourceSha256": "97677d73528538ac01a2289458bc8a0e7a0fd937d5306437fc4b6cd98b617f94"
@@ -6047,6 +6067,14 @@
   "programsAddAgainBody": "{count, plural, =1{“{danceTitle}” staat al in “{programTitle}”. Opnieuw toevoegen?} other{“{danceTitle}” staat al {count} keer in “{programTitle}”. Opnieuw toevoegen?}}",
   "@programsAddAgainBody": {
     "x-sourceSha256": "489e328703df7401f74e0d08100e3ed5f693229fa2296e272b58d3bf737011c9"
+  },
+  "programsSlotRepeated": "{count, plural, =1{Ook in slot {slots}} other{Ook in slots {slots}}}",
+  "@programsSlotRepeated": {
+    "x-sourceSha256": "fe90393322632a520724692c064b0f5f6e021417517a439c76de01c0a99c5aa5"
+  },
+  "programsSlotRepeatedElsewhere": "Ook elders in dit programma",
+  "@programsSlotRepeatedElsewhere": {
+    "x-sourceSha256": "d6c0d73fc082755594696b05aab72a7412484bafa005d58fcad2275c839f3897"
   },
   "programsAddAgain": "Opnieuw toevoegen",
   "@programsAddAgain": {

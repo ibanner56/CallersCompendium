@@ -3354,6 +3354,22 @@ class AppLocalizationsDa extends AppLocalizations {
       'Når den er slået fra, skjuler editoren, oversigten og programregnearket honoraret. Honorar, der allerede er indtastet, bevares og vises igen, når du slår den til igen.';
 
   @override
+  String get settingsProgramRepeatedDancesTitle => 'Gentagne danse';
+
+  @override
+  String get settingsProgramRepeatedDancesSubtitle =>
+      'Hvad programeditoren gør, når du tilføjer en dans, som programmet allerede har.';
+
+  @override
+  String get settingsProgramRepeatedDancesAsk => 'Spørg først';
+
+  @override
+  String get settingsProgramRepeatedDancesMark => 'Markér på listen';
+
+  @override
+  String get settingsProgramRepeatedDancesAdd => 'Tilføj den bare';
+
+  @override
   String get settingsMatrixColumnsHeader => 'Matrixkolonner';
 
   @override
@@ -6139,6 +6155,21 @@ class AppLocalizationsDa extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String programsSlotRepeated(int count, String slots) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Også i slot $slots',
+      one: 'Også i slot $slots',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get programsSlotRepeatedElsewhere =>
+      'Også et andet sted i dette program';
 
   @override
   String get programsAddAgain => 'Tilføj igen';

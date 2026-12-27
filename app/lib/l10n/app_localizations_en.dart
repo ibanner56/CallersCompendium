@@ -3327,6 +3327,22 @@ class AppLocalizationsEn extends AppLocalizations {
       'When off, the editor, summary and programs spreadsheet hide pay. Pay already entered is kept, and shows again when you turn this back on.';
 
   @override
+  String get settingsProgramRepeatedDancesTitle => 'Repeated dances';
+
+  @override
+  String get settingsProgramRepeatedDancesSubtitle =>
+      'What the program builder does when you add a dance the program already has.';
+
+  @override
+  String get settingsProgramRepeatedDancesAsk => 'Ask first';
+
+  @override
+  String get settingsProgramRepeatedDancesMark => 'Mark in the list';
+
+  @override
+  String get settingsProgramRepeatedDancesAdd => 'Just add it';
+
+  @override
   String get settingsMatrixColumnsHeader => 'Matrix columns';
 
   @override
@@ -6095,6 +6111,20 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String programsSlotRepeated(int count, String slots) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Also in slots $slots',
+      one: 'Also in slot $slots',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get programsSlotRepeatedElsewhere => 'Also elsewhere in this program';
 
   @override
   String get programsAddAgain => 'Add again';

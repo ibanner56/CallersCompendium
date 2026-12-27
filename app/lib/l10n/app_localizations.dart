@@ -5119,6 +5119,36 @@ abstract class AppLocalizations {
   /// **'When off, the editor, summary and programs spreadsheet hide pay. Pay already entered is kept, and shows again when you turn this back on.'**
   String get settingsProgramShowPaySubtitle;
 
+  /// Title of the Settings > Program > Programs choice of what the program builder does when a dance is added that the program already holds.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeated dances'**
+  String get settingsProgramRepeatedDancesTitle;
+
+  /// Subtitle of the Repeated dances choice.
+  ///
+  /// In en, this message translates to:
+  /// **'What the program builder does when you add a dance the program already has.'**
+  String get settingsProgramRepeatedDancesSubtitle;
+
+  /// Repeated dances choice: a dialog asks before the dance is added again (programsAddAgainBody).
+  ///
+  /// In en, this message translates to:
+  /// **'Ask first'**
+  String get settingsProgramRepeatedDancesAsk;
+
+  /// Repeated dances choice: the dance is added, and the builder's list marks each slot that holds a repeated dance (programsSlotRepeated).
+  ///
+  /// In en, this message translates to:
+  /// **'Mark in the list'**
+  String get settingsProgramRepeatedDancesMark;
+
+  /// Repeated dances choice: the dance is added with no question and no mark in the builder's list.
+  ///
+  /// In en, this message translates to:
+  /// **'Just add it'**
+  String get settingsProgramRepeatedDancesAdd;
+
   /// Header for the Program settings editor that reorders, renames, and removes program-matrix columns.
   ///
   /// In en, this message translates to:
@@ -9202,6 +9232,18 @@ abstract class AppLocalizations {
     String programTitle,
     int count,
   );
+
+  /// Mark on a slot in the program builder whose dance is in other slots too, while Repeated dances is set to Mark in the list. {slots} is the other slots' numbers as the list shows them, such as 3 or 3, 7; {count} is how many there are.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Also in slot {slots}} other{Also in slots {slots}}}'**
+  String programsSlotRepeated(int count, String slots);
+
+  /// As programsSlotRepeated, where there is no other slot number to name: the other slots are alternates of this one, or under a break.
+  ///
+  /// In en, this message translates to:
+  /// **'Also elsewhere in this program'**
+  String get programsSlotRepeatedElsewhere;
 
   /// Primary button of the add-to-program sheet's already-in-this-program dialog: adds the dance a second time.
   ///

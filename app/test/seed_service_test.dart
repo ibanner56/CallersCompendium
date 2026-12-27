@@ -32,8 +32,14 @@ void main() {
   test(
     'fresh empty first run seeds exactly one dance and sets the latch',
     () async {
-      await SeedService(repos, assetLoader: fakeLoader).ensureSeeded();
+      var newInstalls = 0;
+      await SeedService(
+        repos,
+        assetLoader: fakeLoader,
+        onNewInstall: () async => newInstalls++,
+      ).ensureSeeded();
 
+      expect(newInstalls, 1);
       final dances = await allDances();
       expect(dances, hasLength(1));
       expect(dances.single.title, 'The Baby Rose');
@@ -51,6 +57,16 @@ void main() {
     await service.ensureSeeded();
 
     expect(await allDances(), hasLength(1));
+  });
+
+  test('an upgrade with the latch set, even to an empty library, is no new '
+      'install', () async {
+    await repos.settings.set(kInitialSeedCompletedKey, true);
+    await SeedService(
+      repos,
+      assetLoader: fakeLoader,
+      onNewInstall: () async => fail('not a new install'),
+    ).ensureSeeded();
   });
 
   test('deleting the seed then relaunching does not re-add it', () async {
@@ -80,7 +96,11 @@ void main() {
       ),
     );
 
-    await SeedService(repos, assetLoader: fakeLoader).ensureSeeded();
+    await SeedService(
+      repos,
+      assetLoader: fakeLoader,
+      onNewInstall: () async => fail('not a new install'),
+    ).ensureSeeded();
 
     final dances = await allDances();
     expect(dances, hasLength(1));

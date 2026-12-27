@@ -44,6 +44,9 @@ Concept glyphs live in one place so the same idea always reads the same way:
   the dance-list level facet and Perform header use). Neither reuses the
   Dialect pair above, so a form or level marker is never mistaken for the
   dialect quick-switch.
+- **Already in this program** = `Icons.playlist_add_check`: on a picker row,
+  and beside "Also in slot 7" in the builder's list. `progressionIcon` is the
+  repeat arrows, so a repeated dance does not use those.
 - **App language (app locale)** = `Icons.translate_outlined` /
   `Icons.translate`. Settings no longer has a section of its own for it (the
   language selector now sits in General), so nothing draws it today.

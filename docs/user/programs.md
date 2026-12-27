@@ -400,6 +400,11 @@ alternates, and **after** puts it after the last of them. Screen readers
 announce where it went: *Added Rory O'More before Chorus Jig*. To put a note or
 break in the middle, add it and then [move it](#reorder-and-remove-slots).
 
+**Add a dance twice.** When you add a dance the program already has, the
+builder can ask first, or add it and mark each slot that holds it with *Also in
+slot 7*. Choose which under
+[Settings ▸ Program ▸ Repeated dances](./settings.md#program).
+
 **Bring in a dance you don't have yet.** Choose the **Online search** icon at
 the end of the picker's row of search tools to search The Caller's Box or
 ContraDB by title, author or figure, chosen with **Search in**. Selecting a
