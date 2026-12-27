@@ -46,11 +46,8 @@ typedef SeedAssetLoader = Future<String> Function(String assetKey);
 /// the asset I/O and orchestration live here in the app; decode/restore are
 /// core.
 class SeedService {
-  SeedService(
-    this._repos, {
-    SeedAssetLoader? assetLoader,
-    this._onNewInstall,
-  }) : _assetLoader = assetLoader ?? rootBundle.loadString;
+  SeedService(this._repos, {SeedAssetLoader? assetLoader, this._onNewInstall})
+    : _assetLoader = assetLoader ?? rootBundle.loadString;
 
   final CompendiumRepositories _repos;
   final SeedAssetLoader _assetLoader;
