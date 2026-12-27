@@ -6424,9 +6424,9 @@
   "@programsAddDanceButton": {
     "x-sourceSha256": "285e08017a7bc3224020ed6f9cb6597913092f8028f2573691fd50543e51d08d"
   },
-  "programsAddNoteBreakButton": "Notitie of pauze toevoegen",
+  "programsAddNoteBreakButton": "Notitie toevoegen",
   "@programsAddNoteBreakButton": {
-    "x-sourceSha256": "38dcd86d40719d360404e7a5788aa1d9754cb2054f0515f9e3147a0c7ab24738"
+    "x-sourceSha256": "63565c0485fec4f743719849734553a5d7947f5962ec9e831e3bce131b3c47fb"
   },
   "programsInsertBreakButton": "Pauze invoegen",
   "@programsInsertBreakButton": {
@@ -6670,17 +6670,17 @@
   "@programsWarningCount": {
     "x-sourceSha256": "7f05e54a2893e67cbc9b430e4241be22129ef91244315d13ad8a33a56cb1bb5a"
   },
-  "programsAddNoteBreakDialogTitle": "Notitie of pauze toevoegen",
+  "programsAddNoteBreakDialogTitle": "Notitie toevoegen",
   "@programsAddNoteBreakDialogTitle": {
-    "x-sourceSha256": "38dcd86d40719d360404e7a5788aa1d9754cb2054f0515f9e3147a0c7ab24738"
+    "x-sourceSha256": "63565c0485fec4f743719849734553a5d7947f5962ec9e831e3bce131b3c47fb"
   },
   "programsFreeTextLabel": "Tekst",
   "@programsFreeTextLabel": {
     "x-sourceSha256": "71988c4d8e0803ba4519f0b2864c1331c14a1890bf8694e251379177bfedb5c3"
   },
-  "programsFreeTextHint": "bijv. Pauze, wals, aankondiging",
+  "programsFreeTextHint": "bijv. Wals, aankondiging",
   "@programsFreeTextHint": {
-    "x-sourceSha256": "198f32e0c9bb4b9dbc1b1c92316d199fdee925b5444af959ee7e060fca5d50c2"
+    "x-sourceSha256": "f991a0e18b195114bc4d9f1b252be54b25fe27cd146c6e8f729658dbca203f76"
   },
   "commonAdd": "Toevoegen",
   "@commonAdd": {
@@ -9122,9 +9122,9 @@
   "@importRecordErrorEmptyFile": {
     "x-sourceSha256": "864910073cbdd31979a1b09d2efea78caef549e877a561a87bad61eabbf0842c"
   },
-  "importRecordErrorNotJson": "Dit is geen JSON-bestand. Kies het .json-bestand dat de bron heeft geëxporteerd, of plak de JSON opnieuw.",
+  "importRecordErrorNotJson": "Dit is geen geldige JSON. Kies het .json-bestand dat de bron heeft geëxporteerd, of plak de JSON opnieuw.",
   "@importRecordErrorNotJson": {
-    "x-sourceSha256": "9b1a830696880db88b8a5bcb4cb3cbeaa9215b51fce0a0946cc8d1281a5a213d"
+    "x-sourceSha256": "b3bf123324d358fae5ecfea18ffec6a555da14c855dfb6a14273665ee4e14674"
   },
   "importRecordErrorNotCompendiumArchive": "Dit is geen deelbestand. Kies een .json- of .ccshare-bestand dat uit deze app is geëxporteerd.",
   "@importRecordErrorNotCompendiumArchive": {
@@ -10834,13 +10834,13 @@
   "@figureTextSheetTitle": {
     "x-sourceSha256": "16fe82c061e1e702e837551405086ab2837909dd63cca58d58f9203a4325a493"
   },
-  "figureTextSheetHelp": "Typ of plak één figuur per regel, bijvoorbeeld “(8) neighbor balance & swing”. Elke regel wordt gelezen zoals het bewegingsveld een getypte regel leest met vrije tekstinvoer aan, ook als die uitstaat. Er wordt niets opgeslagen voordat je de dans opslaat.",
+  "figureTextSheetHelp": "Typ of plak één figuur per regel, bijvoorbeeld “(8) neighbor balance & swing”. Regels die de app niet herkent, blijven staan zoals je ze hebt getypt. Er wordt niets opgeslagen voordat je de dans opslaat.",
   "@figureTextSheetHelp": {
-    "x-sourceSha256": "b70b8b6217d32cf7ede39377160bdf83e8c8bdc955157327c679396a147589ac"
+    "x-sourceSha256": "55e5b18639a3f22732ed42d87a73eb03ece64288f4eb64fc5455c50a35e0da9c"
   },
-  "figureTextSheetHelpDropsLabels": "Typ of plak één figuur per regel, bijvoorbeeld “A1 (8) neighbor balance & swing”. Een fraselabel zoals A1 aan het begin van een regel wordt weggelaten, en elke regel wordt gelezen zoals het bewegingsveld een getypte regel leest met vrije tekstinvoer aan, ook als die uitstaat. Er wordt niets opgeslagen voordat je de dans opslaat.",
+  "figureTextSheetHelpDropsLabels": "Typ of plak één figuur per regel, bijvoorbeeld “A1 (8) neighbor balance & swing”. Een fraselabel zoals A1 aan het begin van een regel wordt weggelaten. Regels die de app niet herkent, blijven staan zoals je ze hebt getypt. Er wordt niets opgeslagen voordat je de dans opslaat.",
   "@figureTextSheetHelpDropsLabels": {
-    "x-sourceSha256": "b7c9b5a463322917bfc2bc008a83faba9c4b6e26fe2ec7f5853b365d025d033e"
+    "x-sourceSha256": "45fa4b1e76d8e33a698260bfeabe954ea3f4c8e8dbdb5a5c3e48383d87ffc88c"
   },
   "figureTextSheetFieldLabel": "Figuren, één per regel",
   "@figureTextSheetFieldLabel": {

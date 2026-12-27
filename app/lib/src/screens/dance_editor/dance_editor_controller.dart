@@ -1229,6 +1229,11 @@ class DanceEditorController extends ChangeNotifier {
       }
     }
 
+    // A dance or a template can hold an unrecognized figure stored with no
+    // count: give it the one its row shows before the total is worked out.
+    for (final draft in figureDrafts) {
+      draft.seedTextCount(figureTaxonomy);
+    }
     recomputeWarnings();
 
     // Check for an autosaved draft and stage it for a restore/discard prompt.
@@ -3343,7 +3348,7 @@ class DanceEditorController extends ChangeNotifier {
   /// (#1866), built as [insertFreeTextFigures] builds them but not inserted:
   /// the caller places them with the line's other clauses through
   /// [placeShorthandDrafts], all or none. A custom row, or a sequence's custom
-  /// step, has its default count already ([FigureDraft.seedTextCount]), because
+  /// step, has its default count already ([FigureDraft.fromFreeTextFigure]), and
   /// the clauses and lines after it are read from where it ends.
   List<FigureDraft> draftsForFreeTextFigures(List<Figure> figures) {
     final drafts = [
@@ -3355,9 +3360,6 @@ class DanceEditorController extends ChangeNotifier {
           requireStatedParams: true,
         ),
     ];
-    for (final draft in drafts) {
-      draft.seedTextCount(figureTaxonomy);
-    }
     _markEnteredNew(drafts);
     _renderDraftTextRecursively(drafts);
     return drafts;

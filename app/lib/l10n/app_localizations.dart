@@ -9772,10 +9772,10 @@ abstract class AppLocalizations {
   /// **'Add dance'**
   String get programsAddDanceButton;
 
-  /// Button that adds a free-text note or break slot to the program.
+  /// Button that adds a free-text note slot to the program. The Insert break button beside it adds a break.
   ///
   /// In en, this message translates to:
-  /// **'Add note or break'**
+  /// **'Add note'**
   String get programsAddNoteBreakButton;
 
   /// Button that inserts a break slot into the program.
@@ -10126,22 +10126,22 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 warning} other{{count} warnings}}'**
   String programsWarningCount(int count);
 
-  /// Title of the dialog for adding a free-text note or break slot to the program.
+  /// Title of the dialog for adding a free-text note slot to the program.
   ///
   /// In en, this message translates to:
-  /// **'Add note or break'**
+  /// **'Add note'**
   String get programsAddNoteBreakDialogTitle;
 
-  /// Field label for the free-text note/break input in the add-note dialog.
+  /// Field label for the free-text note input in the add-note dialog.
   ///
   /// In en, this message translates to:
   /// **'Text'**
   String get programsFreeTextLabel;
 
-  /// Hint text for the free-text note/break input.
+  /// Hint text for the free-text note input. Doesn't suggest a break, which has its own button.
   ///
   /// In en, this message translates to:
-  /// **'e.g. Break, waltz, announcement'**
+  /// **'e.g. Waltz, announcement'**
   String get programsFreeTextHint;
 
   /// Generic Add button label.
@@ -13851,10 +13851,10 @@ abstract class AppLocalizations {
   /// **'That file or text is empty. Choose a file that has content, or paste the text again.'**
   String get importRecordErrorEmptyFile;
 
-  /// Import review: the content was not valid JSON (ImportErrorCode.notJson). Typed; raw error detail is not shown (CWE-209).
+  /// Import review: the content was not valid JSON (ImportErrorCode.notJson), whether it came from a file or was pasted. Typed; raw error detail is not shown (CWE-209).
   ///
   /// In en, this message translates to:
-  /// **'This isn\'t a JSON file. Choose the .json file the source exported, or paste its JSON again.'**
+  /// **'This isn\'t valid JSON. Choose the .json file the source exported, or paste its JSON again.'**
   String get importRecordErrorNotJson;
 
   /// Import review: the content is not a Caller's Compendium archive (ImportErrorCode.notCompendiumArchive). Typed; raw error detail is not shown (CWE-209).
@@ -16439,16 +16439,16 @@ abstract class AppLocalizations {
   /// **'Add figures from text'**
   String get figureTextSheetTitle;
 
-  /// Help text at the top of the Add figures from text sheet, for an English dance. "Move box" is the figure editor's field where a move is typed. "Free-text entry" is the setting of that name (settingsDefaultsFreeTextEntryTitle); the sheet reads lines this way whether that setting is on or off.
+  /// Help text at the top of the Add figures from text sheet, for an English dance. A line the app can't recognize is added as an unrecognized figure that keeps its text.
   ///
   /// In en, this message translates to:
-  /// **'Type or paste one figure per line, such as \"(8) neighbor balance & swing\". Each line is read as the Move box reads a typed line with Free-text entry on, even if it is off. Nothing is saved until you save the dance.'**
+  /// **'Type or paste one figure per line, such as \"(8) neighbor balance & swing\". Lines the app can\'t recognize are kept as you typed them. Nothing is saved until you save the dance.'**
   String get figureTextSheetHelp;
 
-  /// Help text at the top of the Add figures from text sheet, for a contra or square dance, where a leading phrase label (A1, A2, B1, B2, C1, C2) is dropped from each line. Keep A1 as it is. "Move box" is the figure editor's field where a move is typed. "Free-text entry" is the setting of that name (settingsDefaultsFreeTextEntryTitle); the sheet reads lines this way whether that setting is on or off.
+  /// Help text at the top of the Add figures from text sheet, for a contra or square dance, where a leading phrase label (A1, A2, B1, B2, C1, C2) is dropped from each line. Keep A1 as it is. A line the app can't recognize is added as an unrecognized figure that keeps its text.
   ///
   /// In en, this message translates to:
-  /// **'Type or paste one figure per line, such as \"A1 (8) neighbor balance & swing\". A phrase label such as A1 at the start of a line is left out, and each line is read as the Move box reads a typed line with Free-text entry on, even if it is off. Nothing is saved until you save the dance.'**
+  /// **'Type or paste one figure per line, such as \"A1 (8) neighbor balance & swing\". A phrase label such as A1 at the start of a line is left out. Lines the app can\'t recognize are kept as you typed them. Nothing is saved until you save the dance.'**
   String get figureTextSheetHelpDropsLabels;
 
   /// Label of the multi-line text box in the Add figures from text sheet.

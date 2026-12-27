@@ -18,7 +18,7 @@ void main() {
     RegExp(r'\b[Tt]rash\b'): 'Recently deleted',
     RegExp(r'performance view'): 'Perform mode',
     RegExp(r'[Cc]horeographer(?!y)'): 'author',
-    RegExp(r'note / waltz'): 'Add note or break',
+    RegExp(r'note / waltz|[Aa]dd note or break'): 'Add note, and Insert break',
     // Unparsed text is an "unrecognized figure". Your own figures are
     // "Custom Figures" (the setting) or "your own figures"; the lower-case
     // "custom figure" in the empty states below names that library.
@@ -72,6 +72,7 @@ void main() {
     'performance view',
     'Choreographer',
     'note / waltz',
+    'Add note or break',
     'a custom figure',
     'Re-check custom figures',
     'Your own figure',
