@@ -171,9 +171,10 @@ gate fails first (the brand PNGs are not checked).
 
 `app/assets/docs/` is a byte-for-byte mirror, gated by
 `python3 tools/ci/sync_user_docs.py --check`; it deliberately carries **no**
-marker of its own, because the bundle is rendered verbatim in the app and a
-comment line would be user-visible. Edit `docs/user/`, then run the tool with
-`--write`.
+marker of its own, because the app shows the bundle as written, so a comment
+line would be user-visible. The only comments it takes out are the
+keyboard-passage markers ([style guide](../user/style-guide.md), "Passages about
+a keyboard"). Edit `docs/user/`, then run the tool with `--write`.
 
 `app/CHANGELOG.md`, `packages/compendium_core/CHANGELOG.md`,
 `packages/compendium_rubric/CHANGELOG.md` and `server/CHANGELOG.md` are
