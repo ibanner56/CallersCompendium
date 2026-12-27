@@ -283,7 +283,9 @@ bool isBorrowedFacing(Figure read) => read.move == 'ecd_face';
 /// English's `face` step in a contra dance ([isBorrowedFacing]). The ContraDB,
 /// Caller's Companion and spreadsheet imports do not take such a reading, so
 /// that `addContraLine` folds the line into the figure above it or it stays
-/// text, as in the Caller's Box import (the maintainer, 25 December 2026).
+/// text, as in the Caller's Box import (the maintainer, 25 December 2026). The
+/// Dance Organiser import and the app's **Add figures from text** sheet, which
+/// read lines as typed ones, undo it (`readContraFacingLine`).
 bool isBorrowedFacingLine(DanceForm? form, List<Figure> read) =>
     form == DanceForm.contra &&
     read.length == 1 &&

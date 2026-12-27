@@ -1939,9 +1939,12 @@ its own that a contra dance does not have. The fold is the Caller's Box
 import's own (`addContraLine`): a line with no count is the `endFacing` or the
 note of the figure above, one with a count is the `face` ender of a hall walk,
 and one with a count after any other figure stays text. Typed as a line of its
-own, `Face partner` is still ECD's `face`, since a figure was asked for there;
-so it is in a pasted card and from Dance Organiser, whose lines are read as
-typed ones and which the ruling does not name. A text or Markdown file, and the
+own, `Face partner` is still ECD's `face`, since a figure was asked for there.
+*The maintainer then ruled* (27 December 2026: "Align on a single import
+behavior") that the Dance Organiser import and the lines of a pasted card, read
+as typed ones, do as the other imports. *Agent's call:* one pasted with no line
+above it is text too, though the dance may have figures already, since pasting
+adds rows and changes none. A text or Markdown file, and the
 text of a photo, are read by the spreadsheet import's reader, so their facing
 lines fold as a spreadsheet's do. A line whose every side is a facing (`(0) Men
 face down || Women face up`) folds in the three imports as in the Caller's Box
@@ -2020,6 +2023,7 @@ tracked those of 12 to 14 December 2026):
 | English leads to the top or bottom of the set | An English lead up or down whose line names the end of the set reads with that destination, also from a contra line | #3362 | `e4b1a38ab` | 27 Dec 2026 |
 | The words beside a balance's hand | A Caller's Box balance that names a hand keeps the line's other brackets as its note | #3366 | `8822ca573` | 27 Dec 2026 |
 | A wave of four and its balance in the next phrase | A Caller's Box wave of four with no beats that ends a phrase, and its balance opening the next, are one figure in the phrase of the balance | #3367 | `ba232958a` | 27 Dec 2026 |
+| `while` lines neither side of which reads | Typed, pasted, or imported from anything but The Caller's Box, such a line is one text, as in The Caller's Box import; one that also has a `||` is split there, except from ContraDB, which writes none | #3371 | `56f8c7566` | 27 Dec 2026 |
 
 Follow-ups found during the work #2903 tracked were put to the maintainer
 there. The maintainer ruled (14 December 2026) that none of them is tracked

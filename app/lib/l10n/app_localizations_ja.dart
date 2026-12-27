@@ -11003,6 +11003,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get figureTextSheetLineUnrecognized => '認識できません：認識できないフィギュアとして追加されます';
 
   @override
+  String get figureTextSheetLineJoinsAbove => '上のフィギュアに追加されます';
+
+  @override
   String figureTextSheetTooLong(int max) {
     final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
       localeName,

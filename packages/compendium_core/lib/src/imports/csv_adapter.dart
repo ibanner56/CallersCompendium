@@ -29,7 +29,8 @@ import '../taxonomy/param_types.dart' show ParamKind, ParamSpec;
 import 'author_tokenizer.dart';
 import 'borrowed_figure_reading.dart';
 import 'callersbox_adapter.dart' show addContraLine;
-import 'callersbox_figure_dialect.dart' show splitTopLevel;
+import 'callersbox_figure_dialect.dart'
+    show isTcbFacingStatement, splitTopLevel;
 import 'ecd_bars.dart'
     show ecdBeatsPerBar, ecdMeterForBars, ecdPhraseStructureFor;
 import 'ecd_figure_parser.dart' show ecdRingDancers, readEcdLineFigures;
@@ -1145,7 +1146,7 @@ StructuredDraft csvRowToDraft(
                 line.marks.phraseLabel ?? unmarked.firstOrNull?.phraseLabel,
           );
     if (danceForm == DanceForm.contra) {
-      addContraLine(figures, read);
+      addContraLine(figures, _withFacingRoles(read, dialect));
     } else {
       figures.addAll(read);
     }
@@ -1479,6 +1480,24 @@ List<_FigureLine> _atPhraseLabels(_FigureLine line, CsvValueVocabulary vocab) {
     for (final piece in pieces.take(pieces.length - 1)) _stepLine(piece),
     _stepLine(pieces.last, note: line.note),
   ];
+}
+
+/// [line], or, where it is one text that only says which way the dancers face in
+/// the role words of [dialect] (`leads face down` in a Leads/Follows caller's
+/// sheet), that text with its roles named as every import stores them, so that
+/// [addContraLine] knows it.
+List<Figure> _withFacingRoles(List<Figure> line, Dialect? dialect) {
+  if (dialect == null || line.length != 1 || !line.single.isCustom) return line;
+  final figure = line.single;
+  final text = canonicalizeText(
+    figure.params['text'] as String? ?? '',
+    dialect,
+  );
+  return isTcbFacingStatement(text)
+      ? [
+          figure.copyWith(params: {...figure.params, 'text': text}),
+        ]
+      : line;
 }
 
 /// The `;`-parts of a one-line [cell], without the blank ones.

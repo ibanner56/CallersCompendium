@@ -1,0 +1,18 @@
+{
+  "id": "facing-lines-one-behavior",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "In a contra dance, a line that only says which way the dancers face, such as `Face partner`, is now part of the figure above it when you paste a dance into **Add figures from text** or import it from Dance Organiser, as in every other import. It was an English face, a figure of its own. A line in your own role words counts too, such as `Leads face down`, also in a spreadsheet. The sheet marks such a line **Added to the figure above**. One that can't join a figure is kept as text: with nothing above it, for example, or with a count of its own after anything but a walk up or down the hall. `Face partner` typed by itself in the Move box is still a figure."
+    ]
+  },
+  "core": {
+    "added": [
+      "`readContraFacingLine` gives a contra line that typed entry reads as English's `face`, or leaves as a facing's text, as the text `addContraLine` folds into the figure above."
+    ],
+    "changed": [
+      "The Dance Organiser import adds a contra dance's lines through `addContraLine`.",
+      "The spreadsheet import knows a facing line in the role words of the caller's dialect, such as `Leads face down`, and folds it into the figure above."
+    ]
+  }
+}

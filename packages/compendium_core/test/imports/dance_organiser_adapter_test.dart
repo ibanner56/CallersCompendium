@@ -272,6 +272,57 @@ void main() {
       expect(figures.single.params['text'], 'Zigzag the flibbertigibbet');
     });
 
+    // The maintainer, 27 December 2026, of facing lines in the imports: "Align
+    // on a single import behavior". The words are The Caller's Box's, since no
+    // Dance Organiser file is held.
+    group('Instructions: a line that only says which way the dancers face', () {
+      List<Figure> read(
+        String a1, {
+        String? style,
+        String format = 'Longways duple',
+      }) => _figures(
+        _map(
+          _row(
+            format: format,
+            style: style,
+            instructions: '{\\rtf1 A1:\\tab $a1\\par }',
+          ),
+        ).dance,
+      );
+
+      test('joins the figure above it', () {
+        final swing = read('Neighbor swing. Face down.').single;
+        expect(swing.move, 'swing');
+        expect(swing.params['endFacing'], 'down');
+        // Dance 19455's.
+        final noted = read(
+          'Neighbor promenade counterclockwise. Face neighbor.',
+        ).single;
+        expect(noted.move, 'promenade');
+        expect(noted.note, 'face neighbor');
+      });
+
+      test('stays text with no figure above it', () {
+        final alone = read('Face down.').single;
+        expect(alone.isCustom, isTrue);
+        expect(alone.params['text'], 'Face down');
+      });
+
+      test("is still English's face in an English dance", () {
+        final figures = read('Partners set. Face down.', style: 'Playford');
+        expect(figures.map((f) => f.move), ['ecd_set', 'ecd_face']);
+      });
+
+      test('is still a line of its own in a square', () {
+        final figures = read(
+          'Star through. Face partner.',
+          style: 'American',
+          format: 'Square',
+        );
+        expect(figures.map((f) => f.move), ['star_through', 'custom']);
+      });
+    });
+
     test('Instructions: \\\'be reads as three quarters', () {
       final m = _map(
         _row(instructions: r"{\rtf1 A1:\tab Circle left \'be.\par }"),

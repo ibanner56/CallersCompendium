@@ -2080,13 +2080,16 @@ form short waves. The others can be notes".
   for a 0-count `Form facing star` line above. A facing line with its own
   count stays custom after any figure but a hall walk; after a hall walk it
   is the walk's `face` ender (below, #2911).
-- **The other imports** (ContraDB, Caller's Companion, spreadsheet) place a
+- **The other imports** (ContraDB, Caller's Companion, spreadsheet, Dance
+  Organiser), and the lines of the **Add figures from text** sheet, place a
   contra dance's facing line as this import does, with no count or, after a
   hall walk, with one (`addContraLine`), and do not borrow it as ECD's `face`;
   a line that only names a shape stays text there. Re-check leaves a stored
   facing line as text (the maintainer, 25 December 2026; ADR-010 §9, "A facing
-  line in the other imports"). Typed entry, a pasted card and the Dance
-  Organiser import, which read a line as typed, still give ECD's `face`.
+  line in the other imports"). The last two read a line as typed, so
+  `readContraFacingLine` first makes text of what typed entry reads as a `face`
+  (the maintainer, 27 December 2026: "Align on a single import behavior"). Typed
+  on its own in the Move box, `Face partner` is still ECD's `face`.
 - **A side of a meanwhile** (`Ones go up outside || Twos swing; face up`)
   reads the same way when every clause after the first is a facing, a shape
   or a clause on the note allowlist (`finish proper`), and the side reads as
@@ -3360,7 +3363,9 @@ on, each line's label (`A1:`, or Dance Organiser's `A1/2:` for two phrases) is
 dropped and the rest is split at its sentences, since Dance Organiser ends
 each phrase with a full stop; each sentence goes to `parseFreeTextFigureEntry`
 with the dance's form, formation and (an English dance's `3/4`-style) meter.
-A sentence it cannot read is a custom figure (`CustomOrigin.importGap`).
+A sentence it cannot read is a custom figure (`CustomOrigin.importGap`). In a
+contra dance, one that only says which way the dancers face joins the figure
+before it, as in the other imports ("Caller's Box facing and shape lines").
 
 #### The review opens with nothing selected
 
@@ -4161,7 +4166,10 @@ has to be judged in its own context.
   beats)`); otherwise (a shorthand of several figures, a clause with its own
   count) the line is read as typed (#1870 gives a `;` line's trailing count to
   its last clause). A card in another language, or a square's unlabelled
-  card, is read as typed.
+  card, is read as typed. A contra dance's line that only says which way the
+  dancers face joins the figure of the line above it in the sheet, as in the
+  imports; one that cannot is text with the count it states, or none, not the
+  default count another unread line gets.
 - **A heading, a comment or a diagram** in the sheet's text, marked as an exported
   text marks one (above), is
   one line of the preview and one row, whatever the form. It is not read as a

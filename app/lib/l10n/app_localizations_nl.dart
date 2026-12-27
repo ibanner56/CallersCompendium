@@ -11544,6 +11544,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Niet herkend: toegevoegd als niet-herkende figuur';
 
   @override
+  String get figureTextSheetLineJoinsAbove =>
+      'Toegevoegd aan de figuur erboven';
+
+  @override
   String figureTextSheetTooLong(int max) {
     final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
       localeName,
