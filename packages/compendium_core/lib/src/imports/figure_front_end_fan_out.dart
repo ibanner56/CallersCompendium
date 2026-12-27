@@ -996,8 +996,7 @@ final RegExp _countAfter = RegExp(
 /// maintainer, 23 December 2026). The readers keep most asides in words
 /// themselves. They leave out one that looks like the Caller's Box's hand and
 /// pass codes (a rule measured on the Caller's Box, whose import does not read
-/// through here), one with brackets inside it, and some that stand beside one
-/// they read (`[Ones and threes] Partner balance (RH)`).
+/// through here), and one with brackets inside it.
 ///
 /// An aside is read past when the line reads the same without it, so not when
 /// the line, or its side, is left unread and keeps its words, asides and all.
