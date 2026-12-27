@@ -281,7 +281,9 @@ English dances. *Author's call* on how:
   since Re-check cannot tell the two apart; a `;` clause or a sequence's
   step is not a side; a side that the import's own reading gives as
   several figures stays custom, where Re-check may join them in a
-  sequence. Only contra dances borrow per side so far: the English grammar
+  sequence, except in a Caller's Box dance, whose import and Re-check both
+  make it one sequence (the maintainer, 26 December 2026; [imports.md](../design/imports.md),
+  "A line of steps"). Only contra dances borrow per side so far: the English grammar
   reads a meanwhile only when every side reads, so an English dance's line
   with a contra side stays one custom figure. *(Square dances borrow per
   side too since they joined borrowing, in free-text entry and Re-check:
@@ -1561,10 +1563,11 @@ side's English with the reader the other imports read it with
 (`readEcdLineFigures`), not with its own reading of an English line.
 Its own reading makes one sequence, with one `4` for its note, of `Women
 set (4); turn single right (4)`; the shared reader reads those words as
-two figures, which is no side, so that side stays text from the four
-imports. `Twos lead up; turn single` stays text so too, and Re-check
-then joins it, except in a Caller's Box dance ("Re-check of a Caller's Box
-dance", below). Not every side whose steps a `;` separates stays text:
+two figures, which is no side, so that side stays text from every import
+but the Caller's Box one, which makes a line or side of several figures one
+sequence (the maintainer, 26 December 2026; [imports.md](../design/imports.md),
+"A line of steps"). `Twos lead up; turn single` stays text so too, and
+Re-check then joins it. Not every side whose steps a `;` separates stays text:
 the shared reader reads `Women set; turn single right;` and `1-4 Women
 set; turn single right` whole, as one sequence, and each of the four
 imports then has that sequence (a test holds them to one reading of
@@ -1952,15 +1955,17 @@ Box's words, since the survey has no ContraDB pages. ECD's `face` figures fall
 from 79 to 4, from 141 to 4, from 21 to 0 and from 80 to 4. Of the lines that
 only say which way dancers face, 110, 155, 1 and 14 join the figure above, and
 the others are text. The `face` figures left are dance 18837's four
-`Face neighbor; clap (own knees; …)`, where a clap follows the face.
+`Face neighbor; clap (own knees; …)`, where a clap follows the face; the
+Caller's Box import makes each line one sequence of the two (the maintainer,
+26 December 2026; [imports.md](../design/imports.md), "A line of steps").
 
 **Re-check of a Caller's Box dance.** *The maintainer ruled* (23 December 2026,
 in the import survey's decision sheet, quoted in the pull request that made this
 change) that Re-check reads a Caller's Box dance's stored line with that
 import's own reader, so that it finds nothing after a fresh import and picks up
 only what a later version's import learns. A side of a meanwhile is borrowed as
-that import borrows one: only where it reads as one figure, so 17913's
-`Twos lead up; cloverleaf turn single (ML,WR)` stays text. What it reads, its
+that import borrows one, where it reads as one figure or as one sequence of
+steps (17913's `Twos lead up; cloverleaf turn single (ML,WR)`). What it reads, its
 limits and its measure are in [imports.md](../design/imports.md), "Re-check of a
 Caller's Box dance".
 
@@ -2007,6 +2012,7 @@ tracked those of 12 to 14 December 2026):
 | A modified chain | A Caller's Box title contra reads only with a qualifier, or that only a lender reads, is taken after the lenders have read its steps | #3351 | `3febe64ca` | 26 Dec 2026 |
 | Hey corner codes and remarks | A Caller's Box hey takes `1C` and `2C` as the first and second corners, and a closing remark as its note | #3353 | `4c1787221` | 26 Dec 2026 |
 | Wave balances, swings, arches with extra words | A Caller's Box balance in a wave fills the wave figure's own fields and notes the rest; a swing's manner or closing remark, and the divers of any two groups' arch and dive, are the note | #3354 | `792cb3427` | 26 Dec 2026 |
+| Lines of four and backward walks | A Caller's Box hall walk whose own line ends with the bend, or with how or how far it goes, is one hall figure; `(backwards)` is its facing | #3355 | `b626af569` | 26 Dec 2026 |
 
 Follow-ups found during the work #2903 tracked were put to the maintainer
 there. The maintainer ruled (14 December 2026) that none of them is tracked

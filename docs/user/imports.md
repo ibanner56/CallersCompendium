@@ -177,7 +177,11 @@ quarter: With partner, shift clockwise 1/4 around group of four` becomes
 the square call sweep a quarter with the explanation as its note, as does its
 `Broken circle left 1/4 (women draw neighbor clockwise 1/4)`. It is
 taken only when the whole line
-reads as that type's figures and contra has no figure like any of them. A
+reads as that type's figures and contra has no figure like any of them. A line
+of several steps in a Caller's Box dance that contra's figures can't read, such
+as `(8) Ones lead down through twos; separate; cast up to place`, becomes one
+[sequence](./glossary.md#sequence) of 8 beats when every step reads. One with a
+step that forms a wave stays text. A
 line where two things happen at once (`A || B` in a Caller's Box dance, `A
 while B` in a ContraDB one) that is not taken whole has each side tried on
 its own the same way. An `A while B` line in a Caller's Box dance is split

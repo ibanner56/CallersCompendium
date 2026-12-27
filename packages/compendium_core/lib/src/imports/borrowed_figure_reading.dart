@@ -219,7 +219,8 @@ List<Figure>? readUnreadLine(
 /// figures (`Women set; turn single`), or not at all, stays custom, where
 /// Re-check, which reads a side as one line, may join them in a sequence
 /// *(agent's call: the side's reading is the import's, and this rule takes
-/// it whole or not at all)*, and so does a side that only says which way its
+/// it whole or not at all; the Caller's Box import then makes one sequence of
+/// it, `readTcbSteps`)*, and so does a side that only says which way its
 /// dancers face ([isBorrowedFacing]). Only an import-gap custom side that uses no
 /// figure of your own is read, as Re-check reads one. A `;` clause or a
 /// sequence's step is not a side *(agent's call: the ruling was about `||`

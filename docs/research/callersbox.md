@@ -1127,7 +1127,8 @@ cast back that states none (21 `Women cast back to P2`, 17 `Women cast back ||
 Men go forward`, 8 `Women cast back`, 7 `Men cast back`, and 15 more across 13
 other wordings).
 
-What stays `custom` (443), by shape:
+What stays `custom` (443), by shape (the first row's example has since been read as
+one sequence; [imports.md](../design/imports.md), "A line of steps"):
 
 | shape | lines | example |
 | --- | ---: | --- |

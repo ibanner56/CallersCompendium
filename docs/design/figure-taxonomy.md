@@ -2451,7 +2451,9 @@ of when it was written; the release tags say whether it still is.
   - **Not modelled, so still custom:** multi-step `;` lines whose other
     clauses do not parse (207 lines, mostly `lead through …; separate; cast
     …`, which keeps the maintainer's "lead through; separate; cast back to
-    place" group custom), "others follow"/"inverting lines" riders (95; a
+    place" group custom; the Caller's Box import has since read such a line as one
+    sequence, by the maintainer's ruling of 26 December 2026, [imports.md](imports.md),
+    "A line of steps"), "others follow"/"inverting lines" riders (95; a
     cast whose only rider is a trailing `, inverting lines` reads, with the
     rider as its note, and since S8 (2026-12-12) so does one followed by
     `. Others follow`, the whole trailer its note),
