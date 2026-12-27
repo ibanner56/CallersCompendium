@@ -31,6 +31,7 @@ import 'shorthand_mappings.dart';
 import 'square_name_reader.dart';
 import 'structured_draft.dart';
 import 'typed_figure_names.dart';
+import 'while_container.dart' show withUnreadWhileWhole;
 
 /// Longest inline beat count we will parse from a free-text line. Bounds the
 /// digits turned into an int so a hostile/absurd value (`(999999999999)`) can
@@ -445,7 +446,8 @@ Figure _withUnreadCount(Figure figure, String token) => figure.copyWith(
 /// the square call), or one of the two longer lines that reader reads. A line
 /// not borrowed whole has each unread side of a meanwhile read again on its
 /// own ([withBorrowedSides]). A line the dance's own reading reads is never
-/// read again.
+/// read again. An `A while B` neither side of which is read either way is one
+/// text, as typed ([withUnreadWhileWhole]).
 ///
 /// A square dance's own reading is a square call's name, with or without a
 /// count (`allemande left (8)`), or one of the two longer lines
@@ -474,6 +476,42 @@ List<Figure> parseFreeTextFigureEntry(
   BarTiming? timing,
   int startBeat = 0,
   FigureCounterparts? counterparts,
+}) {
+  List<Figure> read(String line) => _readOrBorrow(
+    line,
+    taxonomy: taxonomy,
+    danceForm: danceForm,
+    shorthands: shorthands,
+    dialect: dialect,
+    formationShape: formationShape,
+    formationDetail: formationDetail,
+    meter: meter,
+    timing: timing,
+    startBeat: startBeat,
+    counterparts: counterparts,
+  );
+  return withUnreadWhileWhole(
+    read(input),
+    input,
+    () => _typedCustom(input.trim(), _splitInlineBeats(input.trim()).beats),
+    alone: read,
+  );
+}
+
+/// [parseFreeTextFigureEntry], with a `while` line neither side of which reads
+/// still in its two sides.
+List<Figure> _readOrBorrow(
+  String input, {
+  required Taxonomy? taxonomy,
+  required DanceForm? danceForm,
+  required ShorthandMappings? shorthands,
+  required Dialect? dialect,
+  required FormationShape? formationShape,
+  required String? formationDetail,
+  required String? meter,
+  required BarTiming? timing,
+  required int startBeat,
+  required FigureCounterparts? counterparts,
 }) {
   final own = _parseOwnForm(
     input,

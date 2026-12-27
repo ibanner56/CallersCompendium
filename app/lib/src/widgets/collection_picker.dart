@@ -99,6 +99,7 @@ class CollectionPicker extends StatefulWidget {
     required this.dialect,
     required this.enrichment,
     required this.onAddDance,
+    this.confirmAdd,
     this.addedDanceCounts = const {},
     this.scrollController,
     this.rowAction = PickerRowAction.add,
@@ -146,6 +147,11 @@ class CollectionPicker extends StatefulWidget {
 
   /// Called with the tapped dance's id to add it to the program.
   final void Function(String danceId) onAddDance;
+
+  /// Asked before [onAddDance] with the same id: false adds nothing. A host
+  /// with nothing to ask answers at once, so the add stays synchronous. Null
+  /// always adds.
+  final FutureOr<bool> Function(String danceId)? confirmAdd;
 
   /// How many times each dance already appears in the program being built,
   /// keyed by dance id and omitting dances that do not appear at all.
@@ -855,7 +861,16 @@ class _CollectionPickerState extends State<CollectionPicker> {
   ///
   /// State is set *before* [CollectionPicker.onAddDance] because one host pops
   /// its sheet synchronously inside that callback.
-  void _handleAdd(String danceId) {
+  Future<void> _handleAdd(String danceId) async {
+    // Held across the question: a layout change can remove this picker while
+    // it is open, and a confirmed add must still reach the host.
+    final onAddDance = widget.onAddDance;
+    final confirmed = widget.confirmAdd?.call(danceId) ?? true;
+    if (confirmed is Future<bool> ? !await confirmed : !confirmed) return;
+    if (!mounted) {
+      onAddDance(danceId);
+      return;
+    }
     setState(() {
       // Re-tapping mid-confirmation restarts the linger instead of leaving an
       // older timer to cut the new confirmation short.
@@ -865,7 +880,7 @@ class _CollectionPickerState extends State<CollectionPicker> {
         setState(() => _confirmTimers.remove(danceId));
       });
     });
-    widget.onAddDance(danceId);
+    onAddDance(danceId);
   }
 
   /// Opens in the Collection's opening sort, then runs the first search.
@@ -1659,6 +1674,7 @@ class _CollectionPickerState extends State<CollectionPicker> {
     final onImportingChanged = widget.onImportingChanged;
     final onDanceImported = widget.onDanceImported;
     final onAddDance = widget.onAddDance;
+    final confirmAdd = widget.confirmAdd;
     final l10n = AppLocalizations.of(context);
     final navigator = Navigator.of(context);
     final service = _online;
@@ -1715,6 +1731,8 @@ class _CollectionPickerState extends State<CollectionPicker> {
             source: 'collection_picker.onDanceImported',
           );
         }
+        // A dance already in the collection may be in the program too.
+        if (confirmAdd != null && !await confirmAdd(danceId)) return;
         if (mounted) {
           setState(
             () => _onlineAddedIds.add((

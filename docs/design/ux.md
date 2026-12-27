@@ -708,7 +708,9 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   otherwise), destructive confirms only where undo is impossible. One named exception, by maintainer decision
   (N3-4): the add-to-program sheet asks "Add it again?" before adding a dance
   the program already holds, though the add is undoable. Cancel keeps the sheet
-  open. Other flows do not cite the exception.
+  open. The program builder's picker asks the same question while Settings ▸
+  Program ▸ Repeated dances is Ask first, by a later maintainer decision
+  (2026-12-27). Other flows do not cite the exception.
 - **One rule for delete**, in `utils/confirm_delete.dart`: Undo wherever the
   data can be restored, one shared permanent-delete confirmation for
   everything else, swipe-to-delete left as it is, and a setting for how long

@@ -16,6 +16,7 @@ import '../../data/mark_all_sets_status_scope.dart';
 import '../../data/matrix_collision_mode_scope.dart';
 import '../../data/program_auto_commit_scope.dart';
 import '../../data/persisted_preference.dart';
+import '../../data/repeated_dance_scope.dart';
 import '../../data/repositories_scope.dart';
 import '../../data/set_list_share_scope.dart';
 import '../../data/require_event_date_for_history_scope.dart';
@@ -197,6 +198,12 @@ class _ProgramSectionState extends State<ProgramSection> {
     }
     final repos = RepositoriesScope.of(context);
     await persistSetting(repos.settings, kAutoCommitProgramChangesKey, value);
+  }
+
+  Future<void> _onRepeatedDancesChanged(RepeatedDanceHandling value) async {
+    RepeatedDanceScope.notifierOf(context).value = value;
+    final repos = RepositoriesScope.of(context);
+    await persistSetting(repos.settings, kRepeatedDanceHandlingKey, value.name);
   }
 
   Future<void> _onVenueCallCountChanged(int value) async {
@@ -395,6 +402,8 @@ class _ProgramSectionState extends State<ProgramSection> {
       onRequireEventDateForHistoryChanged: _onRequireEventDateForHistoryChanged,
       trackHistoryForAllCallers: TrackHistoryForAllCallersScope.of(context),
       onTrackHistoryForAllCallersChanged: _onTrackHistoryForAllCallersChanged,
+      repeatedDances: RepeatedDanceScope.of(context),
+      onRepeatedDancesChanged: _onRepeatedDancesChanged,
       venueCallCount: VenueCallCountScope.of(context),
       onVenueCallCountChanged: _onVenueCallCountChanged,
       tracking: callingHistoryTrackingOf(context),
@@ -445,6 +454,8 @@ class _ProgramView extends StatelessWidget {
     required this.onRequireEventDateForHistoryChanged,
     required this.trackHistoryForAllCallers,
     required this.onTrackHistoryForAllCallersChanged,
+    required this.repeatedDances,
+    required this.onRepeatedDancesChanged,
     required this.venueCallCount,
     required this.onVenueCallCountChanged,
     required this.tracking,
@@ -506,6 +517,8 @@ class _ProgramView extends StatelessWidget {
   final ValueChanged<bool> onRequireEventDateForHistoryChanged;
   final bool trackHistoryForAllCallers;
   final ValueChanged<bool> onTrackHistoryForAllCallersChanged;
+  final RepeatedDanceHandling repeatedDances;
+  final ValueChanged<RepeatedDanceHandling> onRepeatedDancesChanged;
   final int venueCallCount;
   final ValueChanged<int> onVenueCallCountChanged;
 
@@ -565,6 +578,35 @@ class _ProgramView extends StatelessWidget {
           title: Text(l10n.settingsProgramShowPayTitle),
           subtitle: Text(l10n.settingsProgramShowPaySubtitle),
           isThreeLine: true,
+        ),
+        SettingsDropdownRow(
+          tileKey: const ValueKey('settings-repeated-dances'),
+          title: l10n.settingsProgramRepeatedDancesTitle,
+          subtitle: Text(l10n.settingsProgramRepeatedDancesSubtitle),
+          isThreeLine: true,
+          dropdownBuilder: (expanded, label) =>
+              AppDropdownField<RepeatedDanceHandling>(
+                key: const ValueKey('program-repeated-dances'),
+                compact: true,
+                semanticLabel: label,
+                fillWidth: expanded,
+                value: repeatedDances,
+                onChanged: onRepeatedDancesChanged,
+                entries: [
+                  for (final handling in RepeatedDanceHandling.values)
+                    AppDropdownEntry(
+                      value: handling,
+                      label: switch (handling) {
+                        RepeatedDanceHandling.ask =>
+                          l10n.settingsProgramRepeatedDancesAsk,
+                        RepeatedDanceHandling.mark =>
+                          l10n.settingsProgramRepeatedDancesMark,
+                        RepeatedDanceHandling.add =>
+                          l10n.settingsProgramRepeatedDancesAdd,
+                      },
+                    ),
+                ],
+              ),
         ),
         ListTile(
           key: const ValueKey('program-configure-matrix-columns'),

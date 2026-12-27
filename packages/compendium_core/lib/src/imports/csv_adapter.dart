@@ -43,6 +43,7 @@ import 'phrase_label_text.dart';
 import 'raw_record.dart';
 import 'source_adapter.dart';
 import 'structured_draft.dart';
+import 'while_container.dart' show withUnreadWhileWhole;
 
 /// What one spreadsheet column is read as.
 enum CsvColumnTarget {
@@ -902,9 +903,10 @@ StructuredDraft csvRowToDraft(
     if (!leavesLineUnread(again)) return again;
     // A line that is one text there is one here, in the sheet's words, and not
     // two sides of text (`leads allemande left 1 to place while follows orbit
-    // clockwise ½`). One with a `;` keeps its sides, since a step of it read on
-    // its own would no longer be beside the other side (`leads allemande right
-    // 3/4; finish in N1 neighbor's place while follows cast right`).
+    // clockwise ½`). One with a `;` keeps its sides here, since a step of it read
+    // on its own would no longer be beside the other side (`leads allemande right
+    // 3/4; finish in N1 neighbor's place while follows cast right`); it is one
+    // text in the end where neither side reads ([unreadWhileWhole]).
     if (!text.contains(';') && again.length == 1 && again.single.isCustom) {
       return _figuresOf(
         text,
@@ -946,7 +948,7 @@ StructuredDraft csvRowToDraft(
           labelled: labelled,
         ),
       };
-  List<Figure> readOrBorrow(String text) {
+  List<Figure> readOrBorrowSides(String text) {
     List<Figure>? reader(Taxonomy grammar) => readWith(grammar, text);
     final figures =
         readSquareDanceLine(danceForm, reader, counterparts: counterparts) ??
@@ -1011,6 +1013,24 @@ StructuredDraft csvRowToDraft(
     );
   }
 
+  // [read], the reading of [text], with a `while` line neither side of which
+  // reads as one text, in the row's words.
+  List<Figure> unreadWhileWhole(List<Figure> read, String text) =>
+      withUnreadWhileWhole(
+        read,
+        text,
+        () => _figuresOf(
+          text,
+          vocab,
+          timing: timing,
+          unread: true,
+          labelled: labelled,
+        ).single,
+        alone: readOrBorrowSides,
+      );
+  List<Figure> readOrBorrow(String text) =>
+      unreadWhileWhole(readOrBorrowSides(text), text);
+
   // Only an English dance keeps its source's phrase labels (ADR-014 §6), so
   // there they are read off a line before the line is. In another form
   // [_figuresOf] drops them.
@@ -1054,19 +1074,18 @@ StructuredDraft csvRowToDraft(
   // The label on a line or in a heading that the next step is under.
   String? above;
   for (final (i, line) in entries.indexed) {
-    // What [text] reads as, its first figure with the phrase label it starts
-    // with or is under.
-    List<Figure> withLabel(String text) {
-      if (!keepsLabels) return readOrBorrow(text);
-      final (own, rest) = line.marks.phraseLabel != null
-          ? (null, text)
-          : splitEnglishPhraseLabel(text, codesArePhrases: codesArePhrases[i]);
-      return withStepMarksOn(
-        readOrBorrow(rest),
-        uncounted: false,
-        phraseLabel: own ?? above,
-      );
-    }
+    // The phrase label [text] starts with, where the dance keeps labels, and the
+    // rest of it.
+    (String?, String) labelOf(String text) =>
+        !keepsLabels || line.marks.phraseLabel != null
+        ? (null, text)
+        : splitEnglishPhraseLabel(text, codesArePhrases: codesArePhrases[i]);
+
+    // [read], its first figure with the phrase label [own], or the one it is
+    // under.
+    List<Figure> under(String? own, List<Figure> read) => keepsLabels
+        ? withStepMarksOn(read, uncounted: false, phraseLabel: own ?? above)
+        : read;
 
     List<Figure> step(List<Figure> read) {
       if (read.isNotEmpty) above = null;
@@ -1078,7 +1097,8 @@ StructuredDraft csvRowToDraft(
         above = alone;
         return const [];
       }
-      return step(withLabel(part));
+      final (own, words) = labelOf(part);
+      return step(under(own, readOrBorrow(words)));
     }
 
     if (line.rows case final rows?) {
@@ -1102,15 +1122,19 @@ StructuredDraft csvRowToDraft(
       continue;
     }
     labelled = !keepsLabels && line.marks.phraseLabel == null;
-    final unmarked = _withNote(switch ((withLabel(line.text), line.parts)) {
+    final (own, words) = labelOf(line.text);
+    final unmarked = _withNote(switch ((readOrBorrowSides(words), line.parts)) {
       // A one-line cell read whole that reads with a custom reads part by
       // part, as before. One that reads in full stays whole, though it may
       // give fewer figures than parts: a clause read as a note (`…; face
-      // down`) is the reading the line means.
+      // down`) is the reading the line means. So does a `while` line of two
+      // unread sides: a step of one read as a part (`leads allemande right
+      // 3/4; finish in N1 neighbor's place while follows cast right`) would no
+      // longer be beside the other side.
       (final whole, final parts?) when whole.any((f) => f.isCustom) => [
         for (final part in parts) ...readPart(part),
       ],
-      (final whole, _) => step(whole),
+      (final whole, _) => step(under(own, unreadWhileWhole(whole, words))),
     }, line.note);
     final read = line.marks == _noMarks
         ? unmarked

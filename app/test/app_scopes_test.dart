@@ -53,6 +53,7 @@ import 'package:compendium_app/src/data/calling_history_tracking_scope.dart';
 import 'package:compendium_app/src/data/require_performed_for_history_scope.dart';
 import 'package:compendium_app/src/data/set_list_color_coding_scope.dart';
 import 'package:compendium_app/src/data/mark_all_sets_status_scope.dart';
+import 'package:compendium_app/src/data/repeated_dance_scope.dart';
 import 'package:compendium_app/src/data/show_performed_toggles_scope.dart';
 import 'package:compendium_app/src/data/show_program_pay_scope.dart';
 import 'package:compendium_app/src/data/shorthand_mappings_scope.dart';
@@ -125,6 +126,7 @@ const _expectedAppScopeTypes = <Type>[
   HorizontalTopNavScope,
   TopNavSizeScope,
   ShowPerformedTogglesScope,
+  RepeatedDanceScope,
   ShowProgramPayScope,
   MarkAllSetsStatusScope,
   ShareSetListTitleScope,

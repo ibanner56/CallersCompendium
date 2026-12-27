@@ -454,6 +454,19 @@ final Map<String, DataClassification> settingsClassifications = {
   // Which Keep items start on in Perform's swap sheet (#2346).
   'perform_swap_defaults': _preference,
   'auto_commit_program_changes': _preference,
+  'repeated_dance_handling': const DataClassification(
+    term: DpvTerm.nonPersonal,
+    subject: DataSubject.appUser,
+    egress: EgressClass.deviceLocal,
+    note:
+        'What the program builder does with a dance the program already '
+        'holds. A new installation writes this on its first launch, so synced '
+        'it would carry the newest timestamp and replace what the owner chose '
+        'on their other devices. '
+        'deviceLocal, not deviceScoped: a backup should give it back on '
+        'restore. Keeping it off sync is the implementer\'s call, not a '
+        'maintainer decision.',
+  ),
   'perform_canonical_view': DataClassification(
     term: DpvTerm.nonPersonal,
     subject: DataSubject.appUser,

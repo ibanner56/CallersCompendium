@@ -24,6 +24,7 @@ import 'package:compendium_app/src/data/display_defaults.dart';
 import 'package:compendium_app/src/data/program_templates.dart';
 import 'package:compendium_app/src/data/online_search.dart';
 import 'package:compendium_app/src/data/program_auto_commit_scope.dart';
+import 'package:compendium_app/src/data/repeated_dance_scope.dart';
 import 'package:compendium_app/src/data/repositories_scope.dart';
 import 'package:compendium_app/src/search/dance_detail_data.dart';
 import 'package:compendium_app/src/screens/program_editor_screen.dart';
@@ -78,6 +79,7 @@ Future<void> _pumpBuilder(
   String? programId,
   bool autoCommit = false,
   bool markAllSetsStatus = true,
+  RepeatedDanceHandling repeatedDances = RepeatedDanceHandling.add,
   void Function(String)? onSaved,
   VoidCallback? onDeleted,
   void Function(String)? onNavigateTo,
@@ -98,6 +100,8 @@ Future<void> _pumpBuilder(
   addTearDown(autoCommitNotifier.dispose);
   final markAllSetsStatusNotifier = ValueNotifier<bool>(markAllSetsStatus);
   addTearDown(markAllSetsStatusNotifier.dispose);
+  final repeatedDancesNotifier = ValueNotifier(repeatedDances);
+  addTearDown(repeatedDancesNotifier.dispose);
   await tester.pumpWidget(
     MaterialApp(
       localizationsDelegates: testLocalizationsDelegates,
@@ -111,7 +115,10 @@ Future<void> _pumpBuilder(
             notifier: autoCommitNotifier,
             child: MarkAllSetsStatusScope(
               notifier: markAllSetsStatusNotifier,
-              child: _saveShortcuts(child!),
+              child: RepeatedDanceScope(
+                notifier: repeatedDancesNotifier,
+                child: _saveShortcuts(child!),
+              ),
             ),
           ),
         ),
@@ -266,6 +273,22 @@ class _ProgramOnlineService implements OnlineSearchService {
       danceId: 'imported',
     );
   }
+}
+
+/// Every result is the dance `d1`, already in the collection.
+class _OwnedProgramOnlineService extends _ProgramOnlineService {
+  @override
+  Future<OnlineImportResult> import(
+    CompendiumRepositories repos,
+    ImportRecordPlan plan, {
+    DateTime? now,
+    DedupeResolution? ambiguousResolution,
+    List<String> defaultTagIds = const [],
+  }) async => const OnlineImportResult(
+    kind: OnlineImportKind.alreadyInCollection,
+    title: 'Imported Dance',
+    danceId: 'd1',
+  );
 }
 
 class _QueuedProgramOnlineService extends _ProgramOnlineService {
@@ -2926,6 +2949,65 @@ void main() {
       );
     },
   );
+
+  testWidgets('an online dance the program already holds asks before it goes in '
+      'again', (tester) async {
+    final repos = openTestRepositories();
+    await repos.dances.create(_dance(id: 'd1', title: 'Imported Dance'));
+    await repos.programs.create(
+      _program(
+        id: 'p1',
+        title: 'Night',
+        slots: [ProgramSlot(id: 's0', position: 0, danceId: 'd1')],
+      ),
+    );
+    await _pumpBuilder(
+      tester,
+      repos,
+      programId: 'p1',
+      callersBoxOnline: _OwnedProgramOnlineService(),
+      repeatedDances: RepeatedDanceHandling.ask,
+    );
+    final picker = find.byKey(const ValueKey('inline-picker'));
+    Finder inPicker(Finder matching) =>
+        find.descendant(of: picker, matching: matching);
+    int slotCount() => tester
+        .widget<ProgramSlotListEditor>(find.byType(ProgramSlotListEditor))
+        .slots
+        .length;
+    await tester.tap(
+      inPicker(find.byKey(const ValueKey('picker-online-search-enable'))),
+    );
+    await tester.enterText(
+      inPicker(find.byKey(const ValueKey('picker-search'))),
+      'Imported Dance',
+    );
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pumpAndSettle();
+    // The import's progress bar runs on under the question, so nothing settles.
+    Future<void> tapResult() async {
+      await tester.tap(inPicker(find.byType(OnlineResultTile)));
+      final question = find.byKey(const ValueKey('add-again-dialog'));
+      for (var i = 0; i < 50 && question.evaluate().isEmpty; i++) {
+        await tester.pump(const Duration(milliseconds: 20));
+      }
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+
+    final tick = find.byTooltip('Added Imported Dance');
+
+    await tapResult();
+    await tester.tap(find.byKey(const ValueKey('add-again-cancel')));
+    await tester.pumpAndSettle();
+    expect(slotCount(), 1);
+    expect(tick, findsNothing);
+
+    await tapResult();
+    await tester.tap(find.byKey(const ValueKey('add-again-confirm')));
+    await tester.pumpAndSettle();
+    expect(slotCount(), 2);
+    expect(tick, findsOneWidget);
+  });
 
   testWidgets(
     'responsive picker replacement keeps editor locked until every import ends',

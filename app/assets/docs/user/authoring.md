@@ -1112,7 +1112,8 @@ then English. That happens only when the whole line reads as that type's
 figures and the dance's own type has no figure like any of them. In a
 contra or square dance, a line where two things happen at once (`||` or
 `while`) has each side tried on its own the same way: `Men allemande left 1/2 || Women turn single right` in a contra
-dance gives contra's allemande beside the English turn single. In a contra dance, a
+dance gives contra's allemande beside the English turn single. A `while` line
+neither side of which the app can read stays one line of text. In a contra dance, a
 side that only says which way its dancers face (`Men face down`) stays as you
 wrote it. A line the dance's own
 type reads keeps that reading: `lead up` in a contra dance is contra's up the

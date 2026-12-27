@@ -1,0 +1,14 @@
+{
+  "id": "repeated-dances-setting",
+  "user_visible": true,
+  "app": {
+    "added": [
+      "**Settings > Program > Repeated dances** chooses what the program builder does when you add a dance the program already has: ask first, add it and mark each slot that holds it (\"Also in slot 7\"), or just add it. New installations ask first. If you already use the app, it keeps just adding until you change this."
+    ]
+  },
+  "core": {
+    "added": [
+      "The settings registry classifies `repeated_dance_handling`, the Repeated dances choice, as device-local: backups carry it and Device Sync does not."
+    ]
+  }
+}

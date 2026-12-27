@@ -22,6 +22,7 @@ import '../data/require_performed_for_history_scope.dart';
 import '../search/event_rule_check.dart';
 import '../search/saved_search_context.dart';
 import '../theme/state_fills.dart';
+import '../widgets/add_again_dialog.dart';
 import '../widgets/insertion_banner.dart';
 import '../widgets/program_event_rules.dart';
 import '../data/program_templates.dart';
@@ -33,6 +34,7 @@ import '../data/program_auto_commit_scope.dart';
 import '../data/program_dialect.dart';
 import '../data/program_times_text.dart';
 import '../data/regional_formats.dart';
+import '../data/repeated_dance_scope.dart';
 import '../data/repositories_scope.dart';
 import '../data/show_program_pay_scope.dart';
 import '../data/track_history_for_all_callers_scope.dart';
@@ -2753,6 +2755,44 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
     );
   }
 
+  /// [CollectionPicker.confirmAdd]: while **Repeated dances** says to ask, asks
+  /// before a dance the program already holds goes in again, counting it as the
+  /// picker's marker does. Answers at once when there is nothing to ask.
+  ///
+  /// A pick that takes the place of [replacing]'s dance counts the other slots
+  /// only, and asks nothing when it is the dance [replacing] shows already.
+  FutureOr<bool> _confirmRepeatedAdd(String danceId, {ProgramSlot? replacing}) {
+    if (!mounted) return false;
+    if (replacing != null && danceId == replacing.danceId) return true;
+    final count =
+        Program.danceSlotCountsOf([
+          for (final slot in _slots)
+            if (slot.id != replacing?.id) slot,
+        ])[danceId] ??
+        0;
+    if (count == 0 ||
+        RepeatedDanceScope.of(context) != RepeatedDanceHandling.ask) {
+      return true;
+    }
+    final l10n = AppLocalizations.of(context);
+    final programTitle = _titleController.text.trim();
+    // Narrowing the window under the question ends a wide-screen insertion;
+    // Add again still puts the dance where the question was asked for.
+    final insertion = replacing == null ? _insertion : null;
+    return confirmAddAgain(
+      context,
+      danceTitle: _titleForDance(danceId) ?? l10n.programsUntitledDanceFallback,
+      programTitle: programTitle.isEmpty
+          ? l10n.programsNewProgram
+          : programTitle,
+      count: count,
+      l10n: l10n,
+    ).then((confirmed) {
+      if (confirmed && mounted) _insertion ??= insertion;
+      return confirmed;
+    });
+  }
+
   /// Adds [danceId] as a new primary: at the pending insertion's group
   /// boundary when there is one, which this then ends, or at the end.
   void _addDanceSlot(String danceId) {
@@ -4594,6 +4634,7 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
                                       _addPosition(),
                                     ),
                                     eventRules: _pickerEventRules(),
+                                    confirmAdd: _confirmRepeatedAdd,
                                     onAddDance: _addDanceSlot,
                                     onDanceImported: _rememberImportedDance,
                                     onImportingChanged:
@@ -5068,6 +5109,8 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
             ruleMarkers: rulesOn
                 ? eventRuleSlotMarkers(l10n, ruleCheck)
                 : const {},
+            markRepeatedDances:
+                RepeatedDanceScope.of(context) == RepeatedDanceHandling.mark,
             onPreviewDanceStarted: twoPane
                 ? (id) => _showSavedPreview(
                     id,
@@ -5248,6 +5291,7 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
                             eventRules: _pickerEventRules(),
                             // Keep the sheet open so callers can add several
                             // dances, unless this sheet is for one insertion.
+                            confirmAdd: _confirmRepeatedAdd,
                             onAddDance: insertion == null
                                 ? _addDanceSlot
                                 : (danceId) {
@@ -5449,6 +5493,8 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
                                   in _createdChoreographers.entries)
                                 entry.key: entry.value.name,
                             },
+                            confirmAdd: (danceId) =>
+                                _confirmRepeatedAdd(danceId, replacing: slot),
                             onAddDance: (danceId) {
                               selectedDanceId = danceId;
                               final sheetContext = activeSheetContext;
