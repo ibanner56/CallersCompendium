@@ -1,4 +1,5 @@
 import 'package:compendium_core/compendium_core.dart';
+import 'package:compendium_core/testing.dart' show testFigure;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -370,7 +371,7 @@ void main() {
                 bindings: const [],
                 figures: [
                   for (final beats in [0, 8])
-                    Figure(
+                    testFigure(
                       move: 'pull_by',
                       params: {
                         'who': 'neighbors',

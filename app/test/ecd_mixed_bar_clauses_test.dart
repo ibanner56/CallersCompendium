@@ -1,4 +1,5 @@
 import 'package:compendium_core/compendium_core.dart';
+import 'package:compendium_core/testing.dart' show testFigure;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -72,7 +73,7 @@ void main() {
       bindings: const [],
       figures: [
         for (final beats in [0, 8])
-          Figure(move: 'balance_the_ring', params: {'beats': beats}),
+          testFigure(move: 'balance_the_ring', params: {'beats': beats}),
       ],
     ).toJson(),
     createdAt: created,
