@@ -13,7 +13,10 @@
   },
   "core": {
     "added": [
-      "`TuneCount.leftOut` lists what is left out of a count, and `PhraseHeadingWalk` says where a phrase label prints, for `phraseHeadings` and for a list that isn't stored yet (ADR-014 §3.3 and §5)."
+      "`TuneWalk.leftOut` and `TuneCount.leftOut` list what is left out of a count, and `PhraseHeadingWalk` says where a phrase label prints, for `phraseHeadings` and for a list that isn't stored yet (ADR-014 §3.3 and §5)."
+    ],
+    "changed": [
+      "`phraseHeadings`, and so the set-list text export, gives a phrase's label again on the first step of a passage left out of the count, and on the first counted step after it (ADR-014 §3.3)."
     ]
   }
 }
