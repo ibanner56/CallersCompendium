@@ -16547,6 +16547,12 @@ abstract class AppLocalizations {
   /// **'Not recognized: added as an unrecognized figure'**
   String get figureTextSheetLineUnrecognized;
 
+  /// Under one line of text in the Add figures from text sheet's preview, when the line only says which way the dancers face (Face partner). It is part of the figure on the line above it, not a figure of its own.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to the figure above'**
+  String get figureTextSheetLineJoinsAbove;
+
   /// Error under the text box of the Add figures from text sheet when the text is over the length limit. Add figures is disabled while it shows.
   ///
   /// In en, this message translates to:

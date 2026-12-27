@@ -29,6 +29,7 @@ import '../taxonomy/taxonomy_registry.dart' show shippedTaxonomies;
 import '../util/text_sanitizer.dart';
 import '../util/uuid.dart';
 import 'author_tokenizer.dart';
+import 'callersbox_adapter.dart' show addContraLine;
 import 'callers_companion_mapping.dart' show ccLinkUrl;
 import 'ecd_formation.dart';
 import 'formation_set_names.dart';
@@ -778,11 +779,17 @@ final RegExp _sentenceEnd = RegExp(r'(?<=\.)\s+(?=\S)');
           meter: ecdMeter,
         ),
       );
-      figures.addAll(
-        parsed.isNotEmpty
-            ? parsed
-            : [customFigure(clause, origin: CustomOrigin.importGap)],
-      );
+      final read = parsed.isNotEmpty
+          ? parsed
+          : [customFigure(clause, origin: CustomOrigin.importGap)];
+      if (form == DanceForm.contra) {
+        // A line that only says which way the dancers face joins the figure
+        // before it, as from every other import.
+        final facing = readContraFacingLine(_withoutFinalStop(clause), read);
+        addContraLine(figures, facing == null ? read : [facing]);
+      } else {
+        figures.addAll(read);
+      }
     }
   }
   return (figures: figures, preamble: preamble);

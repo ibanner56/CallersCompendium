@@ -11642,6 +11642,9 @@ class AppLocalizationsFr extends AppLocalizations {
       'Non reconnue : ajoutée comme figure non reconnue';
 
   @override
+  String get figureTextSheetLineJoinsAbove => 'Ajoutée à la figure ci-dessus';
+
+  @override
   String figureTextSheetTooLong(int max) {
     final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
       localeName,

@@ -11506,6 +11506,9 @@ class AppLocalizationsDa extends AppLocalizations {
       'Ikke genkendt: tilføjes som en ukendt figur';
 
   @override
+  String get figureTextSheetLineJoinsAbove => 'Føjes til figuren ovenfor';
+
+  @override
   String figureTextSheetTooLong(int max) {
     final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
       localeName,

@@ -189,12 +189,14 @@ one line of text. An `A while B` line in a Caller's Box dance is split
 only when both sides read: `Neighbor do-si-do while ones arch` is a do si do
 and an arch, at the same time. Whatever is not taken is kept as text, as before.
 
-In a contra dance from The Caller's Box, ContraDB, Caller's Companion, a
-spreadsheet, or a text file or photo, a line that only says which way the
-dancers face, such as `Face partner`, is not a figure of its own. With no
-beats, it says how the figure above it ends, or becomes that figure's note.
-With beats, it ends a walk down or up the hall. Otherwise it is kept as text:
-with beats after any other figure, for example, or with nothing above it.
+In a contra dance you import from another app or site, a spreadsheet, a text file
+or a photo, or from lines you
+[paste into the editor](./authoring.md#add-several-figures-at-once), a line that
+only says which way the dancers face, such as `Face partner`, is not a figure of
+its own. With no beats, it says how the figure above it ends, or becomes that
+figure's note. With beats, it ends a walk down or up the hall. Otherwise it is
+kept as text: with beats after any other figure, for example, or with nothing
+above it.
 
 To have every dance you import tagged automatically, with a "no card" tag for
 example, choose the tags under **Settings ▸ Defaults ▸ Import defaults**. See
@@ -1355,7 +1357,9 @@ editor after you import it, or use **Import and edit** on its row.
 
 **Figures.** Dance Organiser keeps instructions as formatted text. The app
 reads the text and turns each phrase line (`A1:`, `B2:`…) into figures,
-sentence by sentence, as it reads figures you type. Any sentence it can't
+sentence by sentence, as it reads figures you type, except that in a contra
+dance a sentence that only says which way the dancers face (`Face partner`)
+belongs to the figure before it, as in the other imports. Any sentence it can't
 read stays a figure in plain text, so nothing is lost. Lines before the first
 phrase, such as the heading of formation and tunes, go to the calling notes.
 

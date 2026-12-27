@@ -4937,7 +4937,8 @@ Figure? readTcbStoredLineAfter(Figure line, Figure? previous, Figure? next) {
 }
 
 /// Adds [line], the figures one line of a contra dance gave the ContraDB,
-/// Caller's Companion or spreadsheet import, to [figures]. A line left as text
+/// Caller's Companion, spreadsheet or Dance Organiser import, or the app's
+/// **Add figures from text** sheet, to [figures]. A line left as text
 /// that only says which way the dancers face (`Face partner`,
 /// [isTcbFacingStatement]) is folded into the figure above it where the
 /// Caller's Box import folds one: with no count, as that figure's `endFacing`

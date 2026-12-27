@@ -80,6 +80,7 @@ export 'src/imports/free_text_entry.dart'
     show
         maxFreeTextEntryLength,
         parseFreeTextFigureEntry,
+        readContraFacingLine,
         shorthandTokenShadowsFigure,
         splitShorthandClauses,
         splitShorthandCount;

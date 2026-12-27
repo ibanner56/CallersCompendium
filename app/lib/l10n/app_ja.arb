@@ -10906,6 +10906,10 @@
   "@figureTextSheetLineUnrecognized": {
     "x-sourceSha256": "bc1388947433658b1995ad75b92db5183b3fcedb17225879f503b202423529e6"
   },
+  "figureTextSheetLineJoinsAbove": "上のフィギュアに追加されます",
+  "@figureTextSheetLineJoinsAbove": {
+    "x-sourceSha256": "46055df48265c78456e9f94c02f86d2a3fa201e4b971e1d55f3c658c93cc8a19"
+  },
   "figureTextSheetTooLong": "{max}文字を超えており、一度に読み取れる量を超えています。何も追加されません。分けて追加してください。",
   "@figureTextSheetTooLong": {
     "x-sourceSha256": "7fa1be36660f7294a0e3098d01851077618d38453897a1c033bf072b2b93c5d7"

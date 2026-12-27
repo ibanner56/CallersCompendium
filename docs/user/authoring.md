@@ -993,6 +993,15 @@ one English figure for them all (`A1  fall back; face down (4 beats)`).
 Any other line keeps the Move box's reading, where a count at the end of a `;`
 line is the last figure's own.
 
+In a contra dance, a line that only says which way the dancers face, such as
+`Face partner`, is part of the figure on the line above it: how that figure ends,
+or its note. The sheet marks it **Added to the figure above**. Where it can't join
+that figure, it is kept as text, with the count it states or none: when nothing is
+above it, when the line above is one the app doesn't recognize or has two things
+happening at once, when it has a count of its own after anything but a walk up or
+down the hall, or when it names two groups together (`Ones and threes face down`).
+(Typed on its own in the Move box, `Face partner` is a figure, English's face.)
+
 As you type, the sheet shows how many figures each line gives, or that it is a
 heading, a comment or a diagram, and marks the lines it does not recognize. Those are still added, each as an
 [unrecognized figure](#unrecognized-figure) that keeps its text, for you to

@@ -1123,4 +1123,36 @@ void main() {
       }
     });
   });
+
+  group('readContraFacingLine takes a line only as a whole', () {
+    Figure? facing(String line) => readContraFacingLine(
+      line,
+      parseFreeTextFigureEntry(
+        line,
+        taxonomy: shippedTaxonomies.forForm(DanceForm.contra),
+        danceForm: DanceForm.contra,
+      ),
+    );
+
+    test('with the count it states, or none', () {
+      final read = facing('(0) Face neighbor')!;
+      expect(read.params, {'text': 'Face neighbor'});
+      expect(facing('(2) Face neighbor')!.beats, 2);
+    });
+
+    test('not with a figure on its other side', () {
+      // Dance 18360.
+      expect(
+        facing('(2) Ones fall back || [Twos and threes] face neighbor'),
+        isNull,
+      );
+      // Not corpus wording: no `while` line there has a facing side.
+      expect(facing('Men face in while women swing'), isNull);
+    });
+
+    test('not with a count too large to be one', () {
+      // Not corpus wording. The count stays in the text of the line.
+      expect(facing('(10000) Face partner'), isNull);
+    });
+  });
 }
