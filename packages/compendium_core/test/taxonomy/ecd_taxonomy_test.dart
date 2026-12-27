@@ -895,7 +895,7 @@ void main() {
       );
       expect(def.params['destination']!.choices!.last, ParamVocab.unspecified);
       expect(def.params['beats']!.defaultValue, 4);
-      // Only a cast ends at the top or bottom.
+      // Only a cast has the top or bottom as a value.
       expect(ecdDestinations, isNot(contains('top')));
       expect(ecdDestinations, isNot(contains('bottom')));
     });

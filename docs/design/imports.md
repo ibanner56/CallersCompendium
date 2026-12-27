@@ -4131,8 +4131,8 @@ has to be judged in its own context.
   Re-check leaves a stored line as it is when no side of it reads as one, by
   the maintainer's ruling of 23 December 2026: `"Tag the line": as couples, trade while facing
   down; individually, turn alone`, and a `||` line an early beta stored whole,
-  `Others arch || Ones lead down to bottom`, which an import now makes a
-  meanwhile of two texts. An English dance's line does not
+  `Left-hand side turn as couples || Right-hand side turn alone`, which an import
+  now makes a meanwhile of two texts. An English dance's line does not
   borrow per side: its grammar reads a meanwhile only when every side
   reads. Each
   importer reads again a line its own reading, after its source's scrubbing
@@ -5044,10 +5044,11 @@ ECD dance.
   the dancers' role (`robins cast back` states none); and `back`
   states nothing (`cast back left` is `left`), so a displayed cast reads
   back in. `N places` is its `places`, and `to the bottom`/`to top` its
-  `destination`; any other movement still reads `to top` as dancers (`set to
-  top`). `cast off` is down one place unless the line states a count (`cast
-  off two places`) or where it ends (`cast off to the bottom`). A bare `cast
-  around`, with no dancers, has no parameter to hold it and stays custom.
+  `destination`; a lead holds the same words as its `custom` destination, and any
+  other movement still reads `to top` as dancers (`set to top`). `cast off` is
+  down one place unless the line states a count (`cast off two places`) or where
+  it ends (`cast off to the bottom`). A bare `cast around`, with no dancers, has
+  no parameter to hold it and stays custom.
   `hand cast` is a gate, stored under its own alias `ecd_hand_cast`.
 - **More shorthand** (wordings found when measuring the grammar against a
   large set of English dance instructions; the maintainer's go-ahead of 10
@@ -5081,7 +5082,8 @@ ECD dance.
   partners, neighbors and a diagonal; `into a line of four`, `a square`, `a
   diamond` and `Becket formation` are the set shapes, a line of four's
   `facing up` its `endFacing`; and a place no value names (`to new places`)
-  is a `custom` destination with those words (`to the middle place`). Only
+  is a `custom` destination with those words (`to the middle place`), as an end
+  of the set is after a lead (`lead down to bottom`). Otherwise only
   words ending in `place` or `position` are read so, and only after every
   other reading of the step: `cast to 2s` stays custom, `to change places`
   (a movement) and `to face partner's place` (a facing) leave the line
