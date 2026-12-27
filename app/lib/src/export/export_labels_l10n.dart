@@ -29,6 +29,7 @@ DanceExportLabels danceExportLabels(AppLocalizations l10n) => DanceExportLabels(
   sources: l10n.exportLabelSources,
   beats: l10n.exportBeatsLabel,
   notCounted: l10n.danceFigureNotCounted,
+  notCountedMark: l10n.danceEditorNotCounted,
   // The whole bars too, for a language whose plural follows them (French).
   bars: (text, halfBars) => l10n.danceFigureBars(text, halfBars, halfBars ~/ 2),
   namedPhrases: l10n.exportNamedPhrases,

@@ -157,10 +157,7 @@ void main() {
       layoutProbe: probe,
     );
     return (
-      // `pdfText` keeps a PDF string's escapes.
-      text: pdfText(
-        pdf,
-      ).replaceAllMapped(RegExp(r'\\([()\\])'), (m) => m.group(1)!),
+      text: pdfText(pdf),
       cardTitles: [
         for (final l in probe.lines)
           if (l.kind == PdfProbeKind.cardTitle) l.text,

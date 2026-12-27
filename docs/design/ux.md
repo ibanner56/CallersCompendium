@@ -247,8 +247,9 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
 - Text selection (desktop only, N5-S1; `docs/design/selectable-text.md`): on
   Windows, macOS and Linux the body is one `SelectableContent` region, so a drag
   selects across the title, hook, figures, notes and links, and a secondary tap
-  shows Copy / Select all. Tag chips, the figure counts and the import-gap badge
-  are `SelectionContainer.disabled`; phones and Perform are unchanged.
+  shows Copy / Select all. Tag chips, the figure counts with their "not counted"
+  mark and the import-gap badge are `SelectionContainer.disabled`; phones and
+  Perform are unchanged.
 
 ### 3. Dance editor
 - **Keyboard-first figure entry** (the CC "Insert Call" lesson): type-ahead

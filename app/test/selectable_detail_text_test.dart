@@ -194,6 +194,21 @@ void main() {
 
     _testOn(
       TargetPlatform.linux,
+      'a copy of a figure left out of the count is without that mark, as '
+      'without the count',
+      (tester) async {
+        await pumpTable(tester, figure.withStepMarks(uncounted: true));
+        expect(find.text('not counted'), findsOneWidget);
+        final copied = await _copyAll(tester, find.text('with your neighbor'));
+        final lines = copied.trim().split('\n');
+        final at = lines.indexOf('with your neighbor');
+        expect(lines[at - 1].toLowerCase(), endsWith('swing'));
+        expect(lines, isNot(contains('not counted')));
+      },
+    );
+
+    _testOn(
+      TargetPlatform.linux,
       'the count under a dance with a heading ends its line in a copy',
       (tester) async {
         await tester.pumpWidget(

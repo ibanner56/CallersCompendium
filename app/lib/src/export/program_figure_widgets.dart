@@ -21,7 +21,9 @@ import 'pdf_layout_probe.dart';
 ///
 /// Layout: bold section-heading rows (A1 / A2 / B1 / B2 …) in blueGrey,
 /// indented figure rows with their count (in bars for an English dance, as
-/// [DanceExportLabels.count] gives it) in a right-aligned grey column (with a
+/// [DanceExportLabels.count] gives it, and in brackets with
+/// [DanceExportLabels.notCounted]'s words, as a text export writes it, for a
+/// figure left out of the dance's length) in a right-aligned grey column (with a
 /// [fitter], under the figure's text when its row does not fit on a page:
 /// [figureBlocks]), and optional italic per-figure notes further indented
 /// beneath. A part's heading, a comment or a diagram (ADR-014) is a line of its
@@ -135,7 +137,8 @@ typedef PartHeading = ({String text, String? note});
 /// [heading] it starts (A1, B2 …; `null` when it starts none), the [phrase] it
 /// belongs to (`null` in a free-form dance, whose moves have none, and between
 /// a part's heading and its first move), the move's [text] with any progression
-/// mark, its [count], and its [note].
+/// mark, its [count] (`(4 bars, not counted)` for one left out of the dance's
+/// length, as a text export writes it), and its [note].
 ///
 /// A comment or a diagram is a row of its own, of that [line] kind, with no
 /// [count]; [text] is a diagram's caption, or empty, and [drawing] the rows of
@@ -203,6 +206,7 @@ List<FigureRow> figureRows(
             dialect,
           )
         : renderer.renderSummary(sf.figure, dialect);
+    final count = labels.count(sf.figure.beats, timing, sf.startBeat);
     rows.add((
       titles: titles,
       heading: headings[i],
@@ -210,7 +214,7 @@ List<FigureRow> figureRows(
       line: null,
       text: '$text${sf.figure.progression ? ' ¶' : ''}',
       drawing: const [],
-      count: labels.count(sf.figure.beats, timing, sf.startBeat),
+      count: sf.figure.isUncounted ? '(${labels.notCounted(count)})' : count,
       note: note,
     ));
     titles = [];

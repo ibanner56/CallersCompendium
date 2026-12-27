@@ -127,9 +127,10 @@ If you reach a card before it is ready, it appears at its finished size rather
 than visibly growing or shrinking. Sizes are recomputed when you rotate the
 device, resize the window, or change your device's text size. So the text is as
 large as it can be while still fitting. It never shrinks the figure lines, their
-notes or the dance's status line below the size of ordinary text in the rest of
-the app, which follows your device's text-size setting: a dance too long to fit
-at that size scrolls instead of getting smaller. The count before each figure
+notes and **not counted** marks, or the dance's status line below the size of
+ordinary text in the rest of the app, which follows your device's text-size
+setting: a dance too long to fit at that size scrolls instead of getting smaller.
+The count before each figure
 (written as you choose in
 [Settings ▸ Collection ▸ Figure counts](./settings.md#figure-counts)) has a
 fixed largest size, so it doesn't crowd the figure: at a large

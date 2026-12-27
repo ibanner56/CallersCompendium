@@ -168,7 +168,8 @@ class CallingCardBlock {
   /// The words a `text` block prints.
   final String text;
 
-  /// `figures` only: print each figure's beat count.
+  /// `figures` only: print each figure's beat count, and "not counted" after a
+  /// figure left out of the dance's count.
   final bool beats;
 
   /// `figures` only: print each figure's own note beneath it.

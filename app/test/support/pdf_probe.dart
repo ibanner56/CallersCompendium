@@ -7,7 +7,8 @@ import 'dart:typed_data';
 
 /// The words drawn in [pdf], in drawing order and space-separated, so a phrase
 /// like `Page 2 of 3` can be searched for. Every deflated stream is read; the
-/// `pdf` package writes one `[(word)]TJ` per word of a Helvetica run.
+/// `pdf` package writes one `[(word)]TJ` per word of a Helvetica run, with a
+/// backslash before a bracket or a backslash of its own.
 String pdfText(Uint8List pdf) {
   final raw = latin1.decode(pdf);
   final out = StringBuffer();
@@ -24,7 +25,7 @@ String pdfText(Uint8List pdf) {
   }
   return [
     for (final m in RegExp(r'\[\((.*?)\)\]TJ').allMatches(out.toString()))
-      m.group(1)!,
+      m.group(1)!.replaceAllMapped(RegExp(r'\\([()\\])'), (one) => one[1]!),
   ].join(' ');
 }
 

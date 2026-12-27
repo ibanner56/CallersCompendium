@@ -815,8 +815,10 @@ The options:
 - `lines=3` — at most three lines of a long block.
 - `label="Notes: "` — words in front of the text; `label=""` for none.
 - `width=2` — in a row, twice the room of a `width=1` block.
-- For `figures` only: `beats=off`, `notes=off` (the figures' own notes),
-  `phrases=off`, `dividers=off` (the lines between phrases) and `highlight`.
+- For `figures` only: `beats=off` (the counts, and "not counted" after a figure
+  [left out of the count](./authoring.md#figures-that-arent-counted)),
+  `notes=off` (the figures' own notes), `phrases=off`, `dividers=off` (the lines
+  between phrases) and `highlight`.
 - For `rule` only: `thickness=2`.
 
 With `highlight`, the move, the dancers and the amounts are set apart as in the

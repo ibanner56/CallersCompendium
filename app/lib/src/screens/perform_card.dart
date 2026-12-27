@@ -143,7 +143,7 @@ class _OsTextScale extends InheritedWidget {
 ///
 /// The fit's floor ([_autoScaleFloor]) is computed from the figure lines, the
 /// card's main text. Text drawn smaller than the figure lines (figure notes,
-/// the figure count, the status banner) would otherwise sit below the OS body
+/// "not counted", the figure count, the status banner) would otherwise sit below the OS body
 /// size at that floor. Raising each of them to the OS body size on its own
 /// keeps the floor's promise for every line of the card without lowering the
 /// floor for the figures.
@@ -1633,7 +1633,8 @@ class _SectionTitle extends StatelessWidget {
 /// progression marker come from the core [deriveSections]; each figure's text
 /// comes from [FigureRenderer.render] under the active [dialect], mirroring the
 /// correctness path of the read-only detail table. A heading, a comment or a
-/// diagram (ADR-014) is a line of its own ([FigureLineView]).
+/// diagram (ADR-014) is a line of its own ([FigureLineView]), and a figure left
+/// out of the count has [NotCountedMark] under its words.
 class _Figures extends StatelessWidget {
   const _Figures({
     required this.figures,
@@ -1775,6 +1776,7 @@ class _Figures extends StatelessWidget {
                   )
                 : renderer.renderSummary(sf.figure, dialect, verbose: true),
             beats: sf.figure.beats,
+            uncounted: sf.figure.isUncounted,
             progression: sf.figure.progression,
             noteSpans: noteSpans,
             isImportGap:
@@ -1841,6 +1843,7 @@ class _FigureRow extends StatelessWidget {
     required this.mainSpans,
     required this.verboseText,
     required this.beats,
+    required this.uncounted,
     required this.progression,
     required this.noteSpans,
     required this.isImportGap,
@@ -1858,6 +1861,9 @@ class _FigureRow extends StatelessWidget {
   /// the terse [text] (figure-taxonomy.md §5.4 / accessibility baseline).
   final String verboseText;
   final int beats;
+
+  /// Whether the figure is left out of the dance's count ([StepMarks]).
+  final bool uncounted;
   final bool progression;
 
   /// Pre-parsed, dialect-substituted emphasis spans for the figure note, or
@@ -1903,7 +1909,7 @@ class _FigureRow extends StatelessWidget {
       progression ? 'yes' : 'no',
       // In the unit shown, in words: in bars for an English dance
       // (pre-release audit A2-04), "8 beats" for "(8)" (#2231).
-      figureCountSemantics(context, beats),
+      figureCountSemantics(context, beats, uncounted: uncounted),
       noteText.isNotEmpty ? 'yes' : 'no',
       noteText,
     );
@@ -1911,10 +1917,10 @@ class _FigureRow extends StatelessWidget {
     final textStyle = theme.textTheme.headlineSmall?.merge(
       AppTypography.performBody,
     );
-    final noteStyle = theme.textTheme.titleMedium?.copyWith(
-      fontStyle: FontStyle.italic,
+    final markStyle = theme.textTheme.titleMedium?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
+    final noteStyle = markStyle?.copyWith(fontStyle: FontStyle.italic);
     final beatsStyle = theme.textTheme.titleMedium?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
       fontFeatures: const [FontFeature.tabularFigures()],
@@ -1981,6 +1987,12 @@ class _FigureRow extends StatelessWidget {
                           Text(
                             capitalizeFirstLetter(text, capitalize: capitalize),
                             style: textStyle,
+                          ),
+                        if (uncounted)
+                          _atLeastOsBodySize(
+                            context,
+                            fontSize: markStyle?.fontSize,
+                            child: NotCountedMark(style: markStyle),
                           ),
                         if (noteText.isNotEmpty)
                           _atLeastOsBodySize(

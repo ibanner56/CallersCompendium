@@ -127,8 +127,9 @@ work, the app announces changes you'd otherwise have to see:
 - A [dance](./glossary.md#dance)'s figure list, the
   [program](./glossary.md#program) [matrix](./glossary.md#matrix) grid, and dance
   details all read as structured, spoken-friendly text. For example, a figure
-  reads as its full spoken wording along with its beat count and whether it
-  progresses.
+  reads as its full spoken wording along with its beat count, whether it is
+  [left out of the count](./authoring.md#figures-that-arent-counted) and whether
+  it progresses.
 - On the [Repertoire](./collection.md#see-your-repertoire-at-a-glance) page,
   each row reads as one sentence with its number, such as "swing: in 212 of
   640 dances, 33 percent; 48 calls in this period". The bars beside the rows
@@ -321,10 +322,10 @@ program in **Programs**, to open its **⋮** menu.
 drag across any text to select it, then right-click it and choose **Copy**.
 **Select all**, in the same menu, selects everything on the page.<!-- keyboard --> The keys are
 **Ctrl-C** (**Cmd-C** on macOS) to copy and **Ctrl-A** (**Cmd-A**) to select
-everything.<!-- /keyboard --> A figure's beat count and the tags
-are left out of a copy. Screen readers announce each figure as a single item, so
-they can't select part of a figure; use **Copy dance** for a figure's full text.
-Phones and Perform mode don't offer text selection.
+everything.<!-- /keyboard --> A figure's beat count, its **not counted** mark and
+the tags are left out of a copy. Screen readers announce each figure as a single
+item, so they can't select part of a figure; use **Copy dance** for a figure's
+full text. Phones and Perform mode don't offer text selection.
 
 ## Motion, deleting, and other comforts
 

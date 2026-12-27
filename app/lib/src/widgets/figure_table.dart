@@ -35,7 +35,8 @@ import 'warnings_card.dart';
 /// warning.
 ///
 /// A heading, a comment or a diagram among the figures (ADR-014) is a line of
-/// its own ([FigureLineView]) with no count and no phrase heading.
+/// its own ([FigureLineView]) with no count and no phrase heading. A figure
+/// left out of the count has [NotCountedMark] under its words (ADR-014 §5).
 ///
 /// The table is display-only; the dance detail view shows it.
 class FigureTable extends StatelessWidget {
@@ -163,6 +164,7 @@ class FigureTable extends StatelessWidget {
             verboseText: renderSummary(sf.figure, verbose: true),
             showVerbose: verbose,
             beats: sf.figure.beats,
+            uncounted: sf.figure.isUncounted,
             progression: sf.figure.progression,
             mainSpans: customText.isNotEmpty && substitute(customText) == text
                 ? substitutedEmphasisSpans(customText, substitute)
@@ -255,6 +257,7 @@ class _FigureRow extends StatelessWidget {
     required this.verboseText,
     required this.showVerbose,
     required this.beats,
+    required this.uncounted,
     required this.progression,
     required this.mainSpans,
     required this.noteSpans,
@@ -273,6 +276,9 @@ class _FigureRow extends StatelessWidget {
   /// ("always show verbose figure text" — ROADMAP G.7).
   final bool showVerbose;
   final int beats;
+
+  /// Whether the figure is left out of the dance's count ([StepMarks]).
+  final bool uncounted;
   final bool progression;
 
   /// A custom figure's own text as emphasis runs, dialect applied, drawn in
@@ -303,7 +309,7 @@ class _FigureRow extends StatelessWidget {
       custom == null ? verboseText : emphasisPlainText(custom),
       if (isImportGap) l10n.importGapMessage,
       if (progression) l10n.danceFigureProgressionSemantic,
-      figureCountSemantics(context, beats),
+      figureCountSemantics(context, beats, uncounted: uncounted),
       if (note.isNotEmpty) l10n.danceFigureNote(note),
     ].join(', ');
     return Semantics(
@@ -364,6 +370,12 @@ class _FigureRow extends StatelessWidget {
                                 capitalize: capitalize,
                               ),
                               style: theme.textTheme.bodyLarge,
+                            ),
+                          ),
+                        if (uncounted)
+                          NotCountedMark(
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
                             ),
                           ),
                         if (notes != null && note.isNotEmpty)

@@ -938,14 +938,15 @@ void main() {
 
   for (final systemScale in const [1.0, 3.0]) {
     testWidgets(
-      'at the auto-size floor, figure notes, the beats label and the status '
-      'banner are not drawn below the OS-scaled body size '
+      'at the auto-size floor, figure notes, "not counted", the beats label '
+      'and the status banner are not drawn below the OS-scaled body size '
       '(${systemScale}x text)',
       (tester) async {
         addTearDown(() => tester.binding.setSurfaceSize(null));
         final c = await _controllerWith(null);
-        // Figure notes, the beats label and the status banner are drawn
-        // smaller than the figure lines the fit's floor is computed from.
+        // Figure notes, "not counted", the beats label and the status banner
+        // are drawn smaller than the figure lines the fit's floor is computed
+        // from.
         final dance = Dance(
           id: 'tall-notes',
           title: 'Notes',
@@ -955,7 +956,7 @@ void main() {
                 move: 'chain',
                 params: {'who': 'role2s', 'beats': 16},
                 note: 'Note $i',
-              ),
+              ).withStepMarks(uncounted: i == 7),
           ],
           status: DanceStatus.deprecated,
           createdAt: _now,
@@ -1007,6 +1008,11 @@ void main() {
           drawn(find.text('Note 0')),
           greaterThanOrEqualTo(body - 0.01),
           reason: 'figure note',
+        );
+        expect(
+          drawn(find.text('not counted')),
+          greaterThanOrEqualTo(body - 0.01),
+          reason: 'not counted',
         );
         expect(
           drawn(find.text('Deprecated')),

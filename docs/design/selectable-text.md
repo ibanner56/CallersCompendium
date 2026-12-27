@@ -237,7 +237,9 @@ islands with `SelectionContainer.disabled`.
 
 - **Dance detail.** Wrap the whole body that `_buildBody` returns
   (`dance_detail_screen.dart`). Disable the tag chip row, the figure beats
-  column and the import-gap badge, and any action buttons in rows.
+  column and the import-gap badge, and any action buttons in rows. The "not
+  counted" mark under a figure left out of the count is disabled with that count
+  (ADR-014 §5; an agent's call, made after this note was decided).
 - **Program summary.** Wrap the header block: title, detail rows and notes
   (the first children of the `ListView` in `_ProgramSummaryPaneState._buildBody`). The action buttons stay out, and so
   does the set list.

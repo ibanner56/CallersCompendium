@@ -123,9 +123,8 @@ void main() {
         _entry(english, interpreterNames: const ['Cecil Sharp']),
       ]);
       for (final words in [
-        // The PDF escapes the parentheses around each year.
-        r'Pat Author \(1951\)',
-        r'Interpreted by Cecil Sharp \(1916\)',
+        'Pat Author (1951)',
+        'Interpreted by Cecil Sharp (1916)',
         'Meter: 3/2',
         'Key: D minor',
         'Barnes: BI p. 63',
@@ -719,7 +718,7 @@ notes label=""
       );
       final text = await _text([_entry(sample)]);
       expect(text, contains('Meter: 2/2'));
-      expect(text, contains(r'Pat Author \(2019\)'));
+      expect(text, contains('Pat Author (2019)'));
     },
   );
 }

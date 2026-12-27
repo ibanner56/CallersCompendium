@@ -108,6 +108,7 @@ class DanceExportLabels {
     this.beats = _englishBeats,
     this.bars = _englishBars,
     this.notCounted = _englishNotCounted,
+    this.notCountedMark = 'not counted',
     this.namedPhrases = _englishNamedPhrases,
     this.namedPhraseSeparator = ', ',
     this.phrasesOfBars = _englishPhrasesOfBars,
@@ -163,6 +164,10 @@ class DanceExportLabels {
   /// as `8 beats, not counted`. It starts with the count, so that an import can
   /// take the rest off its end ([readStepMarks]).
   final String Function(String count) notCounted;
+
+  /// The same in a place of its own, away from the count: after a step's words
+  /// on a calling card, whose count is a bare number.
+  final String notCountedMark;
 
   /// A count of bars with its unit, e.g. `"4 bars"` / `"1½ bars"`: [bars] is
   /// the count as written ([barsText]) and `halfBars` the same count in half
