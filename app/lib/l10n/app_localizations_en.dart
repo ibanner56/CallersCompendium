@@ -11526,6 +11526,54 @@ class AppLocalizationsEn extends AppLocalizations {
   String get danceEditorMakeComment => 'Make this a comment';
 
   @override
+  String get danceEditorLeaveOutFigure => 'Leave this figure out of the count';
+
+  @override
+  String get danceEditorCountFigure => 'Count this figure again';
+
+  @override
+  String get danceEditorLeaveOutPassage =>
+      'Leave the figures below out of the count';
+
+  @override
+  String get danceEditorCountPassage => 'Count the figures below again';
+
+  @override
+  String danceEditorLeftOutAnnouncement(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Left $count figures out of the count.',
+      one: 'Left 1 figure out of the count.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String danceEditorCountedAnnouncement(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Counted $count figures again.',
+      one: 'Counted 1 figure again.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get danceEditorNotCounted => 'not counted';
+
+  @override
+  String get danceEditorNotCountedSemantic => 'Not counted.';
+
+  @override
+  String get danceEditorPhraseLabelField => 'Phrase label';
+
+  @override
+  String get danceEditorPhraseLabelHelper =>
+      'Only for a label the app doesn\'t work out by itself, such as A3 or Tag. Leave it empty otherwise.';
+
+  @override
   String danceEditorMadeLineAnnouncement(String kind) {
     String _temp0 = intl.Intl.selectLogic(kind, {
       'comment': 'Made this a comment.',
@@ -12043,6 +12091,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'other': 'the phrase structure',
     });
     return '$count, $missing less than once through $_temp0';
+  }
+
+  @override
+  String danceCountLeftOut(String total, String count) {
+    return '$total; $count not counted';
   }
 
   @override

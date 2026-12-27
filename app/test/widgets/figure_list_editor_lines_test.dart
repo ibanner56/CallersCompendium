@@ -7,6 +7,7 @@ import 'package:compendium_app/src/theme/color_schemes.dart';
 import 'package:compendium_app/src/widgets/figure_line_view.dart';
 import 'package:compendium_app/src/widgets/figure_list_editor.dart';
 import 'package:compendium_core/compendium_core.dart';
+import 'package:compendium_core/testing.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -483,6 +484,472 @@ void main() {
       // A step in the same list has the first of them.
       await _tap(tester, 'figure-3-menu');
       expect(_key('figure-3-toggle-progression'), findsOneWidget);
+    });
+  });
+
+  group('left out of the count (ADR-014 §5)', () {
+    // Twice through the tune, with a second ending under a comment and a tag
+    // under a heading of its own.
+    Dance twoEndings() => paperLantern().copyWith(
+      figures: [
+        headingLine('Part 1'),
+        leadStep(24),
+        setStep(24),
+        commentLine('The second time, end with:'),
+        setStep(),
+        diagramLine(samplePicture),
+        leadStep().withStepMarks(uncounted: false, phraseLabel: 'Tag'),
+        headingLine('Part 2'),
+        leadStep(24),
+        commentLine('Slower'),
+        setStep(24),
+      ],
+    );
+
+    String total(WidgetTester tester) =>
+        (_key('figure-beats-total').evaluate().single.widget as Text).data!;
+
+    /// Which rows say that they aren't counted.
+    List<int> marked(WidgetTester tester) => [
+      for (var i = 0; i < 11; i++)
+        if (_key('figure-$i-not-counted').evaluate().isNotEmpty) i,
+    ];
+
+    testWidgets("a comment's figures in one action, to the next heading or "
+        'comment', (tester) async {
+      final said = recordAnnouncements();
+      final repos = await _open(tester, twoEndings());
+      expect(total(tester), '40 bars, 8 bars more than twice through the tune');
+      await _tap(tester, 'figure-3-menu');
+      expect(find.text('Leave the figures below out of the count'), findsOne);
+      await _tap(tester, 'figure-3-set-uncounted');
+      expect(said, contains('Left 2 figures out of the count.'));
+      expect(marked(tester), [4, 6]);
+      expect(total(tester), '32 bars, twice through the tune; 8 not counted');
+      // The passage has the phrase's label again, and so has what follows it.
+      expect(_labels(tester, 11), [
+        null, // Part 1
+        'A1',
+        'A2',
+        null, // The second time, end with:
+        'A2',
+        null, // the diagram
+        'Tag',
+        null, // Part 2
+        'A1',
+        null, // Slower
+        'A2',
+      ]);
+
+      final before = figuresOf(twoEndings());
+      expect(await _save(tester, repos, twoEndings()), [
+        for (final (i, figure) in before.indexed)
+          i == 4 || i == 6
+              ? figure.withStepMarks(
+                  uncounted: true,
+                  phraseLabel: figure.phraseLabel,
+                )
+              : figure,
+      ]);
+    });
+
+    testWidgets('one comment after another marks its own figures', (
+      tester,
+    ) async {
+      await _open(
+        tester,
+        paperLantern().copyWith(
+          figures: [
+            leadStep(24),
+            commentLine('The second time:'),
+            setStep(),
+            commentLine('The third time:'),
+            setStep(),
+          ],
+        ),
+      );
+      await _choose(tester, 1, 'set-uncounted');
+      expect(marked(tester), [2]);
+      await _choose(tester, 3, 'set-uncounted');
+      expect(marked(tester), [2, 4]);
+    });
+
+    testWidgets("a heading's, past the comments in it, and Undo counts them "
+        'again', (tester) async {
+      final repos = await _open(tester, twoEndings());
+      await _choose(tester, 7, 'set-uncounted');
+      expect(marked(tester), [8, 10]);
+      await tester.tap(_key('undo-button'));
+      await tester.pumpAndSettle();
+      expect(marked(tester), isEmpty);
+      expect(await _save(tester, repos, twoEndings()), figuresOf(twoEndings()));
+    });
+
+    testWidgets('and counted again from the same place', (tester) async {
+      final said = recordAnnouncements();
+      await _open(tester, twoEndings());
+      // Marking the rest of a passage half marked comes first.
+      await _tap(tester, 'figure-4-menu');
+      expect(find.text('Leave this figure out of the count'), findsOne);
+      await _tap(tester, 'figure-4-set-uncounted');
+      expect(said, contains('Left 1 figure out of the count.'));
+      expect(marked(tester), [4]);
+      await _choose(tester, 3, 'set-uncounted');
+      expect(marked(tester), [4, 6]);
+      expect(said.last, 'Left 1 figure out of the count.');
+
+      await _tap(tester, 'figure-3-menu');
+      expect(find.text('Count the figures below again'), findsOne);
+      await _tap(tester, 'figure-3-set-uncounted');
+      expect(marked(tester), isEmpty);
+      expect(said.last, 'Counted 2 figures again.');
+
+      await _choose(tester, 4, 'set-uncounted');
+      await _tap(tester, 'figure-4-menu');
+      expect(find.text('Count this figure again'), findsOne);
+      await _tap(tester, 'figure-4-set-uncounted');
+      expect(marked(tester), isEmpty);
+      expect(said.last, 'Counted 1 figure again.');
+    });
+
+    testWidgets('says how many figures, without the empty rows', (
+      tester,
+    ) async {
+      final said = recordAnnouncements();
+      await _open(
+        tester,
+        paperLantern().copyWith(
+          figures: [leadStep(24), commentLine('The second time:'), setStep()],
+        ),
+      );
+      await _tap(tester, 'figure-add');
+      await _tap(tester, 'figure-add-figure');
+      expect(_key('figure-3-menu'), findsOneWidget);
+      await _choose(tester, 1, 'set-uncounted');
+      // The empty row is left out too, for the figure it becomes.
+      expect(marked(tester), containsAll([2]));
+      expect(said.last, 'Left 1 figure out of the count.');
+
+      // Another empty row leaves nothing more to mark.
+      await _tap(tester, 'figure-add');
+      await _tap(tester, 'figure-add-figure');
+      expect(_key('figure-4-menu'), findsOneWidget);
+      await _tap(tester, 'figure-1-menu');
+      expect(find.text('Count the figures below again'), findsOneWidget);
+      await _tap(tester, 'figure-1-set-uncounted');
+      expect(marked(tester), isEmpty);
+      expect(said.last, 'Counted 1 figure again.');
+    });
+
+    testWidgets('from the keyboard, with the focus back on the row', (
+      tester,
+    ) async {
+      await _open(tester, twoEndings());
+      final menu = find.descendant(
+        of: _key('figure-3-menu'),
+        matching: find.byIcon(Icons.more_vert),
+      );
+      await tester.ensureVisible(menu);
+      Focus.of(tester.element(menu)).requestFocus();
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      final item = _key('figure-3-set-uncounted');
+      expect(item, findsOneWidget);
+      bool onItem() => tester
+          .elementList(find.descendant(of: item, matching: find.byType(Text)))
+          .any((element) => Focus.of(element).hasPrimaryFocus);
+      for (var i = 0; i < 12 && !onItem(); i++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+        await tester.pumpAndSettle();
+      }
+      expect(onItem(), isTrue);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(marked(tester), [4, 6]);
+      // Enter opens the row that has the focus.
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(_key('figure-3-text'), findsOneWidget);
+    });
+
+    testWidgets('is said by a screen reader as part of the row', (
+      tester,
+    ) async {
+      await _open(
+        tester,
+        paperLantern().copyWith(
+          figures: [leadStep(24), leadStep(24).withStepMarks(uncounted: true)],
+        ),
+      );
+      expect(_heard(tester, 0), isNot(contains('ounted')));
+      expect(_heard(tester, 1), contains('Not counted.'));
+      expect(find.text('not counted'), findsOneWidget);
+    });
+
+    testWidgets('is not offered where there is nothing to leave out', (
+      tester,
+    ) async {
+      await _open(
+        tester,
+        paperLantern().copyWith(
+          figures: [
+            leadStep(24),
+            headingLine('Part 2'),
+            headingLine('Part 3'),
+            diagramLine(samplePicture),
+            leadStep(24),
+            commentLine('All home'),
+          ],
+        ),
+      );
+      for (final (row, offered) in [
+        (0, true),
+        (1, false), // Part 3 follows it at once
+        (2, true),
+        (3, false), // a diagram is about no passage
+        (5, false), // nothing below it
+      ]) {
+        await _tap(tester, 'figure-$row-menu');
+        expect(_key('figure-$row-delete'), findsOneWidget);
+        expect(
+          _key('figure-$row-set-uncounted'),
+          offered ? findsOneWidget : findsNothing,
+          reason: 'row $row',
+        );
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pumpAndSettle();
+      }
+    });
+
+    testWidgets('keeps a figure from being grouped with one that is counted', (
+      tester,
+    ) async {
+      await _open(
+        tester,
+        paperLantern().copyWith(
+          figures: [
+            leadStep(),
+            leadStep().withStepMarks(uncounted: true),
+            leadStep().withStepMarks(uncounted: true),
+          ],
+        ),
+      );
+      for (final (row, offered) in [(0, findsNothing), (1, findsOneWidget)]) {
+        await _tap(tester, 'figure-$row-menu');
+        for (final action in [
+          'group-with-next',
+          'group-with-next-sequence',
+          'group-with-next-modifier',
+        ]) {
+          expect(_key('figure-$row-$action'), offered, reason: '$row $action');
+        }
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pumpAndSettle();
+      }
+    });
+
+    testWidgets('and its label, taken off a group made from its move, stay off '
+        'its figures', (tester) async {
+      final repos = await _open(
+        tester,
+        paperLantern().copyWith(
+          figures: [
+            leadStep(24),
+            leadStep().withStepMarks(uncounted: true, phraseLabel: 'Tag'),
+          ],
+        ),
+      );
+      await _tap(tester, 'figure-1-summary');
+      await _type(tester, 'figure-1-move-input', 'modifier');
+      await _tap(tester, 'figure-1-move-option-$modifierMove');
+      await _type(tester, 'figure-1-phrase-label', '');
+      await _choose(tester, 1, 'set-uncounted');
+      await _choose(tester, 1, 'ungroup-container');
+      expect(marked(tester), isEmpty);
+      expect((await _save(tester, repos, paperLantern())).take(2), [
+        leadStep(24),
+        leadStep(),
+      ]);
+    });
+
+    testWidgets('a total with no heading says it too, in bars or in beats', (
+      tester,
+    ) async {
+      final tag = setStep().withStepMarks(uncounted: true);
+      await _open(
+        tester,
+        paperLantern().copyWith(figures: [leadStep(24), leadStep(24), tag]),
+      );
+      expect(total(tester), endsWith('; 4 not counted'));
+      expect(_key('figure-beats-warning'), findsNothing);
+    });
+
+    testWidgets("a free-form square's total does", (tester) async {
+      await _open(
+        tester,
+        paperLantern().copyWith(
+          form: DanceForm.square,
+          freeForm: true,
+          figures: [
+            testFigure(move: 'circle', params: const {'beats': 16}),
+            testFigure(
+              move: 'circle',
+              params: const {'beats': 8},
+            ).withStepMarks(uncounted: true),
+          ],
+        ),
+      );
+      expect(total(tester), contains('16'));
+      expect(total(tester), endsWith('; 8 not counted'));
+    });
+
+    testWidgets('fits a phone at twice the text size', (tester) async {
+      await _open(
+        tester,
+        twoEndings(),
+        size: const Size(360, 12000),
+        textScale: 2,
+      );
+      await _choose(tester, 3, 'set-uncounted');
+      await _tap(tester, 'figure-4-summary');
+      expect(marked(tester), [4, 6]);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  group("a figure's own phrase label (ADR-014 §6)", () {
+    Dance plain() => paperLantern().copyWith(
+      figures: [leadStep(24), leadStep(24), setStep(24)],
+    );
+
+    testWidgets('is typed in the open row, shown and saved', (tester) async {
+      final repos = await _open(tester, plain());
+      await _tap(tester, 'figure-1-summary');
+      expect(find.text('Phrase label'), findsOneWidget);
+      await _type(tester, 'figure-1-phrase-label', ' A3 ');
+      // The tune has two phrases, and A3 takes no time of its own.
+      expect(_labels(tester, 3), ['A1', 'A3', 'A1']);
+      expect(await _save(tester, repos, plain()), [
+        leadStep(24),
+        leadStep(24).withStepMarks(uncounted: false, phraseLabel: 'A3'),
+        setStep(24),
+      ]);
+    });
+
+    testWidgets('is taken away by emptying it, and brought back by Undo', (
+      tester,
+    ) async {
+      final dance = plain().copyWith(
+        figures: [
+          leadStep(24),
+          leadStep(24).withStepMarks(uncounted: false, phraseLabel: 'A3'),
+        ],
+      );
+      final repos = await _open(tester, dance);
+      await _tap(tester, 'figure-1-summary');
+      String typed() => tester
+          .widget<EditableText>(
+            find.descendant(
+              of: _key('figure-1-phrase-label'),
+              matching: find.byType(EditableText),
+            ),
+          )
+          .controller
+          .text;
+      expect(typed(), 'A3');
+      await _type(tester, 'figure-1-phrase-label', '');
+      await tester.pump(const Duration(seconds: 2));
+      expect(_labels(tester, 2), ['A1', 'A2']);
+      await tester.tap(_key('undo-button'));
+      await tester.pumpAndSettle();
+      expect(_labels(tester, 2), ['A1', 'A3']);
+      expect(typed(), 'A3');
+      expect(await _save(tester, repos, dance), figuresOf(dance));
+    });
+
+    testWidgets('that is too long for its column is on a line of its own above '
+        'the figure', (tester) async {
+      await _open(
+        tester,
+        plain().copyWith(
+          figures: [
+            leadStep(
+              24,
+            ).withStepMarks(uncounted: false, phraseLabel: 'Introduction'),
+            leadStep(24),
+          ],
+        ),
+      );
+      expect(_labels(tester, 2), ['Introduction', 'A2']);
+      Rect label(int i) => tester.getRect(_key('figure-$i-label'));
+      expect(label(0).height, label(1).height);
+      final words = find.descendant(
+        of: _key('figure-0-summary'),
+        matching: find.textContaining('lead'),
+      );
+      expect(label(0).bottom, lessThanOrEqualTo(tester.getRect(words).top));
+      // The control: one that fits is beside the figure.
+      expect(label(1).left, lessThan(label(0).left));
+    });
+
+    testWidgets('is one line, as long as is stored', (tester) async {
+      final repos = await _open(tester, plain());
+      await _tap(tester, 'figure-1-summary');
+      final long = 'Tag ' * 20;
+      await _type(tester, 'figure-1-phrase-label', long);
+      final saved = await _save(tester, repos, plain());
+      expect(saved[1].phraseLabel, long.substring(0, 50).trim());
+    });
+
+    testWidgets('is a field of a group too, and not of what is in it', (
+      tester,
+    ) async {
+      final dance = paperLantern().copyWith(
+        figures: [
+          Figure.sequence(
+            figures: [
+              Figure.meanwhile(figures: [leadStep(), setStep()], beats: 12),
+              setStep(),
+            ],
+            beats: 24,
+          ),
+          headingLine('Part 2'),
+        ],
+      );
+      final repos = await _open(tester, dance);
+      await _tap(tester, 'figure-0-summary');
+      expect(find.text('Phrase label'), findsOneWidget);
+      await _type(tester, 'figure-0-phrase-label', 'A1 again');
+      expect(_labels(tester, 1), ['A1 again']);
+      await _tap(tester, 'figure-1-summary');
+      // The heading's own editor.
+      expect(_key('figure-1-text'), findsOneWidget);
+      expect(find.text('Phrase label'), findsNothing);
+      expect(
+        (await _save(tester, repos, dance)).first,
+        figuresOf(
+          dance,
+        ).first.withStepMarks(uncounted: false, phraseLabel: 'A1 again'),
+      );
+    });
+
+    testWidgets('is not offered in a free-form dance, which shows none', (
+      tester,
+    ) async {
+      await _open(
+        tester,
+        plain().copyWith(
+          form: DanceForm.square,
+          freeForm: true,
+          figures: [
+            testFigure(move: 'circle', params: const {'beats': 16}),
+          ],
+        ),
+      );
+      await _tap(tester, 'figure-0-summary');
+      expect(_key('figure-0-move'), findsOneWidget);
+      expect(find.text('Phrase label'), findsNothing);
     });
   });
 

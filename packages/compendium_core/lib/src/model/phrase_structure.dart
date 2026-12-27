@@ -672,6 +672,7 @@ class TuneCount {
     PhraseStructure structure, {
     required this.hasHeading,
     required this.moved,
+    this.leftOut = const [],
   }) : expected = structure.totalBeats;
 
   /// The count of [figures], or null when none of them is a step, so that there
@@ -687,16 +688,21 @@ class TuneCount {
         (figure) => figure.lineKind == FigureLineKind.heading,
       ),
       moved: walk.moved,
+      leftOut: walk.leftOut,
     );
   }
 
-  /// What the dance's steps come to.
+  /// What the dance's steps come to, without those left out of the count.
   final int beats;
 
   /// Whether an author's label has moved a step in the tune ([TuneWalk.moved]).
   /// Then [beats] can't be read in bars from the top of a tune whose phrases
   /// differ in beats per bar: the steps' own bars can come to another number.
   final bool moved;
+
+  /// What is left out of the count ([StepMarks.isUncounted]), as
+  /// [TuneWalk.leftOut] gives it.
+  final List<({int start, int beats})> leftOut;
 
   /// One time through the structure, in beats.
   final int expected;
@@ -718,28 +724,58 @@ class TuneCount {
 }
 
 /// The phrase label to print above each of [sections], as [deriveSections]
-/// gave them, or null where none goes: one above the first step of a phrase,
-/// and again above the first step after a heading (ADR-014 §3.3).
-///
-/// A heading, a comment or a diagram never has one, and a comment or a
-/// diagram in the middle of a phrase never makes the phrase's label print
-/// again. Whatever prints labels reads them here, rather than watching for a
-/// [SectionedFigure.label] that differs from the last, which would give a
-/// heading the label of the phrase before it. All null in a free-form dance,
-/// whose figures have no label; never empty.
+/// gave them, or null where none goes ([PhraseHeadingWalk]). All null in a
+/// free-form dance, whose figures have no label; never empty.
 List<String?> phraseHeadings(List<SectionedFigure> sections) {
-  final headings = <String?>[];
-  var last = '';
-  for (final section in sections) {
-    if (!section.figure.isStep) {
-      if (section.figure.lineKind == FigureLineKind.heading) last = '';
-      headings.add(null);
-      continue;
+  final walk = PhraseHeadingWalk();
+  return [
+    for (final SectionedFigure(:figure, :label) in sections)
+      if (figure.lineKind case final kind?)
+        walk.line(kind)
+      else
+        walk.step(label, uncounted: figure.isUncounted),
+  ];
+}
+
+/// Goes through a dance's figures in order and says where a phrase's label
+/// prints (ADR-014 §3.3 and §5): above the first step of a phrase, and again
+/// above the first step after a heading, the first of a passage left out of the
+/// count, and the first counted step after one.
+///
+/// A heading, a comment or a diagram never has one, and a comment or a diagram
+/// in the middle of a phrase never makes the phrase's label print again.
+/// Whatever prints labels walks with this, rather than watching for a
+/// [SectionedFigure.label] that differs from the last, which would give a
+/// heading the label of the phrase before it.
+class PhraseHeadingWalk {
+  String _last = '';
+
+  /// Whether the last step was left out of the count, with no heading or comment
+  /// since to end its passage.
+  bool _inPassage = false;
+
+  /// Whether a heading or a comment ended a passage left out of the count, with
+  /// no step since.
+  bool _afterPassage = false;
+
+  /// Goes past a line that isn't a step, which has no label.
+  Null line(FigureLineKind kind) {
+    if (kind == FigureLineKind.heading) _last = '';
+    if (kind != FigureLineKind.diagram && _inPassage) {
+      _inPassage = false;
+      _afterPassage = true;
     }
-    headings.add(section.label == last ? null : section.label);
-    last = section.label;
   }
-  return headings;
+
+  /// What prints above the next step, whose phrase is [label]: that label, or
+  /// null for nothing.
+  String? step(String label, {required bool uncounted}) {
+    if (uncounted ? !_inPassage : _inPassage || _afterPassage) _last = '';
+    _inPassage = uncounted;
+    _afterPassage = false;
+    if (label == _last) return null;
+    return _last = label;
+  }
 }
 
 /// The beats at which each child of [container] starts, [containerStart] being

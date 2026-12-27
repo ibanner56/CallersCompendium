@@ -1,0 +1,22 @@
+{
+  "id": "3338-mark-uncounted-steps-and-label-phrases",
+  "user_visible": true,
+  "app": {
+    "added": [
+      "In the dance editor, the menu of a heading or a comment can leave the figures below it out of the count, and a figure's own menu can leave that one out: another ending, what to do the second and fourth times, or a tag. Each such figure says **not counted**, and the total says how much was left out, such as \"64 bars, twice through the tune; 8 not counted\", in the editor and on the dance's page (a free-form square's page has no total).",
+      "An open figure has a **Phrase label** field, for a label the app doesn't work out by itself, such as A3 or Tag."
+    ],
+    "changed": [
+      "In the dance editor, a phrase label that is too long for its column, or with large text, is on a line of its own above the figure, not broken in the middle.",
+      "A phrase's label is shown again on the first figure left out of the count, and on the first counted figure after it, on screen, in Perform, in print and in exports."
+    ]
+  },
+  "core": {
+    "added": [
+      "`TuneWalk.leftOut` and `TuneCount.leftOut` list what is left out of a count, and `PhraseHeadingWalk` says where a phrase label prints, for `phraseHeadings` and for a list that isn't stored yet (ADR-014 §3.3 and §5)."
+    ],
+    "changed": [
+      "`phraseHeadings`, and so the set-list text export, gives a phrase's label again on the first step of a passage left out of the count, and on the first counted step after it (ADR-014 §3.3)."
+    ]
+  }
+}

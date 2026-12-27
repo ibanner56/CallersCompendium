@@ -16649,6 +16649,66 @@ abstract class AppLocalizations {
   /// **'Make this a comment'**
   String get danceEditorMakeComment;
 
+  /// Menu item of a figure in the dance editor's figure list. It marks the figure, such as a tag after the last time through, as adding nothing to the dance's length. The figure stays in the list.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave this figure out of the count'**
+  String get danceEditorLeaveOutFigure;
+
+  /// Menu item that takes back danceEditorLeaveOutFigure, in its place on a figure that is left out of the count.
+  ///
+  /// In en, this message translates to:
+  /// **'Count this figure again'**
+  String get danceEditorCountFigure;
+
+  /// Menu item of a heading or a comment in the dance editor's figure list, such as "2nd and 4th times". It marks each figure under it, up to the next heading or comment, as adding nothing to the dance's length.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave the figures below out of the count'**
+  String get danceEditorLeaveOutPassage;
+
+  /// Menu item that takes back danceEditorLeaveOutPassage, in its place where every figure under the heading or comment is left out of the count.
+  ///
+  /// In en, this message translates to:
+  /// **'Count the figures below again'**
+  String get danceEditorCountPassage;
+
+  /// Screen-reader announcement after figures are left out of the dance's count.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Left 1 figure out of the count.} other{Left {count} figures out of the count.}}'**
+  String danceEditorLeftOutAnnouncement(int count);
+
+  /// Screen-reader announcement after figures left out of the dance's count are counted again.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Counted 1 figure again.} other{Counted {count} figures again.}}'**
+  String danceEditorCountedAnnouncement(int count);
+
+  /// Small text under a figure's words in the dance editor's figure list: the figure is left out of the dance's length. It follows the figure's own count, so it starts in lower case.
+  ///
+  /// In en, this message translates to:
+  /// **'not counted'**
+  String get danceEditorNotCounted;
+
+  /// What a screen reader says of a figure left out of the dance's length, as a sentence of its own after the figure's description.
+  ///
+  /// In en, this message translates to:
+  /// **'Not counted.'**
+  String get danceEditorNotCountedSemantic;
+
+  /// Label of the text field for a figure's own phrase label in the dance editor, such as "A3" or "Tag", in place of the one the app works out (A1, A2, B1, B2).
+  ///
+  /// In en, this message translates to:
+  /// **'Phrase label'**
+  String get danceEditorPhraseLabelField;
+
+  /// Help under danceEditorPhraseLabelField.
+  ///
+  /// In en, this message translates to:
+  /// **'Only for a label the app doesn\'t work out by itself, such as A3 or Tag. Leave it empty otherwise.'**
+  String get danceEditorPhraseLabelHelper;
+
   /// Screen-reader announcement after a free-text row is made a heading or a comment. {kind} is heading or comment, never shown.
   ///
   /// In en, this message translates to:
@@ -17161,6 +17221,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count}, {missing} less than once through {structure, select, tune{the tune} other{the phrase structure}}'**
   String danceCountUnderOnce(String structure, String count, String missing);
+
+  /// A dance's total, such as danceCountTimesThrough or danceEditorBeatTotal, and after it the length of its figures that are left out of that total. {count} is a number in the same unit as the total ("8", "7½"), or danceFigureBeats where the total is in bars and this does not come to whole or half bars.
+  ///
+  /// In en, this message translates to:
+  /// **'{total}; {count} not counted'**
+  String danceCountLeftOut(String total, String count);
 
   /// Total figure beats of a free-form square (ADR-007 §8.1), which has no phrase structure to measure against, so no expected total is shown.
   ///

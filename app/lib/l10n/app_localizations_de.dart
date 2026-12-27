@@ -11677,6 +11677,53 @@ class AppLocalizationsDe extends AppLocalizations {
   String get danceEditorMakeComment => 'In Kommentar umwandeln';
 
   @override
+  String get danceEditorLeaveOutFigure => 'Diese Figur nicht mitzählen';
+
+  @override
+  String get danceEditorCountFigure => 'Diese Figur wieder mitzählen';
+
+  @override
+  String get danceEditorLeaveOutPassage => 'Figuren darunter nicht mitzählen';
+
+  @override
+  String get danceEditorCountPassage => 'Figuren darunter wieder mitzählen';
+
+  @override
+  String danceEditorLeftOutAnnouncement(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Figuren werden nicht mitgezählt.',
+      one: '1 Figur wird nicht mitgezählt.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String danceEditorCountedAnnouncement(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Figuren werden wieder mitgezählt.',
+      one: '1 Figur wird wieder mitgezählt.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get danceEditorNotCounted => 'nicht mitgezählt';
+
+  @override
+  String get danceEditorNotCountedSemantic => 'Nicht mitgezählt.';
+
+  @override
+  String get danceEditorPhraseLabelField => 'Phrasenbezeichnung';
+
+  @override
+  String get danceEditorPhraseLabelHelper =>
+      'Nur für eine Bezeichnung, die die App nicht selbst ermittelt, etwa A3 oder Tag. Sonst leer lassen.';
+
+  @override
   String danceEditorMadeLineAnnouncement(String kind) {
     String _temp0 = intl.Intl.selectLogic(kind, {
       'comment': 'In einen Kommentar umgewandelt.',
@@ -12198,6 +12245,11 @@ class AppLocalizationsDe extends AppLocalizations {
       'other': 'die Phrasierungsstruktur',
     });
     return '$count, $missing weniger als einmal durch $_temp0';
+  }
+
+  @override
+  String danceCountLeftOut(String total, String count) {
+    return '$total; $count nicht mitgezählt';
   }
 
   @override

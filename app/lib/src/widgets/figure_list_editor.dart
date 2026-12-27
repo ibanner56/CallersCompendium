@@ -117,6 +117,7 @@ class FigureListEditor extends StatefulWidget {
     this.onAddSequence,
     this.onAddLine,
     this.onMakeLine,
+    this.onSetUncounted,
     this.allowAdding = true,
     this.allowDuplicating = true,
     this.showPhraseStructure = true,
@@ -364,6 +365,13 @@ class FigureListEditor extends StatefulWidget {
   /// Makes a free-text row a heading or a comment (ADR-014 §7). Wired where
   /// [onAddLine] is, and for the same reason.
   final void Function(FigureDraft draft, FigureLineKind kind)? onMakeLine;
+
+  /// Leaves rows out of the dance's count, or counts them again (ADR-014 §5).
+  /// Wired where [onAddLine] is: only a dance's own rows have a place in a
+  /// count. The field for a row's own phrase label goes with it, except in a
+  /// [freeForm] dance, which shows none.
+  final void Function(Iterable<FigureDraft> rows, {required bool uncounted})?
+  onSetUncounted;
 
   /// Whether list-level insertion affordances are available.
   final bool allowAdding;
@@ -1217,6 +1225,46 @@ class _FigureListEditorState extends State<FigureListEditor>
     _rowFocusNode(draft.id).requestFocus();
   }
 
+  /// The figures the menu of row [index] leaves out of the count or counts
+  /// again (ADR-014 §5): the row itself; for a heading, those under it to the
+  /// next heading; for a comment, those under it to the next heading or comment.
+  /// Empty where there is nothing to act on, as for a diagram.
+  List<FigureDraft> _passageAt(int index) {
+    final drafts = widget.drafts;
+    final row = drafts[index];
+    if (!row.isLine) return [row];
+    if (row.lineKind == FigureLineKind.diagram) return const [];
+    return [
+      ...drafts
+          .skip(index + 1)
+          .takeWhile(
+            (d) =>
+                d.lineKind != FigureLineKind.heading &&
+                (d.lineKind != FigureLineKind.comment ||
+                    row.lineKind == FigureLineKind.heading),
+          )
+          .where((d) => !d.isLine),
+    ];
+  }
+
+  void _setUncounted(
+    FigureDraft row,
+    List<FigureDraft> passage, {
+    required bool uncounted,
+  }) {
+    // An empty row takes the mark, but isn't a figure yet.
+    final changed = passage.where((d) => d.uncounted != uncounted).toList();
+    final figures = changed.where((d) => d.savesAsFigure).length;
+    final count = figures == 0 ? changed.length : figures;
+    widget.onSetUncounted!(passage, uncounted: uncounted);
+    _announce(
+      uncounted
+          ? _l10n.danceEditorLeftOutAnnouncement(count)
+          : _l10n.danceEditorCountedAnnouncement(count),
+    );
+    _rowFocusNode(row.id).requestFocus();
+  }
+
   @override
   Widget build(BuildContext context) {
     super.build(context); // AutomaticKeepAliveClientMixin
@@ -1284,7 +1332,7 @@ class _FigureListEditorState extends State<FigureListEditor>
     var totalBeats = 0;
     var placedCount = 0;
     var hasHeading = false;
-    String? lastLabel;
+    final headings = PhraseHeadingWalk();
     if (widget.showPhraseStructure) {
       for (final (i, draft) in drafts.indexed) {
         // Only rows Save writes count ([FigureDraft.savesAsFigure]); counting
@@ -1292,10 +1340,9 @@ class _FigureListEditorState extends State<FigureListEditor>
         if (!draft.savesAsFigure || draft.isLine) {
           labels[draft.id] = null;
           sectionStart[draft.id] = false;
-          // The label shows again under a heading, as [phraseHeadings] has it.
-          if (draft.savesAsFigure && draft.lineKind == FigureLineKind.heading) {
-            lastLabel = null;
-            hasHeading = true;
+          if (draft.lineKind case final kind? when draft.savesAsFigure) {
+            headings.line(kind);
+            hasHeading |= kind == FigureLineKind.heading;
           }
           continue;
         }
@@ -1303,8 +1350,8 @@ class _FigureListEditorState extends State<FigureListEditor>
             ? null
             : places[i].labelAt(places[i].beat, draft.firstBeats);
         labels[draft.id] = label;
-        sectionStart[draft.id] = label != null && label != lastLabel;
-        lastLabel = label;
+        sectionStart[draft.id] =
+            headings.step(label ?? '', uncounted: draft.uncounted) != null;
         totalBeats += draft.countedBeats;
         // Headings alone are no dance that is short of beats, so lines aren't
         // counted here.
@@ -1358,6 +1405,23 @@ class _FigureListEditorState extends State<FigureListEditor>
             )
         ? null
         : () => action(draft);
+
+    ({bool uncounted, VoidCallback apply})? setUncounted(int i) {
+      if (widget.onSetUncounted == null) return null;
+      final passage = _passageAt(i);
+      if (passage.isEmpty) return null;
+      // Counts them again only once all are left out, so the first use on a
+      // passage half marked finishes it. An empty row says nothing beside a
+      // figure.
+      final figures = passage.where((d) => d.savesAsFigure);
+      final uncounted = !(figures.isEmpty ? passage : figures).every(
+        (d) => d.uncounted,
+      );
+      return (
+        uncounted: uncounted,
+        apply: () => _setUncounted(drafts[i], passage, uncounted: uncounted),
+      );
+    }
 
     _FigureDraftCard buildCard(int i, {required bool draggable}) {
       final draft = drafts[i];
@@ -1452,6 +1516,8 @@ class _FigureListEditorState extends State<FigureListEditor>
         onMakeLine: widget.onMakeLine == null || !draft.isFreeTextStep
             ? null
             : (kind) => _makeLine(draft, kind),
+        onSetUncounted: setUncounted(i),
+        showPhraseLabelField: widget.onSetUncounted != null && !widget.freeForm,
         onUngroupContainer:
             widget.onUngroupContainer == null || !draft.isContainerDraft
             ? null
@@ -1580,6 +1646,7 @@ class _FigureListEditorState extends State<FigureListEditor>
         if (widget.showPhraseStructure && placedCount > 0)
           _BeatSummary(
             totalBeats: totalBeats,
+            leftOut: walk.leftOut,
             count: widget.freeForm
                 ? null
                 : TuneCount(
@@ -1587,6 +1654,7 @@ class _FigureListEditorState extends State<FigureListEditor>
                     widget.phraseStructure,
                     hasHeading: hasHeading,
                     moved: walk.moved,
+                    leftOut: walk.leftOut,
                   ),
             keyPrefix: widget.keyPrefix,
           ),
@@ -1868,6 +1936,8 @@ class _FigureDraftCard extends StatefulWidget {
     this.onConvertToModifier,
     this.onConvertToSequence,
     this.onMakeLine,
+    this.onSetUncounted,
+    this.showPhraseLabelField = false,
     this.onUngroupContainer,
     this.phraseStructure = PhraseStructure.standard,
     this.keyPrefix = 'figure',
@@ -2000,6 +2070,14 @@ class _FigureDraftCard extends StatefulWidget {
 
   /// Makes this row a heading or a comment. Null for any row but free text.
   final ValueChanged<FigureLineKind>? onMakeLine;
+
+  /// Leaves this row, or the figures under a heading or a comment, out of the
+  /// count (`uncounted` true) or counts them again. Null where there are none.
+  final ({bool uncounted, VoidCallback apply})? onSetUncounted;
+
+  /// Whether the open row has a field for a phrase label of its own
+  /// ([FigureDraft.phraseLabel]).
+  final bool showPhraseLabelField;
   final VoidCallback? onUngroupContainer;
 
   /// The enclosing dance's phrase structure: a sequence's steps must fit in
@@ -2018,8 +2096,13 @@ class _FigureDraftCard extends StatefulWidget {
 void _initializeContainer(FigureDraft draft, String kind) {
   if (draft.isContainerDraft) return;
   // A compound placeholder cannot be a container's child (#709): the
-  // container starts with an empty one instead.
-  final core = draft.clone()..compound = null;
+  // container starts with an empty one instead. The row's marks stay the row's
+  // ([FigureDraft.uncounted]): on the child too, they would come back when the
+  // group is undone, though they had been taken off it.
+  final core = draft.clone()
+    ..compound = null
+    ..uncounted = false
+    ..phraseLabel = null;
   final beats = draft.beats;
   final beatsTouched = draft.beatsTouched;
   draft.move = null;
@@ -2559,6 +2642,7 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
     );
     final withIncomplete = [
       summarySemantic,
+      if (draft.uncounted) l10n.danceEditorNotCountedSemantic,
       if (incomplete) l10n.danceEditorIncompleteFigure,
       if (needsValues) l10n.danceEditorFigureNeedsValues,
     ].join(' ');
@@ -2577,24 +2661,21 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
             beatsStyle,
             importGap: isImportGap,
           );
+          final labelStyle = theme.textTheme.titleSmall?.copyWith(
+            fontWeight: FontWeight.bold,
+            color: theme.colorScheme.primary,
+          );
+          final label = Text(labelText, key: _key('label'), style: labelStyle);
+          final labelAbove = !_fitsLabelGutter(context, labelText, labelStyle);
           return Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _buildDragHandle(context),
               const SizedBox(width: 4),
-              // Section-label gutter — text only on section boundaries,
-              // but keyed on every row so `figure-$index-label` resolves.
-              SizedBox(
-                width: 30,
-                child: Text(
-                  labelText,
-                  key: _key('label'),
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: theme.colorScheme.primary,
-                  ),
-                ),
-              ),
+              // Section-label gutter: text only on section boundaries, and
+              // only where it fits, else above the sentence. Keyed on every
+              // row so `figure-$index-label` resolves.
+              SizedBox(width: _labelGutter, child: labelAbove ? null : label),
               // Progression marker (glyph + tooltip; never colour alone).
               SizedBox(
                 width: 16,
@@ -2618,119 +2699,134 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
               // column, a row with no move too, so the sentences
               // line up.
               Expanded(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.baseline,
-                  textBaseline: TextBaseline.alphabetic,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (beatsInline) ...[
-                      FigureCountCell(
-                        key: _key('count'),
-                        label: hasMove ? countLabel : '',
-                        style: beatsStyle,
-                      ),
-                      const SizedBox(width: _beatsGap),
-                    ],
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          if (compound != null)
-                            Row(
-                              children: [
-                                Padding(
-                                  padding: const EdgeInsetsDirectional.only(
-                                    end: AppSpacing.xxs,
-                                  ),
-                                  child: Icon(
-                                    Icons.person_outline,
-                                    size: 16,
-                                    color: theme.colorScheme.primary,
-                                  ),
-                                ),
-                                Flexible(
-                                  child: Text(
-                                    sentence,
-                                    style: theme.textTheme.bodyLarge,
-                                  ),
-                                ),
-                              ],
-                            )
-                          else
-                            Text(
-                              sentence,
-                              style: hasMove
-                                  ? theme.textTheme.bodyLarge
-                                  : theme.textTheme.bodyLarge?.copyWith(
-                                      color: theme.colorScheme.onSurfaceVariant,
-                                      fontStyle: FontStyle.italic,
-                                    ),
-                            ),
-                          if (hasMove && !beatsInline)
-                            Text(
-                              countLabel,
-                              key: _key('count'),
-                              style: beatsStyle,
-                            ),
-                          if (widget.isCut) _cutBadge(context),
-                          if (compoundUnavailable)
-                            Text(
-                              l10n.danceEditorCompoundUnavailable,
-                              key: _key('compound-unavailable'),
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: theme.colorScheme.error,
-                              ),
-                            ),
-                          if (incomplete)
-                            Text(
-                              l10n.danceEditorIncompleteFigure,
-                              key: _key('incomplete'),
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: theme.colorScheme.error,
-                              ),
-                            ),
-                          if (needsValues)
-                            Text(
-                              l10n.danceEditorFigureNeedsValues,
-                              key: _key('summary-needs-values'),
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: theme.colorScheme.error,
-                              ),
-                            ),
-                          if (hasNote)
-                            Padding(
-                              padding: const EdgeInsets.only(
-                                top: AppSpacing.xxxs,
-                              ),
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  if (noteDiscouraged) ...[
-                                    Icon(
-                                      Icons.warning_amber_outlined,
-                                      size: 13,
-                                      color: theme.colorScheme.error,
-                                    ),
-                                    const SizedBox(width: 4),
-                                  ],
-                                  Expanded(
-                                    child: Text(
-                                      displayNote,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: theme.textTheme.bodySmall
-                                          ?.copyWith(
-                                            fontStyle: FontStyle.italic,
-                                            color: theme
-                                                .colorScheme
-                                                .onSurfaceVariant,
-                                          ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
+                    if (labelAbove) label,
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.baseline,
+                      textBaseline: TextBaseline.alphabetic,
+                      children: [
+                        if (beatsInline) ...[
+                          FigureCountCell(
+                            key: _key('count'),
+                            label: hasMove ? countLabel : '',
+                            style: beatsStyle,
+                          ),
+                          const SizedBox(width: _beatsGap),
                         ],
-                      ),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              if (compound != null)
+                                Row(
+                                  children: [
+                                    Padding(
+                                      padding: const EdgeInsetsDirectional.only(
+                                        end: AppSpacing.xxs,
+                                      ),
+                                      child: Icon(
+                                        Icons.person_outline,
+                                        size: 16,
+                                        color: theme.colorScheme.primary,
+                                      ),
+                                    ),
+                                    Flexible(
+                                      child: Text(
+                                        sentence,
+                                        style: theme.textTheme.bodyLarge,
+                                      ),
+                                    ),
+                                  ],
+                                )
+                              else
+                                Text(
+                                  sentence,
+                                  style: hasMove
+                                      ? theme.textTheme.bodyLarge
+                                      : theme.textTheme.bodyLarge?.copyWith(
+                                          color: theme
+                                              .colorScheme
+                                              .onSurfaceVariant,
+                                          fontStyle: FontStyle.italic,
+                                        ),
+                                ),
+                              if (hasMove && !beatsInline)
+                                Text(
+                                  countLabel,
+                                  key: _key('count'),
+                                  style: beatsStyle,
+                                ),
+                              if (draft.uncounted)
+                                Text(
+                                  l10n.danceEditorNotCounted,
+                                  key: _key('not-counted'),
+                                  style: beatsStyle,
+                                ),
+                              if (widget.isCut) _cutBadge(context),
+                              if (compoundUnavailable)
+                                Text(
+                                  l10n.danceEditorCompoundUnavailable,
+                                  key: _key('compound-unavailable'),
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: theme.colorScheme.error,
+                                  ),
+                                ),
+                              if (incomplete)
+                                Text(
+                                  l10n.danceEditorIncompleteFigure,
+                                  key: _key('incomplete'),
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: theme.colorScheme.error,
+                                  ),
+                                ),
+                              if (needsValues)
+                                Text(
+                                  l10n.danceEditorFigureNeedsValues,
+                                  key: _key('summary-needs-values'),
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: theme.colorScheme.error,
+                                  ),
+                                ),
+                              if (hasNote)
+                                Padding(
+                                  padding: const EdgeInsets.only(
+                                    top: AppSpacing.xxxs,
+                                  ),
+                                  child: Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      if (noteDiscouraged) ...[
+                                        Icon(
+                                          Icons.warning_amber_outlined,
+                                          size: 13,
+                                          color: theme.colorScheme.error,
+                                        ),
+                                        const SizedBox(width: 4),
+                                      ],
+                                      Expanded(
+                                        child: Text(
+                                          displayNote,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: theme.textTheme.bodySmall
+                                              ?.copyWith(
+                                                fontStyle: FontStyle.italic,
+                                                color: theme
+                                                    .colorScheme
+                                                    .onSurfaceVariant,
+                                              ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -2900,10 +2996,29 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
     );
   }
 
+  /// The width of the column a row's phrase label is in.
+  static const double _labelGutter = 30;
+
+  /// Whether [label] fits on one line of its column ([_labelGutter]): `A1`
+  /// does, but an author's `Introduction` or large text would break in the
+  /// middle of a word.
+  bool _fitsLabelGutter(BuildContext context, String label, TextStyle? style) {
+    if (label.isEmpty) return true;
+    final painter = TextPainter(
+      text: TextSpan(text: label, style: style),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    final width = painter.width;
+    painter.dispose();
+    return width <= _labelGutter;
+  }
+
   /// The widths of the summary row's fixed pieces before the sentence: the
   /// drag handle, its gap, the section-label gutter, the progression marker
   /// and its gap.
-  static const double _leadingWidth = 20 + 4 + 30 + 16 + 4;
+  static const double _leadingWidth = 20 + 4 + _labelGutter + 16 + 4;
 
   /// The gap between the count column and the sentence it leads (#2231).
   static const double _beatsGap = 8;
@@ -3113,6 +3228,21 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
             child: Text(l10n.danceEditorMakeComment),
           ),
         ],
+        if (widget.onSetUncounted case (:final uncounted, :final apply))
+          MenuItemButton(
+            key: _key('set-uncounted'),
+            onPressed: apply,
+            leadingIcon: Icon(
+              uncounted ? Icons.timer_off_outlined : Icons.timer_outlined,
+              size: 18,
+            ),
+            child: Text(switch ((draft.isLine, uncounted)) {
+              (true, true) => l10n.danceEditorLeaveOutPassage,
+              (true, false) => l10n.danceEditorCountPassage,
+              (false, true) => l10n.danceEditorLeaveOutFigure,
+              (false, false) => l10n.danceEditorCountFigure,
+            }),
+          ),
         // Progression is a figure's: a heading, a comment or a diagram has none.
         if (!draft.isLine)
           MenuItemButton(
@@ -3272,6 +3402,7 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
               _buildParams(context, def),
             const SizedBox(height: 12),
             _buildProgressionToggle(context),
+            _buildPhraseLabel(context),
             const SizedBox(height: 8),
             _buildNote(context),
             _buildWalkthroughSnippet(context),
@@ -3446,6 +3577,7 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
               ),
               const SizedBox(height: 12),
               _buildProgressionToggle(context),
+              _buildPhraseLabel(context),
               const SizedBox(height: 8),
               _buildNote(context),
             ],
@@ -3559,6 +3691,7 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
               ),
               const SizedBox(height: 12),
               _buildProgressionToggle(context),
+              _buildPhraseLabel(context),
               const SizedBox(height: 8),
               _buildNote(context),
             ],
@@ -3952,6 +4085,7 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
                       widget.onChanged();
                     },
                   ),
+                _buildPhraseLabel(context),
                 const SizedBox(height: 12),
                 if (widget.showWordingOverride) _buildWordingOverride(context),
                 for (var i = 0; i < sides.length; i++)
@@ -4372,6 +4506,7 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
               ),
               const SizedBox(height: 12),
               _buildProgressionToggle(context),
+              _buildPhraseLabel(context),
               const SizedBox(height: 8),
               _buildNote(context),
               _buildWalkthroughSnippet(context),
@@ -4604,6 +4739,25 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
         const SizedBox(width: 8),
         Text(l10n.commonProgression, style: theme.textTheme.bodyMedium),
       ],
+    );
+  }
+
+  /// The field for this row's own phrase label, shown in place of the one the
+  /// app works out (ADR-014 §6), or nothing where the row's list has none.
+  Widget _buildPhraseLabel(BuildContext context) {
+    if (!widget.showPhraseLabelField) return const SizedBox.shrink();
+    final draft = widget.draft;
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.sm),
+      child: _PhraseLabelField(
+        key: _key('phrase-label-${draft.id}'),
+        fieldKey: 'figure-${widget.index}-phrase-label',
+        value: draft.phraseLabel ?? '',
+        onChanged: (text) {
+          draft.phraseLabel = normalizePhraseLabel(text);
+          widget.onChanged();
+        },
+      ),
     );
   }
 
@@ -5724,6 +5878,69 @@ void _focusWhenShown(State field, FocusNode node) =>
     });
 
 // ---------------------------------------------------------------------------
+// _PhraseLabelField
+// ---------------------------------------------------------------------------
+
+/// The field a figure's own phrase label is typed in: one line, in the
+/// author's words, which no dialect rewords.
+class _PhraseLabelField extends StatefulWidget {
+  const _PhraseLabelField({
+    super.key,
+    required this.fieldKey,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final String fieldKey;
+  final String value;
+  final ValueChanged<String> onChanged;
+
+  @override
+  State<_PhraseLabelField> createState() => _PhraseLabelFieldState();
+}
+
+class _PhraseLabelFieldState extends State<_PhraseLabelField> {
+  late final TextEditingController _controller = TextEditingController(
+    text: widget.value,
+  );
+
+  @override
+  void didUpdateWidget(_PhraseLabelField old) {
+    super.didUpdateWidget(old);
+    // Take a new value, such as an undone edit, and leave typing alone: the
+    // row holds what is typed without its spaces at the ends.
+    if (widget.value != old.value &&
+        (normalizePhraseLabel(_controller.text) ?? '') != widget.value) {
+      _controller.text = widget.value;
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return TextField(
+      key: ValueKey(widget.fieldKey),
+      controller: _controller,
+      inputFormatters: const [SyncedTextLimit(kMaxPhraseLabelLength)],
+      decoration: InputDecoration(
+        labelText: l10n.danceEditorPhraseLabelField,
+        isDense: true,
+        border: const OutlineInputBorder(),
+        helperText: l10n.danceEditorPhraseLabelHelper,
+        helperMaxLines: 10,
+      ),
+      onChanged: widget.onChanged,
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
 // _DrawingField
 // ---------------------------------------------------------------------------
 
@@ -6248,10 +6465,15 @@ class _BeatSummary extends StatelessWidget {
   const _BeatSummary({
     required this.totalBeats,
     required this.count,
+    required this.leftOut,
     this.keyPrefix = 'figure',
   });
 
   final int totalBeats;
+
+  /// What is left out of [totalBeats] ([TuneCount.leftOut]), which the total says
+  /// beside it.
+  final List<({int start, int beats})> leftOut;
 
   /// [totalBeats] against the phrase structure, or null for a free-form dance,
   /// which has none: then only the total shows, and never a warning.
@@ -6259,13 +6481,6 @@ class _BeatSummary extends StatelessWidget {
   final String keyPrefix;
 
   ValueKey<String> _key(String suffix) => ValueKey('$keyPrefix-$suffix');
-
-  /// [halfBars] as a count of bars is written: `4`, `½`, `32½`.
-  static String _halfBarsText(int halfBars) {
-    final whole = halfBars ~/ 2;
-    if (halfBars.isEven) return '$whole';
-    return whole == 0 ? '½' : '$whole½';
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -6289,7 +6504,7 @@ class _BeatSummary extends StatelessWidget {
     String difference() {
       if (totalBars != null && expectedBars != null) {
         final half = (totalBars.halfBars - expectedBars.halfBars).abs();
-        final text = _halfBarsText(half);
+        final text = halfBarsText(half);
         final count = l10n.danceFigureBars(text, half, half ~/ 2);
         return totalBeats > expectedBeats!
             ? l10n.danceEditorOverByBars(count)
@@ -6307,22 +6522,32 @@ class _BeatSummary extends StatelessWidget {
         children: [
           Text(
             switch ((expectedBeats, inBars)) {
-              (null, _) => l10n.danceEditorBeatTotalFreeForm(totalBeats),
-              _ when count!.hasHeading => tuneCountText(
+              _ when count?.hasHeading ?? false => tuneCountText(
                 l10n,
                 count!,
                 form: FigureCountScope.maybeOf(context)?.form,
                 timing: timing,
               ),
-              (_?, true) => l10n.danceEditorBarTotal(
-                totalBars!.text,
-                expectedBars!.text,
-                expectedBars.halfBars,
-                expectedBars.halfBars ~/ 2,
+              (null, _) => withLeftOut(
+                l10n,
+                l10n.danceEditorBeatTotalFreeForm(totalBeats),
+                leftOut,
               ),
-              (final expected?, false) => l10n.danceEditorBeatTotal(
-                totalBeats,
-                expected,
+              (_?, true) => withLeftOut(
+                l10n,
+                l10n.danceEditorBarTotal(
+                  totalBars!.text,
+                  expectedBars!.text,
+                  expectedBars.halfBars,
+                  expectedBars.halfBars ~/ 2,
+                ),
+                leftOut,
+                bars: timing,
+              ),
+              (final expected?, false) => withLeftOut(
+                l10n,
+                l10n.danceEditorBeatTotal(totalBeats, expected),
+                leftOut,
               ),
             },
             key: _key('beats-total'),

@@ -15282,6 +15282,58 @@
   "@danceEditorMakeComment": {
     "description": "Menu item of a free-text row in the dance editor's figure list, beside danceEditorMakeHeading. It turns the row, such as an imported \"All home\", into a comment: a remark between the figures, which takes no time."
   },
+  "danceEditorLeaveOutFigure": "Leave this figure out of the count",
+  "@danceEditorLeaveOutFigure": {
+    "description": "Menu item of a figure in the dance editor's figure list. It marks the figure, such as a tag after the last time through, as adding nothing to the dance's length. The figure stays in the list."
+  },
+  "danceEditorCountFigure": "Count this figure again",
+  "@danceEditorCountFigure": {
+    "description": "Menu item that takes back danceEditorLeaveOutFigure, in its place on a figure that is left out of the count."
+  },
+  "danceEditorLeaveOutPassage": "Leave the figures below out of the count",
+  "@danceEditorLeaveOutPassage": {
+    "description": "Menu item of a heading or a comment in the dance editor's figure list, such as \"2nd and 4th times\". It marks each figure under it, up to the next heading or comment, as adding nothing to the dance's length."
+  },
+  "danceEditorCountPassage": "Count the figures below again",
+  "@danceEditorCountPassage": {
+    "description": "Menu item that takes back danceEditorLeaveOutPassage, in its place where every figure under the heading or comment is left out of the count."
+  },
+  "danceEditorLeftOutAnnouncement": "{count, plural, =1{Left 1 figure out of the count.} other{Left {count} figures out of the count.}}",
+  "@danceEditorLeftOutAnnouncement": {
+    "description": "Screen-reader announcement after figures are left out of the dance's count.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "danceEditorCountedAnnouncement": "{count, plural, =1{Counted 1 figure again.} other{Counted {count} figures again.}}",
+  "@danceEditorCountedAnnouncement": {
+    "description": "Screen-reader announcement after figures left out of the dance's count are counted again.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "danceEditorNotCounted": "not counted",
+  "@danceEditorNotCounted": {
+    "description": "Small text under a figure's words in the dance editor's figure list: the figure is left out of the dance's length. It follows the figure's own count, so it starts in lower case."
+  },
+  "danceEditorNotCountedSemantic": "Not counted.",
+  "@danceEditorNotCountedSemantic": {
+    "description": "What a screen reader says of a figure left out of the dance's length, as a sentence of its own after the figure's description."
+  },
+  "danceEditorPhraseLabelField": "Phrase label",
+  "@danceEditorPhraseLabelField": {
+    "description": "Label of the text field for a figure's own phrase label in the dance editor, such as \"A3\" or \"Tag\", in place of the one the app works out (A1, A2, B1, B2)."
+  },
+  "danceEditorPhraseLabelHelper": "Only for a label the app doesn't work out by itself, such as A3 or Tag. Leave it empty otherwise.",
+  "@danceEditorPhraseLabelHelper": {
+    "description": "Help under danceEditorPhraseLabelField."
+  },
   "danceEditorMadeLineAnnouncement": "{kind, select, comment{Made this a comment.} other{Made this a heading.}}",
   "@danceEditorMadeLineAnnouncement": {
     "description": "Screen-reader announcement after a free-text row is made a heading or a comment. {kind} is heading or comment, never shown.",
@@ -15990,6 +16042,20 @@
       "missing": {
         "type": "String",
         "example": "8 bars"
+      }
+    }
+  },
+  "danceCountLeftOut": "{total}; {count} not counted",
+  "@danceCountLeftOut": {
+    "description": "A dance's total, such as danceCountTimesThrough or danceEditorBeatTotal, and after it the length of its figures that are left out of that total. {count} is a number in the same unit as the total (\"8\", \"7½\"), or danceFigureBeats where the total is in bars and this does not come to whole or half bars.",
+    "placeholders": {
+      "total": {
+        "type": "String",
+        "example": "64 bars, twice through the tune"
+      },
+      "count": {
+        "type": "String",
+        "example": "8"
       }
     }
   },

@@ -10,10 +10,11 @@ import '../../l10n/app_localizations.dart';
 /// Another's may hold a tune played twice, so it is named for what it is: "128
 /// beats, once through the phrase structure".
 ///
-/// In bars where [timing] is given and can read [count] ([countTiming]), and
-/// every count in the message is a whole number of half bars from where it
-/// starts, as the phrase warning reads them; else in beats, so one message never
-/// mixes the two.
+/// In bars where [timing] is given and can read [count] ([countTiming]), and the
+/// count and once through the structure both come to a whole number of half bars
+/// from the top, as the phrase warning reads them; else in beats, so one message
+/// never mixes the two. What is left out of the count is said after it
+/// ([withLeftOut]).
 String tuneCountText(
   AppLocalizations l10n,
   TuneCount count, {
@@ -21,32 +22,67 @@ String tuneCountText(
   BarTiming? timing,
 }) {
   final TuneCount(:beats, :expected, :times, :beatsOver) = count;
-  // What is over starts after the last whole time through, and what is missing
-  // where the count stops.
-  final difference = times == 0
-      ? (start: beats, beats: expected - beats)
-      : (start: times * expected, beats: beatsOver);
+  final counting = countTiming(timing, moved: count.moved);
+  final totalBars = counting?.barsTextAt(0, beats)?.halfBars;
+  final onceBars = counting?.barsTextAt(0, expected)?.halfBars;
+  final inBars = totalBars != null && onceBars != null;
+  String text(int count) => inBars
+      ? l10n.danceFigureBars(halfBarsText(count), count, count ~/ 2)
+      : l10n.danceFigureBeats(count);
+  // What is over the last whole time through, or missing from the first.
+  int rest(int count, int once) =>
+      times == 0 ? once - count : count - times * once;
 
-  final inBars = countTiming(timing, moved: count.moved);
-  String? bars(int start, int beats) {
-    final bars = inBars?.barsTextAt(start, beats);
-    return bars == null
-        ? null
-        : l10n.danceFigureBars(bars.text, bars.halfBars, bars.halfBars ~/ 2);
-  }
-
-  var total = bars(0, beats);
-  var rest = bars(difference.start, difference.beats);
-  if (total == null || rest == null) {
-    total = l10n.danceFigureBeats(beats);
-    rest = l10n.danceFigureBeats(difference.beats);
-  }
+  final total = text(inBars ? totalBars : beats);
+  final difference = text(
+    inBars ? rest(totalBars, onceBars) : rest(beats, expected),
+  );
   final structure = form == DanceForm.ecd ? 'tune' : 'other';
-  if (times == 0) return l10n.danceCountUnderOnce(structure, total, rest);
-  if (beatsOver == 0) {
-    return l10n.danceCountTimesThrough(structure, total, times);
-  }
-  return l10n.danceCountOverTimesThrough(structure, total, rest, times);
+  return withLeftOut(
+    l10n,
+    times == 0
+        ? l10n.danceCountUnderOnce(structure, total, difference)
+        : beatsOver == 0
+        ? l10n.danceCountTimesThrough(structure, total, times)
+        : l10n.danceCountOverTimesThrough(structure, total, difference, times),
+    count.leftOut,
+    bars: inBars ? counting : null,
+  );
+}
+
+/// [total], a dance's count in words, followed by how much is left out of it
+/// (ADR-014 §5): "64 bars, twice through the tune; 8 not counted". [total]
+/// alone where nothing is, or nothing with a count.
+///
+/// The number is in the unit [total] is in: bars where that is counted in
+/// [bars], each stretch's from where it starts ([TuneWalk.leftOut]), else beats.
+/// Where the bars don't come out in halves, it says that it is in beats.
+String withLeftOut(
+  AppLocalizations l10n,
+  String total,
+  List<({int start, int beats})> leftOut, {
+  BarTiming? bars,
+}) {
+  final beats = leftOut.fold(0, (sum, stretch) => sum + stretch.beats);
+  if (beats == 0) return total;
+  if (bars == null) return l10n.danceCountLeftOut(total, '$beats');
+  final halfBars = [
+    for (final (:start, beats: length) in leftOut)
+      bars.barsTextAt(start, length)?.halfBars,
+  ];
+  return l10n.danceCountLeftOut(
+    total,
+    halfBars.contains(null)
+        ? l10n.danceFigureBeats(beats)
+        : halfBarsText(halfBars.nonNulls.fold(0, (sum, count) => sum + count)),
+  );
+}
+
+/// [halfBars] as a count of bars is written: `4`, `½`, `32½`.
+String halfBarsText(int halfBars) {
+  final whole = halfBars ~/ 2;
+  if (halfBars.isEven) return '$whole';
+  return whole == 0 ? '½' : '$whole½';
 }
 
 /// [timing], where a dance's count of beats can be read in bars by it: from the

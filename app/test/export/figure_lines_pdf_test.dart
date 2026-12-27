@@ -167,6 +167,24 @@ void main() {
     );
   });
 
+  test('a passage left out of the count prints its phrase again, and so does '
+      'the counted step after it', () async {
+    final marked = dance([
+      leadStep(24),
+      leadStep(),
+      setStep().withStepMarks(uncounted: true),
+      setStep(),
+    ]);
+    expect(
+      pdfText(await sheet(marked)),
+      contains('A2 lead 4 bars A2 set 4 bars A2 set 4 bars'),
+    );
+    expect(
+      pdfText(await card(marked)),
+      contains('A2 4 lead A2 4 set A2 4 set'),
+    );
+  });
+
   test('a card without notes leaves a heading\'s note out too', () async {
     final text = pdfText(
       await card(dance(), layout: 'title\nfigures notes=off'),
