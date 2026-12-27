@@ -993,6 +993,484 @@ void main() {
     });
   });
 
+  group('a dance as the text export writes it', () {
+    const top = 'Winter Reel\nPat Example\nType: Contra\nFormation: Improper';
+    const figures =
+        '\n\nFigures:\nA1  partner swing (16 beats)\nA2  circle left (8 beats)';
+    const labels = [
+      ('Type', 'Contra'),
+      ('Formation', 'Improper'),
+      ('Figures', ''),
+    ];
+
+    List<String> titles(String text, {int? danceLevel}) => [
+      for (final dance in readTextDocument(text, danceLevel: danceLevel))
+        dance.title,
+    ];
+
+    test('has its texts, whatever is in them', () {
+      final dance = readTextDocument(
+        '$top$figures\n\nCalling notes:\nWatch the ends.\nMusic: slow\n\n'
+        'A1 is quick.\n- Smile\n  - and again\n\n\nA last word.\n\n'
+        'Walkthrough:\nFirst circle left.\n\nA2 (8) then swing.\n\n'
+        'Tunes:\nTin Kettle, Winter Jig\n\n'
+        'Sources:\nA book, 12\nAnother: a web page\n',
+      ).single;
+      expect(dance.title, 'Winter Reel');
+      expect(dance.labels, [
+        ...labels,
+        ('Walkthrough', 'First circle left.\n\nA2 (8) then swing.'),
+        ('Tunes', 'Tin Kettle, Winter Jig'),
+        ('Sources', 'A book, 12\nAnother: a web page'),
+      ]);
+      expect(dance.notes, [
+        'Pat Example',
+        'Watch the ends.',
+        'Music: slow',
+        '',
+        'A1 is quick.',
+        '- Smile',
+        '  - and again',
+        '',
+        'A last word.',
+      ]);
+      expect(dance.figureLines, [
+        'A1  partner swing (16 beats)',
+        'A2  circle left (8 beats)',
+      ]);
+    });
+
+    test('has its texts with no figures too', () {
+      final dance = readTextDocument(
+        '$top\n\nCalling notes:\nSmile.\n\nAnd bow.\n\nWalkthrough:\nWalk it.',
+      ).single;
+      expect(dance.notes, ['Pat Example', 'Smile.', '', 'And bow.']);
+      expect(dance.labels.last, ('Walkthrough', 'Walk it.'));
+      // A blank line under the label is none of the text's.
+      expect(
+        readTextDocument('$top\n\nCalling notes:\n\nSmile.').single.notes,
+        ['Pat Example', 'Smile.'],
+      );
+      // A line in dashes may be a heading or a credit until the text starts.
+      expect(
+        readTextDocument(
+          '$top\n— slowly —\n\nCalling notes:\nSmile.',
+        ).single.notes,
+        ['Pat Example', '— slowly —', 'Smile.'],
+      );
+      // Typed by hand, a figure may come below a text.
+      for (final (more, figures) in [
+        ('- Smile\nTip: bow\nThen wait.', <String>[]),
+        ('Smile.\nA1 swing\nand bow', ['A1 swing', 'and bow']),
+        ('Smile.\n(8) swing', ['(8) swing']),
+        ('Smile.\nFigures:\nA1 swing', ['A1 swing']),
+        ('Smile.\n\n- swing\n- bow', ['swing', 'bow']),
+      ]) {
+        final dance = readTextDocument('$top\n\nWalkthrough:\n$more').single;
+        expect(dance.figureLines, figures, reason: more);
+        expect(dance.notes, ['Pat Example'], reason: more);
+        expect(
+          dance.labels.firstWhere((label) => label.$1 == 'Walkthrough').$2,
+          figures.isEmpty ? more : 'Smile.',
+          reason: more,
+        );
+      }
+    });
+
+    for (final (what, next) in [
+      ('its type', 'Pat Example\nType: Contra'),
+      ('its formation in another language', 'Formatie: Improper'),
+      ('its author', 'by Pat Example'),
+      ('its author, with a label', 'Bow.\nAuthor: Pat Example'),
+      ('its authors, with a label', 'Bow.\nAuthors: Pat Example'),
+      ('its figures', 'circle left\nA1 swing'),
+      ('a figure with a bracketed count', '- (8) swing'),
+      ('a figure that ends with its count', 'partner swing (8 beats)'),
+      ('the label of its figures', 'Figures:\nswing'),
+      ('the label of its figures, below a blank line', '\nFigures:\nswing'),
+      ('the same text', '\nCalling notes:\nBow.'),
+      ('its formation, below a blank line', '\nFormation: Improper'),
+      ('its author, below a blank line', '\nby Pat Example\n\nA1 swing'),
+      ('its figures, below a blank line', '\nA1 swing'),
+      ('its figures, below a name', 'Pat Example\n\nA1 swing'),
+      ('its figures, below a sentence', 'Quick.\n\n(8) swing'),
+      ('its figures, in a list below a blank line', 'Easy\n\n- A1 swing'),
+      ('the label of its figures, below its level', 'Easy\n\nFigures:\nswing'),
+    ]) {
+      test('ends at the next dance, known by $what', () {
+        final text =
+            '$top$figures\n\nCalling notes:\nSmile.\n\nAnd bow.'
+            '\n\nTin Kettle\n$next';
+        expect(titles(text), ['Winter Reel', 'Tin Kettle']);
+        expect(readTextDocument(text).first.notes, [
+          'Pat Example',
+          'Smile.',
+          '',
+          'And bow.',
+        ]);
+      });
+    }
+
+    test('goes on with a paragraph that shows none of these', () {
+      for (final more in [
+        'And bow\nThen smile.\nBy the end everyone is home.',
+        'And bow\n\nswing (8 beats)',
+        'And bow\n\nThen smile.\nA1 is quick.',
+        // Lines that a dance has, below one that is no title.
+        'And bow.\nBy the end everyone is home.',
+        'And bow.\nA1 swing',
+        'The A parts:\nA1 circle left\nA2 swing (8 beats)',
+        'And bow.\n\nA1 is quick.',
+        // Neither a list nor a number is a dance's alone.
+        'Look out\n- for the wave\n- for the ends',
+        'Look out\n\n- for the wave\n- for the ends',
+        'The robins chain over and back in\n8 beats, so be ready.',
+        'Look out\n» for the wave',
+        'And bow.\nVariation: swing instead',
+        'And bow.\nTunes:\nany reel',
+        '**Tunes:**\nany reel',
+      ]) {
+        final text = '$top$figures\n\nCalling notes:\nSmile.\n\n$more';
+        expect(titles(text), ['Winter Reel'], reason: more);
+        expect(
+          readTextDocument(text).single.notes.join('\n'),
+          'Pat Example\nSmile.\n\n$more',
+        );
+      }
+      expect(
+        titles(
+          '$top$figures\n\nCalling notes:\nSmile.\n\nAnd bow.\n\n'
+          'Walkthrough:\nWalk it.',
+        ),
+        ['Winter Reel'],
+      );
+      // What is under the next heading is not this paragraph's.
+      expect(
+        titles(
+          '$top$figures\n\nCalling notes:\nSmile.\n\nAnd bow\n'
+          '# Tin Kettle\nA1 swing',
+          danceLevel: 0,
+        ),
+        ['Winter Reel', 'Tin Kettle'],
+      );
+    });
+
+    test('ends at a --- line or a heading', () {
+      for (final next in ['---\nTin Kettle\nBow.', '# Tin Kettle\n- hey']) {
+        final text = '$top$figures\n\nWalkthrough:\nSmile.\n\nBow.\n\n$next';
+        expect(titles(text, danceLevel: 0), ['Winter Reel', 'Tin Kettle']);
+        final first = readTextDocument(text, danceLevel: 0).first;
+        expect(first.labels.last, ('Walkthrough', 'Smile.\n\nBow.'));
+      }
+      // What is under the line is not the paragraph's above it.
+      expect(
+        titles(
+          '$top$figures\n\nWalkthrough:\nSmile.\n\nBow\n---\nA1 swing',
+          danceLevel: 0,
+        ),
+        ['Winter Reel'],
+      );
+      // Above a file's first heading, where a dance goes on past a blank line.
+      final [lead, _] = readTextDocument(
+        '$top$figures\n\nWalkthrough:\nSmile.\n\nBow.\n---\nTin Kettle\n\n'
+        '## Paper Lantern\nA1 swing',
+        danceLevel: 2,
+      );
+      expect(lead.labels.last, ('Walkthrough', 'Smile.\n\nBow.'));
+      expect(lead.figureLines.last, 'Tin Kettle');
+      final noted = readTextDocument(
+        '---\n$top\n\nFigures:\nA1 swing (8 beats)\n    gently\n\n'
+        '## Paper Lantern\nA1 swing',
+        danceLevel: 2,
+      );
+      expect(
+        [for (final dance in noted) dance.title],
+        ['Winter Reel', 'Paper Lantern'],
+      );
+      expect(noted.first.figureLines, ['A1 swing (8 beats)', '    gently']);
+    });
+
+    test('has tunes and sources up to a blank line', () {
+      for (final label in ['Tunes', 'Sources']) {
+        final [first, second] = readTextDocument(
+          '$top$figures\n\n$label:\nReel A: a reel\nReel B\n\n'
+          'Tin Kettle\n- hey',
+        );
+        expect(first.labels.last, (label, 'Reel A: a reel\nReel B'));
+        expect(second.title, 'Tin Kettle');
+        expect(second.figureLines, ['hey']);
+        // Under a heading, where a blank line starts no dance.
+        final dance = readTextDocument(
+          '# Winter Reel$figures\n\n$label:\nReel A\n\nSmile.',
+          danceLevel: 1,
+        ).single;
+        expect(dance.labels.last, (label, 'Reel A'));
+        expect(dance.notes, ['Smile.']);
+      }
+    });
+
+    // Neither shape: its figures have no count, or its details are not the two
+    // an export starts with.
+    test('is not a dance typed by hand', () {
+      const dance = 'Winter Reel\n\nFigures:\nA1 swing\nB1 hey';
+      for (final text in ['Calling notes', 'Walkthrough', 'Tunes', 'Sources']) {
+        expect(titles('$dance\n\n$text:\nReel A\n\nTin Kettle\n\nA1 swing'), [
+          'Winter Reel',
+          '$text:',
+          'Tin Kettle',
+        ]);
+      }
+      for (final details in [
+        'Formation: Improper\nType: Contra',
+        'Type: Contra\n\nFormation: Improper',
+        'Type: Contra\nSmile.\nFormation: Improper',
+        'Type: Contra\n**Formation:** Improper',
+        'Type: Contra\nFormation:',
+        'Type:\nFormation: Improper',
+      ]) {
+        final dance = readTextDocument(
+          'Winter Reel\n$details\n\nWalkthrough:\nWalk it.',
+        ).single;
+        expect(dance.labels.last, ('Walkthrough', ''), reason: details);
+        expect(dance.notes.last, 'Walk it.');
+      }
+      // Under a heading.
+      final [first, second] = readTextDocument(
+        '## Winter Reel\nType: Contra\nFormation: Improper\n\n**Figures:**\n'
+        '- A1 swing\n- B1 hey\n\nWalkthrough:\nWalk it.\n\n'
+        '**Tempo:** 112\n\n**Author:** Pat Example\n\n## Tin Kettle\nA1 hey',
+      );
+      expect(first.labels, [
+        ('Type', 'Contra'),
+        ('Formation', 'Improper'),
+        ('Figures', ''),
+        ('Walkthrough', ''),
+        ('Tempo', '112'),
+        ('Authors', 'Pat Example'),
+      ]);
+      expect(second.title, 'Tin Kettle');
+      expect(
+        titles(
+          '## Winter Reel\nType: Contra\nFormation: Improper\nA1 swing\n\n'
+          'Tunes:\nReel A',
+          danceLevel: 0,
+        ),
+        ['Winter Reel', 'Tunes:'],
+      );
+      // A comment alone is no figure of an export.
+      expect(titles('Winter Reel\n\nFigures:\n» All home\n\nTunes:\nReel A'), [
+        'Winter Reel',
+        'Tunes:',
+      ]);
+    });
+
+    test('has its texts under a heading', () {
+      final [first, second] = readTextDocument(
+        '# Winter Reel\n\nType: Contra$figures\n\n'
+        'Calling notes:\nSmile.\n\nType: a slow one.\n\n'
+        'Walkthrough:\nWalk it.\n\n## History\nAn old one.\n\n'
+        '# Tin Kettle\nA1 swing',
+        danceLevel: 1,
+      );
+      expect(first.notes, ['Smile.', '', 'Type: a slow one.', 'An old one.']);
+      expect(first.labels, [
+        ('Type', 'Contra'),
+        ('Figures', ''),
+        ('Walkthrough', 'Walk it.'),
+      ]);
+      expect(second.title, 'Tin Kettle');
+    });
+
+    test('has a detail for each part of the line about its music', () {
+      final dance = readTextDocument(
+        'Winter Reel\nMeter: 9/8 · Counted in 3 · Key: G · Tempo: 110 BPM\n'
+        'Barnes: BI p. 63\nHook: Slow · and low\n\nA1 swing',
+      ).single;
+      expect(dance.labels, [
+        ('Meter', '9/8'),
+        ('Beats per bar', '3'),
+        ('Key', 'G'),
+        ('Tempo', '110 BPM'),
+        ('Barnes', 'BI p. 63'),
+        ('Hook', 'Slow · and low'),
+      ]);
+      expect(dance.notes, isEmpty);
+      // A value may have the mark between two parts.
+      expect(
+        readTextDocument(
+          'Winter Reel\nMeter: 6/8 · Key: G · D · Tempo: 110 BPM\n\nA1 swing',
+        ).single.labels,
+        [('Meter', '6/8'), ('Key', 'G · D'), ('Tempo', '110 BPM')],
+      );
+      // An export writes the beats alone when there is nothing else.
+      final bare = readTextDocument('$top\nCounted in 2').single;
+      expect(bare.labels.last, ('Beats per bar', '2'));
+      expect(bare.notes, ['Pat Example']);
+      // Typed by hand.
+      final other = readTextDocument(
+        'Winter Reel\nMusic: any reel · Key: G\nTempo: slow · then fast\n'
+        'Warm up · Key: G · Tempo: 110\nCounted in 4\nCounted in 4 · slowly',
+      ).single;
+      expect(other.labels, [
+        ('Music', 'any reel · Key: G'),
+        ('Tempo', 'slow · then fast'),
+      ]);
+      expect(other.notes, [
+        'Warm up · Key: G · Tempo: 110',
+        'Counted in 4',
+        'Counted in 4 · slowly',
+      ]);
+      // A figure's words are not looked at.
+      expect(
+        readTextDocument(
+          'Winter Reel\nA1 swing\nfall back · Key: G',
+        ).single.figureLines,
+        ['A1 swing', 'fall back · Key: G'],
+      );
+    });
+
+    test('another label alone after the figures starts a dance, as before', () {
+      expect(titles('$top$figures\n\nNotes:\nSmile.'), [
+        'Winter Reel',
+        'Notes:',
+      ]);
+    });
+
+    test('has a text only below a blank line', () {
+      // Straight under a figure, the label is a wrapped line of the figures.
+      final dance = readTextDocument(
+        'Winter Reel\nA1 swing\nWalkthrough:\nand hey',
+      ).single;
+      expect(dance.figureLines, ['A1 swing', 'Walkthrough:', 'and hey']);
+      expect(dance.labels, isEmpty);
+    });
+
+    List<String> listed(String lines, {String label = 'Figures:'}) =>
+        readTextDocument('Winter Reel\n$label\n$lines').single.figureLines;
+
+    test("keeps a step's note indented under it", () {
+      const lines =
+          'A1  partner swing (16 beats)\n'
+          '    End facing down\n'
+          '    » and wait\n'
+          '    - then smile\n'
+          '» All home\n'
+          'A2  circle left (4½ bars, not counted) ¶\n'
+          '    once';
+      expect(listed(lines), lines.split('\n'));
+      // The whole list may be indented.
+      expect(listed('  swing (8 beats)\n      gently\n  hey (8 beats)'), [
+        'swing (8 beats)',
+        '    gently',
+        'hey (8 beats)',
+      ]);
+      // A line with a count of its own is a figure.
+      expect(listed('A1 swing (8 beats)\n    circle left (4 beats)'), [
+        'A1 swing (8 beats)',
+        'circle left (4 beats)',
+      ]);
+    });
+
+    test('takes no indented line of a list typed by hand for a note', () {
+      for (final lines in [
+        // One step with no count.
+        'A1 swing (8 beats)\n    gently\nA2 hey',
+        // A phrase with its figures below it, or a count with no words.
+        'A1 (16 beats)\n    balance and swing',
+        'A1 swing (8 beats)\n    gently\n(8 beats)',
+        // An indented line below a comment.
+        'A1 swing (8 beats)\n    gently\n» All home\n    and bow',
+        // List markers.
+        'A1 swing\n    gently',
+      ]) {
+        expect(listed(lines), [
+          for (final line in lines.split('\n')) line.trim(),
+        ], reason: lines);
+      }
+      expect(
+        listed('- A1 (16 beats)\n  - balance and swing\n  - circle left'),
+        ['A1 (16 beats)', 'balance and swing', 'circle left'],
+      );
+      expect(listed('- A1 swing (8 beats)\n  - gently'), [
+        'A1 swing (8 beats)',
+        'gently',
+      ]);
+      // Under another label, in bold, or with none.
+      for (final label in ['Steps:', '**Figures:**', 'Smile.']) {
+        expect(listed('A1 swing (8 beats)\n   gently', label: label), [
+          'A1 swing (8 beats)',
+          'gently',
+        ], reason: label);
+      }
+      // Not straight under the figure.
+      expect(listed('A1 swing (8 beats)\n\n    - and bow'), [
+        'A1 swing (8 beats)',
+        'and bow',
+      ]);
+    });
+
+    test('has figures with no phrase label, by a count at their end', () {
+      const lines = 'partner swing (8 beats)\nstar left (8 beats, not counted)';
+      expect(listed(lines), lines.split('\n'));
+      expect(listed('— Part 1 —\n» Slowly\n$lines'), [
+        '— Part 1 —',
+        '» Slowly',
+        ...lines.split('\n'),
+      ]);
+      // One without, typed by hand.
+      for (final list in [
+        '$lines\nand bow',
+        '  swing (8 beats)\n  and bow',
+        'circle left (3 places)',
+        'swing (16)',
+        'star (from 2 counties)',
+        'circle left (2 counties)',
+      ]) {
+        expect(listed(list), isEmpty, reason: list);
+      }
+      expect(listed(lines, label: 'Directions:'), isEmpty);
+      expect(listed(''), isEmpty);
+      // The name of the list twice starts no list past a blank line.
+      expect(
+        readTextDocument(
+          '# Winter Reel\nFigures:\nFigures:\n\nswing (8 beats)',
+          danceLevel: 1,
+        ).single.notes,
+        ['swing (8 beats)'],
+      );
+      // One is enough in a dance that starts as an export does.
+      final text =
+          '$top\n\nFigures:\ncast off\nand turn (8 beats)\n    slowly\n'
+          '» All home (8 beats)\n    and bow';
+      expect(readTextDocument(text).single.figureLines, [
+        'cast off',
+        'and turn (8 beats)',
+        '    slowly',
+        // Not below a step.
+        '» All home (8 beats)',
+        'and bow',
+      ]);
+      expect(
+        readTextDocument(
+          '$top\n\nFigures:\nA1 swing (16 beats)\nA2 (16 beats)\n'
+          '  - circle left\n  - hey',
+        ).single.figureLines,
+        ['A1 swing (16 beats)', 'A2 (16 beats)', 'circle left', 'hey'],
+      );
+      // The words of a free-form square's figure may start like a list item.
+      expect(
+        readTextDocument(
+          '$top\n\nFigures:\nswing (8 beats)\n- sides star (8 beats)\n    softly',
+        ).single.figureLines,
+        ['swing (8 beats)', 'sides star (8 beats)', '    softly'],
+      );
+      expect(
+        readTextDocument('$top\n\nFigures:\ncast off').single.figureLines,
+        isEmpty,
+      );
+    });
+  });
+
   group('a line marked as an export marks one (ADR-014)', () {
     ({List<(String, String)> labels, List<String> notes, List<String> figures})
     only(String text, {int? danceLevel}) {

@@ -103,14 +103,16 @@ class TextDocumentDance {
   final String title;
 
   /// Each `Label: value` line (and `by …`, as `Authors`), in order, the label
-  /// as written.
+  /// as written, and each text under a label of its own that an export writes
+  /// (`Walkthrough:`), whose value may have several lines.
   final List<(String, String)> labels;
 
   /// Lines that are neither a label nor a figure, in order.
   final List<String> notes;
 
   /// The figure lines, list markers removed, phrase labels and counts kept,
-  /// and the lines of a heading, a comment or a diagram among them.
+  /// and the lines of a heading, a comment or a diagram among them. A figure's
+  /// note is on the line under it, indented, as an export writes one.
   final List<String> figureLines;
 
   bool get hasBody =>
@@ -194,6 +196,9 @@ final RegExp _lineBreak = RegExp('\r\n|[\n\r\u2028\u2029\u0085]');
 /// label or a figure, else it is kept in the first dance's notes.
 ///
 /// **Reading a dance.** After the title:
+/// - `Meter: 9/8 · Counted in 2 · Key: G`, as this app's text export writes the
+///   music, is a detail for each part, the second under `Beats per bar`
+///   ([_musicDetails]);
 /// - `Label: value` (a label of up to [kMaxTextDocumentLabelWords] words and
 ///   30 characters, with a letter in it; `**Label:**` emphasis and a
 ///   full-width `：` are read too) is a detail, and so is `by Name` before any figure or note;
@@ -211,6 +216,24 @@ final RegExp _lineBreak = RegExp('\r\n|[\n\r\u2028\u2029\u0085]');
 ///   export labels no figure of a dance with no phrases. Anywhere else it is a
 ///   note: `— Pat Example —` under a title is a credit;
 /// - anything else is a note.
+///
+/// **A dance as this app's text export writes it.** The rules above read a file
+/// typed by hand. A dance is read as that export writes one when every line under
+/// its `Figures:` label is as the export writes them, each step with its count at
+/// its end and no list marker ([_Block._isExportList]), or when `Formation:` is
+/// straight below `Type:` under a title that is no heading. The labels are read
+/// in any of the app's languages. In such a dance:
+/// - the lines under `Figures:` are figures though none has a phrase label, and
+///   one indented below a step is that step's note, kept indented;
+/// - after a blank line, a label alone on its line that names one of the export's
+///   texts (`Calling notes:`, `Walkthrough:`, `Tunes:`, `Sources:`) starts no
+///   dance. The lines under it are that text, also those that look like a figure
+///   or a detail: the calling notes are notes, and any other text is its label's
+///   value. The tunes and the sources end at a blank line. The calling notes and
+///   the walkthrough go on to the next such label, a heading, a `---` or the next
+///   dance ([_startsDance]);
+/// - with no figures above such a text, a line of it with a phrase label or a
+///   count is a figure ([_Block._isInText]).
 ///
 /// Markdown is read as text: only headings and list markers are read; links,
 /// emphasis and other syntax come in as written.
@@ -404,7 +427,8 @@ List<TextDocumentDance> _read(List<String> lines, int danceLevel) {
   final blocks = <_Block>[];
   _Block? current;
   var afterBlank = true;
-  final preamble = <({String line, bool afterBlank})>[];
+  // A `---` is an entry with an empty line.
+  final preamble = <({String line, String raw, bool afterBlank})>[];
 
   void start(String title, {required int level, bool fromHeading = false}) {
     // One block over the cap is allowed here for a `#` title left out below;
@@ -420,7 +444,7 @@ List<TextDocumentDance> _read(List<String> lines, int danceLevel) {
     blocks.add(current!);
   }
 
-  for (final raw in lines) {
+  for (final (at, raw) in lines.indexed) {
     if (raw.length > kMaxTextDocumentLineChars) {
       throw const TextDocumentReadException(
         TextDocumentReadFailure.lineTooLong,
@@ -430,6 +454,12 @@ List<TextDocumentDance> _read(List<String> lines, int danceLevel) {
     final line = trimFigureText(raw);
     if (line.isEmpty || _thematicBreak.hasMatch(line)) {
       current?.endFigureList();
+      if (line.isNotEmpty) {
+        current?.endText();
+        if (byHeadings && current == null && preamble.isNotEmpty) {
+          preamble.add((line: '', raw: '', afterBlank: true));
+        }
+      }
       afterBlank = true;
       continue;
     }
@@ -452,9 +482,9 @@ List<TextDocumentDance> _read(List<String> lines, int danceLevel) {
       }
       final block = current;
       if (block == null) {
-        preamble.add((line: line, afterBlank: wasAfterBlank));
+        preamble.add((line: line, raw: raw, afterBlank: wasAfterBlank));
       } else {
-        block.read(line, afterBlank: wasAfterBlank);
+        block.read(line, raw: raw, afterBlank: wasAfterBlank);
       }
       continue;
     }
@@ -462,7 +492,13 @@ List<TextDocumentDance> _read(List<String> lines, int danceLevel) {
     final heading = _parseHeading(line);
     if (block == null ||
         heading != null ||
-        (wasAfterBlank && !_isLabelLine(line, block) && !_startsFigure(line))) {
+        (wasAfterBlank &&
+            !_isLabelLine(line, block) &&
+            !_startsFigure(line) &&
+            !block.goesOnWith(
+              line,
+              startsDance: (text) => _startsDance(lines, at, under: text),
+            ))) {
       if (heading != null) {
         // Any heading starts a dance; a lone `#` one may be the file's title.
         start(heading.$2, level: heading.$1 == 1 ? 1 : 0, fromHeading: true);
@@ -471,7 +507,7 @@ List<TextDocumentDance> _read(List<String> lines, int danceLevel) {
       }
       continue;
     }
-    block.read(line, afterBlank: wasAfterBlank);
+    block.read(line, raw: raw, afterBlank: wasAfterBlank);
   }
   current?.close();
 
@@ -547,8 +583,12 @@ List<TextDocumentDance> _read(List<String> lines, int danceLevel) {
       blankEndsFigures: false,
     );
     var afterHeading = false;
-    for (final (:line, :afterBlank) in preamble.skip(1)) {
+    for (final (:line, :raw, :afterBlank) in preamble.skip(1)) {
       if (afterBlank) lead.endFigureList();
+      if (line.isEmpty) {
+        lead.endText();
+        continue;
+      }
       if (_parseHeading(line) case (final level, final title)) {
         lead
           ..endFigureList()
@@ -558,7 +598,7 @@ List<TextDocumentDance> _read(List<String> lines, int danceLevel) {
         afterHeading = true;
         continue;
       }
-      lead.read(line, afterBlank: afterBlank || afterHeading);
+      lead.read(line, raw: raw, afterBlank: afterBlank || afterHeading);
       afterHeading = false;
     }
     lead.close();
@@ -566,7 +606,8 @@ List<TextDocumentDance> _read(List<String> lines, int danceLevel) {
       blocks.insert(0, lead);
     } else if (blocks.isNotEmpty) {
       blocks.first.leadNotes.addAll([
-        for (final (:line, afterBlank: _) in preamble) line,
+        for (final (:line, raw: _, afterBlank: _) in preamble)
+          if (line.isNotEmpty) line,
       ]);
     } else {
       blocks.add(lead);
@@ -584,7 +625,8 @@ List<TextDocumentDance> _read(List<String> lines, int danceLevel) {
 /// The end of a sentence: a title that ends like one is a note.
 final RegExp _sentenceEnd = RegExp(r'[.!?。！？]$');
 
-/// A Markdown thematic break (a line of three or more `-`, `*` or `_`), read as a blank line.
+/// A Markdown thematic break (a line of three or more `-`, `*` or `_`), read as a
+/// blank line that a text of an export doesn't go past ([_Block.endText]).
 final RegExp _thematicBreak = RegExp(r'^(?:-{3,}|\*{3,}|_{3,})$');
 
 /// [line] without a Markdown heading's `#`s.
@@ -606,6 +648,74 @@ bool _isLabelLine(String line, _Block block) =>
     ((block.notes.isEmpty && splitByLine(line) != null) ||
         _labelOf(line) != null);
 
+/// Whether the paragraph at [at] in [lines], after a blank line in a text of an
+/// export (the place [under] in [_exportTexts]), starts the next dance rather
+/// than going on with that text ([_Block.goesOnWith]).
+///
+/// It does when a line below its first says what a dance is (`Type:`,
+/// `Formation:`, `Author:`) or is the label over its figures, when the paragraph
+/// after it starts with such a line or with the label of a text that the export
+/// writes no later than this one. Unless the first line ends as a title seldom
+/// does (`Go slowly.`, `The A parts:`), it also does when `by Name` is straight
+/// below that line, or when a line with a phrase label or a bracketed count is
+/// anywhere below it or starts the paragraph after, or a line with its count at
+/// its end is below it. A list or a bare number shows none: notes have those too.
+bool _startsDance(List<String> lines, int at, {required int under}) {
+  final title = trimFigureText(lines[at]);
+  final mayBeTitle = !_endsNoTitle.hasMatch(title);
+  var afterBlank = false;
+  var alone = true;
+  for (var i = at + 1; i < lines.length; i++) {
+    // The file is refused once that line is read.
+    if (lines[i].length > kMaxTextDocumentLineChars) return false;
+    final line = trimFigureText(lines[i]);
+    if (line.isEmpty) {
+      afterBlank = true;
+      continue;
+    }
+    if (_thematicBreak.hasMatch(line) || _parseHeading(line) != null) {
+      return false;
+    }
+    if (_opensFigureList(line) ||
+        _whatItIsNames.contains(_plainName(_labelOf(line)?.$1 ?? '')) ||
+        afterBlank && (_exportText(line) ?? under + 1) <= under) {
+      return true;
+    }
+    final item = line.replaceFirst(_listMarker, '');
+    if (mayBeTitle &&
+        (_hasPhraseLabel(item) ||
+            _bracketedCount.hasMatch(item) ||
+            !afterBlank && _countedStep.hasMatch(item) ||
+            alone && splitByLine(line) != null)) {
+      return true;
+    }
+    if (afterBlank) return false;
+    alone = false;
+  }
+  return false;
+}
+
+/// The end of a line that is no title: a sentence's, or a label's. A title may
+/// end in `?` or `!`.
+final RegExp _endsNoTitle = RegExp(r'[.:。：]$');
+
+/// Whether [line] is a label with no value that names the list of figures
+/// (`Figures:`).
+bool _opensFigureList(String line) => switch (_labelOf(line)) {
+  (final label, '') => _figureListNames.contains(label.toLowerCase()),
+  _ => false,
+};
+
+/// The place in [_exportTexts] of the text that [line] is the label of, alone on
+/// its line (`Walkthrough:`), or null.
+int? _exportText(String line) {
+  final label = _plainLabelOf(line);
+  if (label == null || label.$2.isNotEmpty) return null;
+  final name = _plainName(label.$1);
+  final at = _exportTexts.indexWhere((names) => names.contains(name));
+  return at < 0 ? null : at;
+}
+
 /// [line] as a `Label: value` detail, or null. A web address (`https://…`) is
 /// not a label and its scheme.
 (String, String)? _labelOf(String line) {
@@ -621,6 +731,47 @@ bool _isLabelLine(String line, _Block block) =>
     return null;
   }
   return label;
+}
+
+/// [_labelOf] for a label that is not in bold or italics: an export writes none
+/// that is.
+(String, String)? _plainLabelOf(String line) =>
+    _boldLabel.hasMatch(line) ? null : _labelOf(line);
+
+/// Whether [line] gives a value to one of [labels], as an export writes one.
+bool _states(Set<String> labels, String line) => switch (_plainLabelOf(line)) {
+  (final label, final value) =>
+    value.isNotEmpty && labels.contains(label.toLowerCase()),
+  null => false,
+};
+
+/// The details on [line] when it is what a text export writes of the music
+/// (`Meter: 9/8 · Counted in 2 · Key: G`), else none: it starts with a
+/// [_musicDetail] and has another. A part that is none goes on with the one before
+/// it (`Key: G · D`).
+List<(String, String)> _musicDetails(String line) {
+  final parts = line.split(' · ');
+  if (parts.length == 1 || _musicDetail(parts.first) == null) return const [];
+  final details = <(String, String)>[];
+  for (final part in parts) {
+    if (_musicDetail(part) case final detail?) {
+      details.add(detail);
+    } else {
+      final (label, value) = details.removeLast();
+      details.add((label, '$value · $part'));
+    }
+  }
+  return details.length == 1 ? const [] : details;
+}
+
+/// The meter, the key, the tempo or the beats per bar that [part] of a line
+/// states, as a text export writes them, or null.
+(String, String)? _musicDetail(String part) {
+  if (_countedIn.firstMatch(part) case final counted?) {
+    return (_beatsPerBarLabel, counted.group(1) ?? counted.group(2)!);
+  }
+  final label = _labelOf(part);
+  return _musicNames.contains(_plainName(label?.$1 ?? '')) ? label : null;
 }
 
 /// A Markdown bold or italic label: `**Formation:** Becket`,
@@ -690,6 +841,11 @@ bool _isTimedFigureLine(String line) {
 /// The label a `by Name` or `Author:` line is kept under: the English name
 /// of the spreadsheet import's authors column, so it is matched to Authors.
 const String _authorsLabel = 'Authors';
+
+/// The label a `Counted in 2` is kept under: the English name of the spreadsheet
+/// import's beats per bar column. An English dance's counts in bars are read by
+/// it.
+const String _beatsPerBarLabel = 'Beats per bar';
 
 /// Whether a heading inside a dance is over no part of it (ADR-014 §7): it only
 /// names the list of figures (`## Figures`, `## The dance`), a phrase of the
@@ -796,6 +952,14 @@ const String _oneLength =
     '(?: ?(?:$_barsOrBeats|$_times)\\.?)?|twice)';
 const String _phraseLength = '$_oneLength(?:, ?$_oneLength)?';
 
+/// The count at the end of a step's line as a text export writes one, in the
+/// app's languages: `(16 beats)`, `(1½ bars, not counted) ¶`.
+final RegExp _countedStep = RegExp(
+  '\\((?:\\d{1,4}½?|½) ?$_barsOrBeats(?!\\p{L})[^()]*\\)(?: ¶)?\$',
+  caseSensitive: false,
+  unicode: true,
+);
+
 /// How long a phrase is, or how often it is danced, after its name: `(16)`,
 /// `[8 bars]`, `: 16 counts`, `: (16)`, `- 16`, ` 16`, `(x2)`, ` x2`.
 final RegExp _countAtEnd = RegExp(
@@ -892,8 +1056,80 @@ const Set<String> _notesNames = {
   'コーリングノート', 'ノート', 'メモ', '備考', '注意', '音楽',
 };
 
+/// What a text export calls each text under a dance's figures, in the order it
+/// writes them, in the app's languages, in lower case with straight apostrophes:
+/// the calling notes, the walkthrough, the tunes and the published sources.
+///
+/// Not [_notesNames]: another name on a line of its own reads as it does in any
+/// file.
+const List<Set<String>> _exportTexts = [
+  {
+    'calling notes',
+    // Danish, German, French, Dutch, Japanese.
+    'callingnoter', 'calling-notizen', "notes d'appel", 'callnotities',
+    'コーリングノート',
+  },
+  {'walkthrough', 'gennemgang', 'ablauf', 'déroulé', 'doorloop', 'ウォークスルー'},
+  {'tunes', 'melodier', 'melodien', 'airs', 'melodieën', 'チューン'},
+  {'sources', 'kilder', 'quellen', 'bronnen', 'ソース'},
+];
+
+/// The place of the calling notes in [_exportTexts].
+const int _callingNotes = 0;
+
+/// The place of the walkthrough in [_exportTexts]: the calling notes and it are
+/// typed by the user and may have blank lines. An export writes none in the tunes
+/// or the sources, so a blank line ends those.
+const int _lastWithBlankLines = 1;
+
+/// What a text export calls a dance's type, in the app's languages, in lower
+/// case.
+const Set<String> _typeNames = {'type', 'typ', 'タイプ'};
+
+/// What a text export calls the formation, in the app's languages, in lower case.
+const Set<String> _formationNames = {
+  'formation',
+  // Dutch, Japanese.
+  'formatie', 'フォーメーション',
+};
+
+/// The details that say what a dance is, as a text export or a caller names
+/// them, in lower case. A note may start with another label
+/// (`Variation: swing instead`).
+const Set<String> _whatItIsNames = {
+  'author',
+  'authors',
+  ..._typeNames,
+  ..._formationNames,
+};
+
+/// The labels of a dance's meter, key and tempo, as a text export names them, in
+/// the app's languages, in lower case.
+const Set<String> _musicNames = {
+  'meter', 'key', 'tempo',
+  // Danish, German, French, Dutch, Japanese.
+  'taktart', 'toneart', 'tonart', 'mesure', 'tonalité', 'maatsoort',
+  'toonsoort', '拍子', '調', 'テンポ',
+};
+
+/// How a text export says how many beats a bar is counted in, which it writes
+/// with no label, in the app's languages.
+final RegExp _countedIn = RegExp(
+  '^(?:(?:counted in|talt i|gezählt in|comptée en|geteld in) (\\d{1,2})'
+  r'|1小節(\d{1,2})拍で数える)$',
+  caseSensitive: false,
+  unicode: true,
+);
+
+/// What a text export calls the list of figures, in the app's languages, in lower
+/// case.
+const Set<String> _exportListNames = {
+  // English and French, Danish, German and Dutch, Japanese.
+  'figures', 'figurer', 'figuren', 'フィギュア',
+};
+
 /// What the list of a dance's figures is called, in the app's languages, in
-/// lower case. A text export writes one of these above its figures.
+/// lower case.
 const Set<String> _figureListNames = {
   // English
   'calls', 'choreography', 'directions', 'figures', 'instructions', 'moves',
@@ -944,14 +1180,32 @@ class _Block {
   var _held = <String>[];
 
   /// The lines read since a label that names the list of figures (`Figures:`),
-  /// or null when not straight under one. Such a line may be a figure with no
-  /// phrase label, as in the export of a free-form square; it is taken for one
-  /// only when a heading, a comment or a diagram among them shows it.
-  List<String>? _list;
+  /// each also as the file has it, or null when not straight under one. What they
+  /// are shows once the list ends ([endFigureList]).
+  List<({String line, String raw})>? _list;
+
+  /// Whether an export writes the label that [_list] is under.
+  bool _isExportLabel = false;
+
+  /// Whether the dance starts as an export writes one: under a plain title, with
+  /// its `Formation:` straight below its `Type:`.
+  bool _startsAsExported = false;
+
+  /// Whether the dance reads as one that an export wrote, by how it starts or by
+  /// its figures ([_isExportList]). Only such a dance has a [_text].
+  bool _exported = false;
+
+  /// The text of an export that the lines now read are in, by its place in
+  /// [_exportTexts]: its label as written, and its lines, with an empty one
+  /// between two paragraphs.
+  ({int text, String label, List<String> lines})? _text;
 
   /// Whether the line before ends as a label does: a letter under `Key:` is no
   /// phrase of the figures above.
   bool _underLabel = false;
+
+  /// Whether the line before is a `Type:` with a value, as an export writes one.
+  bool _underType = false;
 
   /// Whether a `by Name` line among the details at the top names the authors.
   bool readsCredit = true;
@@ -975,6 +1229,7 @@ class _Block {
   /// a part it ends are kept, or the lines under it would read as that part's.
   /// It ends the sections beside and below it.
   void openSection(String title, {required int level}) {
+    endText();
     var ended = _sections.length;
     while (ended > 0 && _sections[ended - 1].level >= level) {
       ended--;
@@ -1028,6 +1283,7 @@ class _Block {
   /// Ends the dance: a line still held has no figure under it.
   void close() {
     endFigureList();
+    endText();
     _noteHeld();
     _sections.clear();
   }
@@ -1043,16 +1299,120 @@ class _Block {
     _held.clear();
   }
 
-  /// Ends the list under a `Figures:` label, as a blank line does: with nothing
-  /// marked in it, its lines are read as any others.
+  /// Ends the list under a `Figures:` label, as a blank line does.
+  ///
+  /// A list as an export writes one is all figures, and so is one with a figure
+  /// written that way in a dance that starts as an export does. In any other, a
+  /// heading, a comment or a diagram shows the lines above and below it to be
+  /// figures. With none, its lines are read as any others.
   void endFigureList() {
     final list = _list;
     _list = null;
-    for (final line in list ?? const <String>[]) {
-      _read(line, afterBlank: false);
+    if (list == null || list.isEmpty) return;
+    if (_isExportLabel &&
+        (_startsAsExported
+            ? list.any((row) => _isExportStep(row.line))
+            : _isExportList(list))) {
+      _exported = true;
+      _addExportList(list);
+      return;
+    }
+    final shown = list.indexWhere((row) => opensFigureLine(row.line));
+    for (final (at, (:line, raw: _)) in list.indexed) {
+      if (at <= shown) {
+        _addFigure(line);
+      } else {
+        _read(line, afterBlank: false);
+      }
     }
     // A second such label among them starts no list that goes on after this.
     _list = null;
+  }
+
+  /// Whether every line of [list] is one that an export writes among a dance's
+  /// figures: a step ([_isExportStep]), a line of its note, indented below it, or
+  /// a heading, a comment or a diagram. One at least is a step.
+  static bool _isExportList(List<({String line, String raw})> list) {
+    final indent = _indentOf(list.first.raw);
+    var hasStep = false;
+    var underStep = false;
+    for (final (:line, :raw) in list) {
+      if (underStep && _indentOf(raw) > indent) continue;
+      underStep = !_isMarked(line);
+      if (!underStep) continue;
+      if (!_isExportStep(line)) return false;
+      hasStep = true;
+    }
+    return hasStep;
+  }
+
+  /// Whether [line] is a step as an export writes one: with its count at its end,
+  /// no list marker, and more than a phrase's name before it.
+  static bool _isExportStep(String line) {
+    final count = _countedStep.firstMatch(line);
+    if (count == null || _listMarker.hasMatch(line)) return false;
+    final step = line.substring(0, count.start).trim();
+    return step.isNotEmpty && phraseLabelAlone(step) == null;
+  }
+
+  /// Adds [list], one that an export wrote, to the figures. A line indented below
+  /// a step ([_isExportStep], whose words may start like a list item) is its note, and is kept indented, which the
+  /// spreadsheet import reads as one. It reads no line with a count of its own so.
+  void _addExportList(List<({String line, String raw})> list) {
+    final indent = _indentOf(list.first.raw);
+    var underStep = false;
+    for (final (:line, :raw) in list) {
+      final counted = _countedStep.hasMatch(line);
+      if (underStep && !counted && _indentOf(raw) > indent) {
+        // [line] may have the indent.
+        figureLines.add('    ${raw.trim()}');
+        continue;
+      }
+      underStep =
+          _isExportStep(line.replaceFirst(_listMarker, '')) && !_isMarked(line);
+      _addFigure(line);
+    }
+  }
+
+  static int _indentOf(String raw) => raw.length - raw.trimLeft().length;
+
+  /// Whether [line] is of a heading, a comment or a diagram among the figures.
+  static bool _isMarked(String line) =>
+      opensFigureLine(line) || isFigureLineRow(line);
+
+  /// Ends the text of an export that the lines were in ([_text]).
+  void endText() {
+    if (_text case (:final text, :final label, :final lines)?) {
+      if (text == _callingNotes) {
+        notes.addAll(lines);
+      } else {
+        labels.add((label, lines.join('\n')));
+      }
+    }
+    _text = null;
+  }
+
+  /// Whether [line], after a blank line in a file split by blank lines, goes on
+  /// with this dance as an export writes one: it is the label of a text under the
+  /// figures, or more of such a text. [startsDance] tells whether a dance starts
+  /// there, given the text's place in [_exportTexts].
+  bool goesOnWith(String line, {required bool Function(int text) startsDance}) {
+    if (!_exported) return false;
+    if (_exportText(line) != null) return true;
+    final text = _text?.text;
+    return text != null && text <= _lastWithBlankLines && !startsDance(text);
+  }
+
+  /// Whether [line] goes on with [text], the text of an export above it. In a
+  /// dance with no figures yet, one with a phrase label or a count is a figure,
+  /// and so, after a blank line, is any that starts as one.
+  bool _isInText(int text, String line, {required bool afterBlank}) {
+    if (afterBlank && text > _lastWithBlankLines) return false;
+    if (figureLines.isNotEmpty) return true;
+    return !_hasPhraseLabel(line) &&
+        !_bracketedCount.hasMatch(line) &&
+        !_opensFigureList(line) &&
+        !(afterBlank && _startsFigure(line));
   }
 
   /// Whether [line] settles the lines held above it as figures.
@@ -1062,18 +1422,26 @@ class _Block {
       ? _isFigureLine(line) || !afterBlank && !opensHeading(line)
       : _isStepLine(line) && !afterBlank;
 
-  /// Reads one non-blank line of the dance; [afterBlank] when a blank line
-  /// came before it.
-  void read(String line, {required bool afterBlank}) {
+  /// Reads one non-blank line of the dance, [raw] as the file has it;
+  /// [afterBlank] when a blank line came before it.
+  void read(String line, {required String raw, required bool afterBlank}) {
     if (_list case final list?) {
-      if (opensFigureLine(line)) {
-        list.forEach(_addFigure);
-        _addFigureLines([line]);
-        _list = null;
+      list.add((line: line, raw: raw));
+      return;
+    }
+    if (_exportText(line) case final text? when afterBlank && _exported) {
+      endText();
+      _noteHeld();
+      _text = (text: text, label: _labelOf(line)!.$1, lines: []);
+      return;
+    }
+    if (_text case (:final text, label: _, :final lines)?) {
+      if (_isInText(text, line, afterBlank: afterBlank)) {
+        if (afterBlank && lines.isNotEmpty) lines.add('');
+        lines.add(raw.trimRight());
         return;
       }
-      list.add(line);
-      return;
+      endText();
     }
     _read(line, afterBlank: afterBlank);
   }
@@ -1085,6 +1453,8 @@ class _Block {
   }
 
   void _read(String line, {required bool afterBlank}) {
+    final underType = _underType && !afterBlank;
+    _underType = false;
     final underLabel = _underLabel;
     _underLabel = _endsAsLabel.hasMatch(line) && phraseLabelAlone(line) == null;
     if (_held.isNotEmpty) {
@@ -1129,9 +1499,23 @@ class _Block {
         labels.add((_authorsLabel, by));
         return;
       }
+      final music = _startsAsExported && _countedIn.hasMatch(line)
+          ? [_musicDetail(line)!]
+          : _musicDetails(line);
+      if (music.isNotEmpty) {
+        _noteHeld();
+        labels.addAll(music);
+        return;
+      }
       final label = _listMarker.hasMatch(line) ? null : _labelOf(line);
       if (label != null) {
         _noteHeld();
+        if (level == 0 && !fromHeading) {
+          if (underType && _states(_formationNames, line)) {
+            _startsAsExported = _exported = true;
+          }
+          _underType = _states(_typeNames, line);
+        }
         // `Author:` and `Authors:` are one label, as the Caller's Companion
         // text adapter reads them, named as the spreadsheet import's column.
         labels.add(
@@ -1142,6 +1526,9 @@ class _Block {
         if (label.$2.isEmpty &&
             _figureListNames.contains(label.$1.toLowerCase())) {
           _list = [];
+          _isExportLabel = _exportListNames.contains(
+            _plainLabelOf(line)?.$1.toLowerCase(),
+          );
           _underLabel = false;
         }
         return;

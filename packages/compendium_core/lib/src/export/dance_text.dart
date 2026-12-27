@@ -92,7 +92,7 @@ import 'export_labels.dart';
 ///
 /// Figures:
 /// A1  <rendered figure> (16 beats) ¶
-///     <optional per-figure note>
+///     <optional per-figure note, each of its lines indented>
 /// ...
 ///
 /// With [compactFigures]:
@@ -116,6 +116,9 @@ import 'export_labels.dart';
 /// Sources:
 /// <one resolved citation per line>
 /// ```
+/// An import of this text reads it by these labels and indents
+/// ([readTextDocument]), so a change here needs one there.
+///
 /// Above, below or between the figures, a heading reads `— Part 2 —`, a comment
 /// `» All home`, and a diagram has its rows marked ([figureLineToText]).
 ///
@@ -209,6 +212,9 @@ String danceToPlainText(
 
   return lines.join('\n');
 }
+
+/// A line break of any style, each of which the importers end a line at.
+final RegExp _lineBreak = RegExp('\r\n|[\n\r\u2028\u2029\u0085]');
 
 /// The figures an import reads in [text], a line of this export holding
 /// [beats]: [dance]'s form's reader ([readEcdLineFigures] for an English dance,
@@ -453,9 +459,9 @@ List<String> danceCardFigureLines(
           : count;
       lines.add('$lead$text ($beatsLabel)$marker');
     }
-    final note = last.note?.trim();
-    if (note != null && note.isNotEmpty) {
-      lines.add('    ${words(note)}');
+    // Each of its lines is indented, or an import takes the next for a step.
+    for (final row in words(last.note ?? '').split(_lineBreak)) {
+      if (row.trim().isNotEmpty) lines.add('    ${row.trim()}');
     }
   }
   return lines;
