@@ -307,11 +307,17 @@ class _LinePreview extends StatelessWidget {
     final theme = Theme.of(context);
     final count = reading.drafts.length;
     final line = reading.line.line;
-    final outcome = line != null
+    final words =
+        stepLineLead(reading.line.phraseLabel ?? '', authors: true) +
+        reading.line.text;
+    final gives = line != null
         ? l10n.danceLineKind(line.lineKind!.name)
         : reading.unrecognized
         ? l10n.figureTextSheetLineUnrecognized
         : l10n.figureTextSheetLineFigures(count);
+    final outcome = reading.line.uncounted
+        ? l10n.danceFigureNotCounted(gives)
+        : gives;
     return MergeSemantics(
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
@@ -335,8 +341,8 @@ class _LinePreview extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // A diagram with no caption has only its picture to show.
-                  if (reading.line.text.isNotEmpty)
-                    Text(reading.line.text, style: theme.textTheme.bodyMedium),
+                  if (words.isNotEmpty)
+                    Text(words, style: theme.textTheme.bodyMedium),
                   if (line != null && line.drawing.isNotEmpty)
                     DiagramPicture(
                       rows: line.drawingRows,

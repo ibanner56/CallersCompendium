@@ -92,10 +92,14 @@ void main() {
   });
 
   test('suggestions score the steps alone', () {
-    expect(
-      SuggestionCandidate.fromDance(dance(withLines(steps))).figures,
-      steps,
+    MatrixRow row(List<Figure> figures) => buildMatrixRowFromFigures(
+      danceId: 'd1',
+      figures: SuggestionCandidate.fromDance(dance(figures)).figures,
     );
+    final plain = row(steps);
+    expect(plain.beatSpansByMove, hasLength(steps.length));
+    expect(row(withLines(steps)).presentMoveIds, plain.presentMoveIds);
+    expect(row(withLines(steps)).beatSpansByMove, plain.beatSpansByMove);
   });
 
   test("Perform's swap offers the same figures to keep, each after the same "

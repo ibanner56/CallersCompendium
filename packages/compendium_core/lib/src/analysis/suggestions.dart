@@ -21,7 +21,6 @@ import '../model/difficulty_level.dart';
 import '../model/enums.dart';
 import '../model/event_rule.dart';
 import '../model/figure.dart' show Figure, customMove;
-import '../model/figure_source.dart';
 import '../model/formation.dart';
 import '../model/phrase_structure.dart';
 import '../model/program.dart';
@@ -244,30 +243,27 @@ class SuggestionCandidate {
   /// Its [revision] changes whenever anything the scorer reads may have
   /// changed, even where a bulk path stamps `updatedAt` at whole seconds and
   /// an edit keeps the same stamp: it hashes `updatedAt`, the form, formation,
-  /// level and phrase structure, and the identity of the dance's figure list.
+  /// level and phrase structure, whether it is free form, and the identity of the dance's figure list.
   /// A [Dance] is immutable, so changed figures are always a new list. The
   /// identity costs nothing to read, where hashing every figure's content
   /// cost about 40 ms per rank for 20,000 dances; its price is that the same
   /// figures loaded again (a reload of the collection) count as changed, and
   /// are sent to a [SuggestionWorker] again.
   factory SuggestionCandidate.fromDance(Dance dance) {
-    final figures = switch (dance.figuresSource) {
-      DecodedFigures(:final steps) => steps,
-      UnreadableFigures() => const <Figure>[],
-    };
     return SuggestionCandidate(
       id: dance.id,
       form: dance.form,
       formation: dance.formation,
       difficultyLevelId: dance.difficultyLevelId,
       phraseStructure: dance.phraseStructure,
-      figures: figures,
+      figures: matrixFiguresOf(dance),
       revision: Object.hash(
         dance.updatedAt.microsecondsSinceEpoch,
         dance.form,
         dance.formation,
         dance.difficultyLevelId,
         dance.phraseStructure,
+        dance.isFreeForm,
         identityHashCode(dance.figuresSource),
       ),
     );

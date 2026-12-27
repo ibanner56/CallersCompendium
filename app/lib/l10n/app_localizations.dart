@@ -8620,6 +8620,12 @@ abstract class AppLocalizations {
   /// **'{beats, plural, =1{1 beat} other{{beats} beats}}'**
   String danceFigureBeats(int beats);
 
+  /// A step the dance's author left out of the dance's length, such as another ending: {count} is its own length, such as '8 beats' or '4 bars' (or '1 figure' in the Add figures from text sheet, or the step's own words, such as 'partners swing', where two versions of a dance are compared). Used in exported text, where it is in brackets after the step, and an import reads it back by the words after the count: keep {count} first and use no brackets.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}, not counted'**
+  String danceFigureNotCounted(String count);
+
   /// An English country dance's named phrases on a printed or shared dance card, after the Phrase label: {order} is the phrases in playing order, such as AAB (letters, not translated); {bars} is each phrase's length, such as "A 4 bars, B 8 bars", joined by exportNamedPhraseSeparator. Use the locale's parentheses.
   ///
   /// In en, this message translates to:

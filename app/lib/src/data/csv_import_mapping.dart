@@ -299,6 +299,9 @@ CsvValueVocabulary csvValueVocabulary(
       for (final count in const [1, 16])
         csvFold(danceExportLabels(l10n).beats(count).replaceAll(_digits, '')),
   },
+  notCountedEndings: {
+    for (final l10n in languages) csvFold(l10n.danceFigureNotCounted('')),
+  },
   progressions: {
     for (final l10n in languages)
       for (final p in Progression.values) csvFold(progressionLabel(l10n, p)): p,

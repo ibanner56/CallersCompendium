@@ -1,4 +1,5 @@
 import '../model/figure.dart';
+import '../model/step_marks.dart';
 import '../serialization/figure_codec.dart';
 import '../validation/validation.dart';
 import 'param_change_rules.dart';
@@ -434,6 +435,8 @@ List<ValidationIssue> validateCompound(
     final move = figure.move;
     if (move == customMove ||
         isContainerMove(move) ||
+        // Marks a step carries in a dance, which this isn't (ADR-014 §5).
+        figure.hasStepMarks ||
         taxonomy.resolve(move) == null) {
       error(
         CompoundIssueCodes.badTemplate,

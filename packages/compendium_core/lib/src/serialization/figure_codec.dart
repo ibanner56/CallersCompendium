@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import '../model/figure.dart';
 import '../model/figure_line.dart';
+import '../model/step_marks.dart';
 import '../taxonomy/param_types.dart' show ParamVocab;
 
 /// JSON (de)serialization for [Figure] lists — the `figures_json` format.
@@ -174,16 +175,14 @@ Figure _figureFromJson(Map<String, Object?> json, int depth) {
     walkthroughOverride = null;
   }
   final wordingOverride = _optionalOverride(json['wordingOverride']);
-  final decodedParams = params.map((k, v) => MapEntry(k.toString(), v));
+  final decodedParams = _withNormalizedStepMarks(
+    params.map((k, v) => MapEntry(k.toString(), v)),
+  );
   return Figure(
     schemaVersion: schemaVersion,
     move: move,
     params: isContainerMove(move)
-        ? _decodeContainerParams(
-            move,
-            params.map((k, v) => MapEntry(k.toString(), v)),
-            depth,
-          )
+        ? _decodeContainerParams(move, decodedParams, depth)
         : _withClampedDrawing(
             move,
             _withoutPreV41HalfSashay(move, decodedParams),
@@ -195,6 +194,21 @@ Figure _figureFromJson(Map<String, Object?> json, int depth) {
     walkthroughOverride: walkthroughOverride,
     wordingOverride: wordingOverride,
   );
+}
+
+/// [params] with a step's marks ([stepMarkParams]) only in the form the app
+/// stores: an author's phrase label normalized, as a container's title is, so an
+/// untrusted file cannot store a blank, many-line or oversized one, and no
+/// [uncountedParam] of `false`, which is a counted step's having none.
+Map<String, Object?> _withNormalizedStepMarks(Map<String, Object?> params) {
+  if (!stepMarkParams.any(params.containsKey)) return params;
+  return {
+    for (final entry in params.entries)
+      if (entry.key != phraseLabelParam &&
+          !(entry.key == uncountedParam && entry.value == false))
+        entry.key: entry.value,
+    phraseLabelParam: ?normalizePhraseLabel(params[phraseLabelParam]),
+  };
 }
 
 /// [params] of a figure of [move] with a diagram's picture ([drawingParam])

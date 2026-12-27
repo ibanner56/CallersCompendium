@@ -3,6 +3,7 @@ import 'package:meta/meta.dart';
 import '../model/enums.dart';
 import '../model/figure.dart';
 import '../model/figure_line.dart';
+import '../model/step_marks.dart';
 import '../validation/validation.dart';
 import 'mirror_figures.dart';
 import 'move_def.dart';
@@ -732,6 +733,23 @@ class Taxonomy {
               severity: ValidationSeverity.error,
               code: 'invalid_param_value',
               message: 'a line has a malformed "${entry.key}"',
+            ),
+          );
+        }
+        continue;
+      }
+      // Any step may be left out of its dance's count, or have its author's
+      // phrase label (ADR-014 §5 and §6).
+      if (stepMarkParams.contains(entry.key)) {
+        final value = entry.value;
+        if (entry.key == uncountedParam
+            ? value != true
+            : value is! String || value != normalizePhraseLabel(value)) {
+          issues.add(
+            ValidationIssue(
+              severity: ValidationSeverity.error,
+              code: 'invalid_param_value',
+              message: 'a step has a malformed "${entry.key}"',
             ),
           );
         }

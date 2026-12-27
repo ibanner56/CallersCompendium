@@ -2,6 +2,8 @@ import 'package:compendium_core/compendium_core.dart';
 import 'package:test/test.dart';
 import 'package:compendium_core/testing.dart';
 
+import '../figure_lines_support.dart';
+
 void main() {
   final now = DateTime.utc(2026, 7, 13);
 
@@ -1662,6 +1664,48 @@ void main() {
       expect(m.isCollision(1, c), isTrue);
     });
 
+    test('a zero-beat figure that opens a passage or has a label collides with '
+        'what starts there, not with what ended (ADR-014)', () {
+      const waves = 'form_long_waves';
+      for (final (name, counted, last) in [
+        (
+          'passage',
+          4,
+          [
+            commentLine('Last time'),
+            testFigure(move: waves, params: const {'uncounted': true}),
+          ],
+        ),
+        (
+          'label',
+          3,
+          [
+            testFigure(move: waves, params: const {'phraseLabel': 'B2'}),
+          ],
+        ),
+      ]) {
+        for (final (before, collides) in [(48, true), (44, false)]) {
+          for (final mode in MatrixCollisionMode.values) {
+            final m = buildProgramMatrix([
+              dance('d1', 'A', [
+                for (var i = 0; i < counted; i++) fig('circle', 16),
+                ...last,
+              ]),
+              dance('d2', 'B', [fig('circle', before), fig(waves, 4)]),
+            ], collisionMode: mode);
+            expect(m.rows[0].beatSpansByMove[waves], [
+              const BeatSpan(48, 0, opens: true),
+            ]);
+            expect(
+              m.isCollision(0, colOfMove(m, waves)),
+              collides,
+              reason: '$name, $before, $mode',
+            );
+          }
+        }
+      }
+    });
+
     test('the collapsed custom column never collides in exact-beat mode', () {
       final m = buildProgramMatrix([
         dance('d1', 'A', [custom('petronella twirl')]),
@@ -1702,6 +1746,12 @@ void main() {
         expect(const BeatSpan(12, 8).overlaps(const BeatSpan(12, 0)), isFalse);
         // At beat 0 there is no beat before: it is beat 0.
         expect(const BeatSpan(0, 0).overlaps(const BeatSpan(0, 8)), isTrue);
+        // One that opens has nothing before it: it is the beat at its start.
+        const opening = BeatSpan(12, 0, opens: true);
+        expect(opening.overlaps(const BeatSpan(12, 8)), isTrue);
+        expect(const BeatSpan(4, 8).overlaps(opening), isFalse);
+        expect(opening.overlaps(const BeatSpan(13, 0)), isTrue);
+        expect(opening, isNot(const BeatSpan(12, 0)));
       },
     );
   });

@@ -1,4 +1,5 @@
 import 'package:compendium_core/compendium_core.dart';
+import 'package:compendium_core/testing.dart' show testFigure;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -152,6 +153,7 @@ void main() {
       List<CompoundShorthand> compounds = const [],
       List<ShorthandMapping> figureShorthands = const [],
       bool storeEntry = true,
+      List<UserGlossaryEntry> otherEntries = const [],
     }) async {
       await tester.binding.setSurfaceSize(const Size(1200, 3200));
       addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -162,6 +164,9 @@ void main() {
         await repos.settings.set(kFreeTextEntryKey, true);
         await repos.settings.set(kDefaultDanceFiguresTemplateKey, '[]');
         if (storeEntry) await repos.userGlossary.upsert(entry);
+        for (final other in otherEntries) {
+          await repos.userGlossary.upsert(other);
+        }
         for (final m in figureShorthands) {
           await controller.upsert(m);
         }
@@ -317,6 +322,91 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('figure-text-sheet-add')));
       await tester.pumpAndSettle();
       expect(await saved(tester, repos), typed);
+    });
+
+    testWidgets('the sheet keeps the label of a line after one, where the '
+        'saved dance needs it (ADR-014 §6)', (tester) async {
+      final repos = await pump(tester, compounds: [shorthand()]);
+      await tester.tap(find.byKey(const ValueKey('figure-add')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('figure-add-from-text')));
+      await tester.pumpAndSettle();
+      // The four pull-bys start in A1 and end in A2, where an ending left out
+      // of the count would start.
+      await tester.enterText(
+        find.byKey(const ValueKey('figure-text-sheet-field')),
+        'neighbors swing (12 beats)\nGRL\n'
+        '[A1]  turn alone (4 beats, not counted)',
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('figure-text-sheet-add')));
+      await tester.pumpAndSettle();
+      final figures = await saved(tester, repos);
+      expect(figures, hasLength(6));
+      expect(figures.last.isUncounted, isTrue);
+      expect(figures.last.phraseLabel, 'A1');
+    });
+
+    testWidgets('and the label of one that opens with a figure of no beats, '
+        'which would be in the phrase that has just ended', (tester) async {
+      // The row shows its label only where it isn't the one above it.
+      for (final (label, stored, shown) in [
+        ('A1', null, ''),
+        ('A2', 'A2', 'A2'),
+      ]) {
+        final repos = await pump(
+          tester,
+          compounds: [
+            shorthand(token: 'LATE', compound: 'late', args: const {}),
+          ],
+          otherEntries: [
+            UserGlossaryEntry(
+              id: 'late',
+              kindName: UserGlossaryEntryKind.compound.name,
+              name: 'late pull',
+              definition: 'Two pull-bys.',
+              description: '',
+              payload: CompoundDefinition(
+                params: const [],
+                bindings: const [],
+                figures: [
+                  for (final beats in [0, 8])
+                    testFigure(
+                      move: 'pull_by',
+                      params: {
+                        'who': 'neighbors',
+                        'hand': 'right',
+                        'beats': beats,
+                      },
+                    ),
+                ],
+              ).toJson(),
+              createdAt: created,
+            ),
+          ],
+        );
+        await tester.tap(find.byKey(const ValueKey('figure-add')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('figure-add-from-text')));
+        await tester.pumpAndSettle();
+        await tester.enterText(
+          find.byKey(const ValueKey('figure-text-sheet-field')),
+          'neighbors swing (16 beats)\n[$label]  LATE (8 beats)',
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('figure-text-sheet-add')));
+        await tester.pumpAndSettle();
+        expect(
+          tester
+              .widget<Text>(find.byKey(const ValueKey('figure-1-label')))
+              .data,
+          shown,
+        );
+        final figures = await saved(tester, repos);
+        expect([for (final f in figures) f.beats], [16, 0, 8]);
+        expect(figures[1].phraseLabel, stored, reason: label);
+        await tester.pumpWidget(const SizedBox());
+      }
     });
 
     testWidgets('the sheet leaves a heading\'s words alone, though they are a '

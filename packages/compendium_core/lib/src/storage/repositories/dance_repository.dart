@@ -11,6 +11,7 @@ import '../../model/dance.dart';
 import '../../model/dance_link.dart';
 import '../../model/enums.dart';
 import '../../model/figure_source.dart';
+import '../../model/step_marks.dart';
 import '../../model/tunes_source.dart';
 import '../../model/figure.dart';
 import '../../model/figure_line.dart';
@@ -1520,11 +1521,7 @@ class DanceRepository {
           final child = subFigures[s];
           groups.add((
             leaves: _leafFigures(child),
-            // A free-form dance has no sections, as [Dance.sectionedFigures]
-            // gives it none.
-            section: dance.isFreeForm
-                ? ''
-                : labelForFigure(beat, lengths[s], dance.phraseStructure),
+            section: sectioned[i].place.labelAt(beat, lengths[s]),
           ));
           beat += lengths[s];
         }
@@ -4125,10 +4122,11 @@ class DanceRepository {
   /// so an error leaves the collection untouched. Returns how many dances were
   /// re-read to something new and how many lines were made headings.
   ///
-  /// A line that is no longer where the scan found it, or whose words, count or
-  /// progression mark have changed since, is left as it is and not counted: a
-  /// heading holds no count and no mark, and the user was shown neither. Nor is
-  /// one that is now a use of one of the user's own figures.
+  /// A line that is no longer where the scan found it, or whose words, count,
+  /// progression mark or step's marks have changed since, is left as it is and
+  /// not counted: a heading holds none but the words, and the user wasn't shown
+  /// the change. Nor is one that is now a use of one of the user's own
+  /// figures.
   Future<({int upgradedDances, int headings})> applyImportRecheck({
     required Iterable<String> upgrade,
     required Map<String, List<HeadingOffer>> headings,
@@ -4158,6 +4156,8 @@ class DanceRepository {
               figure.params['text'] != line.params['text'] ||
               figure.beats != line.beats ||
               figure.progression != line.progression ||
+              figure.phraseLabel != line.phraseLabel ||
+              figure.isUncounted != line.isUncounted ||
               userFigureUseOf(figure)?.attached == true) {
             continue;
           }

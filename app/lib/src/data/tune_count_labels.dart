@@ -10,9 +10,10 @@ import '../../l10n/app_localizations.dart';
 /// Another's may hold a tune played twice, so it is named for what it is: "128
 /// beats, once through the phrase structure".
 ///
-/// In bars where [timing] is given and every count in the message is a whole
-/// number of half bars from where it starts, as the phrase warning reads them;
-/// else in beats, so one message never mixes the two.
+/// In bars where [timing] is given and can read [count] ([countTiming]), and
+/// every count in the message is a whole number of half bars from where it
+/// starts, as the phrase warning reads them; else in beats, so one message never
+/// mixes the two.
 String tuneCountText(
   AppLocalizations l10n,
   TuneCount count, {
@@ -26,8 +27,9 @@ String tuneCountText(
       ? (start: beats, beats: expected - beats)
       : (start: times * expected, beats: beatsOver);
 
+  final inBars = countTiming(timing, moved: count.moved);
   String? bars(int start, int beats) {
-    final bars = timing?.barsTextAt(start, beats);
+    final bars = inBars?.barsTextAt(start, beats);
     return bars == null
         ? null
         : l10n.danceFigureBars(bars.text, bars.halfBars, bars.halfBars ~/ 2);
@@ -46,3 +48,10 @@ String tuneCountText(
   }
   return l10n.danceCountOverTimesThrough(structure, total, rest, times);
 }
+
+/// [timing], where a dance's count of beats can be read in bars by it: from the
+/// top of the tune, one phrase after another. Null, so in beats, where an
+/// author's label has [moved] a step ([TuneCount.moved]) and the phrases differ
+/// in beats per bar.
+BarTiming? countTiming(BarTiming? timing, {required bool moved}) =>
+    moved && timing != null && !timing.isFixed ? null : timing;

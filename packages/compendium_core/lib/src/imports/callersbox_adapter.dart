@@ -6,6 +6,7 @@ import '../model/enums.dart';
 import '../model/figure.dart';
 import '../model/formation.dart';
 import '../model/phrase_structure.dart';
+import '../model/step_marks.dart';
 import '../taxonomy/cast_vocabulary.dart';
 import '../taxonomy/figure_counterparts.dart';
 import '../util/text_sanitizer.dart';
@@ -4886,7 +4887,9 @@ Figure? readTcbStoredLineAfter(Figure line, Figure? previous, Figure? next) {
 /// [isTcbFacingStatement]) is folded into the figure above it where the
 /// Caller's Box import folds one: with no count, as that figure's `endFacing`
 /// or note; with one, only as a hall walk's `face` ender. A line that also
-/// holds a note or a progression mark is not folded, so neither is lost. The
+/// holds a note, a progression mark or an author's phrase label is not folded,
+/// so none is lost, nor is one that only one of the two leaves out of the
+/// count. The
 /// figure above may be the last of the phrase before *(agent's call: one of
 /// the corpus's facing lines with no count starts a phrase after a figure,
 /// dance 16919's)*.
@@ -4896,7 +4899,9 @@ void addContraLine(List<Figure> figures, List<Figure> line) {
       line.single.isCustom &&
       isTcbFacingStatement(line.single.params['text'] as String? ?? '') &&
       line.single.note == null &&
-      !line.single.progression) {
+      !line.single.progression &&
+      line.single.phraseLabel == null &&
+      line.single.isUncounted == figures.last.isUncounted) {
     final folded =
         CallersBoxAdapter._foldFacingStarFormingIntoPrevious(
           figures.last,

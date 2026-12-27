@@ -15,6 +15,7 @@ import 'package:meta/meta.dart';
 import '../model/enums.dart';
 import '../model/figure.dart';
 import '../model/phrase_structure.dart';
+import '../model/step_marks.dart';
 import '../validation/validation.dart';
 import 'form_figures.dart';
 import 'glossary_names.dart';
@@ -533,8 +534,8 @@ final class FigureCounterparts {
   /// editor seeds ([FigureTwin.seeded]) is dropped even when the source
   /// stated it, since a stored one cannot tell the two apart. A `who` the
   /// importer assumed rather than read ([Figure.assumedSubject]) is not
-  /// carried. Its note, progression mark, walkthrough and wording overrides
-  /// are kept.
+  /// carried. Its note, progression mark, walkthrough and wording overrides,
+  /// and a step's marks ([StepMarks]), are kept.
   Figure? fullTwin(
     Figure figure,
     DanceForm danceForm, {
@@ -691,7 +692,8 @@ Figure? twinOf(
       !twin.keeps.contains(key) && table.unstatedValues[key] == value;
   final params = <String, Object?>{};
   for (final MapEntry(:key, :value) in figure.params.entries) {
-    if (value == null) continue;
+    // Where the step stands in its dance, which any figure can say.
+    if (value == null || stepMarkParams.contains(key)) continue;
     if (key == 'who' && figure.assumedSubject) continue;
     if (!twin.carried.contains(key)) {
       // A value that changes nothing in the source form (a `false` flag, the
@@ -728,7 +730,7 @@ Figure? twinOf(
     progression: figure.progression,
     walkthroughOverride: figure.walkthroughOverride,
     wordingOverride: figure.wordingOverride,
-  );
+  ).withMarksOf(figure);
   // A figure with no stored count danced its home move's usual count for
   // what it states (a forward and back that does not go back is 4 beats);
   // keep that length where the twin's usual count differs. Into an English
@@ -744,7 +746,9 @@ Figure? twinOf(
     }
     final usual = target.effectiveParams(candidate)['beats'];
     if (danced != null && danced != usual) {
-      candidate = candidate.copyWith(params: {...params, 'beats': danced});
+      candidate = candidate.copyWith(
+        params: {...candidate.params, 'beats': danced},
+      );
     }
   }
   final invalid = target

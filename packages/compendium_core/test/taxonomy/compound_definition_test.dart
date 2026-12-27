@@ -511,6 +511,23 @@ void main() {
       expect(issues.single.data['param'], 'who');
     });
 
+    test("a figure can't have a mark of a step in a dance (ADR-014 §5)", () {
+      CompoundDefinition holding(Figure figure) => CompoundDefinition(
+        params: const [],
+        figures: [figure],
+        bindings: const [],
+      );
+      expect(errors(holding(pullBy())), isEmpty);
+      for (final marked in [
+        pullBy().withStepMarks(uncounted: true),
+        pullBy().withStepMarks(uncounted: false, phraseLabel: 'A3'),
+      ]) {
+        expect(errors(holding(marked)).map((i) => i.code), [
+          CompoundIssueCodes.badTemplate,
+        ]);
+      }
+    });
+
     test('a slot of another kind is a type mismatch', () {
       final definition = CompoundDefinition(
         params: const [CompoundParam(key: 'hand', kind: ParamKind.handedness)],

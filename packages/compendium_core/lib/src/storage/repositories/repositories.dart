@@ -2133,9 +2133,9 @@ class CompendiumRepositories {
   }
 
   /// Rebuilds every dance's derived rows by the current rules for them, if this
-  /// has not already been done: the zero-beat phrase-boundary rule (#844), and
-  /// the one that leaves headings, comments and diagrams out of `dance_figures`
-  /// (ADR-014 §7).
+  /// has not already been done: the zero-beat phrase-boundary rule (#844), the
+  /// one that leaves headings, comments and diagrams out of `dance_figures`, and
+  /// the ones for a step's marks (ADR-014 §6 and §7).
   ///
   /// Guarded by [sectionRuleVersionKey] so it runs at most once per database
   /// for each [kSectionRuleVersion]. The marker is written *after* a rebuild

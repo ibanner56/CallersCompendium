@@ -214,11 +214,12 @@ core.Dance _withLastMarked(core.Dance dance) {
   );
 }
 
-/// The index of [dance]'s last top-level figure that is danced: a heading, a
-/// comment or a diagram after it isn't one. Null when it has none, or its
+/// The index of [dance]'s last top-level figure that is checked
+/// ([dancedFigures]): a heading, a comment, a diagram or a step left out of the
+/// count after it isn't one. Null when it has none, or its
 /// figures cannot be decoded.
 int? _lastFigureOf(core.Dance dance) {
-  final last = decodedFigures(dance)?.lastIndexWhere((f) => f.isStep) ?? -1;
+  final last = decodedFigures(dance)?.lastIndexWhere((f) => f.isCounted) ?? -1;
   return last < 0 ? null : last;
 }
 
@@ -286,7 +287,8 @@ Verification verificationOf(
 
 /// The top-level figure of [dance] that holds position [danced] in
 /// [dancedFigures]: a sequence's children all map to the sequence's line, and
-/// a heading, a comment or a diagram holds no position. Null when [danced] is
+/// a heading, a comment, a diagram or a step left out of the count holds no
+/// position. Null when [danced] is
 /// past the end or the figures cannot be decoded.
 @visibleForTesting
 int? topLevelFigureOf(core.Dance dance, int danced) {
@@ -294,7 +296,7 @@ int? topLevelFigureOf(core.Dance dance, int danced) {
   if (figures == null || danced < 0) return null;
   var position = 0;
   for (final (index, figure) in figures.indexed) {
-    if (!figure.isStep) continue;
+    if (!figure.isCounted) continue;
     final width = figure.isSequence && figure.subFigures.isNotEmpty
         ? figure.subFigures.length
         : 1;

@@ -35,10 +35,38 @@ void main() {
     stagedTags: const [],
   );
 
-  group('a sequence that states its own span (ADR-006 §5.5)', () {
-    FigureDraft untimed(String move) =>
-        FigureDraft(move: move, beatsTouched: true);
+  FigureDraft untimed(String move) =>
+      FigureDraft(move: move, beatsTouched: true);
 
+  test('seedTextCount gives a custom figure its default count, and each of '
+      "a sequence's, unless the sequence states its own", () {
+    FigureDraft custom() =>
+        FigureDraft(move: customMove, params: {'text': 'nobody reads this'});
+    FigureDraft sequence({int? beats}) => FigureDraft(
+      sequenceFigures: [custom(), untimed('ecd_set')],
+      params: {'beats': ?beats},
+      beatsTouched: beats != null,
+    );
+    List<Object?> counts(FigureDraft draft) {
+      draft.seedTextCount(contraTaxonomy);
+      return [
+        for (final row in [draft, ...?draft.sequenceFigures])
+          row.params['beats'],
+      ];
+    }
+
+    expect(counts(custom()), [8]);
+    expect(counts(custom()..params['beats'] = 0), [0]);
+    expect(
+      counts(custom()..params[lineKindParam] = FigureLineKind.heading.name),
+      [null],
+    );
+    expect(counts(untimed('ecd_set')), [null]);
+    expect(counts(sequence()).skip(1), [8, null]);
+    expect(counts(sequence(beats: 16)), [16, null, null]);
+  });
+
+  group('a sequence that states its own span (ADR-006 §5.5)', () {
     test('counts its span, and builds it with its untimed steps', () {
       final draft = FigureDraft(
         sequenceFigures: [step('ecd_lead', 4), untimed('ecd_set')],

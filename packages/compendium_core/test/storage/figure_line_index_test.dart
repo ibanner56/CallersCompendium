@@ -128,6 +128,42 @@ void main() {
     expect(await repos.dances.search(FigureFilter.leaf(customMove)), ['text']);
   });
 
+  test("a marked step is found in its own place, under its author's label "
+      '(ADR-014 §6)', () async {
+    final figures = [
+      circle,
+      star.withStepMarks(uncounted: false, phraseLabel: 'A3'),
+      circle.withStepMarks(uncounted: false, phraseLabel: 'B2'),
+      commentLine('Last time'),
+      swing.withStepMarks(uncounted: true),
+    ];
+    await repos.dances.create(sampleDance(id: 'marked', figures: figures));
+    expect(
+      [
+        for (final row in await rowsOf('marked'))
+          (row! as (int, int, String, String, int)).$4,
+      ],
+      ['A1', 'A3', 'B2', 'B2'],
+    );
+    expect(
+      await repos.dances.search(FigureFilter.leaf('star', section: 'A3')),
+      ['marked'],
+    );
+    expect(
+      await repos.dances.search(FigureFilter.leaf('star', section: 'A2')),
+      isEmpty,
+    );
+    // Read in list order, whatever is counted.
+    expect(
+      await repos.dances.search(
+        ThenFilter(FigureLeaf('circle'), FigureLeaf('swing')),
+      ),
+      ['marked'],
+    );
+    final saved = await repos.dances.getById('marked');
+    expect((saved!.figuresSource as DecodedFigures).figures, figures);
+  });
+
   group('the index of a dance stored by an earlier build', () {
     /// Puts back the row an earlier build, which takes a heading for a step,
     /// wrote for it.
@@ -137,6 +173,30 @@ void main() {
       'canonical_text, section) '
       "VALUES ('lined', 99, 99, 'custom', 8, 0, '{}', 'stale', 'A1')",
     );
+
+    test('is rebuilt with the places of its marked steps', () async {
+      await repos.dances.create(
+        sampleDance(
+          id: 'marked',
+          figures: [
+            circle,
+            star.withStepMarks(uncounted: false, phraseLabel: 'B2'),
+          ],
+        ),
+      );
+      await repos.ensureMigrated();
+      await repos.settings.set(sectionRuleVersionKey, '2');
+      await db.customStatement("UPDATE dance_figures SET section = 'A2'");
+      await CompendiumRepositories(db, contraTaxonomy).ensureMigrated();
+      expect(
+        (await rowsOf('marked')).last,
+        isA<(int, int, String, String, int)>().having(
+          (row) => row.$4,
+          'section',
+          'B2',
+        ),
+      );
+    });
 
     test('is rebuilt once', () async {
       await repos.dances.create(sampleDance(id: 'lined', figures: lined));

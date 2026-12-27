@@ -532,6 +532,12 @@ picture itself, are not indexed. A dance that reached a device before the build
 that knows these lines has rows for them, so that build rebuilds the derived
 rows once (`kSectionRuleVersion` `'2'`).
 
+A step left out of the count (ADR-014 §5) does have its rows, in list order and
+under the label shown for it, so a figure search and "A then B" find it. "A then
+B" therefore misses the join between the counted steps on either side of such a
+passage. The rule that places these steps is one more rebuild
+(`kSectionRuleVersion` `'3'`).
+
 #### Structural containers are flattened per leaf constituent (#590/#1198)
 
 A structural container figure holds ≥2 children. The indexer
@@ -749,13 +755,20 @@ derivation logic:
   the phrase in which the figure **starts** (`labelAtBeat`, cumulative beats).
   Exception: a zero-beat figure at a phrase boundary (beat > 0) is attributed to
   the preceding phrase — it sits between two phrases and musically belongs with
-  the one that just ended. A zero-beat figure at beat 0 stays in the first phrase.
+  the one that just ended. A zero-beat figure at beat 0 stays in the first phrase,
+  and one that starts a passage left out of the count, or has an author's label,
+  is in the phrase that starts there.
   A heading, a comment or a diagram adds no beats, whatever count it was stored
-  with, so it never moves a later figure into another phrase.
+  with, so it never moves a later figure into another phrase. A step left out of
+  the count adds none either, and has a label from a place of its own. Where a
+  step's author gave it a phrase label, `label` is that one (`TuneWalk`, ADR-014
+  §6), such as `A3`, which no phrase structure need have. The **By phrase** panel
+  offers every such label in the collection beside the structures' own
+  (`sectionLabelsFor`).
 
 `_rebuildDerived` iterates `dance.sectionedFigures` (instead of `figures`
 alone) and writes `section: Value(sectioned.label)` into each
-`DanceFiguresCompanion`. Labels come from `PhraseStructure.labelAtBeat`, which
+`DanceFiguresCompanion`. Other labels come from `PhraseStructure.labelAtBeat`, which
 derives each label from the phrase index without building the full `labels`
 list (`A1 A2 B1 B2 …`); a figure whose start beat can't be labelled (empty structure
 never happens — it defaults to standard 4×16) yields a non-null label in all

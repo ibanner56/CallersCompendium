@@ -108,12 +108,16 @@ const int kMaxContainerTitleLength = 80;
 /// [kMaxContainerTitleLength] without splitting a surrogate pair. `null` when
 /// [raw] is not a string or holds nothing but whitespace, which means "no
 /// title".
-String? normalizeContainerTitle(Object? raw) {
+String? normalizeContainerTitle(Object? raw) =>
+    normalizeOneLineName(raw, kMaxContainerTitleLength);
+
+/// [raw] as [normalizeContainerTitle] stores a name, cut to [maxLength].
+String? normalizeOneLineName(Object? raw, int maxLength) {
   if (raw is! String) return null;
   final collapsed = raw.replaceAll(_titleWhitespace, ' ').trim();
   if (collapsed.isEmpty) return null;
-  if (collapsed.length <= kMaxContainerTitleLength) return collapsed;
-  var end = kMaxContainerTitleLength;
+  if (collapsed.length <= maxLength) return collapsed;
+  var end = maxLength;
   final last = collapsed.codeUnitAt(end - 1);
   if (last >= 0xD800 && last <= 0xDBFF) end -= 1;
   return collapsed.substring(0, end).trimRight();

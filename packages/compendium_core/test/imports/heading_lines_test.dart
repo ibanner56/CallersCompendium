@@ -112,11 +112,17 @@ void main() {
       }
     });
 
-    test('but not one with the progression mark', () {
-      expect(
-        readsAsHeading(gap('Part 2').copyWith(progression: true)),
-        isFalse,
-      );
+    test('but not one with the progression mark or a mark of a step', () {
+      final line = gap('Part 2');
+      for (final marked in [
+        line.copyWith(progression: true),
+        line.copyWith(params: {...line.params, phraseLabelParam: 'A3'}),
+        line.copyWith(params: {...line.params, uncountedParam: true}),
+      ]) {
+        expect(readsAsHeading(marked), isFalse);
+      }
+      // The control.
+      expect(readsAsHeading(line), isTrue);
     });
 
     test('nor one that the user typed, or that is a line already', () {

@@ -686,12 +686,10 @@ class DanceEditorController extends ChangeNotifier {
     for (final draft in figureDrafts) {
       final compound = draft.compound;
       if (compound == null) continue;
-      if (expandPlaceholder(compound, resolveCompound) case final expanded?) {
-        compound.beats = CompoundDefinition.beatsOf(
-          expanded,
-          shippedTaxonomies.anyForm,
-        );
-      }
+      compound.count(
+        expandPlaceholder(compound, resolveCompound),
+        shippedTaxonomies.anyForm,
+      );
     }
   }
 
@@ -3322,7 +3320,9 @@ class DanceEditorController extends ChangeNotifier {
   /// The rows for [figures] parsed from one `;` clause of a shorthand line
   /// (#1866), built as [insertFreeTextFigures] builds them but not inserted:
   /// the caller places them with the line's other clauses through
-  /// [placeShorthandDrafts], all or none.
+  /// [placeShorthandDrafts], all or none. A custom figure has its default count
+  /// already ([FigureDraft.seedTextCount]), because the clauses and lines
+  /// after it are read from where it ends.
   List<FigureDraft> draftsForFreeTextFigures(List<Figure> figures) {
     final drafts = [
       for (final figure in figures)
@@ -3333,6 +3333,9 @@ class DanceEditorController extends ChangeNotifier {
           requireStatedParams: true,
         ),
     ];
+    for (final draft in drafts) {
+      draft.seedTextCount(figureTaxonomy);
+    }
     _markEnteredNew(drafts);
     _renderDraftTextRecursively(drafts);
     return drafts;
@@ -3398,10 +3401,7 @@ class DanceEditorController extends ChangeNotifier {
     );
     final expanded = expandPlaceholder(compound, resolveCompound);
     if (expanded == null) return null;
-    compound.beats = CompoundDefinition.beatsOf(
-      expanded,
-      shippedTaxonomies.anyForm,
-    );
+    compound.count(expanded, shippedTaxonomies.anyForm);
     return FigureDraft(compound: compound);
   }
 
@@ -3540,7 +3540,11 @@ class DanceEditorController extends ChangeNotifier {
   /// dance it starts in ([PhraseStructure.phraseBeatsAt]), counting the rows
   /// before it as Save does ([figureStartBeat]).
   int sequenceBeatLimitAt(int index) => figurePhraseStructure.phraseBeatsAt(
-    figureStartBeat(figureDrafts.take(index)),
+    figureStartBeat(
+      figureDrafts.take(index),
+      structure: figurePhraseStructure,
+      replacing: figureDrafts[index],
+    ),
   );
 
   /// The phrase text Save writes: the field as typed, unless the dance is
@@ -3794,7 +3798,7 @@ class DanceEditorController extends ChangeNotifier {
     }
     // How the figures were read before this edit: by the count or Meter as
     // they last counted the bars, else by the phrases.
-    final before = _timingFor(_phraseStructure, _statedBeatsPerBarSeen);
+    final before = _barsFor(_phraseStructure, _statedBeatsPerBarSeen);
     final perBar = statedBeatsPerBar;
     final changed = perBar != _statedBeatsPerBarSeen;
     _statedBeatsPerBarSeen = perBar;
@@ -3810,10 +3814,10 @@ class DanceEditorController extends ChangeNotifier {
     }
     // Reads the phrases again ([phraseStructure]).
     recomputeWarnings();
-    final after = _timingFor(_phraseStructure, perBar);
+    final after = _barsFor(_phraseStructure, perBar);
     // A Meter the bars do not follow (phrases that differ in beats to the
     // bar, or the same beats in other words) leaves the counts alone.
-    final change = before == after
+    final change = before.timing == after.timing
         ? null
         : _keepFigureBars(before, after, stepBefore);
     _notify();
@@ -3828,7 +3832,7 @@ class DanceEditorController extends ChangeNotifier {
   /// ([figureBarsChange]): the change, or null when no count needed changing.
   /// [stepBefore] is the undo step the edit's own step follows.
   ///
-  /// Callers call it only when [before] and [after] differ.
+  /// Callers call it only when the timings of [before] and [after] differ.
   ///
   /// Within one undo step still waiting out its debounce, each edit counts
   /// from where the step started ([_stepBars]): the counts go back to what
@@ -3840,49 +3844,51 @@ class DanceEditorController extends ChangeNotifier {
   /// says (a Meter typed back, say) goes stale. Callers read the phrases
   /// ([recomputeWarnings]) before, and notify after.
   FigureBarsChange? _keepFigureBars(
-    BarTiming before,
-    BarTiming after,
+    _BarsReading before,
+    _BarsReading after,
     EditorSnapshot? stepBefore,
   ) {
     final step = _stepBars;
     final left = _countsLeftInBars;
     _countsLeftInBars = null;
     final counts = figureCounts(figureDrafts);
-    final BarTiming from;
+    final _BarsReading from;
     final Map<FigureDraft, int> originals;
     if (step != null &&
         identical(step.stepBefore, stepBefore) &&
         (_undoTimer?.isActive ?? false) &&
         listEquals(step.counts, counts)) {
-      from = step.timing;
+      from = step.bars;
       originals = step.originals;
       for (final MapEntry(key: draft, value: beats) in originals.entries) {
         draft.params['beats'] = beats;
       }
     } else {
       from = left != null && listEquals(left.counts, counts)
-          ? left.timing
+          ? left.bars
           : before;
       originals = {};
     }
-    final outcome = from == after
+    final outcome = from.timing == after.timing
         ? FigureBarsRescale.unchanged
         : rescaleFigureBars(
             figureDrafts,
-            from: from,
-            to: after,
+            from: from.timing,
+            to: after.timing,
+            fromPhrases: from.phrases,
+            toPhrases: after.phrases,
             originals: originals,
           );
     FigureBarsChange? change;
     if (outcome != FigureBarsRescale.unchanged) {
-      change = FigureBarsChange._(outcome, after, stepBefore);
+      change = FigureBarsChange._(outcome, after.timing, stepBefore);
     }
     if (outcome == FigureBarsRescale.notExact) {
-      _countsLeftInBars = (timing: from, counts: figureCounts(figureDrafts));
+      _countsLeftInBars = (bars: from, counts: figureCounts(figureDrafts));
     }
     _stepBars = (
       stepBefore: stepBefore,
-      timing: from,
+      bars: from,
       originals: originals,
       counts: figureCounts(figureDrafts),
     );
@@ -3890,7 +3896,7 @@ class DanceEditorController extends ChangeNotifier {
     if (change != null) {
       _figureBarsChange = change;
     } else if (_figureBarsChange case final shown?
-        when after != shown._timing) {
+        when after.timing != shown._timing) {
       // The figures no longer read in the bars the notice names: its
       // message is no longer true.
       shown._stale = true;
@@ -3898,11 +3904,17 @@ class DanceEditorController extends ChangeNotifier {
     return change;
   }
 
+  /// How an English dance set to [structure] and stating [stated] beats to the
+  /// bar reads its figures' bars.
+  static _BarsReading _barsFor(PhraseStructure structure, int? stated) =>
+      (timing: _timingFor(structure, stated), phrases: structure);
+
   /// How an English dance set to [structure] counts its figures in bars when
   /// it states [stated] beats to the bar (or none; [statedBeatsPerBar]): the
   /// rule [barTimingFor] reads from the Counted in field and the Meter, by
   /// phrase where the phrases differ in beats to the bar. The phrases' names are left out: they count
-  /// no bars, so renaming a phrase is not a change of timing.
+  /// no bars, so renaming a phrase is not a change of timing, even where a
+  /// phrase label had put a figure there by the old name.
   static BarTiming _timingFor(PhraseStructure structure, int? stated) {
     final perBar = danceBeatsPerBar(DanceForm.ecd, structure);
     return perBar == null
@@ -3929,7 +3941,7 @@ class DanceEditorController extends ChangeNotifier {
   /// them as if they had been entered in the bars they were left in. Null
   /// when the counts mean the bars they read in. Not in a snapshot: an undo,
   /// a redo, a restored draft or a change of form forgets it.
-  ({BarTiming timing, List<Object?> counts})? _countsLeftInBars;
+  ({_BarsReading bars, List<Object?> counts})? _countsLeftInBars;
 
   /// Where the undo step waiting out its debounce started, for the edits
   /// [_keepFigureBars] makes in it: the undo step before it, how the figures
@@ -3940,7 +3952,7 @@ class DanceEditorController extends ChangeNotifier {
   /// or a change of form forgets it.
   ({
     EditorSnapshot? stepBefore,
-    BarTiming timing,
+    _BarsReading bars,
     Map<FigureDraft, int> originals,
     List<Object?> counts,
   })?
@@ -4096,10 +4108,10 @@ class DanceEditorController extends ChangeNotifier {
   ) {
     if (!offersNamedPhrases) return null;
     final stated = statedBeatsPerBar;
-    final timingBefore = _timingFor(before, stated);
-    final timingAfter = _timingFor(_phraseStructure, stated);
-    if (timingBefore == timingAfter) return null;
-    return _keepFigureBars(timingBefore, timingAfter, stepBefore);
+    final barsBefore = _barsFor(before, stated);
+    final barsAfter = _barsFor(_phraseStructure, stated);
+    if (barsBefore.timing == barsAfter.timing) return null;
+    return _keepFigureBars(barsBefore, barsAfter, stepBefore);
   }
 
   /// A prose / custom text or number field changed (title, hook, notes,
@@ -4233,3 +4245,7 @@ List<String> mergedReferenceOrder(
   }
   return out;
 }
+
+/// How a dance's figures read in bars: by [timing], from their places in
+/// [phrases], whose names say where a phrase label puts one.
+typedef _BarsReading = ({BarTiming timing, PhraseStructure phrases});

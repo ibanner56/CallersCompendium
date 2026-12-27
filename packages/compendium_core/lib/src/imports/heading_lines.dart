@@ -1,16 +1,18 @@
 import '../model/figure.dart';
 import '../model/figure_line.dart';
+import '../model/step_marks.dart';
 import '../taxonomy/user_figure_use.dart';
 
 /// Whether [figure], an entry of a dance's own list, is a line an import could
 /// not read that reads as the heading of a part ([namesDancePart]): one
 /// Re-check offers to make a heading (ADR-014 §7).
 ///
-/// A line with the progression mark or a count isn't one, since either says it
-/// is danced, nor is a line the user typed or a use of one of their own
-/// figures. But the dance editor fills in [filledInCustomBeats] for a line with no
-/// count, and saves it with whatever else was edited, so a line with that many
-/// is one too: the count may be nobody's.
+/// A line with the progression mark, a count or a step's marks ([StepMarks])
+/// isn't one, since each says it is danced, nor is a line the user typed or a
+/// use of one of their own figures. But the dance editor fills in
+/// [filledInCustomBeats] for a line with no count, and saves it with whatever
+/// else was edited, so a line with that many is one too: the count may be
+/// nobody's.
 bool readsAsHeading(Figure figure) {
   final text = figure.params['text'];
   return figure.isCustom &&
@@ -18,6 +20,8 @@ bool readsAsHeading(Figure figure) {
       figure.customOrigin == CustomOrigin.importGap &&
       (figure.beats == 0 || figure.beats == filledInCustomBeats) &&
       !figure.progression &&
+      figure.phraseLabel == null &&
+      !figure.isUncounted &&
       userFigureUseOf(figure)?.attached != true &&
       text is String &&
       namesDancePart(text);

@@ -5,8 +5,10 @@
   figures skips them, and the editor, the dance page, Perform, print and the
   exports write and show them (§10, 1.1 and 1.2). So is §4 (§10, 1.3), and the
   stored lines can be made headings and comments (§10, 1.4), and the text
-  importer keeps a Markdown heading over figures (§10, 1.5). The rest is not
-  implemented.
+  importer keeps a Markdown heading over figures (§10, 1.5). The mark of §5 and
+  the label of §6 are stored, and everything that counts, labels, searches,
+  compares or exports steps goes by them (§10, 2.1). The rest is not
+  implemented: no screen sets either yet.
 - **Roadmap item**: "ECD and Squares support" (Later milestones in
   [ROADMAP.md](../ROADMAP.md))
 - **Deciders**: @ibanner56
@@ -240,6 +242,11 @@ keeps today's warning.
   the dance's page under the figures, always, not only when it is uneven.
   Rejected: on the page only when something is left over, which would read as
   the warning this replaces.
+- **In beats where a label has moved a step** (§6) and the tune's phrases differ
+  in beats per bar (`TuneCount.moved`). The count read in bars from the top of
+  the tune can be another number than the steps' own bars come to. Rejected:
+  adding up each step's bars, since what is over or missing has no place in the
+  tune to be read from.
 - **Less than once through** says what is missing, "28 bars, 4 bars less than
   once through the tune".
 - **Another form's dance** says "phrase structure" where an English one says
@@ -274,10 +281,10 @@ keeps today's warning.
 
 *Adopted*, as a condition of building it: `uncounted` and `phraseLabel` are
 defined once, as something any step or container can carry, in the way a
-container's title is. They are not undeclared extras. Today an unknown param
-makes `validateFigure` report an error, and stops the silent upgrade of a
-borrowed figure (ADR-010 §4.6): in an English dance a contra `swing` with an
-extra param was not upgraded to `ecd_swing`.
+container's title is. They are not undeclared extras: an unknown param makes
+`validateFigure` report an error, and stops the silent upgrade of a borrowed
+figure (ADR-010 §4.6). In an English dance a contra `swing` with an extra param
+is not upgraded to `ecd_swing`.
 
 *Author's calls:*
 
@@ -291,7 +298,7 @@ extra param was not upgraded to `ecd_swing`.
   saying so. A build without this can still make such a group, and the step then
   counts.
 - **A free-form square** shows a total but no phrase labels. A marked step is
-  left out of the total. A stored label is kept and not shown.
+  left out of the total. A stored label is kept, but isn't shown and places nothing.
 
 ## 6. An author's phrase label
 
@@ -372,7 +379,7 @@ label the app works out can't. That is the cost of D3.
 | Comparing two versions | Ignored, as notes are | The mark is a difference; the label alone isn't (author's call) |
 | Duplicate detection | Part of the fingerprint, on every build | Part of the fingerprint |
 | Display, Perform, PDF and print | A heading as a heading, a comment in its own style, a diagram in a monospace font | In place, with its label |
-| Text and spreadsheet export | On a line of its own, marked for what it is, with no count (see below) | With its label |
+| Text and spreadsheet export | On a line of its own, marked for what it is, with no count (see below) | With its label and "not counted" beside its count (see below) |
 | Device Sync, backup, share file | Kept | Kept |
 | A build without this | Shows the words, or a diagram's caption, as a free-text line | Counts the step, as today; keeps the mark |
 
@@ -382,8 +389,7 @@ label the app works out can't. That is the cost of D3.
   to the first. *Adopted:* accept this. Exact pairing needs another column in the
   index, for about 2% of dances.
 - **Searching by phrase.** *Author's call:* the list of phrases to search in also
-  offers stored labels that no phrase structure gives, such as A3. Today it
-  offers only those a structure can have.
+  offers stored labels that no phrase structure gives, such as A3.
 - **Timing inside a passage left out of the count.** The matrix compares when
   two neighbouring dances use a figure, a step's bars depend on where it starts
   when the tune's meter changes, and the editor warns about a call that crosses a
@@ -399,6 +405,18 @@ label the app works out can't. That is the cost of D3.
   importer already reads as a dance's title and as a step, and words such as
   "Heading:", which would have to be read back in every language. The format is
   in [imports.md](../design/imports.md#headings-comments-and-diagrams-in-an-exported-text).
+- **A step's label and mark in an exported text.** Every step's line starts with
+  the label shown for it. *Author's call*, made while building it (§10, 2.1):
+  where that label is an author's, it stands in brackets, `[A3]  circle left
+  (8 beats)`, on each step it holds for, and the count of a step left out of the
+  total says so: `(8 beats, not counted)`. An import stores a label in brackets
+  by rule 4 of §6. Rejected: brackets only on the step that stores the label,
+  since the text import would then read the next step's `Tag` as words of the
+  step; and no brackets at all, since an import couldn't tell an author's label
+  from one the app worked out, which today's importers drop. The words "not
+  counted" are written in the app's language, as the count beside them is. The
+  spreadsheet and text imports read them in any of the app's languages, and
+  **Add figures from text** in English, as it reads a count.
 - **Numbers of figures.** Where a warning or a check names a figure by its
   number, the number leaves these lines out (author's call), so it is the number
   a caller would count to.
@@ -542,15 +560,11 @@ these lines and labels from the start.
 
 ## 11. Not established
 
-- **Any screen of §5 and §6.** The labels and totals were simulated, and nothing
-  of those sections is built.
+- **Any screen of §5.** The rules are built and tested, but nobody has used
+  them on a screen: marking a passage and typing a label come with §10, 2.2.
 - **The labels of a passage left out of the count** (§6, rule 5). The test behind
   rule 3 counted every step, so it doesn't cover them. A label an import stores
   makes up for a wrong one.
-- **How text and spreadsheet exports hold the "not counted" mark or a stored
-  label**, so that an import reads them back. This is for the export work of
-  §10, 2.1 to design. (How they hold a heading, a comment and a drawing is
-  settled: §7.)
 - **What Take a Dance's team thinks.** ADR-006 §9.5 planned to ask them first.
   The maintainer decided to rule now and tell them afterwards (D5). On
   26 December 2026 the maintainer asked for a question to go with that: how

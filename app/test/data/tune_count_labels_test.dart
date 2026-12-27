@@ -7,8 +7,13 @@ import 'package:flutter_test/flutter_test.dart';
 /// How the count of a dance with a heading reads (ADR-014 §4), in every
 /// language of the app.
 void main() {
-  TuneCount count(int beats, String structure) =>
-      TuneCount(beats, PhraseStructure.parse(structure), hasHeading: true);
+  TuneCount count(int beats, String structure, {required bool moved}) =>
+      TuneCount(
+        beats,
+        PhraseStructure.parse(structure),
+        hasHeading: true,
+        moved: moved,
+      );
 
   Future<String> read(
     String language,
@@ -16,9 +21,10 @@ void main() {
     String structure = '4*8*2',
     DanceForm? form = DanceForm.ecd,
     BarTiming? timing,
+    bool moved = false,
   }) async => tuneCountText(
     await AppLocalizations.delegate.load(Locale(language)),
-    count(beats, structure),
+    count(beats, structure, moved: moved),
     form: form,
     timing: timing,
   );
@@ -104,8 +110,21 @@ void main() {
         await read('en', 16, structure: structure, timing: timing),
         '6 bars, 2 bars less than once through the tune',
       );
+      // With a step that a label has moved, the bars counted from the top aren't
+      // the steps' own.
+      expect(
+        await read('en', 16, structure: structure, timing: timing, moved: true),
+        '16 beats, 4 beats less than once through the tune',
+      );
     },
   );
+
+  test('a moved step changes no bars where they are all as long', () async {
+    expect(
+      await read('en', 56, timing: inTwo, moved: true),
+      '28 bars, 4 bars less than once through the tune',
+    );
+  });
 
   test('in every language', () async {
     final read3 = {

@@ -983,7 +983,10 @@ class SyncConflictComparison extends StatelessWidget {
     return [
       // Two diagrams may differ only in their pictures.
       [line.text, ...figure.drawingRows].join('\n'),
-      if (beats is int && figure.isStep) l10n.danceFigureBeats(beats),
+      if (figure.isUncounted)
+        l10n.danceFigureNotCounted(l10n.danceFigureBeats(figure.beats))
+      else if (beats is int && figure.isStep)
+        l10n.danceFigureBeats(beats),
       if (figure.note case final note? when note.trim().isNotEmpty)
         l10n.danceFigureNote(renderer.renderFreeText(note, dialect)),
       if (figure.walkthroughOverride case final text?

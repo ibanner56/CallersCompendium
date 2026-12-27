@@ -3,6 +3,8 @@ import 'package:meta/meta.dart';
 import '../validation/validation.dart';
 import 'figure.dart';
 import 'figure_line.dart';
+import 'step_marks.dart';
+import 'tune_place.dart';
 
 /// Musical phrase structure of a dance.
 ///
@@ -11,8 +13,9 @@ import 'figure_line.dart';
 /// `phrases*bars*beatsPerBar` components separated by ` + `, e.g. `6*8*2` or
 /// `3*8*2 + 1*4*2`), bounded by [PhraseStructure.maxComponentNumber] and its
 /// sibling limits. Section labels (A1, B2, …) are **derived** from cumulative
-/// figure beats against this structure — never stored — so reordering figures
-/// or editing beats stays consistent.
+/// figure beats against this structure, so reordering figures or editing beats
+/// stays consistent. One is stored only where a dance's author gave a step
+/// another ([StepMarks.phraseLabel]).
 ///
 /// **Named phrases** (English dances; Hudson, 20 November 2026): each
 /// component may instead start with the caller's own phrase name, `A:`, `B:`
@@ -326,6 +329,38 @@ class PhraseStructure {
     throw StateError('could not find phrase for beat $beat');
   }
 
+  /// The phrases an author's [label] names, as the beats from the start of the
+  /// tune to where the first starts and the last ends, or null when it names
+  /// none: one of [labels] (`B2`), or several, joined by `+`, `&`, `,`, `/`, a
+  /// dash or "and", where a number alone goes on with the letter before it
+  /// (`A1+2`, `A1, A2`). Case and spaces don't matter.
+  ({int start, int end})? phrasesNamed(String label) {
+    final own = labels;
+    int? first;
+    int? last;
+    var letter = '';
+    for (final part in label.toUpperCase().split(_labelJoin)) {
+      final match = _labelPart.firstMatch(part.trim());
+      if (match == null) return null;
+      if (match.group(1)!.isNotEmpty) letter = match.group(1)!;
+      final index = own.indexOf('$letter${match.group(2)}');
+      if (index < 0 || index < (last ?? 0)) return null;
+      first ??= index;
+      last = index;
+    }
+    if (first == null || last == null) return null;
+    var end = 0;
+    var start = 0;
+    for (var i = 0; i <= last; i++) {
+      if (i == first) start = end;
+      end += phraseBeatsAt(end);
+    }
+    return (start: start, end: end);
+  }
+
+  static final RegExp _labelJoin = RegExp(r'[+&,/–-]|\bAND\b');
+  static final RegExp _labelPart = RegExp(r'^([A-Z]?)\s*([0-9]?)$');
+
   /// Beats in [halfBars] half bars of the component that plays at [atBeat],
   /// or `null` when that is not a whole number of beats.
   ///
@@ -482,7 +517,7 @@ class SectionedFigure {
   const SectionedFigure({
     required this.index,
     required this.figure,
-    required this.startBeat,
+    required this.place,
     required this.label,
   });
 
@@ -490,15 +525,28 @@ class SectionedFigure {
   final int index;
   final Figure figure;
 
-  /// Cumulative beat offset at which this figure starts (0-based).
-  final int startBeat;
+  /// Where this figure is in the tune. [TunePlace.labelAt] gives the phrase
+  /// label of a figure inside it.
+  final TunePlace place;
+
+  /// The beat of the tune at which this figure starts (0-based): the beats
+  /// counted before it, unless an author's phrase label has moved it, or it is
+  /// left out of the count ([TuneWalk]).
+  int get startBeat => place.beat;
 
   /// Label of the phrase in which this figure *starts* (e.g. `A2`). Figures
   /// may span phrase boundaries; the start phrase is the calling convention.
   /// Zero-beat figures at a phrase boundary (beat > 0) are attributed to the
   /// preceding phrase — they sit between two phrases and musically belong with
-  /// the one that just ended.
+  /// the one that just ended — unless a label or a passage left out of the count
+  /// starts there ([TunePlace.opens]). An author's label stands in place of the
+  /// tune's while it holds (ADR-014 §6).
   final String label;
+
+  /// Whether [label] is one the dance's author gave, to this step or to one
+  /// before it.
+  bool get hasAuthorsLabel =>
+      place.authorsLabelAt(startBeat, figure.stepBeats) != null;
 }
 
 /// Derives phrase sections for [figures] and flags beat-total mismatches.
@@ -519,6 +567,11 @@ class SectionedFigure {
 /// another phrase, never adds a warning, and isn't counted in the `position`
 /// a warning gives a later step. Its [SectionedFigure.label] is the phrase it
 /// sits in, as a zero-beat figure's is; what is printed is [phraseHeadings]'s.
+///
+/// A step left out of the count ([StepMarks.isUncounted]) adds nothing to the
+/// total, and has a place of its own; an author's label ([StepMarks.phraseLabel])
+/// is shown in place of the tune's. [TuneWalk] has the rules. The warnings
+/// about one figure read its own place, whichever kind it is.
 ///
 /// Each `sequence` container, top-level or nested, whose count is longer than
 /// the phrase it starts in ([sequenceExceedsPhrase]) also adds a
@@ -546,61 +599,62 @@ List<SectionedFigure> deriveSections(
   bool checkPhraseFill = false,
   bool freeForm = false,
 }) {
-  if (freeForm) {
-    final unlabelled = <SectionedFigure>[];
-    var start = 0;
-    for (final (i, figure) in figures.indexed) {
-      unlabelled.add(
-        SectionedFigure(index: i, figure: figure, startBeat: start, label: ''),
-      );
-      start += figure.countedBeats;
-    }
-    return unlabelled;
-  }
+  final walk = TuneWalk(freeForm ? null : structure);
   final result = <SectionedFigure>[];
-  var beat = 0;
+  var beats = 0;
   var hasHeading = false;
   // Which step it is, from 0: a warning numbers a figure as anyone counting the
   // dance's figures would ([FigureSteps.stepNumber]).
   var step = 0;
   for (var i = 0; i < figures.length; i++) {
-    final startBeat = beat;
+    final figure = figures[i];
+    // One list element, one advance. For a container this is the shared count,
+    // counted once (no double-count from its children).
+    final place = walk.figure(figure);
     result.add(
       SectionedFigure(
         index: i,
-        figure: figures[i],
-        startBeat: beat,
-        label: labelForFigure(beat, figures[i].countedBeats, structure),
+        figure: figure,
+        place: place,
+        label: place.labelAt(place.beat, figure.stepBeats),
       ),
     );
-    if (!figures[i].isStep) {
-      if (figures[i].lineKind == FigureLineKind.heading) hasHeading = true;
+    if (!figure.isStep) {
+      if (figure.lineKind == FigureLineKind.heading) hasHeading = true;
       continue;
     }
-    if (issues != null && checkPhraseFill) {
-      _flagPhraseCrossing(figures[i], step, beat, structure, issues);
-    }
-    // One list element → one beat advance. For a container this is the
-    // shared count, counted once (no double-count from its children).
-    beat += figures[i].beats;
-    if (issues != null) {
-      _flagLongSequences(figures[i], step, startBeat, structure, issues);
+    beats += figure.countedBeats;
+    if (issues != null && !freeForm) {
+      if (checkPhraseFill) {
+        _flagPhraseCrossing(figure, step, place, structure, issues);
+      }
+      _flagLongSequences(figure, step, place.beat, structure, issues);
     }
     step++;
   }
   if (issues != null &&
+      !freeForm &&
       figures.any((figure) => figure.isStep) &&
-      TuneCount(beat, structure, hasHeading: hasHeading).warns) {
+      TuneCount(
+        beats,
+        structure,
+        hasHeading: hasHeading,
+        moved: walk.moved,
+      ).warns) {
     issues.add(
       ValidationIssue(
         severity: ValidationSeverity.warning,
-        code: beat > structure.totalBeats
+        code: beats > structure.totalBeats
             ? 'phrase_overflow'
             : 'phrase_underflow',
         message:
-            'figures total $beat beats; '
+            'figures total $beats beats; '
             'structure expects ${structure.totalBeats}',
-        data: {'actual': beat, 'expected': structure.totalBeats},
+        data: {
+          'actual': beats,
+          'expected': structure.totalBeats,
+          if (walk.moved) 'moved': true,
+        },
       ),
     );
   }
@@ -613,24 +667,36 @@ List<SectionedFigure> deriveSections(
 @immutable
 class TuneCount {
   /// [beats] counted against [structure], in a dance that has a heading or not.
-  TuneCount(this.beats, PhraseStructure structure, {required this.hasHeading})
-    : expected = structure.totalBeats;
+  TuneCount(
+    this.beats,
+    PhraseStructure structure, {
+    required this.hasHeading,
+    required this.moved,
+  }) : expected = structure.totalBeats;
 
   /// The count of [figures], or null when none of them is a step, so that there
   /// is nothing to count.
-  static TuneCount? of(List<Figure> figures, PhraseStructure structure) =>
-      figures.any((figure) => figure.isStep)
-      ? TuneCount(
-          figures.fold(0, (sum, figure) => sum + figure.countedBeats),
-          structure,
-          hasHeading: figures.any(
-            (figure) => figure.lineKind == FigureLineKind.heading,
-          ),
-        )
-      : null;
+  static TuneCount? of(List<Figure> figures, PhraseStructure structure) {
+    if (!figures.any((figure) => figure.isStep)) return null;
+    final walk = TuneWalk(structure);
+    figures.forEach(walk.figure);
+    return TuneCount(
+      figures.fold(0, (sum, figure) => sum + figure.countedBeats),
+      structure,
+      hasHeading: figures.any(
+        (figure) => figure.lineKind == FigureLineKind.heading,
+      ),
+      moved: walk.moved,
+    );
+  }
 
   /// What the dance's steps come to.
   final int beats;
+
+  /// Whether an author's label has moved a step in the tune ([TuneWalk.moved]).
+  /// Then [beats] can't be read in bars from the top of a tune whose phrases
+  /// differ in beats per bar: the steps' own bars can come to another number.
+  final bool moved;
 
   /// One time through the structure, in beats.
   final int expected;
@@ -697,25 +763,26 @@ List<int> childStartBeats(Figure container, int containerStart) {
 /// `label` of the phrase it runs past.
 const String figureCrossesPhraseCode = 'figure_crosses_phrase';
 
-/// Adds a [figureCrossesPhraseCode] warning when [figure], starting at
-/// [start], runs past the end of a phrase: one per figure, for the first
+/// Adds a [figureCrossesPhraseCode] warning when [figure], which starts at
+/// [place], runs past the end of a phrase: one per figure, for the first
 /// phrase it crosses. A figure that ends exactly on a phrase line fills it,
 /// and so does one that starts and ends on phrase lines, however many phrases
 /// it takes (a 32-beat promenade from the top of A1 fills A1 and A2).
 void _flagPhraseCrossing(
   Figure figure,
   int index,
-  int start,
+  TunePlace place,
   PhraseStructure structure,
   List<ValidationIssue> issues,
 ) {
+  final start = place.beat;
   final end = start + figure.beats;
   if (structure.isPhraseBoundary(start) && structure.isPhraseBoundary(end)) {
     return;
   }
   for (var b = start + 1; b < end; b++) {
     if (!structure.isPhraseBoundary(b)) continue;
-    final label = structure.labelAtBeat(b - 1);
+    final label = place.labelAt(b - 1, 1);
     issues.add(
       ValidationIssue(
         severity: ValidationSeverity.warning,

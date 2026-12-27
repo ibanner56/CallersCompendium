@@ -1,4 +1,5 @@
 import 'package:compendium_core/compendium_core.dart';
+import 'package:compendium_core/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -100,6 +101,28 @@ void main() {
         'Removed: Circle left once around',
       ]),
     );
+  });
+
+  testWidgets('a step left out of the count says so '
+      '(ADR-014 §5)', (tester) async {
+    Figure circle({required bool uncounted}) => testFigure(
+      move: 'circle',
+      params: const {'direction': 'left', 'beats': 8},
+    ).withStepMarks(uncounted: uncounted);
+    final result = diffFigures(
+      oldFigures: [circle(uncounted: false)],
+      newFigures: [circle(uncounted: true)],
+      oldStructure: PhraseStructure.standard,
+      newStructure: PhraseStructure.standard,
+      dialect: Dialect.canonical,
+      renderer: FigureRenderer(shippedTaxonomies.anyForm),
+      taxonomy: shippedTaxonomies.anyForm,
+    );
+    await _pump(tester, result);
+    final [counted, left] = result.entries;
+    expect(left.displayText, counted.displayText);
+    expect(find.text(counted.displayText), findsOneWidget);
+    expect(find.text('${left.displayText}, not counted'), findsOneWidget);
   });
 
   testWidgets('groups entries under their phrase label heading', (

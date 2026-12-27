@@ -547,6 +547,209 @@ void main() {
       }
     });
 
+    group("a step's marks", () {
+      Figure marked(
+        String move,
+        int beats, {
+        String? label,
+        bool uncounted = false,
+        String? note,
+        bool progression = false,
+      }) => testFigure(
+        move: move,
+        params: {'beats': beats},
+        note: note,
+        progression: progression,
+      ).withStepMarks(uncounted: uncounted, phraseLabel: label);
+
+      List<Object?> keys(List<Figure> figures) => [
+        for (final figure in figures)
+          figure.isStep
+              ? (
+                  figure.move,
+                  figure.beats,
+                  figure.isUncounted,
+                  figure.phraseLabel,
+                  figure.progression,
+                )
+              : figure,
+      ];
+
+      // Labels that move the place, that don't, and that hold for a later
+      // step; two endings, one on a joined line; and a mark on every kind of
+      // step a line holds.
+      final marks = [
+        headingLine('Part 1'),
+        marked('circle', 8),
+        marked('star', 8),
+        marked('swing', 8, label: 'A3'),
+        marked('circle', 8),
+        marked('star', 16, label: 'B2'),
+        commentLine('Every second time'),
+        marked('swing', 16, uncounted: true),
+        commentLine('Last time'),
+        marked('circle', 8, uncounted: true, label: 'Tag'),
+        marked('star', 0, uncounted: true),
+        marked('swing', 8, uncounted: true, progression: true),
+        marked('circle', 8, label: '2nd A1, slowly'),
+      ];
+
+      test('what their lines look like', () {
+        expect(
+          cellOf(danceOf(marks, DanceForm.contra), Dialect.larksRobins),
+          '— Part 1 —\n'
+          'A1  circle left 3 places (8 beats)\n'
+          'A1  star left 4 places (8 beats)\n'
+          '[A3]  partner swing (8 beats)\n'
+          '[A3]  circle left 3 places (8 beats)\n'
+          '[B2]  star left 4 places (16 beats)\n'
+          '» Every second time\n'
+          '[B2]  partner swing (16 beats, not counted)\n'
+          '» Last time\n'
+          '[Tag]  circle left 3 places; star left 4 places (8 beats, not counted)\n'
+          '[Tag]  partner swing (8 beats, not counted) ¶\n'
+          '[2nd A1, slowly]  circle left 3 places (8 beats)',
+        );
+      });
+
+      for (final dialect in [Dialect.larksRobins, Dialect.leadsFollows]) {
+        test('from a spreadsheet: ${dialect.name}', () async {
+          final dance = danceOf(marks, DanceForm.contra);
+          expect(keys(await fromSpreadsheet(dance, dialect)), keys(marks));
+        });
+
+        test('from a text file: ${dialect.name}', () async {
+          final text = exported(danceOf(marks, DanceForm.contra), dialect);
+          expect(keys(await fromTextFile(text, dialect)), keys(marks));
+        });
+      }
+
+      test('with a note, from a spreadsheet', () async {
+        final figures = [
+          marked('swing', 16, uncounted: true, label: 'A3', note: 'Slowly'),
+          marked('circle', 8),
+        ];
+        final read = await fromSpreadsheet(
+          danceOf(figures, DanceForm.contra),
+          Dialect.canonical,
+        );
+        expect(keys(read), keys(figures));
+        expect(read.first.note, 'Slowly');
+      });
+
+      test('are not read from a note, whose words are all kept', () async {
+        const notes = [
+          '[Pat]  go twice (2 times)',
+          'Or balance first (4 beats, not counted)',
+          '[Pat]  go twice, not counted',
+        ];
+        for (final note in notes) {
+          final figures = [marked('swing', 16, note: note), marked('star', 8)];
+          final read = await fromSpreadsheet(
+            danceOf(figures, DanceForm.contra),
+            Dialect.canonical,
+          );
+          expect(keys(read), keys(figures), reason: note);
+          expect(read.first.note, note);
+        }
+      });
+
+      test("are not read from a source's line with no count of ours", () async {
+        for (final cell in [
+          '[Pat]  go twice (2 times)',
+          'A1  walk (8 beats)\n[Pat]  go twice (2 times)',
+        ]) {
+          final read = await imported(
+            [
+              ['Title', 'Figures'],
+              ['Winter Reel', cell],
+            ],
+            const [
+              CsvColumnMapping(CsvColumnTarget.title),
+              CsvColumnMapping(CsvColumnTarget.figures),
+            ],
+            Dialect.canonical,
+          );
+          expect(read.last.params['text'], contains('[Pat]'), reason: cell);
+          expect(read.last.phraseLabel, isNull);
+        }
+      });
+
+      test('in a cell of one line', () async {
+        final figure = marked('swing', 16, uncounted: true, label: 'A3');
+        final dance = danceOf([figure], DanceForm.contra);
+        for (final read in [
+          await fromSpreadsheet(dance, Dialect.canonical),
+          await fromTextFile(
+            exported(dance, Dialect.canonical),
+            Dialect.canonical,
+          ),
+        ]) {
+          expect(keys(read), keys([figure]));
+        }
+      });
+
+      test('steps joined on a line share them, so others stay apart', () {
+        String cell(List<Figure> figures) =>
+            cellOf(danceOf(figures, DanceForm.contra), Dialect.canonical);
+        final first = marked('circle', 8);
+        // The control: two that agree are joined.
+        expect(cell([first, marked('star', 0)]), isNot(contains('\n')));
+        expect(
+          cell([first, marked('star', 0, uncounted: true)]).split('\n'),
+          hasLength(2),
+        );
+        expect(
+          cell([first, marked('star', 0, label: 'A3')]).split('\n'),
+          hasLength(2),
+        );
+      });
+
+      test('the set-list layout has the labels and no counts', () {
+        final dance = danceOf([
+          marked('swing', 16, label: 'A3', uncounted: true),
+        ], DanceForm.contra);
+        final renderer = FigureRenderer(shippedTaxonomies.anyForm);
+        expect(
+          danceCardFigureLines(
+            dance,
+            DanceCardContent.build(
+              dance,
+              dialect: Dialect.canonical,
+              authorNames: const [],
+              formationLabel: '',
+              statusLabel: '',
+              renderer: renderer,
+            ),
+            renderer: renderer,
+            compact: true,
+          ),
+          ['A3', 'partner swing'],
+        );
+      });
+
+      test('are read only from a line that ends with a count', () {
+        for (final line in [
+          '[A3]  partner swing',
+          'swing, not counted',
+          '(8 beats, not counted) swing',
+          '[A3] partner swing (8)',
+          '[Reel]  From an old book of dances (1998)',
+          'swing (slowly, not counted)',
+        ]) {
+          final read = readStepMarks(line);
+          expect(read.line, line);
+          expect((read.uncounted, read.phraseLabel), (false, null));
+        }
+        final read = readStepMarks(
+          '[Tag]  swing (4½ Takte, NICHT mitgezählt) ¶',
+          notCounted: {', nicht mitgezählt'},
+        );
+        expect(read.line, 'swing (4½ Takte) ¶');
+        expect((read.uncounted, read.phraseLabel), (true, 'Tag'));
+      });
+    });
+
     test('a dance of one line alone', () async {
       for (final only in hard.values) {
         final dance = danceOf([only], DanceForm.ecd);

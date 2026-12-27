@@ -17,10 +17,19 @@
 ///
 /// Whatever writes these lines calls [figureLineToText], and whatever reads
 /// them calls [readFigureLineText], so the two cannot drift.
+///
+/// A step's marks (ADR-014 §5 and §6) are written on its own line, which ends
+/// with its count ([stepLineLead], [readStepMarks]):
+///
+/// ```
+/// [A3]  partner swing (8 beats)             a phrase label its author gave
+/// B2  partner swing (8 beats, not counted)  left out of the count
+/// ```
 library;
 
 import '../model/figure.dart';
 import '../model/figure_line.dart';
+import '../model/step_marks.dart';
 
 const String _headingMark = '—';
 const String _commentMark = '»';
@@ -90,6 +99,56 @@ List<String> figureLineToText(
     for (final row in noteRows) '$_noteIndent$_commentMark $row',
   ];
 }
+
+/// What an export writes before a step's words: the phrase [label] shown for it
+/// and two spaces, with brackets around one that is its author's
+/// ([SectionedFigure.hasAuthorsLabel]). Nothing for no label.
+String stepLineLead(String label, {required bool authors}) => label.isEmpty
+    ? ''
+    : authors
+    ? '[$label]  '
+    : '$label  ';
+
+/// What English writes after the count of a step left out of it.
+const String notCountedEnding = ', not counted';
+
+/// The marks of [line], a step's as an export writes one, and the line without
+/// them. A line that doesn't end with a count, as every such line does, has
+/// none.
+///
+/// [notCounted] are the endings that each language's export gives a count left
+/// out of the total, in lower case.
+({String line, bool uncounted, String? phraseLabel}) readStepMarks(
+  String line, {
+  Set<String> notCounted = const {},
+}) {
+  final count = _endingCount.firstMatch(line);
+  if (count == null) return (line: line, uncounted: false, phraseLabel: null);
+  final label = _ownLabel.firstMatch(line);
+  final words = count.group(1)!;
+  final ending = {
+    notCountedEnding,
+    ...notCounted,
+  }.where((ending) => words.toLowerCase().endsWith(ending)).firstOrNull;
+  return (
+    line: ending == null && label == null
+        ? line
+        : '${line.substring(label?.end ?? 0, count.start)}'
+              '(${words.substring(0, words.length - (ending?.length ?? 0))})'
+              '${count.group(2)}',
+    uncounted: ending != null,
+    phraseLabel: normalizePhraseLabel(label?.group(1)),
+  );
+}
+
+/// The count at the end of a step's line, a number and its unit, and what
+/// follows it. A number alone, such as a year, is no count of an export's.
+final RegExp _endingCount = RegExp(
+  r'\(((?:\d{1,4}½?|½)\s*[^()\d½][^()]*)\)((?: ¶)?\s*)$',
+);
+
+/// An author's label, as [stepLineLead] writes one.
+final RegExp _ownLabel = RegExp(r'^\s*\[(.{1,50}?)\] {2}(?=\S)');
 
 /// Whether [line], a line of a file or a paste, opens a heading, a comment or a
 /// diagram written as [figureLineToText] writes one.

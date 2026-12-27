@@ -25,6 +25,9 @@ void main() {
               drawingParam: '  Marigold   x\n  x   Peregrine  ',
             },
           ),
+          testFigure(
+            move: 'swing',
+          ).withStepMarks(uncounted: false, phraseLabel: "Tamarind's tag"),
         ],
         createdAt: DateTime.utc(2026),
         updatedAt: DateTime.utc(2026),
@@ -32,6 +35,7 @@ void main() {
     );
     final terms = await collectSensitiveTerms(repos);
     expect(terms, contains('Where Marigold stands'));
+    expect(terms, contains("Tamarind's tag"));
     expect(terms, contains('Marigold   x\n  x   Peregrine'));
     // As a failed statement echoes it, with the line break escaped.
     expect(terms, contains('Marigold   x'));

@@ -123,6 +123,8 @@ Future<Set<String>> collectSensitiveTerms(
     }
     // A group's title is the user's own words, like a note.
     add(figure.containerTitle);
+    // So is a phrase label its author gave a step.
+    add(figure.phraseLabel);
     for (final child in figure.subFigures) {
       addFigureContent(child);
     }

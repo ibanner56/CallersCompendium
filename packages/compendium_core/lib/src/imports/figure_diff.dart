@@ -7,6 +7,7 @@ import '../dialect/renderer.dart';
 import '../model/figure.dart';
 import '../model/figure_line.dart';
 import '../model/phrase_structure.dart';
+import '../model/step_marks.dart';
 import '../taxonomy/container_destination.dart';
 import '../taxonomy/param_types.dart';
 import '../taxonomy/taxonomy.dart';
@@ -75,7 +76,8 @@ const int kMaxFigureDiffLines = 200;
 /// **Deliberately excluded from the key** (owner-locked, #686): `beats`,
 /// [Figure.progression], [Figure.note], [Figure.walkthroughOverride],
 /// [Figure.wordingOverride],
-/// [Figure.customOrigin], [Figure.assumedSubject], and — by construction,
+/// [Figure.customOrigin], [Figure.assumedSubject], a step's marks
+/// ([StepMarks], which the list comparisons read themselves), and — by construction,
 /// since the key is built from structured params rather than rendered text —
 /// all dialect/rendered wording. This means two figures differing ONLY in
 /// beat count or progression-point placement compare as the SAME choreography
@@ -147,8 +149,11 @@ String figureCanonicalKey(Figure figure, Taxonomy taxonomy) {
   }
   final def = taxonomy.resolve(figure.move);
   final moveId = def?.id ?? figure.move;
-  final effective = Map<String, Object?>.of(taxonomy.effectiveParams(figure))
-    ..remove('beats');
+  // An unknown move's params are all here, a step's marks among them, which are
+  // not part of how it is danced.
+  final effective = Map<String, Object?>.of(
+    taxonomy.effectiveParams(figure.withoutStepMarks),
+  )..remove('beats');
   // A star promenade's pick-up keys as its display shows it: the display
   // leaves out the `role1s` default, and since taxonomy v41 (#2789, the
   // maintainer's ruling 2c) a line with no subject reads back as `who:
@@ -259,10 +264,16 @@ class FigureDiffEntry {
     required this.kind,
     required this.displayText,
     required this.phraseLabel,
+    this.uncounted = false,
     this.note = '',
   });
 
   final FigureDiffKind kind;
+
+  /// Whether the step is left out of its dance's count. A step that differs
+  /// only by this is one removed and one added line with the same words, so
+  /// whatever shows the lines says which one is not counted.
+  final bool uncounted;
 
   /// Human-readable line text, rendered via the caller's [FigureRenderer] +
   /// [Dialect] — the comparison itself is canonicalization-aware, but the
@@ -275,8 +286,8 @@ class FigureDiffEntry {
   /// (owner-locked, #686/#711). Imported content: display it as plain text.
   final String note;
 
-  /// Phrase label (e.g. `A2`) the source figure falls under, derived from
-  /// whichever side (old/new) this entry came from. Empty when the source
+  /// Phrase label (e.g. `A2`) the source figure falls under in whichever side
+  /// (old/new) this entry came from. Empty when the source
   /// figure list was empty (no phrase to derive from).
   final String phraseLabel;
 }
@@ -346,19 +357,34 @@ const ListEquality<String> _stringListEquality = ListEquality<String>();
 /// a contra cast stores `allImproper` on the step too, and a contra dance
 /// whose steps were kept in separate rows would stop matching.
 ///
-/// A heading, a comment or a diagram is left out, as a note is: two versions
-/// that differ only by such lines are the same dance (ADR-014 §7).
+/// A heading, a comment or a diagram is not compared, as a note is not: two
+/// versions that differ only by such lines are the same dance (ADR-014 §7). It
+/// is kept here, as its place matters to the labels of the steps after it, and
+/// left out by [FigureSteps.steps].
+///
+/// A sequence's marks go to its steps: each is left out of the count when it
+/// is, and the first has its phrase label.
 List<Figure> _comparableFigures(List<Figure> figures, Taxonomy taxonomy) => [
   for (final figure in [
-    for (final stored in figures.steps)
-      _withDestinationOnLastStep(stored, taxonomy),
+    for (final stored in figures) _withDestinationOnLastStep(stored, taxonomy),
   ])
     if (figure.isSequence &&
         figure.subFigures.isNotEmpty &&
         statedContainerDestination(figure) == null)
-      for (final child in figure.subFigures) child.asStep
+      ...withMarksOfReplaced([
+        for (final child in figure.subFigures) child.asStep,
+      ], figure)
     else
       figure,
+];
+
+/// The keys two lists of [steps] are compared by: each step's
+/// [figureCanonicalKey], and whether it is left out of the count, which makes
+/// it another dance (ADR-014 §7). An author's phrase label alone does not.
+List<String> _comparisonKeys(List<Figure> steps, Taxonomy taxonomy) => [
+  for (final step in steps)
+    '${step.isUncounted ? 'uncounted ' : ''}'
+        '${figureCanonicalKey(step, taxonomy)}',
 ];
 
 /// [figure] with its group-wide destination moved onto its last step, the
@@ -429,11 +455,9 @@ bool figuresCanonicallyIdentical({
   required List<Figure> newFigures,
   required Taxonomy taxonomy,
 }) {
-  oldFigures = _comparableFigures(oldFigures, taxonomy);
-  newFigures = _comparableFigures(newFigures, taxonomy);
-  final oldKeys = [for (final f in oldFigures) figureCanonicalKey(f, taxonomy)];
-  final newKeys = [for (final f in newFigures) figureCanonicalKey(f, taxonomy)];
-  return _stringListEquality.equals(oldKeys, newKeys);
+  List<String> keys(List<Figure> figures) =>
+      _comparisonKeys(_comparableFigures(figures, taxonomy).steps, taxonomy);
+  return _stringListEquality.equals(keys(oldFigures), keys(newFigures));
 }
 
 /// Compares [oldFigures] (an existing dance's figures, under [oldStructure])
@@ -491,10 +515,10 @@ FigureDiffResult diffFigures({
     canonicalDiscouragedTerms: canonicalDiscouragedTerms,
   );
   // A top-level sequence is compared, and shown, as its steps.
-  oldFigures = _comparableFigures(oldFigures, taxonomy);
-  newFigures = _comparableFigures(newFigures, taxonomy);
-  final oldKeys = [for (final f in oldFigures) figureCanonicalKey(f, taxonomy)];
-  final newKeys = [for (final f in newFigures) figureCanonicalKey(f, taxonomy)];
+  final oldLines = _comparableFigures(oldFigures, taxonomy);
+  final newLines = _comparableFigures(newFigures, taxonomy);
+  final oldKeys = _comparisonKeys(oldLines.steps, taxonomy);
+  final newKeys = _comparisonKeys(newLines.steps, taxonomy);
 
   if (_stringListEquality.equals(oldKeys, newKeys)) {
     return const FigureDiffResult(
@@ -517,16 +541,16 @@ FigureDiffResult diffFigures({
     );
   }
 
-  final oldSections = deriveSections(
-    oldFigures,
-    oldStructure,
-    freeForm: oldFreeForm,
-  );
-  final newSections = deriveSections(
-    newFigures,
-    newStructure,
-    freeForm: newFreeForm,
-  );
+  List<SectionedFigure> steps(
+    List<Figure> lines,
+    PhraseStructure structure, {
+    required bool freeForm,
+  }) => [
+    for (final section in deriveSections(lines, structure, freeForm: freeForm))
+      if (section.figure.isStep) section,
+  ];
+  final oldSteps = steps(oldLines, oldStructure, freeForm: oldFreeForm);
+  final newSteps = steps(newLines, newStructure, freeForm: newFreeForm);
 
   final ops = _lcsDiffOps(oldKeys, newKeys);
   final allEntries = <FigureDiffEntry>[];
@@ -535,20 +559,24 @@ FigureDiffResult diffFigures({
       case _OpKind.unchanged:
         break;
       case _OpKind.removed:
+        final step = oldSteps[op.oldIndex!];
         allEntries.add(
           FigureDiffEntry(
             kind: FigureDiffKind.removed,
-            displayText: display(oldFigures[op.oldIndex!]),
-            phraseLabel: oldSections[op.oldIndex!].label,
+            displayText: display(step.figure),
+            phraseLabel: step.label,
+            uncounted: step.figure.isUncounted,
           ),
         );
       case _OpKind.added:
+        final step = newSteps[op.newIndex!];
         allEntries.add(
           FigureDiffEntry(
             kind: FigureDiffKind.added,
-            displayText: display(newFigures[op.newIndex!]),
-            phraseLabel: newSections[op.newIndex!].label,
-            note: newFigures[op.newIndex!].note?.trim() ?? '',
+            displayText: display(step.figure),
+            phraseLabel: step.label,
+            uncounted: step.figure.isUncounted,
+            note: step.figure.note?.trim() ?? '',
           ),
         );
     }

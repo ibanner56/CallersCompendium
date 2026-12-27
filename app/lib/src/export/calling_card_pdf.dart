@@ -586,7 +586,8 @@ class _CardBuilder {
       : renderer.renderFreeText(text, dialect);
 
   /// The phrase / beats / figure table: one group per phrase, its label
-  /// centred beside its figures, thin lines between phrases. A part's heading
+  /// centred beside its figures, or above them where it is too long for its
+  /// column, thin lines between phrases. A part's heading
   /// is across the card, above its first phrase; a comment or a diagram is in
   /// the group of the phrase it is in, or across the card before the first one.
   pw.Widget? _figures(CallingCardBlock b) {
@@ -623,8 +624,8 @@ class _CardBuilder {
         barTiming != null &&
             sectioned.every(
               (sf) =>
-                  sf.figure.countedBeats <= 0 ||
-                  barTiming.barsTextAt(sf.startBeat, sf.figure.countedBeats) !=
+                  sf.figure.stepBeats <= 0 ||
+                  barTiming.barsTextAt(sf.startBeat, sf.figure.stepBeats) !=
                       null,
             )
         ? barTiming
@@ -644,23 +645,32 @@ class _CardBuilder {
         rows.add(pw.SizedBox(height: s * 0.3));
       }
       final section = sections[i];
+      final label = b.phrases ? section.label : null;
+      final labelStyle = pw.TextStyle(
+        fontSize: s * 1.05,
+        fontWeight: pw.FontWeight.bold,
+        color: _ink,
+      );
+      // The column holds three letters. An author's longer label
+      // (`Introduction`) would break in the middle of a word there.
+      final above = label != null && label.length > 3;
+      if (above) rows.add(pw.Text(label, style: labelStyle));
       rows.add(
         pw.Row(
           crossAxisAlignment: pw.CrossAxisAlignment.center,
           children: [
             // A free-form dance (ADR-007 §8.1) has no labels, so it gives the
             // column no width.
-            if (section.label case final label? when b.phrases)
+            if (label != null)
               pw.SizedBox(
                 width: s * 2.4,
-                child: pw.Text(
-                  label,
-                  style: pw.TextStyle(
-                    fontSize: s * 1.05,
-                    fontWeight: pw.FontWeight.bold,
-                    color: _ink,
-                  ),
-                ),
+                child: above
+                    ? null
+                    : pw.FittedBox(
+                        fit: pw.BoxFit.scaleDown,
+                        alignment: pw.Alignment.centerLeft,
+                        child: pw.Text(label, style: labelStyle),
+                      ),
               ),
             pw.Expanded(
               child: pw.Column(
@@ -733,7 +743,7 @@ class _CardBuilder {
   /// from where it starts ([startBeat]), where the card is counted in bars by
   /// [timing], else its beats, and nothing for a figure with no count.
   static String _countText(Figure figure, BarTiming? timing, int startBeat) {
-    final beats = figure.countedBeats;
+    final beats = figure.stepBeats;
     if (beats <= 0) return '';
     return timing?.barsTextAt(startBeat, beats)?.text ?? '$beats';
   }

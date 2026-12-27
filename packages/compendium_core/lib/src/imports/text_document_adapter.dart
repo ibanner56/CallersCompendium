@@ -16,6 +16,7 @@ import 'figure_line_text.dart'
         opensCommentOrDiagram,
         opensFigureLine,
         opensHeading,
+        readStepMarks,
         trimFigureText;
 import 'figure_text_lines.dart' show splitPhraseLabel;
 import 'heading_lines.dart';
@@ -324,7 +325,7 @@ int _detectDanceLevel(List<String> lines) {
     final heading = _parseHeading(line);
     if (line.isNotEmpty && secondFresh && heading == null) {
       secondFresh = false;
-      if (splitPhraseLabel(line).$1 == null &&
+      if (!_hasPhraseLabel(line) &&
           !_listMarker.hasMatch(line) &&
           (splitByLine(line) != null || _labelOf(line) != null)) {
         secondWithDetail++;
@@ -598,7 +599,7 @@ final RegExp _headingClose = RegExp(r'\s#+$');
 /// dance's figures, a title such as `Petronella: Revisited` starts a dance.
 bool _isLabelLine(String line, _Block block) =>
     block.figureLines.isEmpty &&
-    splitPhraseLabel(line).$1 == null &&
+    !_hasPhraseLabel(line) &&
     !_listMarker.hasMatch(line) &&
     ((block.notes.isEmpty && splitByLine(line) != null) ||
         _labelOf(line) != null);
@@ -644,7 +645,7 @@ const int _maxLabelChars = 30;
 /// goes on the dance.
 bool _startsFigure(String line) =>
     _listMarker.hasMatch(line) ||
-    splitPhraseLabel(line).$1 != null ||
+    _hasPhraseLabel(line) ||
     _bracketedCount.hasMatch(line) ||
     opensCommentOrDiagram(line);
 
@@ -655,14 +656,20 @@ bool _isFigureLine(String line) =>
 /// or a count.
 bool _isStepLine(String line) =>
     _listMarker.hasMatch(line) ||
-    splitPhraseLabel(line).$1 != null ||
+    _hasPhraseLabel(line) ||
     _leadingCount.hasMatch(line);
+
+/// Whether [line] starts with a phrase label: the tune's, or in brackets one
+/// the dance's author gave the step ([readStepMarks]).
+bool _hasPhraseLabel(String line) =>
+    splitPhraseLabel(line).$1 != null ||
+    readStepMarks(line).phraseLabel != null;
 
 /// Whether [line], list marker aside, starts with a phrase label or a count:
 /// a figure for certain, where a bulleted line may be a note.
 bool _isTimedFigureLine(String line) {
   final rest = line.replaceFirst(_listMarker, '');
-  return splitPhraseLabel(rest).$1 != null || _leadingCount.hasMatch(rest);
+  return _hasPhraseLabel(rest) || _leadingCount.hasMatch(rest);
 }
 
 /// The label a `by Name` or `Author:` line is kept under: the English name
@@ -1028,7 +1035,7 @@ class _Block {
     }
     if (!continuesFigures &&
         !opensCommentOrDiagram(line) &&
-        splitPhraseLabel(line).$1 == null &&
+        !_hasPhraseLabel(line) &&
         !_listMarker.hasMatch(line)) {
       // `by Name` names the authors only among the details at the top, so a
       // note such as `By the end everyone is home.` stays a note.
