@@ -315,8 +315,8 @@ void main() {
       Object? key(Figure figure) => !figure.isStep
           ? figure
           : form == DanceForm.contra
-          ? (figure.move, figure.beats)
-          : 'a step';
+          ? (figure.move, figure.beats, figure.note)
+          : ('a step', figure.note);
       expect(
         [for (final figure in read) key(figure)],
         [for (final figure in figures) key(figure)],
@@ -334,15 +334,9 @@ void main() {
         });
 
         test('from a text file: $reader', () async {
-          // A step's own note comes back from a text file as a line of its
-          // own, with or without these lines, so none is given one here.
-          final plain = [
-            for (final figure in figures)
-              figure.move == 'swing' ? swing() : figure,
-          ];
           expectSame(
             await fromTextFile(
-              exported(danceOf(plain, form), dialect),
+              exported(danceOf(figures, form), dialect),
               dialect,
             ),
             form,
@@ -350,6 +344,28 @@ void main() {
         });
       }
     }
+
+    test("a step's note of several lines is one note", () async {
+      final dance = danceOf([
+        swing('End facing down\n\n— slowly —\r\n- and softly'),
+        circle(),
+      ], DanceForm.contra);
+      for (final read in [
+        await fromSpreadsheet(dance, Dialect.canonical),
+        await fromTextFile(
+          exported(dance, Dialect.canonical),
+          Dialect.canonical,
+        ),
+      ]) {
+        expect(
+          [for (final figure in read) (figure.move, figure.note)],
+          [
+            ('swing', 'End facing down; — slowly —; - and softly'),
+            ('circle', null),
+          ],
+        );
+      }
+    });
 
     test('and is saved as it was read', () async {
       final dance = danceOf(figures, DanceForm.ecd);
@@ -395,6 +411,18 @@ void main() {
           expect(read, hasLength(2));
         }
       }
+    });
+
+    test('a free-form square of steps alone', () async {
+      final dance = danceOf([
+        swing('Gently'),
+        customFigure('4 ladies chain'),
+        circle(),
+      ], DanceForm.square).copyWith(freeForm: true);
+      final text = exported(dance, Dialect.canonical);
+      expect(text, isNot(contains('A1')));
+      final read = await fromTextFile(text, Dialect.canonical);
+      expect([for (final figure in read) figure.note], ['Gently', null, null]);
     });
 
     // A free-form square is exported with no phrase labels (ADR-007 §8.1).

@@ -1,0 +1,16 @@
+{
+  "id": "text-exports-read-back-whole",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "A dance copied or shared as text comes back whole from **your own text or Markdown file**: its calling notes, walkthrough, tunes and sources stay with it and no longer become dances of their own, a figure's note is that figure's note again, the figures of a free-form square are figures, and the meter, beats per bar and key fill their own fields.",
+      "A figure's note with several lines, such as one from another app, is indented throughout in a dance exported as text or in the dances spreadsheet, so an import no longer reads its second line as a figure."
+    ]
+  },
+  "core": {
+    "changed": [
+      "`readTextDocument` reads a dance written as `danceToPlainText` writes one (every line under `Figures:` with its count at its end, or `Formation:` straight below `Type:`) as that dance: its calling notes are notes, its walkthrough, tunes and sources are labels whose values may have several lines, a step's note stays indented in `figureLines`, and steps with no phrase label are figures. In any file, it splits the line about the music into its labels.",
+      "`danceToPlainText` and `danceCardFigureLines` write each line of a figure's note on an indented line of its own."
+    ]
+  }
+}

@@ -9,6 +9,7 @@ import 'package:compendium_app/src/screens/import_review_screen.dart';
 import 'package:compendium_app/src/search/facet_labels.dart';
 import 'package:compendium_app/src/widgets/app_dropdown_field.dart';
 import 'package:compendium_core/compendium_core.dart';
+import 'package:compendium_core/testing.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -341,6 +342,18 @@ void main() {
           title: 'Rory',
           form: form,
           formation: formation,
+          figures: [
+            testFigure(
+              move: 'swing',
+              params: const {'beats': 6},
+              note: 'Slowly',
+            ),
+          ],
+          // Of an English dance, whose card then counts in bars of 2 beats.
+          meter: '9/8',
+          beatsPerBar: 2,
+          callingNotes: 'Smile.\n\nAnd bow.',
+          walkthrough: 'Walk it.\n\nTwice.',
           createdAt: DateTime.utc(2026),
           updatedAt: DateTime.utc(2026),
         );
@@ -381,6 +394,14 @@ void main() {
         expect(back.title, 'Rory');
         expect(back.form, form);
         expect(back.formation.shape, formation.shape);
+        expect((back.meter, back.beatsPerBar), ('9/8', dance.beatsPerBar));
+        expect(back.callingNotes, endsWith('Smile.\n\nAnd bow.'));
+        expect(back.walkthrough, 'Walk it.\n\nTwice.');
+        expect(
+          [for (final f in figuresOf(back)) (f.beats, f.note)],
+          [(6, 'Slowly')],
+          reason: text,
+        );
       });
     }
   }

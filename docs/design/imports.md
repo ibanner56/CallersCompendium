@@ -3229,13 +3229,15 @@ for one line at the cell cap, on the UI thread. At level 0, a dance
 starts at the first line, at any heading, and at each line after a blank
 line that does not start like a figure (a bare leading number does not, so
 `12 Days of Christmas` is a title) and is not a detail of the dance before it
-(a label line counts as a detail only before that dance's figures); a lone
+(a label line counts as a detail only before that dance's figures) and that
+does not go on with a text of an export
+([below](#a-dances-text-export-read-back)); a lone
 `#` block with no figure and no detail is dropped the same way, and in a file
 with one `#` block that has a detail or figure, a following non-heading
 block with neither whose text is prose (it has notes, or its one line ends
 like a sentence) is folded into that dance's notes (a one-dance file headed
 `#`; a list of titles still reads as dances). A Markdown thematic break (`---`, `***`, `___`) reads as a
-blank line. Text before the first
+blank line, and ends such a text. Text before the first
 dance becomes its own dance when the lines after its first hold a label or a
 figure, else it goes into the first dance's notes. A label line is
 `splitLabelLine` with up to `kMaxTextDocumentLabelWords` (3) words and 30
@@ -3246,7 +3248,7 @@ emphasis around the label removed and a full-width `：` read as `:`. A
 `Author:` are folded under `Authors`, the English name of the authors column, so the
 header pre-mapping picks it. A figure line has a list marker, a phrase label or
 a leading count, or follows a figure line directly (a wrapped line, read as a
-figure even with a colon); list markers are removed and the rest is left for
+figure of its own even with a colon); list markers are removed and the rest is left for
 the CSV adapter's figure reading. Everything else is a note, as
 written: Markdown is not otherwise interpreted.
 
@@ -3704,7 +3706,8 @@ back:
     app's word for it in any of its languages, `_figureListNames`). There the
     lines above and below it, up to a blank line, are figures too: the export
     of a free-form square gives no figure a phrase label. A list with no
-    marked line in it is read as before.
+    marked line in it is read as before, unless it is as an export writes one
+    ([below](#a-dances-text-export-read-back)).
 
   Anywhere else it is a note. In a file split at titles after blank lines,
   `— Part 2 —` after a blank line starts a dance, as a title in dashes always
@@ -3750,12 +3753,98 @@ A1  partner swing (16 beats)
 - `readStepMarks` reads both, and only from a line that ends with a count, as
   every such line does. The spreadsheet import also wants the count to be one
   the app writes, and never looks at a figure's indented note, so `[A3]` or "not
-  counted" in a source's own words stays words. A text file's notes come in as
-  lines of their own, so there one written like a marked step is read as one.
+  counted" in a source's own words stays words. In a text file that is not as an
+  export writes one ([below](#a-dances-text-export-read-back)), a figure's note
+  comes in as a line of its own, and one written like a marked step is read as one.
 - Two steps are joined on one line with `;` only when both are left out or
   neither is, and the second has no label of its own.
 - The set-list layout has no counts, so it shows the labels and can't be read
   back for the marks.
+
+### A dance's text export, read back
+
+`readTextDocument` reads files typed by hand, and what the app itself writes
+(`danceToPlainText`) needs some lines read by where they stand. A dance is read
+that way only when it has one of two shapes, of which the export leaves at least
+one in nearly every dance:
+
+- **Its figures.** Under the plain label the export writes (`Figures:`, in any of
+  the app's languages), every line is a step with its count at the end and no
+  list marker, a line of a step's note indented below it, or a marked heading,
+  comment or diagram (`_isExportList`). A phrase with a count and nothing between
+  (`A1 (16 beats)`) is no step, and a line indented below it is no note. The title
+  may be a heading.
+- **How it starts.** `Formation:` is straight below `Type:`, with no blank line
+  and no bold, under a title that is not a Markdown heading. This knows a dance
+  with no figures. It also knows one with a figure whose words have a line break,
+  so that a line under `Figures:` ends with no count: one line that does is then
+  enough for the list.
+
+An export has neither when the caller leaves the formation out of it, and the
+dance has no figures, has only headings and comments among them, is in the set-list
+layout, which writes no counts, or has a figure whose words have a line break or
+start like a list item. It is read by the rules above, as is any
+other dance, even with a `Tunes:` or a `Walkthrough:` in it. In a dance with either shape:
+
+- **The texts under the figures** (`_exportTexts`: the calling notes, the
+  walkthrough, the tunes and the sources, as each language's export names them).
+  Such a name with a colon, alone on its line after a blank line, is never a
+  title. The lines under it are kept, also those that look like a figure or a
+  detail, with one blank line between paragraphs. The calling notes go to the
+  notes, with no label, and any other text becomes its label's value, line breaks
+  and all, so the map-labels step offers it as one column. Where no figures come
+  above, a line with a phrase label or a bracketed count is a figure, and so is a
+  list item after a blank line; a label that names the list of figures ends the
+  text.
+- **Where such a text ends.** At a heading, a `---` or the next such name. The
+  tunes and the sources, in which the export writes no blank line, end at one. In
+  the calling notes and the walkthrough of a file split at titles after blank
+  lines, a paragraph is more of the text unless it shows a dance
+  (`_startsDance`). It does when a line under its first is a type, a formation, an
+  author or the label of a list of figures, or when such a line, or the name of a
+  text the export writes no later than this one, starts the paragraph after it.
+  Unless its first line ends in `.` or `:`, as a title seldom does, it does too
+  when `by Name` is straight below that line, when a line with a phrase label or a
+  bracketed count is anywhere below it or starts the paragraph after it, or when a
+  line below it ends with its count. A list with neither shows no dance: notes have
+  lists too (`Teaching points`, then `- Watch the wave`), and the export's own
+  texts are to come back whole.
+- **A step's note.** Below a step that ends with its count, a line indented
+  further than the list is written into the figures indented, and the spreadsheet
+  reader takes it for the note. One that ends with a count is a figure. The export
+  indents every line of a note (a note that came from another app may have
+  several), and the lines come back joined with `; `.
+- **Steps with no phrase label**, a free-form square's, are figures. The
+  spreadsheet reader then reads their counts, as it reads every label and value,
+  in the app's own language and English.
+
+**The line about the music** (`Meter: 9/8 · Counted in 2 · Key: G`) is split at
+its ` · ` in any file, when it starts with the meter, the beats per bar, the key
+or the tempo and has another of them (`_musicDetails`). A part that is none of
+them stays with the one before it (`Key: G · D`). `Counted in 2` has no label, and
+goes under `Beats per bar`, the English name of its column, as `by Name` goes
+under `Authors`: the counts of an English dance's figures are in bars of that
+length. Alone on its line it is read so only in a dance that starts as an export.
+
+What does not come back as it was: the authors' line, which has no label, and the
+interpreters' and `Mixer` go to the notes, and the tempo (`112 BPM`, where the
+import takes digits only), the phrase structure and the Barnes reference go there
+with their labels. The set-list layout writes no counts, so its notes read as
+figures. A free-form dance's one step is split at its `;`s, as any one-line cell
+is. A line of a text that starts with `#` is a heading, as in any file. A
+paragraph of the notes that reads as a dance by the rule above starts one, and a
+dance typed below an export's notes that the rule does not know, such as a title
+with a list of figures, is taken for more of them. Under a heading, where no
+paragraph starts a dance, a detail typed below such a text (`Author: Pat Example`)
+is part of it.
+
+These are the author's calls. Rejected: taking any dance with a `Figures:` label
+for an export, which lost dances typed by hand below another's `Tunes:`; a mark or
+a version line in the export, which would show in every card a caller shares, and
+which text shared before wouldn't have; reading `Notes:` and the other names of
+`_notesNames` as the texts' names, since the export writes none of them; and
+telling an author's line from a note by its place, since a note typed there would
+become an author.
 
 ### A source's phrase labels, and repeated passages
 
