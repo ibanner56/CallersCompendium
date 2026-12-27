@@ -39,7 +39,11 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   from the first letter, Tab, Control, Command or Alt key until the app is
   next hidden (sent to the background or the screen locked), then again from
   the next such key (keys an on-screen keyboard or Android's volume and Back
-  buttons also send do not count). On a desktop, the "Horizontal navigation
+  buttons also send do not count). The in-app guide leaves out its passages about a
+  hardware keyboard on a phone (maintainer): Android or iOS on a display with a
+  shortest side under 600 px, whether or not a keyboard is attached. A tablet keeps
+  them, in split screen too, as many have a keyboard (Claude's call). The page, Find and links all use the shortened text; the docs/user style
+  guide ("Passages about a keyboard") says how to mark one. On a desktop, the "Horizontal navigation
   bar" setting in Settings ▸ Appearance (off by default) moves the
   destinations, then Guide, into a bar across the top, with the brand at its
   leading edge and Search at the far right; its "Navigation bar size" setting

@@ -33,7 +33,8 @@ there is a seventh: **Print calling card**, which prints the dance on a small ca
 [Print calling cards](#print-calling-cards).
 
 **Copying a selection instead.** On Windows, macOS and Linux you can also drag
-across part of a dance's page and press **Ctrl-C** (**Cmd-C** on macOS). That copy
+across part of a dance's page to select it, then copy the selection<!-- keyboard --> with
+**Ctrl-C** (**Cmd-C** on macOS)<!-- /keyboard -->. That copy
 is what the page shows: it follows your dialect and, once **Canonical figure
 text** is on in [Settings](./settings.md#dance-details--shorthands), the dance
 page's **Canonical** switch. It also carries **Always show verbose figure text**,

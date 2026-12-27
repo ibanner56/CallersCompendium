@@ -29,8 +29,9 @@ Modes:
     the committed ``app/assets/docs/``. Fails on any drift — a changed, missing,
     or stale file — so a docs edit that forgets to regenerate can't ship.
     It also fails when a guide references a bundled ``images/*.png`` that does
-    not exist, because the app suite that checks this too is skipped for a
-    Markdown-only change.
+    not exist, and when a guide's keyboard passages are badly marked or a phone
+    would still show a key it doesn't have, because the app suite that checks
+    these too is skipped for a Markdown-only change.
   * ``--write`` / default (local fix): (re)write ``app/assets/docs/`` in place.
 
 Exit codes: 0 = in sync / written, 1 = drift (``--check`` only), 2 = bad input.
@@ -65,6 +66,42 @@ BUNDLED_IMAGE_SUFFIX = ".png"
 # app). Mirrors the reference pattern in user_guide_screen_test.dart.
 _IMAGE_REFERENCE = re.compile(
     r"!\[[^\]]*\]\(images/([^)\s]+\.png)\)", re.IGNORECASE
+)
+
+# A passage about a hardware keyboard, which the app leaves out on a phone
+# (docs/user/style-guide.md, "Passages about a keyboard"). Mirrors
+# app/lib/src/screens/user_guide/user_guide_keyboard_passages.dart: the first
+# form is a marker alone on its line, which goes with its line break.
+_KEYBOARD_MARKER = re.compile(
+    r"^[ \t]*<!--\s*(/?)\s*keyboard\s*-->[ \t]*(?:\r?\n|$)"
+    r"|<!--\s*(/?)\s*keyboard\s*-->",
+    re.IGNORECASE | re.MULTILINE,
+)
+# What a line can open with before its own text: indent, quote and list marks,
+# and a table row's first bar.
+_LINE_OPENING = re.compile(r"^(?:[ \t]|>|[-*+][ \t]|\d{1,9}[.)][ \t]|\|)*$")
+# Keys no on-screen keyboard has, so text naming one is wrong on a phone:
+#
+# * a modifier joined by - or + to a key (Ctrl-K, Alt-↑, Shift+F3), and the
+#   Mac symbols for modifiers and Escape;
+# * F1 to F24;
+# * Esc, Escape and Tab, which are also ordinary words, only in bold or right
+#   after "press" or "with".
+#
+# Enter is not here (on-screen keyboards have it), nor are the arrow and page
+# keys on their own (a page-turner pedal sends them to a phone too). The
+# bundled-guide test in app/test/screens/user_guide/ has the same pattern;
+# test_sync_user_docs.py fails if the two differ.
+_KEYBOARD_ONLY_KEY = re.compile(
+    r"\b(?:Ctrl|Control|Cmd|Command|Alt|Option|Shift)[-+]"
+    r"(?:Ctrl|Control|Cmd|Command|Alt|Option|Shift|Enter|Return|Tab|Space|Esc"
+    r"|Escape|Delete|Backspace|Home|End|Page|Up|Down|Left|Right|F?[0-9]{1,2}"
+    r"|[A-Za-z])(?!\w)"
+    r"|\b(?:Ctrl|Control|Cmd|Command|Alt|Option|Shift)[-+][,./;=\[\]\\↑↓←→+-]"
+    r"|[⌘⌥⌃⎋]"
+    r"|\bF(?:[1-9]|1[0-9]|2[0-4])\b"
+    r"|\*\*(?:Esc|Escape|Tab)\*\*"
+    r"|\b(?:[Pp]ress(?:es|ed|ing)?|[Ww]ith)\s+(?:Esc|Escape|Tab)\b"
 )
 
 # Finder can create this metadata file while the checker walks the local bundle.
@@ -134,6 +171,114 @@ def missing_image_references(mapping: dict[str, Path]) -> list[str]:
     return missing
 
 
+def _phone_spans(text: str) -> list[tuple[int, int]]:
+    """The stretches of ``text`` a phone shows. Its markers must be balanced."""
+    spans: list[tuple[int, int]] = []
+    start = 0
+    for marker in _KEYBOARD_MARKER.finditer(text):
+        if (marker.group(1) or marker.group(2)) != "/":
+            spans.append((start, marker.start()))
+        start = marker.end()
+    return [*spans, (start, len(text))]
+
+
+def phone_text(text: str) -> str:
+    """``text`` as the app shows it on a phone. Its markers must be balanced."""
+    return "".join(text[start:end] for start, end in _phone_spans(text))
+
+
+def keyboard_passage_problems(text: str) -> list[str]:
+    """What is wrong with a guide's keyboard passages, as ``line: problem``.
+
+    Checked here as well as in the app suite because CI skips that suite for a
+    Markdown-only change. The placement rules are GitHub's: a comment that
+    opens a line there starts a raw HTML block, so Markdown after it on that
+    line shows as typed, and the paragraph, list or table above is cut off.
+    A passage must also open and close the same way, or taking it out would run
+    the paragraphs on either side together.
+    """
+
+    def line_at(offset: int) -> int:
+        return text.count("\n", 0, offset) + 1
+
+    problems: list[str] = []
+    # The passage being read: its line, whether its marker was alone there, and
+    # where its text starts.
+    opened: tuple[int, bool, int] | None = None
+    lines = text.splitlines()
+    for marker in _KEYBOARD_MARKER.finditer(text):
+        at = text.index("<!--", marker.start())
+        line = line_at(at)
+        closes = (marker.group(1) or marker.group(2)) == "/"
+        alone = marker.group(1) is not None
+        if closes and opened is None:
+            problems.append(f"{line}: keyboard passage closed but never opened")
+        elif closes and opened is not None:
+            opened_at, opened_alone, start = opened
+            rest = text[marker.end() :].split("\n", 1)[0]
+            if opened_alone and not alone:
+                problems.append(
+                    f"{line}: keyboard passage opens alone on line {opened_at} "
+                    "but closes inside a line (open and close it the same way)"
+                )
+            elif alone and not opened_alone:
+                problems.append(
+                    f"{line}: keyboard passage opens inside line {opened_at} but "
+                    "closes alone on its line (open and close it the same way)"
+                )
+            elif not alone and rest.strip() and re.search(
+                r"\n[ \t]*\r?\n", text[start:at]
+            ):
+                problems.append(
+                    f"{line}: keyboard passage from line {opened_at} spans a blank "
+                    "line, with text after it (put its markers on their own lines)"
+                )
+        elif opened is not None:
+            problems.append(
+                f"{line}: keyboard passage opened inside the one from line {opened[0]}"
+            )
+        opened = None if closes else (line, alone, marker.end())
+        if alone and line > 1 and lines[line - 2].strip():
+            problems.append(
+                f"{line}: a keyboard marker alone on its line needs a blank line above it"
+            )
+        before = text[text.rfind("\n", 0, at) + 1 : at]
+        if not alone and _LINE_OPENING.match(before):
+            problems.append(
+                f"{line}: a keyboard marker with text on its line can't come "
+                "first on it (put it at the end of the text before)"
+            )
+    if opened is not None:
+        problems.append(f"{opened[0]}: keyboard passage opened but never closed")
+    if problems:
+        return problems
+
+    markers = {
+        text.index("<!--", marker.start())
+        for marker in _KEYBOARD_MARKER.finditer(text)
+    }
+    for comment in re.finditer("<!--", text):
+        if comment.start() not in markers:
+            line = line_at(comment.start())
+            problems.append(
+                f"{line}: a comment that is not a keyboard marker: "
+                f"{lines[line - 1].strip()!r}"
+            )
+    spans = _phone_spans(text)
+    for key in _KEYBOARD_ONLY_KEY.finditer(phone_text(text)):
+        # Where the key is in the guide itself, hidden passages included.
+        offset = key.start()
+        for start, end in spans:
+            if offset < end - start:
+                break
+            offset -= end - start
+        problems.append(
+            f"{line_at(start + offset)}: a phone shows {key.group(0)!r}, a key it "
+            "doesn't have (mark it as a keyboard passage)"
+        )
+    return problems
+
+
 def build_bundle(dest_root: Path) -> dict[str, Path]:
     """Write the mirrored bundle into ``dest_root``; return the source mapping."""
     mapping = _collect_sources()
@@ -157,7 +302,21 @@ def _relative_files(root: Path) -> set[str]:
 
 
 def _check() -> int:
-    unresolved = missing_image_references(_collect_sources())
+    sources = _collect_sources()
+    passages = [
+        f"docs/{rel}:{problem}"
+        for rel, source in sorted(sources.items())
+        if rel.endswith(".md")
+        for problem in keyboard_passage_problems(source.read_text(encoding="utf-8"))
+    ]
+    for problem in passages:
+        print(f"::error::{problem}")
+    if passages:
+        print(
+            "::error::See 'Passages about a keyboard' in docs/user/style-guide.md."
+        )
+        return 1
+    unresolved = missing_image_references(sources)
     for ref in unresolved:
         print(f"::error::guide image reference has no image file: {ref}")
     if unresolved:

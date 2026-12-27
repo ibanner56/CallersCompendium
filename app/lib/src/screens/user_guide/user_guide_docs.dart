@@ -6,6 +6,7 @@ import 'package:flutter/services.dart'
     show AssetBundle, AssetManifest, rootBundle;
 
 import '../../app_metadata.dart';
+import 'user_guide_keyboard_passages.dart';
 
 /// Asset directory holding the bundled user guides (mirrored from `docs/user`
 /// by `tools/ci/sync_user_docs.py`). Doc ids are paths relative to this dir.
@@ -110,16 +111,23 @@ class UserGuideDocs {
   /// The bundled guide ids, sorted for a stable order.
   List<String> get docIds => _docIds.toList()..sort();
 
-  /// Reads the raw Markdown of a bundled guide.
+  /// Reads the Markdown of a bundled guide, ready to show: the comments that
+  /// mark passages about a hardware keyboard are taken out, and so are the
+  /// passages themselves unless [showKeyboard] ([guideTextFor]). Every reader of
+  /// a guide goes through here, so the page, Find and the heading anchors agree
+  /// on what the guide says.
   ///
   /// Decodes the bytes here rather than through [AssetBundle.loadString],
   /// which hands a string of 50 KiB or more to a background isolate. That
   /// isolate never completes under the widget-test binding, so a guide that
   /// grew past the threshold stopped opening in tests. A guide is small enough
   /// to decode on the UI isolate.
-  Future<String> read(String docId) async {
+  Future<String> read(String docId, {required bool showKeyboard}) async {
     final data = await _bundle.load('$_userDocsAssetDir/$docId');
-    return utf8.decode(Uint8List.sublistView(data));
+    return guideTextFor(
+      utf8.decode(Uint8List.sublistView(data)),
+      showKeyboard: showKeyboard,
+    );
   }
 
   /// Classifies a link [href] tapped while viewing [fromDocId].
