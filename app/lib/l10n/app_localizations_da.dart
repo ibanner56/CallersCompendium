@@ -3413,7 +3413,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsProgramRepeatedDancesSubtitle =>
-      'Hvad programeditoren gør, når du tilføjer en dans, som programmet allerede har.';
+      'Hvad programbyggeren gør, når du tilføjer en dans, som programmet allerede har.';
 
   @override
   String get settingsProgramRepeatedDancesAsk => 'Spørg først';

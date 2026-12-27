@@ -3439,7 +3439,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsProgramRepeatedDancesSubtitle =>
-      'Was der Programm-Editor tut, wenn du einen Tanz hinzufügst, der bereits im Programm ist.';
+      'Was der Programmeditor tut, wenn du einen Tanz hinzufügst, der bereits im Programm ist.';
 
   @override
   String get settingsProgramRepeatedDancesAsk => 'Erst fragen';
