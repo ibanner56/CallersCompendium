@@ -44,7 +44,7 @@ import 'phrase_label_text.dart';
 import 'raw_record.dart';
 import 'source_adapter.dart';
 import 'structured_draft.dart';
-import 'while_container.dart' show withUnreadWhileWhole;
+import 'while_container.dart' show withUnreadSidesWhole;
 
 /// What one spreadsheet column is read as.
 enum CsvColumnTarget {
@@ -907,7 +907,7 @@ StructuredDraft csvRowToDraft(
     // clockwise ½`). One with a `;` keeps its sides here, since a step of it read
     // on its own would no longer be beside the other side (`leads allemande right
     // 3/4; finish in N1 neighbor's place while follows cast right`); it is one
-    // text in the end where neither side reads ([unreadWhileWhole]).
+    // text in the end where neither side reads ([unreadSidesWhole]).
     if (!text.contains(';') && again.length == 1 && again.single.isCustom) {
       return _figuresOf(
         text,
@@ -975,8 +975,8 @@ StructuredDraft csvRowToDraft(
     if (borrowed != null && !isBorrowedFacingLine(danceForm, borrowed)) {
       return borrowed;
     }
-    // A square row's sides stay as they were read (ADR-010 §9, "Per-side
-    // borrowing in every import").
+    // A square row's sides are not borrowed (ADR-010 §9, "Per-side borrowing in
+    // every import").
     if (danceForm != DanceForm.contra) return figures;
     // A contra row's line that is not borrowed whole has each unread side of
     // a meanwhile (`A || B`, `A while B`) read the same way on its own by
@@ -1014,10 +1014,10 @@ StructuredDraft csvRowToDraft(
     );
   }
 
-  // [read], the reading of [text], with a `while` line neither side of which
-  // reads as one text, in the row's words.
-  List<Figure> unreadWhileWhole(List<Figure> read, String text) =>
-      withUnreadWhileWhole(
+  // [read], the reading of [text], with a `||` or `while` line neither side of
+  // which reads as one text, in the row's words.
+  List<Figure> unreadSidesWhole(List<Figure> read, String text) =>
+      withUnreadSidesWhole(
         read,
         text,
         () => _figuresOf(
@@ -1027,10 +1027,9 @@ StructuredDraft csvRowToDraft(
           unread: true,
           labelled: labelled,
         ).single,
-        alone: readOrBorrowSides,
       );
   List<Figure> readOrBorrow(String text) =>
-      unreadWhileWhole(readOrBorrowSides(text), text);
+      unreadSidesWhole(readOrBorrowSides(text), text);
 
   // Only an English dance keeps its source's phrase labels (ADR-014 §6), so
   // there they are read off a line before the line is. In another form
@@ -1128,14 +1127,14 @@ StructuredDraft csvRowToDraft(
       // A one-line cell read whole that reads with a custom reads part by
       // part, as before. One that reads in full stays whole, though it may
       // give fewer figures than parts: a clause read as a note (`…; face
-      // down`) is the reading the line means. So does a `while` line of two
-      // unread sides: a step of one read as a part (`leads allemande right
+      // down`) is the reading the line means. So does a `||` or `while` line of
+      // two unread sides: a step of one read as a part (`leads allemande right
       // 3/4; finish in N1 neighbor's place while follows cast right`) would no
       // longer be beside the other side.
       (final whole, final parts?) when whole.any((f) => f.isCustom) => [
         for (final part in parts) ...readPart(part),
       ],
-      (final whole, _) => step(under(own, unreadWhileWhole(whole, words))),
+      (final whole, _) => step(under(own, unreadSidesWhole(whole, words))),
     }, line.note);
     final read = line.marks == _noMarks
         ? unmarked

@@ -1869,6 +1869,25 @@ void main() {
           expect(figures[1].isCustom, isTrue);
         });
 
+        test(
+          'a modified tag the line whose sides are text is one text',
+          () async {
+            // TCB #16172.
+            const line =
+                'Modified "tag the line": Left-end couple shift right; walk '
+                'forward || Right-end couple shift left; walk backwards';
+            final figures = await figuresFor([
+              '(4) In a line of four, go down the hall (M1-W1-M2-W2)',
+              '(4) $line',
+            ]);
+            expect(figures, hasLength(2));
+            expect(figures.first.params['ender'], 'none');
+            expect(figures.last.isCustom, isTrue);
+            expect(figures.last.params['text'], line);
+            expect(figures.last.beats, 4);
+          },
+        );
+
         test('a tag the line after anything but a walk stays text', () async {
           // The Wrong Star's line (TCB #10175) after a figure no corpus dance
           // has before one.

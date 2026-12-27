@@ -582,7 +582,8 @@ is.
   left 1 || Men orbit clockwise ½") is no longer opaque custom text: it fans
   out into a `meanwhile` container carrying the shared beat count, with each
   side independently run back through the same per-side parser (#591; see
-  "Simultaneous-action fan-out (`meanwhile`)" below).
+  "Simultaneous-action fan-out (`meanwhile`)" below). One no side of which reads
+  stays one custom figure.
 - `Permission: search` stubs import as metadata-only with a link to TCB.
 - Attribution: TCB id + appearances retained; UI shows "via The Caller's Box".
 - **Links.** Every dance with a numeric `ID` gets a source link to its TCB
@@ -745,10 +746,14 @@ such a unit and reads it in one of three ways, in order:
   unattended program import reuses the dance rather than saving a variation.
   That is the maintainer's decision, recorded in the pull request that added
   container titles; see `_comparableFigures` in `figure_diff.dart`, which also
-  leaves out headings, comments and diagrams (ADR-014 §7). Two
+  leaves out headings, comments and diagrams (ADR-014 §7). *Agent's call:* they
+  also compare a meanwhile whose sides are all text as the one line it makes, so
+  a dance stored while an import split such a line (`Left-hand side turn as
+  couples || Right-hand side turn alone`) matches a copy that keeps it whole. Two
   unattended paths compare the exact choreography fingerprint instead, in
   which the name moved from the first step's note to the sequence's title,
-  so they still see the two as different: Device Sync's fresh-attach dedupe
+  so they still see the two as different, and see such a pair and its one line as
+  different too: Device Sync's fresh-attach dedupe
   asks about them rather than merging, and a received share file's
   `autoResolveAmbiguous` imports the incoming dance as a separate one unless
   the authors confirm the match.
@@ -2108,9 +2113,7 @@ form short waves. The others can be notes".
   text when no figure comes before it (the maintainer, 23 December 2026).
   The ContraDB, Caller's Companion and spreadsheet imports fold a `||` one the
   same way (*The other imports*, below). Typed entry keeps it as one custom
-  line, as every path keeps a `while` one *(agent's call)*, but not a line
-  pasted from the app's dance
-  card with `(0 beats)`, which becomes a meanwhile of two texts.
+  line, as every path keeps a `while` one *(agent's call)*.
 - **Parity.** Typed entry and CSV import read a line's trailing clauses through
   `parseFigureLines`, as the import does. Re-check's single-line reader does
   not split at `;`, so Re-check tries `lineWithTrailingFacings` first on
@@ -3088,8 +3091,8 @@ full, and otherwise each side it reads is, where the sides it leaves unread
 hold the same words in both (the maintainer, 23 December 2026; ADR-010 §9,
 "Per-side borrowing in every import"). A titled sequence's last step is not taken
 as a side, and a line without a `;` that is one text in that dialect is kept as
-one (one with a `;` is one text when neither side reads as a line of its own,
-as any `while` line is: "Only the dance's own form's calls", below).
+one (one with a `;` is one text when neither side reads, as any `||` or `while`
+line is: "Only the dance's own form's calls", below).
 A side still unread is the lenders' to read, as written and then with those role
 words, or stays text in the sheet's own words. The export's
 join check (`_readsBackJoined`) reads its joined line as the row's own
@@ -3625,8 +3628,9 @@ encrypted case is the first with one bit of its masked encoding key (offset
   `whileModifierContainer` accepts them, else a `meanwhile`.
 - **Prefer-custom, never fabricate:** each side is independently parsed by the
   same per-side front-end used for the whole line; a side that doesn't
-  recognize becomes its own custom sub-figure — nothing is dropped or
-  invented. The container itself is built with a direct `Figure.meanwhile(…)`
+  recognize becomes its own custom sub-figure beside one that does — nothing is
+  dropped or invented. A line no side of which reads is one custom figure
+  ("Only the dance's own form's calls", below). The container itself is built with a direct `Figure.meanwhile(…)`
   call in the import-layer wrapper, bypassing `parseFigureLine`'s taxonomy
   `validateFigure` step entirely: `meanwhileMove` is a structural id (like
   `customMove`) that is deliberately unregistered in the taxonomy, so routing
@@ -4304,27 +4308,33 @@ has to be judged in its own context.
   December 2026). The two are a `while` modifier where any other path makes
   one, and `;` clauses after them that only say which way the dancers face or
   what they form are the pair's note. Re-check of a Caller's Box dance reads
-  such a line the same way. In typed entry, a pasted card and the other
-  imports, a `while` line that is read in two sides stays split when either
-  side reads as a figure, and is one text when neither does, once each side has
-  been offered to the lenders
-  (`withUnreadWhileWhole`; the maintainer, 27 December 2026: "if neither side
-  reads the whole thing should stay text"):
-  `Stomp; stomp; stomp while falling back from partner` (dance 6590) describes
-  one motion. *Agent's calls:* a side that the import reads only as a line of
-  its own (`partner roll away (M roll L, W side-step R)`, dance 16357) counts as
-  read, so the line stays split and Re-check gives that side its figure. A `||`
-  line stays a meanwhile of two texts, since its author wrote two things at once;
-  the app's own export writes such a pair with a `while`, so read back in it is
-  one text, its words unchanged. A line with a `||` and a `while` (`Men petronella
-  turn || Women trade by left while spinning right; …`, dance 10171) is split at
-  the `||`, as the Caller's Box import splits it, and not at the `while`.
+  such a line the same way. A line that is read in two sides, at a `||` in any
+  import and at a `while` in typed entry, a pasted card and the other imports,
+  stays split when either side reads as a figure, and is one text when neither
+  does, once each side has been offered to the lenders: the maintainer, 27
+  December 2026, of a `while` ("if neither side reads the whole thing should stay
+  text") and then of a `||`. `Stomp; stomp; stomp while falling back from
+  partner` (dance 6590) and `Left-hand side turn as couples || Right-hand side
+  turn alone` (dance 12616) are each one text, with the line's count
+  (`withUnreadSidesWhole`). The Caller's Box import reads some sides by the figure
+  before the line, so it joins the sides again when the whole dance has been read
+  (`withUnreadPairsWhole`). *Agent's calls:* a side that would read only as a line
+  of its own doesn't count as read. Re-check splits a stored line itself, so in a
+  contra dance it finds in the one text what it found in the two: the roll away of
+  `partner roll away (M roll L, W side-step R)` (dance 16357), and nothing in `Men
+  walk forward; form long wave in center || Women stay` (dance 10834). A step of a
+  titled block in the Caller's Box keeps its two sides of text, as before. By the
+  rule for a titled block (above), a step of text would make the whole block text.
+  In four of the ten blocks with such a step another step reads, and would be
+  lost: `Bottom couple courtesy turn || Center couple allemande left 1` follows a
+  pull by (dance 17611). In the other six, such as `Shuttles:` (dance 4915), none
+  does. A caller's shorthand that stands for two such texts keeps them. A line with a `||` and a `while` (`Men petronella turn ||
+  Women trade by left while spinning right; …`, dance 10171) is split at the `||`
+  and not at the `while`.
   Re-check doesn't join two sides of text that an import before this rule stored
   as a meanwhile. It leaves a line stored as one text as it is when no side of it
   reads as a figure, by the maintainer's ruling of 23 December 2026: `"Tag the
-  line": as couples, trade while facing down; individually, turn alone`, and a `||` line an early beta stored whole,
-  `Left-hand side turn as couples || Right-hand side turn alone`, which an import
-  now makes a meanwhile of two texts. An English dance's line does not
+  line": as couples, trade while facing down; individually, turn alone`. An English dance's line does not
   borrow per side: its grammar reads a meanwhile only when every side
   reads. Each
   importer reads again a line its own reading, after its source's scrubbing
@@ -5084,8 +5094,8 @@ has to be judged in its own context.
   anything with leftover prose. Coverage improves iteratively — measured against
   the full corpus (design target ≥80% of lines structured over time). (`||`
   simultaneity is no longer in this list — see "Simultaneous-action fan-out
-  (`meanwhile`)" above; it fans into a `meanwhile` container one layer above
-  this per-move recognizer, #591.)
+  (`meanwhile`)" above; where a side reads, it fans into a `meanwhile` container
+  one layer above this per-move recognizer, #591.)
 
 #### English Country Dance lines (ADR-006 W6)
 

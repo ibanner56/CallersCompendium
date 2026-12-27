@@ -280,8 +280,8 @@ English dances. *Author's call* on how:
   line, which is also stored as a meanwhile, borrows per side as well,
   since Re-check cannot tell the two apart; a `;` clause or a sequence's
   step is not a side; a side that the import's own reading gives as
-  several figures stays custom, where Re-check may join them in a
-  sequence, except in a Caller's Box dance, whose import and Re-check both
+  several figures stays custom beside a side that reads, where Re-check may
+  join them in a sequence, except in a Caller's Box dance, whose import and Re-check both
   make it one sequence (the maintainer, 26 December 2026; [imports.md](../design/imports.md),
   "A line of steps"). Only contra dances borrow per side so far: the English grammar
   reads a meanwhile only when every side reads, so an English dance's line
@@ -1469,7 +1469,9 @@ moved a multi-line cell's phrases and raised a count warning.
 *Agent's call:* a square dance's own reading keeps, of contra's grammar,
 only what fits a square dance (`figureFitsForm`: contra's stand still, and
 a line's split into unread sides, `A || B` as a meanwhile of two unread
-lines that are each then read on their own), and a line whose contra
+lines that are each then read on their own; one no side of which then reads is
+one text again, [imports.md](../design/imports.md), "Only the dance's own form's
+calls"), and a line whose contra
 reading holds anything else is the square dance's unread line, handed to
 the lenders (`squareDanceOwnFigures` for the Caller's Companion and
 spreadsheet importers; free-text entry and Re-check already filtered so).
@@ -1650,8 +1652,8 @@ call:* otherwise the two readings' sides are matched by position, and
 only where a side the dialect leaves unread holds the same words in both,
 since a line split at different places would lose some. A line that is one
 text there stays one, in the sheet's words (`leads allemande left 1 to place
-while follows orbit clockwise ½`, dance 9716), or, where it has a `;`, when
-neither side reads as a line of its own, and the
+while follows orbit clockwise ½`, dance 9716), as does any line neither side of
+which reads, and the
 last step of a titled sequence, which this app words with a `while`, is not
 read as a side beside the rest (`Spin the top - partner allemande right ½ and
 leads allemande left ¾ while follows orbit clockwise ¼`, dance 13264). The
@@ -1659,9 +1661,8 @@ rejected alternative read each side as a line of its own in that dialect, which
 reads a side that the row's own side reader keeps custom.
 *Agent's call:* what a lender reads a side as is never kept in the line
 cache the Caller's Companion import shares between dances, which holds
-contra's or English's reading of a line, or of a `while` line's side
-tried as a line of its own: what is borrowed depends on the dance's
-form, as a borrowed line does. Tests guard it in both
+contra's or English's reading of a line: what is borrowed depends on the
+dance's form, as a borrowed line does. Tests guard it in both
 directions: a contra dance's borrowed side is not handed to a square
 dance, and a square dance's reading of a line does not keep a contra
 dance from borrowing its side.
@@ -1814,10 +1815,8 @@ Women face up`) is the note of the figure before it, as the same words
 joined by a comma are, and text when it is the first figure. *Agent's
 calls:* that text is the whole line in one figure, not a meanwhile of two
 texts, since nothing is danced on either side; and typed entry keeps
-such a line, with a `||` or a `while`, as one text too (but not pasted from the
-app's dance card, whose `(0 beats)` typed entry leaves in the words of the
-first side), as the other imports do until "A facing line in the other
-imports", below. An English dance's side is its own `face`, as before, and so
+such a line, with a `||` or a `while`, as one text too, as the other imports do
+until "A facing line in the other imports", below. An English dance's side is its own `face`, as before, and so
 is `Face down` typed as a line of its own in a contra dance.
 *Measured* on the full-permission Caller's Box corpus (the survey's
 copy, 11,499 dances), read by the Caller's Box import: five dances change
@@ -2025,6 +2024,7 @@ tracked those of 12 to 14 December 2026):
 | A wave of four and its balance in the next phrase | A Caller's Box wave of four with no beats that ends a phrase, and its balance opening the next, are one figure in the phrase of the balance | #3367 | `ba232958a` | 27 Dec 2026 |
 | `while` lines neither side of which reads | Typed, pasted, or imported from anything but The Caller's Box, such a line is one text, as in The Caller's Box import; one that also has a `||` is split there, except from ContraDB, which writes none | #3371 | `56f8c7566` | 27 Dec 2026 |
 | Facing lines, one way in every import | In a contra dance, a line that only says which way the dancers face joins the figure above it when pasted or imported from Dance Organiser too, and in a caller's own role words | #3373 | `4c6c003df` | 27 Dec 2026 |
+| `Tag the line` after a walk down the hall | In The Caller's Box import, a whole `Tag the line` straight after a hall walk is that walk's sliding doors ending | #3376 | `ecf29285a` | 27 Dec 2026 |
 
 Follow-ups found during the work #2903 tracked were put to the maintainer
 there. The maintainer ruled (14 December 2026) that none of them is tracked

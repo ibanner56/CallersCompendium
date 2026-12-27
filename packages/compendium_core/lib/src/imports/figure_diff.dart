@@ -12,6 +12,7 @@ import '../taxonomy/container_destination.dart';
 import '../taxonomy/param_types.dart';
 import '../taxonomy/taxonomy.dart';
 import '../taxonomy/user_figure_use.dart';
+import 'while_container.dart' show whileConnective;
 
 /// Maximum number of figures honoured on **either side** of [diffFigures]
 /// before it declines the full O(n·m) LCS pass (issue #686, OWASP-adjacent
@@ -61,7 +62,9 @@ const int kMaxFigureDiffLines = 200;
 /// identity, so it keys on its own line text (`params['text']`), trimmed and
 /// with internal whitespace collapsed — there is no structure to hide
 /// dialect noise behind, so the text itself (once trivial formatting noise is
-/// removed) IS the identity. `params['text']` is untrusted import content, so
+/// removed) IS the identity. A meanwhile whose sides are all such text keys as the
+/// one line they make ([_textKey]). `params['text']` is
+/// untrusted import content, so
 /// a malformed/non-`String` value is treated as empty rather than thrown —
 /// this must never crash the comparison.
 ///
@@ -116,11 +119,18 @@ const int kMaxFigureDiffLines = 200;
 /// unknown-move handling (never throws, never returns null).
 String figureCanonicalKey(Figure figure, Taxonomy taxonomy) {
   if (figure.isContainer) {
+    final destination = statedContainerDestination(figure);
+    final sides = [for (final child in figure.subFigures) ?_textOf(child)];
+    if (figure.isMeanwhile &&
+        destination == null &&
+        sides.isNotEmpty &&
+        sides.length == figure.subFigures.length) {
+      return _textKey(sides);
+    }
     final childKeys = figure.subFigures.map(
       (child) => figureCanonicalKey(child, taxonomy),
     );
     final key = '${figure.move}(${jsonEncode(childKeys.toList())})';
-    final destination = statedContainerDestination(figure);
     if (destination == null) return key;
     return '$key${jsonEncode([
       for (final k in destination.keys.toList()..sort()) [k, destination[k]],
@@ -143,9 +153,7 @@ String figureCanonicalKey(Figure figure, Taxonomy taxonomy) {
       ];
       return 'userFigure:${use.id}(${jsonEncode(args)})';
     }
-    final rawText = figure.params['text'];
-    final text = rawText is String ? rawText : '';
-    return 'custom:${_collapseWhitespace(text)}';
+    return _textKey([_textOf(figure) ?? '']);
   }
   final def = taxonomy.resolve(figure.move);
   final moveId = def?.id ?? figure.move;
@@ -242,6 +250,25 @@ String _normalizeValue(Object value) {
     return s;
   }
   return value.toString().toLowerCase();
+}
+
+/// The key of a line of text, or of a meanwhile whose [sides] are all text. The two
+/// are the same words: a line of two things at once (`A || B`, `A while B`) neither
+/// side of which an import reads was stored as that meanwhile until the import kept
+/// it whole (`withUnreadSidesWhole`). Keyed alike, a dance stored then keeps
+/// matching a copy read now from a second source, as with any other change that
+/// only groups the same words differently ([_comparableFigures]). *The author's
+/// call.*
+String _textKey(List<String> sides) =>
+    'custom:${_collapseWhitespace(sides.join(' || ').replaceAll(whileConnective, ' || '))}';
+
+/// The words of [figure], a line of text, or null when it is any other figure, a
+/// use of a figure of your own included.
+String? _textOf(Figure figure) {
+  if (!figure.isCustom) return null;
+  if (userFigureUseOf(figure)?.attached ?? false) return null;
+  final text = figure.params['text'];
+  return text is String ? text : '';
 }
 
 String _collapseWhitespace(String text) =>

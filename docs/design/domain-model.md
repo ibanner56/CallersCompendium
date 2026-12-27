@@ -293,7 +293,8 @@ decide what counts and override all four.
   read as one. When two dances' figures are compared
   (`figuresCanonicallyIdentical`, `diffFigures`), a top-level sequence counts
   as its steps, so grouping or naming figures alone never makes a dance a
-  "variation" (the maintainer's decision, made with container titles). Headings,
+  "variation" (the maintainer's decision, made with container titles). A meanwhile
+  whose sides are all text counts as the one line it makes, `A || B`. Headings,
   comments and diagrams are left out of that comparison, as notes are. A
   sequence with a destination (below) stands whole, since where the group
   ends belongs to no one step.
