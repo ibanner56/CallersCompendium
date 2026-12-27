@@ -315,9 +315,19 @@ void main() {
       expect(f.note, 'with N1');
     });
 
-    test('a remainder with its own annotation stays custom', () {
-      // `(RH)` is read by a recognizer that would drop the number.
-      expect(_parse('N3 role1s balance (RH)').isCustom, isTrue);
+    test('a balance keeps the number beside its hand (dance 12330)', () {
+      final f = _parse('N3 role1s balance (RH)');
+      expect(f.params['who'], 'role1s');
+      expect(f.params['hand'], 'right');
+      expect(f.note, 'with N3');
+    });
+
+    test('any other remainder with its own annotation stays custom', () {
+      // Dance 17839.
+      expect(
+        _parse('N2 role1s allemande left 1 (across the set)').isCustom,
+        isTrue,
+      );
     });
 
     test('an amount choice keeps the number and the choice as notes', () {

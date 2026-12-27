@@ -322,9 +322,10 @@ void main() {
       expect(f.note, 'Ones+W2; PR');
     });
 
-    test('only a group before the balance', () async {
-      final f = await _one('(4) Balance wave of six (PR) [with N2]');
-      expect(f.note, 'PR');
+    test('follows the codes after the balance (dance 20142)', () async {
+      final f = await _one('(4) Balance wave of eight (OR,SRNL) [with N2]');
+      expect(f.params['formationText'], 'wave of eight');
+      expect(f.note, 'OR,SRNL; with N2');
     });
 
     test('and a role-set descriptor, as the source writes it', () async {
@@ -405,11 +406,17 @@ void main() {
       expect(f.note, isNull);
     });
 
-    test('but not before a balance in no shape, read as before', () async {
-      final f = await _one('(4) [Heads (ones+fours)] balance');
+    // The maintainer, 27 December 2026: "This detail should not be lost".
+    test('and before a balance in no shape (dances 8226, 8168)', () async {
+      final corners = await _one(
+        '(4) [Second corners (W1+M2, W3+M4)] Neighbor balance (RH)',
+      );
+      expect(corners.params['hand'], 'right');
+      expect(corners.note, 'Second corners (W1+M2, W3+M4)');
+      final f = await _one('(9-12) [Other four (left-end couples)] balance');
       expect(f.move, 'balance');
       expect(f.params['who'], 'neighbors');
-      expect(f.note, isNull);
+      expect(f.note, 'Other four (left-end couples)');
     });
   });
 

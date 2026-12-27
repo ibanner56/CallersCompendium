@@ -1712,8 +1712,13 @@ merge is lossless:
   meanwhile, it is written on: `Cross trails (PR, NL)` keeps `PR, NL` (the
   maintainer, 23 December 2026). It is one the line reads the same without, so
   one with brackets inside it (`[Groups of three (ones+M2, threes+W2)]`) is
-  kept too, and one the readers leave out beside another they read (`[Ones and
-  threes] Partner balance (RH)`; the Caller's Box import still drops that one).
+  kept too, which the Caller's Box import does only before a balance. One beside
+  a balance's hand (`[Ones and threes] Partner balance (RH)`, `Partner balance
+  (LH) (on side)`) is a note in every import: the reader takes the hand off and
+  reads the rest through every other entry (`_balanceBesideHand`; the
+  maintainer, 27 December 2026: "This detail should not be lost"). A descriptor
+  with parentheses after such a balance is still left out, as on any other move,
+  and a balance with two hand annotations stays text (no corpus line has either).
   A range at the start is taken off before the rest is read, and is the note:
   with it there, `(1-4) Ones pass through across (1R)` was text, since the
   readers take a hand code only on a line with nothing else in brackets. (A
@@ -5813,8 +5818,8 @@ subject, so its display text reads back.
   shape is the whole set's and the taxonomy cannot say a subset's, so the
   shape moves to the note when the line would read without it. A stated hand
   is kept as `hand`, and other `(…)` words join the note (`diamond; facing
-  in`), but not beside a stated hand, where they are dropped as on a
-  whole-set balance. Such a balance never folds into the next figure, which
+  in`), beside a stated hand too (the maintainer, 27 December 2026). Such a
+  balance never folds into the next figure, which
   would carry its note onto another move (`balanceStatesShape` through
   `isSubsetShapeBalance`). That test reads the figure, not the line, so it
   also holds a stated subject's bracketed shape (`Partner balance (ring)`
@@ -5852,15 +5857,21 @@ subject, so its display text reads back.
   out (the maintainer's ruling, 2026-12-13). `_tcbBalanceShapeGroups` reads
   the rest of the line without the groups, through every other TCB entry,
   and claims the line only when that reading is a balance in a shape (a
-  `formation`, `balance_the_ring`, or a subset's shape note), so `[Ones+W2]
-  balance star (RH)`, which the hand reader used to claim without its group,
-  keeps it too, and `[Heads (ones+fours)] balance`, in no shape, reads as
-  before. Only a group before the word `balance` is taken. Two lines read
+  `formation`, `balance_the_ring`, or a subset's shape note), or a balance in
+  no shape with a role-set descriptor before it (`[Second corners (W1+M2,
+  W3+M4)] Neighbor balance (RH)`, dance 8226; the maintainer, 27 December
+  2026), so `[Ones+W2] balance star (RH)`, which the hand reader used to claim
+  without its group, keeps it too. `_tcbBalanceShapeGroups` takes only a group
+  before the word `balance`; one after it follows the `(…)` codes
+  (`_balanceCustomShapeAnnotation`: `Balance two-faced line (WR) [with N2]`,
+  dance 20208, is `WR; with N2`). Two lines read
   as before, by the maintainer's ruling of 2026-12-13 ("keep them as on
   main"): a group naming a dancer that fills a `who` the rest of the line
   leaves open (`[Ones] balance ring`, `who: ones`), and an either-or line,
   whose first alternative must carry no note (`[Heads (ones+fours)] balance
-  ring // Balance star`). A bare number (`[8]`) is dropped, as before
+  ring // Balance star`); one whose first alternative also states a hand stays
+  text, since its bracket is a note *(agent's call; no corpus line has both)*. A
+  bare number (`[8]`) is dropped, as before
   *(agent's call, as on every other move's line)*. A balance's note goes with it when a fold takes it in, as any
   note does, so `[Heads (ones+fours)] balance ring` before a petronella
   leaves the descriptor on the petronella.
