@@ -6309,12 +6309,7 @@ final RegExp _weaveSlideRe = RegExp(
 /// retaining source order without broadening either handler's no-bracket path.
 FigureMatch? _bracketAnnotation(String scrubbed) {
   final annotations = _typedAnnotations(scrubbed);
-  if (!annotations.any(
-    (annotation) =>
-        annotation.isSquare && !_isSquareRoleSetDescriptor(annotation.body),
-  )) {
-    return null;
-  }
+  if (!annotations.any((annotation) => annotation.isSquare)) return null;
 
   // A code-like `()` side run remains structured data even when the line also
   // carries a bracket note. Reuse its complete decoder rather than claiming the
@@ -6329,6 +6324,14 @@ FigureMatch? _bracketAnnotation(String scrubbed) {
 
   final def = contraTaxonomy.resolve(match.moveId);
   if (def == null) return null;
+  final keepsDescriptor = _descriptorNoteMoves.contains(match.moveId);
+  if (!annotations.any(
+    (annotation) =>
+        annotation.isSquare &&
+        (keepsDescriptor || !_isSquareRoleSetDescriptor(annotation.body)),
+  )) {
+    return null;
+  }
 
   final notes = <String>[];
   final extraParams = <String, Object?>{};
@@ -6359,7 +6362,10 @@ FigureMatch? _bracketAnnotation(String scrubbed) {
       }
       continue;
     }
-    if (_isSquareRoleSetDescriptor(body)) continue;
+    if (_isSquareRoleSetDescriptor(body)) {
+      if (keepsDescriptor) notes.add(body);
+      continue;
+    }
 
     final isLeading = scrubbed.substring(0, annotation.start).trim().isEmpty;
     final who = resolveDancerSetPhrase(body);
@@ -6475,9 +6481,17 @@ final RegExp _squareBracketRelationRe = RegExp(
 /// nested parenthetical, and the parenthetical extractor similarly masks square
 /// spans before scanning them. Before a balance it is the note
 /// ([_tcbBalanceShapeGroups], the maintainer's rulings of 13 and 27 December
-/// 2026).
+/// 2026), and so it is on a star or a circle ([_descriptorNoteMoves]).
 bool _isSquareRoleSetDescriptor(String body) =>
     body.contains('(') || body.contains(')');
+
+/// The moves whose line keeps a role-set descriptor as its note, in the source's
+/// words: `[Groups of three (W1+twos, M1+threes)] Star right 1` (dance 12856) says
+/// who dances it nowhere else (the maintainer, 27 December 2026, reversing for
+/// these two the ruling of 13 December). One after the figure is kept too
+/// (`Circle left 3/4 [with shadow (M1+W2 with N2, M2+W1 with N1)]`, dance 10134)
+/// *(agent's call)*. A balance's is [_tcbBalanceShapeGroups]'s.
+const Set<String> _descriptorNoteMoves = {'star', 'circle'};
 
 // --- `;`-run handedness / dancer consume (#843 Parts B and C) ----------------
 

@@ -1717,13 +1717,14 @@ merge is lossless:
   meanwhile, it is written on: `Cross trails (PR, NL)` keeps `PR, NL` (the
   maintainer, 23 December 2026). It is one the line reads the same without, so
   one with brackets inside it (`[Groups of three (ones+M2, threes+W2)]`) is
-  kept too, which the Caller's Box import does only before a balance. One beside
-  a balance's hand (`[Ones and threes] Partner balance (RH)`, `Partner balance
-  (LH) (on side)`) is a note in every import: the reader takes the hand off and
-  reads the rest through every other entry (`_balanceBesideHand`; the
-  maintainer, 27 December 2026: "This detail should not be lost"). A descriptor
-  with parentheses after such a balance is still left out, as on any other move,
-  and a balance with two hand annotations stays text (no corpus line has either).
+  kept too, which the Caller's Box import does only on a star or a circle and
+  before a balance. One beside a balance's hand (`[Ones and threes] Partner
+  balance (RH)`, `Partner balance (LH) (on side)`) is a note in every import: the
+  reader takes the hand off and reads the rest through every other entry
+  (`_balanceBesideHand`; the maintainer, 27 December 2026: "This detail should
+  not be lost"). A descriptor with parentheses after such a balance is still left
+  out, as on any move but a star or a circle, and a balance with two hand
+  annotations stays text (no corpus line has either).
   A range at the start is taken off before the rest is read, and is the note:
   with it there, `(1-4) Ones pass through across (1R)` was text, since the
   readers take a hand code only on a line with nothing else in brackets. (A
@@ -6019,8 +6020,11 @@ subject, so its display text reads back.
   three (PR)` is `Ones+W2; PR`), and after the shape on a subset's balance,
   whose shape must head the note (`[Ones+W2] Partner balance diamond`
   is `diamond; Ones+W2`). A role-set descriptor (`[Heads (ones+fours)]`) is
-  kept as the source writes it, though on every other move's line it is left
-  out (the maintainer's ruling, 2026-12-13). `_tcbBalanceShapeGroups` reads
+  kept as the source writes it (the maintainer's ruling, 2026-12-13). So it is
+  on a star or a circle (`[Groups of three (W1+twos, M1+threes)] Star right 1`,
+  dance 12856; the maintainer, 27 December 2026, reversing the first ruling for
+  these two), before the figure or after it *(agent's call)*, by
+  `_descriptorNoteMoves`. On every other move's line it is left out. `_tcbBalanceShapeGroups` reads
   the rest of the line without the groups, through every other TCB entry,
   and claims the line only when that reading is a balance in a shape (a
   `formation`, `balance_the_ring`, or a subset's shape note), or a balance in

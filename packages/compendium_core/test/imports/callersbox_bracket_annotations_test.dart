@@ -118,7 +118,68 @@ void main() {
       },
     );
 
-    test('a nested role-set descriptor does not become a note', () {
+    // The maintainer, 27 December 2026, asked whether to keep who dances a star
+    // or a circle: "yes".
+    group('a group named with codes is the note of a star or a circle', () {
+      const lines = <String, (String, String)>{
+        // Dance 12856.
+        '[Groups of three (W1+twos, M1+threes)] Star right 1': (
+          'star',
+          'Groups of three (W1+twos, M1+threes)',
+        ),
+        // Dance 18862.
+        '[Groups of three (twos+M1, threes+W1)] Circle left 1': (
+          'circle',
+          'Groups of three (twos+M1, threes+W1)',
+        ),
+        // Dance 5679.
+        '[Groups of three (ones+M2, threes+W2)] Star right 1; finish proper': (
+          'star',
+          'Groups of three (ones+M2, threes+W2); finish proper',
+        ),
+        // Dance 17134.
+        '[Groups of three (twos+W1, threes+M1)] Star left 7/8': (
+          'star',
+          '7/8; Groups of three (twos+W1, threes+M1)',
+        ),
+        // Dance 6846.
+        '[Groups of three (man and two other women)] Star right 1': (
+          'star',
+          'Groups of three (role1 and two other role2s)',
+        ),
+        // Dance 8144, after the figure.
+        '[Groups of three] Circle left [(M1 or W1)+twos, (W1 or M1)+threes]': (
+          'circle',
+          'Groups of three; (M1 or W1)+twos, (W1 or M1)+threes',
+        ),
+        // Dance 10134.
+        'Circle left 3/4 [with shadow (M1+W2 with N2, M2+W1 with N1)]': (
+          'circle',
+          'with shadow (M1+W2 with N2, M2+W1 with N1)',
+        ),
+      };
+      for (final MapEntry(key: line, value: (move, note)) in lines.entries) {
+        test('"$line"', () {
+          final figure = _single(line, beats: 8);
+          expect(figure.move, move);
+          expect(figure.note, note);
+          expect(figure.params.containsKey('who'), isFalse);
+        });
+      }
+
+      test('on one side of a pair (dance 11880)', () {
+        final sides = _single(
+          '[Groups of four (twos+threes, fours+fives)] Star right 1 || Ones '
+          'cast down to bottom',
+          beats: 8,
+        ).subFigures;
+        expect([for (final side in sides) side.move], ['star', 'cast']);
+        expect(sides.first.note, 'Groups of four (twos+threes, fours+fives)');
+      });
+    });
+
+    test('a group named with codes is left out on another move', () {
+      // Dance 8166.
       final figure = _single(
         '[Heads (ones+fours)] Pass through across (NR)',
         beats: 8,

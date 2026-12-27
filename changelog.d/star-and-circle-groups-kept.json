@@ -1,0 +1,14 @@
+{
+  "id": "star-and-circle-groups-kept",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "Importing from The Caller's Box keeps who dances a star or a circle when the dance names the groups by couple and dancer. `[Groups of three (W1+twos, M1+threes)] Star right 1` came in as a star with nothing to say who was in it; the groups are now its note."
+    ]
+  },
+  "core": {
+    "changed": [
+      "`CallersBoxAdapter` keeps a square-bracketed group with parentheses inside it as the note of a star or a circle."
+    ]
+  }
+}

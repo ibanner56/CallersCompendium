@@ -2025,6 +2025,7 @@ tracked those of 12 to 14 December 2026):
 | `while` lines neither side of which reads | Typed, pasted, or imported from anything but The Caller's Box, such a line is one text, as in The Caller's Box import; one that also has a `||` is split there, except from ContraDB, which writes none | #3371 | `56f8c7566` | 27 Dec 2026 |
 | Facing lines, one way in every import | In a contra dance, a line that only says which way the dancers face joins the figure above it when pasted or imported from Dance Organiser too, and in a caller's own role words | #3373 | `4c6c003df` | 27 Dec 2026 |
 | `Tag the line` after a walk down the hall | In The Caller's Box import, a whole `Tag the line` straight after a hall walk is that walk's sliding doors ending | #3376 | `ecf29285a` | 27 Dec 2026 |
+| `\|\|` lines neither side of which reads | In every import and typed entry, such a line is one text, as a `while` line is; a step under a title in a Caller's Box dance keeps its two sides | #3377 | `b3da0b7de` | 27 Dec 2026 |
 
 Follow-ups found during the work #2903 tracked were put to the maintainer
 there. The maintainer ruled (14 December 2026) that none of them is tracked
