@@ -1723,7 +1723,8 @@ class CallersBoxAdapter implements SourceAdapter {
   ///  - a `Form cozy line`, `Form cloverleaf`, or right-hand-high-and-turn-
   ///    alone LINE immediately following a structured down/up the hall folds
   ///    in as `ender: 'cozy'`, `'cloverleaf'`, `'rightHandHigh'` or
-  ///    `'rightHandHighRole2'` ([_hallEnderLine]);
+  ///    `'rightHandHighRole2'`, and a whole `"Tag the line"` as
+  ///    `'slidingDoors'` ([_hallEnderLine]);
   ///  - a balance-WAVE LINE immediately following a `pass_the_ocean` /
   ///    `form_short_waves` / `form_a_long_wave` / `form_long_waves` folds into
   ///    that move as `balance: true` with the summed beats (#577 — the reverse
@@ -1924,7 +1925,12 @@ class CallersBoxAdapter implements SourceAdapter {
         // tracked on #295), but it IS a valid hall `ender` — fold it in so the
         // hall carries `ender: turnCouple` and the standalone custom is removed.
         if (!nextHeld && _isHall(current) && _isTurnAsCouplesLine(next)) {
-          merged.add(_foldEnderIntoHall(current, next, 'turnCouple'));
+          final folded = _foldEnderIntoHall(current, next, 'turnCouple');
+          merged.add(
+            folded.copyWith(
+              note: combineFigureNotes(folded.note, _beforeClosingTurn(next)),
+            ),
+          );
           i += 2;
           continue;
         }
@@ -2275,26 +2281,48 @@ class CallersBoxAdapter implements SourceAdapter {
     return w[n - 3] == 'turn' && w[n - 2] == 'as' && w[n - 1] == 'couples';
   }
 
+  /// What a [_isTurnAsCouplesLine] line of several steps has before its turn, or
+  /// null: `"Tag the line": as couples, trade while facing down; N3 neighbor
+  /// turn as couples` (dance 16776).
+  static String? _beforeClosingTurn(Figure line) {
+    if (!line.isCustom) return null;
+    final text = '${line.params['text'] ?? ''}';
+    final end = text.lastIndexOf(';');
+    return end < 1 ? null : text.substring(0, end).trim();
+  }
+
   static bool _isHall(Figure f) =>
       f.move == 'down_the_hall' || f.move == 'up_the_hall';
 
   /// The hall ender a following Caller's Box line states, with the note it
-  /// keeps, or null. Three shapes, each the hall's existing ender:
+  /// keeps, or null. Four shapes, each the hall's existing ender:
   ///
   /// * `Form cozy line[: <how>]` is `cozy`;
   /// * `Form cloverleaf[: <how>]` is `cloverleaf`;
   /// * `<dancer> right hand high and left hand low || <dancer> turn alone`
   ///   is `rightHandHigh`, which is that pair of actions, or
   ///   `rightHandHighRole2` when the dancer raising the hand is a role2
-  ///   (taxonomy v42, #3191).
+  ///   (taxonomy v42, #3191);
+  /// * `"Tag the line"` in full ([_tagTheLineRe]) is `slidingDoors` (the
+  ///   maintainer, 27 December 2026: "Tag the line is the 'sliding doors'
+  ///   ender").
   ///
-  /// The words after the colon say how the shape is made, which the ender does
+  /// The name is the last one's note, since a dance's calling notes use it (`In
+  /// the B1 "tag the line" move, left-hand couple goes in front`, dance 10175).
+  /// The couples trading and each dancer turning alone is what the ender says,
+  /// and goes; `(Face center; pass through two across)` is another way to the
+  /// same places, and stays beside the name *(agent's calls)*.
+  ///
+  /// A shape's words after the colon say how it is made, which the ender does
   /// not, so they are the note; the hand-high line's own words are its note,
   /// since they say which of the two dancers of the role raises the hand. A
   /// left hand high is not this ender, and stays its own figure.
   static (String, String?)? _hallEnderLine(Figure line) {
     if (line.isCustom) {
       final text = '${line.params['text'] ?? ''}'.trim();
+      if (_tagTheLineRe.firstMatch(text) case final tag?) {
+        return ('slidingDoors', '${tag[1]}${tag[2] ?? ''}');
+      }
       final shape = _hallEnderShapeRe.firstMatch(text);
       if (shape == null) return null;
       final how = shape[2]?.trim();
@@ -2319,6 +2347,18 @@ class CallersBoxAdapter implements SourceAdapter {
   /// follows a colon. Bounded, no nesting.
   static final RegExp _hallEnderShapeRe = RegExp(
     r'^form\s+(?:a\s+)?(cozy\s+line|cloverleaf)(?:\s*:\s*(.{1,300}))?$',
+    caseSensitive: false,
+  );
+
+  /// A whole tag the line, which leaves the line facing the other way, in the two
+  /// wordings the Caller's Box has (dances 10175 and 4367): group 1 is the name,
+  /// group 2 the second's brackets. One that ends another way is not the ender:
+  /// `… trade while facing down` with no turn alone (18636), a `1/2` (17596) or a
+  /// `Modified` one (16172).
+  static final RegExp _tagTheLineRe = RegExp(
+    r'^"?(tag the line)"?(?:: as couples, trade while facing (?:down|up); '
+    r'individually, turn alone|'
+    r'( \(face center; pass through two across\)); face (?:down|up))$',
     caseSensitive: false,
   );
 
