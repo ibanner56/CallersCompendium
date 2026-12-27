@@ -7,7 +7,7 @@
       "The help at the top of **Add figures from text** now says what happens to a line the app can't recognize: it is kept as you typed it."
     ],
     "fixed": [
-      "With **Free-text entry** on, adding or typing over a figure the app can't recognize, with no beat count, now changes the total and the beat warning at once. Before, they left out its 8 beats until your next change. If you saved with the line still in the box, the figure was stored with no beats, and that is fixed too: such a dance now opens with those beats counted.",
+      "With **Free-text entry** on, adding or typing over a figure the app can't recognize, with no beat count, now changes the total and the beat warning at once. Before, they left out its 8 beats until your next change. If you saved with the line still in the box, the figure was stored with no beats, and that is fixed too: such a dance, or an unsaved draft like it, now opens with those beats counted.",
       "Pasting text that isn't JSON into **Import** no longer says \"This isn't a JSON file\" when you didn't choose a file."
     ]
   }

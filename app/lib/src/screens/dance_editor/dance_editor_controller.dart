@@ -1231,9 +1231,7 @@ class DanceEditorController extends ChangeNotifier {
 
     // A dance or a template can hold an unrecognized figure stored with no
     // count: give it the one its row shows before the total is worked out.
-    for (final draft in figureDrafts) {
-      draft.seedTextCount(figureTaxonomy);
-    }
+    _seedTextCounts();
     recomputeWarnings();
 
     // Check for an autosaved draft and stage it for a restore/discard prompt.
@@ -1859,8 +1857,19 @@ class DanceEditorController extends ChangeNotifier {
     // A restored or undone placeholder carries the count it had then; the
     // compound may have changed since (#709).
     _refreshPlaceholderBeats();
+    // An older build could autosave a draft with an uncounted custom figure.
+    _seedTextCounts();
 
     recomputeWarnings();
+  }
+
+  /// Gives every unrecognized figure with no count the one its row shows
+  /// ([FigureDraft.seedTextCount]), for rows that did not come from
+  /// [FigureDraft.fromFreeTextFigure].
+  void _seedTextCounts() {
+    for (final draft in figureDrafts) {
+      draft.seedTextCount(figureTaxonomy);
+    }
   }
 
   // -------------------------------------------------------------------------

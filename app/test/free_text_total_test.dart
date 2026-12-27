@@ -1,7 +1,11 @@
+import 'dart:convert';
+
 import 'package:compendium_app/src/data/active_dialect_scope.dart';
 import 'package:compendium_app/src/data/repositories_scope.dart';
 import 'package:compendium_app/src/data/settings_keys.dart';
+import 'package:compendium_app/src/editor/editor_draft_codec.dart';
 import 'package:compendium_app/src/editor/figure_draft.dart';
+import 'package:compendium_app/src/screens/dance_editor/dance_editor_controller.dart';
 import 'package:compendium_app/src/screens/dance_editor_screen.dart';
 import 'package:compendium_core/compendium_core.dart';
 import 'package:compendium_core/testing.dart';
@@ -140,6 +144,28 @@ void main() {
   ) async {
     await pumpEditor(tester, freeTextEntry: false, uncounted: true);
     expectTotal(72);
+  });
+
+  test('in a draft autosaved without the count, as it is restored', () async {
+    final controller = DanceEditorController(
+      repositories: openTestRepositories(),
+      danceId: null,
+      dialects: DialectsByForm.all(Dialect.larksRobins),
+    );
+    addTearDown(controller.dispose);
+    await controller.load(dance: null, fieldDefs: const []);
+    controller.figureDrafts
+      ..clear()
+      ..add(
+        FigureDraft.fromFigure(
+          testFigure(move: customMove, params: const {'text': 'qwerty zzz'}),
+        ),
+      );
+    final draft = decodeDraft(
+      jsonDecode(encodeDraft(controller.captureSnapshot())),
+    );
+    controller.applyRestoredDraft(draft);
+    expect(controller.figureDrafts.single.beats, 8);
   });
 
   test('a row built from a typed line has its count before it is drawn', () {
