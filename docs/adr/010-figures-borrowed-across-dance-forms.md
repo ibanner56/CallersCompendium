@@ -1781,7 +1781,7 @@ and no other line reads differently.
 an `A while B` line only when both sides then read, by contra or by a lender,
 and otherwise keeps it as one line of text: most of these lines describe one
 motion (`"Tag the line": as couples, trade while facing down; individually, turn
-alone`, dance 10175). `Neighbor do-si-do while ones arch` (dance 19804) is a do
+alone`, dance 10175, which straight after a hall walk is that walk's ending). `Neighbor do-si-do while ones arch` (dance 19804) is a do
 si do beside ECD's arch, and `Women fall back while men turn alone; face P1`
 (dance 1340) is ECD's fall back beside a turn alone. Re-check of a Caller's Box
 dance reads a stored line the same way (`readTcbWhileLine`).
@@ -2024,6 +2024,7 @@ tracked those of 12 to 14 December 2026):
 | The words beside a balance's hand | A Caller's Box balance that names a hand keeps the line's other brackets as its note | #3366 | `8822ca573` | 27 Dec 2026 |
 | A wave of four and its balance in the next phrase | A Caller's Box wave of four with no beats that ends a phrase, and its balance opening the next, are one figure in the phrase of the balance | #3367 | `ba232958a` | 27 Dec 2026 |
 | `while` lines neither side of which reads | Typed, pasted, or imported from anything but The Caller's Box, such a line is one text, as in The Caller's Box import; one that also has a `||` is split there, except from ContraDB, which writes none | #3371 | `56f8c7566` | 27 Dec 2026 |
+| Facing lines, one way in every import | In a contra dance, a line that only says which way the dancers face joins the figure above it when pasted or imported from Dance Organiser too, and in a caller's own role words | #3373 | `4c6c003df` | 27 Dec 2026 |
 
 Follow-ups found during the work #2903 tracked were put to the maintainer
 there. The maintainer ruled (14 December 2026) that none of them is tracked

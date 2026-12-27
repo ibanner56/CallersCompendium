@@ -1,0 +1,14 @@
+{
+  "id": "tag-the-line-ends-a-hall-walk",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "Imported from The Caller's Box, a `Tag the line` right after a walk down or up the hall is now that walk's **slide doors** ending, with the beats of both lines and `Tag the line` in its note. It was a line of text after the walk. A walk that ends in a turn as couples after such a trade keeps the trade in its note."
+    ]
+  },
+  "core": {
+    "changed": [
+      "The Caller's Box adapter folds a whole `\"Tag the line\"` after a hall walk into it as `ender: slidingDoors`, with the name as the walk's note, and keeps the steps before a closing `turn as couples` on the same line as the walk's note."
+    ]
+  }
+}

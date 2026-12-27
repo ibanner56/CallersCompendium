@@ -4338,7 +4338,8 @@ has to be judged in its own context.
   (→ `ender: turnCouple`), hall + turn alone
   (→ `ender: turnAlone` when dancer subjects agree), hall +
   `Form cozy line[: …]` / `Form cloverleaf[: …]` (→ `ender: cozy` /
-  `cloverleaf`, the words after the colon kept as the note), hall +
+  `cloverleaf`, the words after the colon kept as the note), hall + a whole
+  `"Tag the line"` (→ `ender: slidingDoors`, below), hall +
   `<dancer> right hand high and left hand low || <dancer> turn alone`
   (→ `ender: rightHandHigh` when the dancer raising the hand is a role1, or the
   line names no role, such as `Twos right hand high …`, or both, and
@@ -6368,10 +6369,10 @@ move into the next phrase, and when an empty phrase lies between them *(agent's
 calls, the limits the centre wave has)*. A wave that is the last step of a titled
 block (`Right and left by:` … `(2) Women pass left; form wave of four`, dance
 6417) leaves the block, which keeps its title, beats and other steps where two or
-more are left. A `pass_the_ocean` that ends a phrase stays there, and so does a
-wave that ends the dance, whose balance opens it the next time through (dance
-18416): the import folds no last line into the first *(agent's call, not the
-ruling's)*.
+more are left. A `pass_the_ocean` that ends a phrase stays there *(agent's call)*.
+A wave that ends the dance, whose balance opens it the next time through (dance
+18416), stays two figures: the import folds no last line into the first *(the
+maintainer's ruling, 27 December 2026)*.
 
 Here and within a phrase, a forming line's note that only names who is in the
 center (`form wave of four (men in center)`, dance 1000) goes once the balance has
@@ -6391,6 +6392,21 @@ call*). The fold still takes the
 slide when a balance wave precedes it. The slide stays custom straight after
 a wave whose stated centre is other dancers *(agent's call)*. The pass runs
 with the centre-wave balances above, over the whole dance.
+
+**Tagging the line after a hall walk.** `"Tag the line": as couples, trade while
+facing down; individually, turn alone` (dance 10175) and `Tag the line (Face
+center; pass through two across); face up` (dance 4367), each a counted line
+straight after a walk down the hall, are that walk's `ender: slidingDoors`, with
+both lines' beats: the maintainer's ruling, 27 December 2026, "Tag the line is the
+'sliding doors' ender". *Agent's calls:* the walk's note is `Tag the line`, the name
+a dance's calling notes use (13 of the 23 dances' do), and in the second wording
+`Tag the line (Face center; pass through two across)`, another way to the same
+places; a walk up the hall would take the ending too, though no dance has one. A
+line that isn't the whole figure stays text: a trade with no turn alone (dances
+18636 and 12616), a `1/2` (dance 17596), a `Modified` one (dance 16172). So does one
+after anything but a walk. Where a turn as couples closes the line instead (`…; N3
+neighbor turn as couples`, dance 16776), the walk ends `turnCouple`, as it did, now
+with the trade as its note.
 
 **Two-line give and take.** `<role> go forward` followed by `<role> bring back
 partner` (or `neighbor`), the same role on both lines, folds into one

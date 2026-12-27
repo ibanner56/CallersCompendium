@@ -1826,6 +1826,80 @@ void main() {
           },
         );
 
+        test('tagging the line is the sliding doors ender', () async {
+          // The Wrong Star (TCB #10175), whose calling notes speak of `the B1
+          // "tag the line" move`.
+          final trade = await figuresFor([
+            '(5) In a line of four, go down the hall (M2-W2-M1-W1)',
+            '(4) "Tag the line": as couples, trade while facing down; '
+                'individually, turn alone',
+            '(5) In a line of four, go up the hall (M1-W1-M2-W2)',
+            '(2) Bend the line',
+          ]);
+          expect(trade.map((f) => f.move), ['down_the_hall', 'up_the_hall']);
+          expect(trade.first.params['ender'], 'slidingDoors');
+          expect(trade.first.params['beats'], 9);
+          expect(trade.first.note, 'Tag the line');
+
+          // Line Mania (TCB #4367), which gets there another way.
+          final through = await figuresFor([
+            '(6) In a line of four, go down the hall (M2-M1-W1-W2) [with N2]',
+            '(4) Tag the line (Face center; pass through two across); face up',
+            '(6) In a line of four, go up the hall (W1-W2-M2-M1)',
+          ]);
+          expect(through.map((f) => f.move), ['down_the_hall', 'up_the_hall']);
+          expect(through.first.params['ender'], 'slidingDoors');
+          expect(through.first.params['beats'], 10);
+          expect(
+            through.first.note,
+            'with N2; Tag the line (Face center; pass through two across)',
+          );
+        });
+
+        test('a tag the line with no turn alone is not the sliding doors '
+            'ender', () async {
+          // Door to Door (TCB #18636): the couples turn on the next line.
+          final figures = await figuresFor([
+            '(5) In a line of four, go down the hall (M2-W1-M1-W2)',
+            '(2) "Tag the line": as couples, trade while facing down',
+            '(2) Neighbor turn as couples',
+          ]);
+          expect(figures, hasLength(3));
+          expect(figures.first.params['ender'], 'none');
+          expect(figures[1].isCustom, isTrue);
+        });
+
+        test('a tag the line after anything but a walk stays text', () async {
+          // The Wrong Star's line (TCB #10175) after a figure no corpus dance
+          // has before one.
+          final figures = await figuresFor([
+            '(8) Circle left',
+            '(4) "Tag the line": as couples, trade while facing down; '
+                'individually, turn alone',
+          ]);
+          expect(figures, hasLength(2));
+          expect(figures.last.isCustom, isTrue);
+        });
+
+        test(
+          'a trade before the closing turn as couples is the note',
+          () async {
+            // Ease On Down the Road (TCB #16776).
+            final figures = await figuresFor([
+              '(4) In a line of four, go down the hall (M2-W1-M1-W2)',
+              '(6) "Tag the line": as couples, trade while facing down; N3 '
+                  'neighbor turn as couples',
+            ]);
+            expect(figures, hasLength(1));
+            expect(figures.single.params['ender'], 'turnCouple');
+            expect(figures.single.params['beats'], 10);
+            expect(
+              figures.single.note,
+              '"Tag the line": as couples, trade while facing down',
+            );
+          },
+        );
+
         // Corpus wordings: Heisenberg Swap (TCB #10211) and Quern of the
         // Century (#9721); the rest are spellings the record form allows.
         for (final (dancer, other, ender) in [
