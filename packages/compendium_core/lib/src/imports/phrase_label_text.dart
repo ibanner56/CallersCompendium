@@ -4,17 +4,18 @@ import 'callersbox_figure_dialect.dart' show splitTopLevel;
 /// How the phrase labels of a source's text are read (`A1`, `B2:`), for the
 /// imports and the **Add figures from text** sheet (ADR-014 §6).
 
-/// The phrase label that is all [line] holds (`A1`, `B2:`, `C`), or several
-/// phrases (`B1 & B2`), in capitals, or null. It is over the steps under it, and
-/// no step itself. Letters past the phrases of a tune aren't read: `x2` alone
-/// says "twice".
+/// The phrase label that is all [line] holds (`A1`, `B2:`, `B2 -`, `C`), or
+/// several phrases (`B1 & B2`), in capitals, or null. It is over the steps under
+/// it, and no step itself. Letters past the phrases of a tune aren't read: `x2`
+/// alone says "twice". Nor is a letter with a dash: `A-` may be the tune's key.
 String? phraseLabelAlone(String line) =>
     _loneLabel.firstMatch(line)?.group(1)!.toUpperCase();
 
 const String _onePhrase = '(?:[A-Ha-h][0-9]{1,2}|[A-D])';
 
 final RegExp _loneLabel = RegExp(
-  '^\\s*($_onePhrase(?:\\s?[+&,/–-]\\s?(?:$_onePhrase|[0-9]))*)\\s?[:.)]?\\s*\$',
+  '^\\s*($_onePhrase(?:\\s?[+&,/–-]\\s?(?:$_onePhrase|[0-9]))*)'
+  r'(?:\s?[:.)]|(?<=[0-9])\s?[-–—]{1,3})?\s*$',
 );
 
 /// [line] without a leading phrase label (`A1 `, `B2: `, this app's export's
@@ -171,7 +172,7 @@ final RegExp _emphasisMarks = RegExp('[*_]');
 final RegExp _headingLabel = RegExp(
   '^($_onePhrase'
   '(?:\\s?[+&/–-]\\s?(?:$_onePhrase|[0-9])|\\s?,\\s?$_onePhrase)*)'
-  r'(?:\s?(?:[(\[,:]|[–—-]+\s)|\.?$)',
+  r'(?:\s?(?:[(\[,:]|[–—-]+\s)|\s?(?:[.)]|[–—-]{1,3})?$)',
 );
 
 /// An English dance's [line] in the pieces that start with a phrase label of

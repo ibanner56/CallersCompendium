@@ -144,6 +144,8 @@ void main() {
         ('A1, 8 (bars)', 'A1'),
         ('B2, C1 leads', 'B2'),
         ('B2.', 'B2'),
+        ('B2)', 'B2'),
+        ('B2 -', 'B2'),
         ('B2. Last time', 'B2'),
         ('B2, B2B (last time)', 'B2'),
         ('C2 (last time)', 'C2'),

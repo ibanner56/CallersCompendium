@@ -177,6 +177,53 @@ void main() {
       ]);
     });
 
+    test('skips a line of only a phrase label, however it is closed', () {
+      for (final label in ['A1', 'b2', 'D1', 'B1 & B2']) {
+        for (final mark in [
+          '',
+          ':',
+          '.',
+          ')',
+          '-',
+          '–',
+          '—',
+          '--',
+          ' -',
+          ' –',
+        ]) {
+          for (final drop in [true, false]) {
+            final lines = splitFigureTextLines(
+              'lead up\n$label$mark\nset',
+              dropPhraseLabels: drop,
+            ).lines;
+            expect(
+              [for (final line in lines) (line.text, line.phraseLabel)],
+              [('lead up', null), ('set', drop ? null : label.toUpperCase())],
+              reason: '$label$mark',
+            );
+          }
+        }
+      }
+      // A dash that joins a label to words is not at its end, and `A-` may be the
+      // tune's key, A minor.
+      expect(
+        [
+          for (final line in splitFigureTextLines(
+            'A-line\nA1 - lead up\nA:\nset\nA-\nD –',
+            dropPhraseLabels: false,
+          ).lines)
+            (line.text, line.phraseLabel),
+        ],
+        [
+          ('A-line', null),
+          ('lead up', 'A1'),
+          ('set', 'A'),
+          ('A-', null),
+          ('D –', null),
+        ],
+      );
+    });
+
     test('keeps a corner code that opens a line, so the line reads as the '
         'Move box reads it', () {
       final result = splitFigureTextLines(
