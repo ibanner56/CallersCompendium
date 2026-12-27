@@ -2014,6 +2014,8 @@ tracked those of 12 to 14 December 2026):
 | Wave balances, swings, arches with extra words | A Caller's Box balance in a wave fills the wave figure's own fields and notes the rest; a swing's manner or closing remark, and the divers of any two groups' arch and dive, are the note | #3354 | `792cb3427` | 26 Dec 2026 |
 | Lines of four and backward walks | A Caller's Box hall walk whose own line ends with the bend, or with how or how far it goes, is one hall figure; `(backwards)` is its facing | #3355 | `b626af569` | 26 Dec 2026 |
 | A line of steps as one sequence | A Caller's Box line or side whose every step reads as one figure is one sequence holding the line's beats; a body turn (`turn right`) is no hand turn | #3358 | `5c9667208` | 27 Dec 2026 |
+| Who a circulate's balance holds hands with | A Caller's Box circulate keeps, as its note, the hands its folded balance line gives | #3361 | `f3d4be1b9` | 27 Dec 2026 |
+| English leads to the top or bottom of the set | An English lead up or down whose line names the end of the set reads with that destination, also from a contra line | #3362 | `e4b1a38ab` | 27 Dec 2026 |
 
 Follow-ups found during the work #2903 tracked were put to the maintainer
 there. The maintainer ruled (14 December 2026) that none of them is tracked

@@ -129,6 +129,85 @@ void main() {
       expect(figure.note, isNull);
     });
 
+    // The maintainer, 27 December 2026: "This detail should not be lost".
+    group('beside a balance\'s hands are kept', () {
+      const lines = <String, (String, String?, String)>{
+        // Dance 7962.
+        '[Ones and threes] Partner balance (RH)': (
+          'partners',
+          'right',
+          'Ones and threes',
+        ),
+        // Dance 9599.
+        'Balance star (RH) [with N2]': ('everyone', 'right', 'with N2'),
+        // Dance 14283.
+        'Partner balance (LH) (on side)': ('partners', 'left', 'on side'),
+        // Dance 5379.
+        'Neighbor balance (MLH,WRH) (facing across)': (
+          'neighbors',
+          null,
+          'facing across; role1s by the left, role2s by the right',
+        ),
+      };
+      for (final MapEntry(key: line, value: (who, hand, note))
+          in lines.entries) {
+        test('"$line"', () {
+          final figure = _single(line, beats: 4);
+          expect(figure.move, 'balance');
+          expect(figure.params['who'], who);
+          expect(figure.params['hand'], hand);
+          expect(figure.note, note);
+        });
+      }
+
+      test('on each side of a meanwhile (dance 8230)', () {
+        final sides = _single(
+          '[Ends] Partner balance (RH) || [Centers] Neighbor balance (RH)',
+          beats: 4,
+        ).subFigures;
+        expect(
+          [for (final side in sides) side.params['who']],
+          ['partners', 'neighbors'],
+        );
+        expect([for (final side in sides) side.note], ['Ends', 'Centers']);
+      });
+
+      test('after the codes of a shape no token names (dance 20208)', () {
+        final figure = _single(
+          'Balance two-faced line (WR) [with N2]',
+          beats: 4,
+        );
+        expect(figure.params['formationText'], 'two-faced line');
+        expect(figure.note, 'WR; with N2');
+      });
+
+      test('and a numbered role\'s balance reads with its hand', () {
+        // Dance 12331, which was text.
+        final next = _single('N2 men balance (RH)', beats: 4);
+        expect(next.move, 'balance');
+        expect(next.params['who'], 'nextRole1s');
+        expect(next.params['hand'], 'right');
+        expect(next.note, isNull);
+        // Dance 12330: no set is the third neighbors' role.
+        final third = _single('N3 men balance (RH)', beats: 4);
+        expect(third.params['who'], 'role1s');
+        expect(third.params['hand'], 'right');
+        expect(third.note, 'with N3');
+      });
+
+      test('and a second hand annotation leaves the line as text', () {
+        // Not corpus wording. The figure has one hand; and the two hand readers
+        // taking turns on a line of many would read it again and again.
+        for (final line in [
+          'Partner balance (RH) (LH)',
+          'Partner balance (RH) (MRH,WLH)',
+        ]) {
+          final figure = _single(line, beats: 4);
+          expect(figure.isCustom, isTrue, reason: line);
+        }
+      });
+    });
+
     test('a non-duple compound dancer phrase stays custom', () {
       final figure = _single('[Ones and twos] do si do', beats: 8);
 
