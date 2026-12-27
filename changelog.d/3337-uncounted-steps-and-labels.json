@@ -4,6 +4,9 @@
   "app": {
     "added": [
       "A step can be left out of a dance's length, such as another ending or a tag, and can keep the phrase label its author gave it, such as A3. Steps after it keep their labels, **By phrase** offers those labels, and backups, share files, Device Sync, text exports and the dances spreadsheet keep both. The dance editor keeps them too."
+    ],
+    "fixed": [
+      "**Add figures from text**, in an English dance whose phrases differ in beats to the bar: a line with a bar range that follows a line kept as text is read in the bars of the phrase it falls in. Before, the app read it as if the line kept as text took no time."
     ]
   },
   "core": {
