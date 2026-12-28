@@ -196,9 +196,10 @@ pass before tagging.
  settings key, key prefix, record field or record kind, the release notes'
  Data / Migrations tells people who run their own sync server to update it
  before any device.
-- [ ] Update channel advanced **after** the draft was published — the `pages` job
- (`release-manifest` approval) passed its public-release check, verified the
- manifest signatures, and pushed `gh-pages`; `verify` was green first.
+- [ ] Release published and update channel advanced — the `pages` job
+ (`release-manifest` approval) verified the manifest signatures, published the
+ draft, passed its public-release check, and pushed `gh-pages`; `verify` was
+ green first.
 - [ ] iOS **export compliance** needs no per-build action — `Info.plist` declares
  `ITSAppUsesNonExemptEncryption = false` (app uses only exempt encryption), so
  App Store Connect skips the "Missing Compliance" prompt automatically.

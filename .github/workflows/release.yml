@@ -1,7 +1,8 @@
 # Release: on a `v*` tag, gate on the reusable checks, build desktop binaries,
 # optionally sign Windows artifacts, package them under the ADR-002 deterministic
 # name contract, and
-# create a **DRAFT** GitHub Release (a human publishes). Linux remains unsigned;
+# create a **DRAFT** GitHub Release. The approval-gated `pages` job publishes it,
+# so a human still decides. Linux remains unsigned;
 # Windows signing is optional and uses OIDC rather than a stored secret.
 #
 # SAFETY MODEL (A6):
@@ -1685,9 +1686,9 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  # Draft-release publish. ONLY this job can write releases AND attestations
-  # (`pages` has contents: write alone, to push gh-pages). It runs for a real
-  # tag push or an explicit existing-tag recovery, never a dispatch dry run.
+  # Create the draft release. ONLY this job can write releases AND attestations
+  # (`pages` has contents: write alone, to publish the draft and push gh-pages).
+  # It runs for a real tag push or an explicit existing-tag recovery, never a dispatch dry run.
   publish_draft:
     name: Create draft release
     needs: [meta, build]
@@ -2042,11 +2043,8 @@ jobs:
   # build-provenance + SBOM attestations, but generating them proves nothing
   # unless someone VERIFIES them. This job re-downloads the very same build
   # artifacts and runs `gh attestation verify` against each binary, so a broken,
-  # missing, or repo-mismatched attestation FAILS the release run — a hard gate a
-  # maintainer sees before manually publishing the draft. (The release is a
-  # human-published draft, so a truly post-*publish* trigger can't be automated;
-  # running immediately after the attestations are minted is the faithful
-  # "post-publish" gate — see docs/dev/releasing.md.)
+  # missing, or repo-mismatched attestation FAILS the release run, and `pages`,
+  # which publishes the draft, never starts.
   #
   # LEAST PRIVILEGE: read-only. `attestations: read` lets `gh attestation verify`
   # query the attestations API; NO id-token / write / contents:write. Same
@@ -2105,10 +2103,10 @@ jobs:
 
   # Deploy the Athenaeum sync server for this tag BEFORE the mobile uploads and
   # the update manifest: both need this job, because a client that ships ahead of
-  # its server talks to a service that does not know it. Publishing the draft is
-  # a manual step this workflow cannot gate, so approve this job and let it go
-  # green BEFORE publishing (docs/dev/releasing.md, Cutting a release). It runs
-  # after `verify` (never deploy artifacts whose provenance failed) behind its own
+  # its server talks to a service that does not know it. `pages` also publishes the
+  # draft, so the desktop binaries wait for this job too, unless someone
+  # publishes the draft by hand first (docs/dev/releasing.md, Cutting a release).
+  # It runs after `verify` (never deploy artifacts whose provenance failed) behind its own
   # approval, and a failure here fails the run, so `publish_mobile` and `pages`
   # never start.
   #
@@ -2349,21 +2347,24 @@ jobs:
           tracks: ${{ vars.PLAY_TRACK || 'internal' }}
           status: ${{ vars.PLAY_RELEASE_STATUS || 'draft' }}
 
-  # Publish refreshed manifests (stable.json / beta.json) to the persistent
-  # `gh-pages` branch so the client's fixed URL resolves (A11c / ADR-002 §1):
+  # Publish the draft release, then the refreshed manifests (stable.json /
+  # beta.json) to the persistent `gh-pages` branch so the client's fixed URL
+  # resolves (A11c / ADR-002 §1):
   #   https://ibanner56.github.io/CallersCompendium/<channel>.json
   #
-  # ORDERING: the update channel advances only after verification and public
-  # release. It is NOT ordered against `publish_mobile` (TestFlight / Play): both run
-  # after `verify` and the desktop channel does not wait on the mobile upload.
-  # This job (1) needs `verify`, so no manifest is published unless every
-  # binary's provenance + SBOM attestation verified; (2) runs behind the
-  # `release-manifest` approval, which the maintainer grants only AFTER
-  # publishing the draft; (3) refuses to start unless the release is public and
-  # its manifest assets download anonymously, so the channel never advertises
-  # draft (inaccessible) assets; and (4) verifies every manifest/signature pair
-  # against the pinned key BEFORE anything is pushed. An early approval fails
-  # closed without touching gh-pages; re-run the failed job once the draft is public.
+  # ORDERING: one approval makes the release public and advances the update
+  # channel, in that order. It is NOT ordered against `publish_mobile`
+  # (TestFlight / Play): both run after `verify` and the desktop channel does not wait on the mobile upload.
+  # This job (1) needs `verify` and `deploy_server`, so nothing is published
+  # unless every binary's provenance + SBOM attestation verified and the server
+  # job passed; (2) runs behind the `release-manifest` approval, which is the
+  # maintainer's decision to publish; (3) verifies every manifest/signature pair
+  # against the pinned key BEFORE anything becomes public; (4) publishes the
+  # draft; and (5) requires the release to be public and its manifest assets to
+  # download anonymously before it pushes gh-pages, so the channel never
+  # advertises draft (inaccessible) assets. A failure after (4) leaves the
+  # release public and the channel unchanged: re-run the failed job, which skips
+  # publishing a release that is already public (so publishing by hand is safe too).
   #
   # CROSS-CHANNEL PRESERVATION: publish_pages_manifest.sh starts from the EXISTING
   # gh-pages content and overwrites only the selected file. A stable release
@@ -2377,44 +2378,22 @@ jobs:
   # branch" Pages source — NOT actions/deploy-pages, which replaces the whole
   # site each deploy and would clobber the other channel.
   #
-  # LEAST PRIVILEGE: contents:write ONLY (to push gh-pages) — no id-token /
-  # attestations. Same canonical-repo + release guard as `publish_draft`. Enabling
+  # LEAST PRIVILEGE: contents:write ONLY (to publish the release and push gh-pages) —
+  # no id-token / attestations. Same canonical-repo + release guard as `publish_draft`. Enabling
   # GitHub Pages is a one-time maintainer step (docs/dev/releasing.md); until then
   # the client 404s gracefully, so shipping this before Pages is enabled is safe.
   pages:
-    name: Publish update manifest to Pages
+    name: Publish release and update manifest
     needs: [meta, publish_draft, verify, deploy_server]
     if: >-
       github.repository == 'ibanner56/CallersCompendium' &&
       needs.meta.outputs.is_release == 'true'
     runs-on: ubuntu-latest
-    # Human approval AFTER the draft is published (see the ORDERING note above).
+    # This approval IS the decision to publish (see the ORDERING note above).
     environment: release-manifest
     permissions:
-      contents: write        # push the manifest to the gh-pages branch
+      contents: write        # publish the draft; push the manifest to gh-pages
     steps:
-      - name: Require a public release with downloadable manifests
-        env:
-          GH_TOKEN: ${{ github.token }}
-          CHANNELS: ${{ needs.meta.outputs.manifest_channels }}
-          TAG: ${{ needs.meta.outputs.tag }}
-        run: |
-          set -euo pipefail
-          is_draft="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq '.isDraft')"
-          if [ "$is_draft" != "false" ]; then
-            echo "::error::Release $TAG is still a draft; publish it, then re-run this job. The update channel was not changed."
-            exit 1
-          fi
-          # Anonymous fetch (no token): the channel must only advertise assets
-          # any client can download.
-          for channel in $CHANNELS; do
-            url="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/${channel}.json"
-            if ! env -u GH_TOKEN curl -fsSL --retry 3 -o /dev/null "$url"; then
-              echo "::error::${url} is not publicly downloadable; the update channel was not changed."
-              exit 1
-            fi
-          done
-
       # Provides the git remote + push credentials (persist-credentials) the
       # publisher pushes gh-pages through; no new/third-party action is needed.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -2431,9 +2410,56 @@ jobs:
         run: python3 -m pip install --quiet cryptography==50.0.0
 
       # Publication gate: every manifest/signature pair must verify against the
-      # key pinned in the checked-out source BEFORE any file reaches gh-pages.
+      # key pinned in the checked-out source BEFORE the release becomes public
+      # or any file reaches gh-pages.
       - name: Verify manifest signatures before publishing
         run: python3 tools/release/check_pages_signature_files.py manifest
+
+      # `gh release edit` succeeding is not trusted on its own: the next step
+      # reads the release back before the channel moves.
+      - name: Publish the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.meta.outputs.tag }}
+        run: |
+          set -euo pipefail
+          is_draft="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq '.isDraft')"
+          case "$is_draft" in
+            true) gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false ;;
+            false) echo "::notice::Release $TAG is already public; not publishing it again." ;;
+            *)
+              echo "::error::Cannot tell whether release $TAG is a draft (got '$is_draft'); nothing was published."
+              exit 1
+              ;;
+          esac
+
+      - name: Require a public release with downloadable manifests
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHANNELS: ${{ needs.meta.outputs.manifest_channels }}
+          TAG: ${{ needs.meta.outputs.tag }}
+        run: |
+          set -euo pipefail
+          # The release may have been published a second ago, so allow a stale read.
+          for attempt in 1 2 3 4 5 6; do
+            is_draft="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq '.isDraft')"
+            if [ "$is_draft" = "false" ] || [ "$attempt" = 6 ]; then break; fi
+            sleep 5
+          done
+          if [ "$is_draft" != "false" ]; then
+            echo "::error::Release $TAG is still a draft; the update channel was not changed."
+            exit 1
+          fi
+          # Anonymous fetch (no token): the channel must only advertise assets
+          # any client can download. Retry a 404 too, which plain --retry does
+          # not: a new release's assets can take a moment to be served.
+          for channel in $CHANNELS; do
+            url="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/${channel}.json"
+            if ! env -u GH_TOKEN curl -fsSL --retry 10 --retry-delay 6 --retry-all-errors -o /dev/null "$url"; then
+              echo "::error::${url} is not publicly downloadable; the update channel was not changed."
+              exit 1
+            fi
+          done
 
       # The publisher comes from this workflow's commit, not the tag's tree: a
       # recovery of a tag older than its never-lower-a-channel guard must still

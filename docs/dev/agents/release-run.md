@@ -594,7 +594,8 @@ without asking. There are three planned gates and one recovery gate:
    minor's line, `release/X.Y`, at the tagged commit once the run's `meta` job
    has succeeded: declaring a minor is tagging its beta and creating its line,
    and a line created at any other commit refuses every later tag on it.
-3. **Publishing (undrafting) the GitHub release.**
+3. **Publishing (undrafting) the GitHub release.** The run's `pages` job does it
+   when the maintainer approves `release-manifest`; you check the draft and ask.
 4. *Recovery:* changing a pushed tag in any way: deleting it, re-pushing it,
    moving it or re-annotating it (`git push origin :refs/tags/…`, `--force`,
    `--force-with-lease`, or the `Release tag` workflow's `replaces` input).
@@ -681,8 +682,8 @@ What each authorization covers, so you neither stop short nor run on:
   report the `release-server` wait and, after that approval, confirm
   `deploy_server` is green (see [After the tag push](#after-the-tag-push));
   then stop at the publish gate.
-- Publish gate → publish, confirm, report the remaining approvals, verify Pages
-  after they approve, open the forward-port pull request if the release was
+- Publish gate → check the draft, report the `release-manifest` approval that
+  publishes it, confirm the release and verify Pages after they approve, open the forward-port pull request if the release was
   tagged on a `release/X.Y` line, and write the final report.
 
 Gate messages from the maintainer may include commands. If one conflicts with
@@ -751,7 +752,7 @@ Authorized separately. The `Release tag` workflow pushes it, never
   | `verify` | `Verify artifact provenance` | |
   | `deploy_server` | `Deploy Athenaeum server` | `release-server` |
   | `publish_mobile` | `Publish mobile artifacts` | `release-publication` |
-  | `pages` | `Publish update manifest to Pages` | `release-manifest` |
+  | `pages` | `Publish release and update manifest` (older tags: `Publish update manifest to Pages`) | `release-manifest` |
 
 - `meta` runs first and decides placement. If it fails, nothing was built: read
   its log, report the refusal verbatim, and stop. Replacing the tag is gate 4.
@@ -791,10 +792,11 @@ Authorized separately. The `Release tag` workflow pushes it, never
   unless a published beta outranks it). Confirm `build`, `publish_draft` and
   `verify` are green. `targetCommitish` often reads `main` for an existing tag;
   the tag check is `git rev-list -n1 <tag>`, not that field. Do not wait for
-  `pages`: it cannot pass before publication.
+  `pages` here: approving it is what publishes the release (on an older pipeline,
+  it fails until the release is public).
 - `deploy_server` (needs `meta` and `verify`) then waits for the
   `release-server` approval. It deploys this tag's server to production, and
-  [../releasing.md](../releasing.md#cutting-a-release) steps 8–9 require it
+  [../releasing.md](../releasing.md#cutting-a-release) step 8 requires it
   green **before** publishing: publishing makes the desktop binaries public,
   and a client must not ship ahead of its server. Tell the maintainer it is
   waiting; do not approve it. Request the publish gate only once it is green.
@@ -803,7 +805,7 @@ Authorized separately. The `Release tag` workflow pushes it, never
   a newer running server, and a rerun is the maintainer's call.
 - `publish_mobile` needs `verify` and `deploy_server`, so once the server job
   is green it may already be waiting for the `release-publication` approval (an
-  irreversible store upload). Mention it in the publish-gate request so the
+  irreversible store upload), beside `pages` waiting for `release-manifest`. Mention it in the publish-gate request so the
   maintainer can choose the order; do not hold the publish gate for it. For a
   patch on an older line while a newer beta is on the same Play track, say so
   in that request: its Android version code is lower than the beta's
@@ -839,19 +841,20 @@ the deadline; the two snapshots it prints say which. Wait for
 `Verify artifact provenance` from there to the draft (the loop ends early at
 the `release-signing` wait: report it, and run the loop again once the
 maintainer has approved), for `Deploy Athenaeum server` after the
-`release-server` approval, and for `Publish update manifest to Pages` after
-publishing, with `skip_env=release-publication` if the maintainer is leaving
-the store upload for later.
+`release-server` approval, and for `Publish release and update manifest` (or its
+older name) after the `release-manifest` approval, with
+`skip_env=release-publication`: the store upload usually waits at the same time.
 
 ## After publishing
 
-Authorized separately; `gh release edit <tag> --draft=false`.
+The `pages` job publishes the draft and then the update manifest, once the
+maintainer approves `release-manifest`. Never publish the draft yourself.
+[Gate 3](release-gates.md#gate-3-publish-the-draft-release) has the checks that
+come before the approval, and what to do for a run whose pipeline is older.
 
-- Confirm `isDraft` is `false` and report the release URL.
-- Tell the maintainer the `pages` job now needs the `release-manifest`
-  approval, and whether `publish_mobile` is still waiting for
-  `release-publication`. End your turn there. After they approve and `pages`
-  runs, fetch each channel manifest the release refreshed, and its signature,
+- Confirm `isDraft` is `false` and report the release URL, and whether
+  `publish_mobile` is still waiting for `release-publication`.
+- Fetch each channel manifest the release refreshed, and its signature,
   with `curl -fsSL` from the URL `release.yml` publishes to, and confirm the
   manifest is JSON starting with `{` (not redirect HTML), that it names this
   release's version, and that the signature is non-empty. Report Pages
@@ -947,9 +950,10 @@ Facts about this repository, learned from real failures on this task:
   `docs(release): prepare <tag>`, never `chore(release)`. The line checks read
   that subject: a release-preparation commit under any other subject counts as
   a fix the next line must carry.
-- **The pipeline does not publish.** It leaves a draft; publishing is gate 3,
-  after `deploy_server` is green, and `pages` runs after publication behind its
-  own approval.
+- **Approving `release-manifest` publishes the release.** The run leaves a
+  draft until then; publishing is gate 3, after `deploy_server` is green. On a
+  run whose job is still named `Publish update manifest to Pages`, it only moves the update channel, and fails
+  unless the maintainer has published the draft first.
 - **A red build on a pushed tag is not a bad tag.** Re-run the failed jobs
   first (`gh run rerun <run-id> --failed`) and treat the failure as real only
   if it reproduces: a past Linux job died on an external download and passed on

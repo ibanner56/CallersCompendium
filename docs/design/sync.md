@@ -5562,8 +5562,8 @@ with a dedupe review, for an operational event they did not cause).
   uploads by design and would otherwise present as mysterious `422`s. **Met** for
   the pepper: the server refuses to start with one missing or shorter than 32
   bytes. Skew is reduced by order instead: the release workflow holds the mobile
-  uploads and the update manifest until the hosted server is deployed. The release
-  itself is published by hand, and self-hosters upgrade themselves.
+  uploads, the published release and the update manifest until the hosted server
+  is deployed. Self-hosters upgrade themselves.
 - **Lost-ID support has no answer.** "No recovery, no revocation" is honestly
   stated, but *"I lost my ID"* and *"my dances vanished after five weeks"* are
   predictable inbound. The second is not a fault at all — it is the disuse TTL

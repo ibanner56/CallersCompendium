@@ -96,11 +96,10 @@ gh api -X PUT "$repo/pulls/<PR>/merge" -f merge_method=squash -f sha=<HEAD_SHA>
 # gh release view <TAG>: list the releases, because releases/tags/<TAG> does not return a draft.
 # No output proves there is no draft only if `gh api "$repo" --jq .permissions.push` prints true
 gh api --paginate "$repo/releases?per_page=100" --jq '.[] | select(.tag_name == "<TAG>") | {id, draft, prerelease, published_at, name, tag_name, target_commitish, assets: [.assets[].name]}'
-
-# gh release edit <TAG> --draft=false  (Gate 3 only), with the id from the listing. Send the tag too, as gh
-# does so that the release keeps it, and confirm that tag_name is <TAG> in the output
-gh api -X PATCH "$repo/releases/<RELEASE_ID>" -f tag_name='<TAG>' -F draft=false --jq '{draft, tag_name, html_url}'
 ```
+
+These sessions cannot create, edit or delete a release by any route, REST
+included, and no gate needs them to: the release run publishes the draft.
 
 If one of these is refused too, report the exact error and stop; the maintainer
 can run the command from their own machine.
@@ -120,11 +119,12 @@ can run the command from their own machine.
                               the tagged commit once meta is green. Reports the
                               release-signing approval and watches to the draft.
                               Stops before publishing.
-/release-gate publish         Gate 3: publish the draft release, then report the
-                              release-manifest / release-publication approvals and
-                              verify Pages after you approve them. For a release
-                              tagged on a release/X.Y line, opens the changelog
-                              forward-port PR into main.
+/release-gate publish         Gate 3: check the draft, then report the
+                              release-manifest approval, which publishes the
+                              release and the update manifest when you approve it,
+                              and verify both. For a release tagged on a
+                              release/X.Y line, opens the changelog forward-port
+                              PR into main.
 /release-gate retag           Recovery: replace a bad remote tag. Only
                               while the draft is unpublished and nothing has been
                               uploaded to a store.
@@ -178,7 +178,9 @@ Cherry-picks onto a release/X.Y line are yours too.
    | pull request merged, no local tag at its merge commit | `merge` (only its tag step is left) |
    | local tag verified at the merge commit, tag not on the remote, no `Release tag` run for it in progress or waiting | `tag` |
    | a minor's first beta: tag pushed, `meta` green, its line not on the remote | `tag` (only its line step is left) |
+   | draft exists, and the run's `pages` job red or cancelled | none; it needs a re-run, not an approval: say so, and point to [../releasing.md](../releasing.md#cutting-a-release) step 9 |
    | tag pushed, draft exists, `build`, `publish_draft`, `verify` and `deploy_server` green | `publish` |
+   | release published, and the run's `pages` job not green | none; say whether it is waiting, running, red or cancelled, and point to [../releasing.md](../releasing.md#cutting-a-release) step 9 |
    | release published, `<LINE>` is `release/X.Y`, and no forward-port pull request exists for the tag | `publish` (only its forward-port step is left) |
    | release published, nothing above left | none; mention `store-notes` |
 
@@ -398,7 +400,7 @@ Do not change code, config or the tag to fix a build without asking me.
 Once the draft exists, `Deploy Athenaeum server` waits for the
 **`release-server`** approval. Tell me it is waiting; do not approve it. After
 I approve, confirm it goes green: it must be green before the draft is
-published ([../releasing.md](../releasing.md#cutting-a-release) steps 8–9). If
+published ([../releasing.md](../releasing.md#cutting-a-release) step 8). If
 it fails, report the error and stop.
 
 **Then stop.** The workflow leaves a draft; that is the expected outcome.
@@ -413,19 +415,25 @@ codename, which channel manifests and `.sig` files are attached, whether
 signing ran or was skipped, and the `Deploy Athenaeum server` conclusion (for a
 release a published one outranks, whether it deployed or left the newer server
 running). Also say whether `Publish mobile artifacts` is already waiting for
-`release-publication` (it needs `verify` and `deploy_server`). Do not publish
-the draft or touch Pages.
+`release-publication` (it needs `verify` and `deploy_server`), and that
+`release-manifest`, which waits beside it, is Gate 3's approval: approving it
+publishes the release, or on an older pipeline fails until I have published it by
+hand. Do not publish the draft or touch Pages.
 
 ## Gate 3: publish the draft release
 
 First echo back the tag, codename, line, pull request number, and the tag's
 commit SHA you are working with, so I can check them against mine.
 
-Authorized: publish the draft for <TAG>. This is the last gate.
+Authorized: publish the draft for <TAG>. This is the last gate. The run's
+`pages` job does the publishing when I approve `release-manifest`; you check the
+draft first, and never publish it or approve the environment yourself.
 
-Resuming: if the release is already published, do not publish again. Carry on
-from the approvals below, and open the forward-port pull request only if none
-exists for <TAG>.
+Resuming: if the release is already published, skip the checks below. If the
+run's `pages` job still waits for `release-manifest`, tell me to approve it and
+end your turn; if it has run, carry on from "After I approve". Either way, open
+the forward-port pull request only if none exists for <TAG>, and only once the
+release is public.
 
 Verify first, and paste each output:
 
@@ -444,8 +452,7 @@ this release refreshes (`beta`; `stable beta`; or `stable` alone, for a stable
 that a published beta outranks): confirm that each one's manifest and matching
 `.sig` are attached, and no other channel's. Confirm `Verify artifact
 provenance` and `Deploy Athenaeum server` are green; if the server deploy is
-still waiting or red, stop and tell me rather than publishing. Do not wait for
-`pages`: it cannot pass until the release is public.
+still waiting or red, stop and tell me not to publish.
 
 For a minor's first beta, also confirm its line exists at the tagged commit
 (`git ls-remote --heads origin release/X.Y` against
@@ -453,16 +460,35 @@ For a minor's first beta, also confirm its line exists at the tagged commit
 me: the tag gate creates it, and every later release of the minor is refused
 without it.
 
-If all of that holds:
+If the run's `pages` job is already red or cancelled, nothing is waiting for an
+approval: report its error, tell me it needs a re-run
+([../releasing.md](../releasing.md#cutting-a-release) step 9), and stop.
 
-```
-gh release edit <TAG> --draft=false
-```
+If all of that holds, look at the name of the run's `pages` job:
 
-Confirm `isDraft` is now `false` and give me the release URL. Then tell me
-which approvals are waiting: `release-manifest` (Pages) and, for the mobile
-upload, `release-publication` (the stores, irreversible). Do not approve them.
-After I approve and Pages runs, fetch each refreshed channel manifest and its
+- **`Publish release and update manifest`:** tell me to approve
+  `release-manifest`, which publishes the release and then the update manifest.
+- **`Publish update manifest to Pages`:** the tag's pipeline is older, and that
+  job fails unless the release is already public. Tell me to publish the draft
+  by hand first (its page under Releases, or
+  `gh release edit <TAG> --draft=false` from my own machine), and only then to
+  approve `release-manifest`.
+
+Tell me too whether `release-publication` (the mobile stores, irreversible) is
+waiting. Give me the run's link, approve nothing, and end your turn.
+
+After I approve, wait for the job in the background with the loop in
+[release-run.md](release-run.md#waiting-on-the-release-run), setting `want` to
+the job's name above and `skip_env=release-publication`. The loop also ends when
+another job fails, such as a rejected mobile upload: if the `pages` job has not
+finished, keep waiting for it alone. If the job failed, report its error and
+whether the release is public, and stop: a public release with a failed job
+means the update channel has not moved. Re-running the failed job does not
+publish twice, but it is possible only once the whole run has finished
+([../releasing.md](../releasing.md#cutting-a-release) step 9).
+
+When it is green, confirm `isDraft` is now `false` and give me the release URL.
+Then fetch each refreshed channel manifest and its
 signature with `curl -fsSL`, check the manifest is JSON beginning with `{` (not
 redirect HTML), that it names this release's version, and that the signature
 is non-empty, and report Pages status separately.
