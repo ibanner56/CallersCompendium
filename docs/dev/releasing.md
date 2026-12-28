@@ -706,8 +706,9 @@ it) against `origin/main` and every `origin/release/*`:
   they name counts as shipped, and the check warns with the subjects of the PR's
   other commits, since it cannot tell a follow-up edit from a fix made only on
   that line: read them. On the release's own line a PR counts only if every
-  commit in it is a pick, since any other could have undone one. When `origin`
-  cannot be reached, the check stops with an error or a refusal, never a pass.
+  commit in it is a pick, since any other, a merge included, could have undone
+  one. When `origin` cannot be reached, the check stops with an error or a
+  refusal, never a pass.
   None of this applies to `main`'s own commits: a port to `main` of a fix made
   on an older line must keep its line.
   Release-preparation commits and commits that change nothing are not

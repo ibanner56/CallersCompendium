@@ -300,9 +300,9 @@ def _sources(message: str) -> set[str]:
     return set(_PICKED_FROM.findall(message))
 
 
-def _commits(rev_range: str) -> list[tuple[str, str, str]]:
-    """(sha, subject, full message) of each non-merge commit in ``rev_range``."""
-    out = _git("log", "--no-merges", "--format=%H%x1f%s%x1f%B%x1e", rev_range)
+def _commits(rev_range: str, *, merges: bool = False) -> list[tuple[str, str, str]]:
+    """(sha, subject, full message) of each commit in ``rev_range``, merges only if asked."""
+    out = _git("log", *([] if merges else ["--no-merges"]), "--format=%H%x1f%s%x1f%B%x1e", rev_range)
     commits = []
     for record in out.split("\x1e"):
         record = record.strip("\n")
@@ -334,7 +334,8 @@ def pull_request_sources(sha: str, subject: str) -> tuple[set[str], list[str]] |
     For a squash whose own message names no pick: the message box can be cleared
     when merging, and a merged message cannot be edited. GitHub keeps a pull
     request's commits at ``refs/pull/N/head``. Returns every source they name,
-    and the subjects of the commits that name none.
+    and the subjects of the commits that name none, merges included: a merge can
+    change files of its own.
 
     None means they cannot be vouched for: there is no such pull request;
     merging it into ``sha``'s parent does not give exactly ``sha``'s tree, so the
@@ -369,7 +370,7 @@ def pull_request_sources(sha: str, subject: str) -> tuple[set[str], list[str]] |
         return None
     sources: set[str] = set()
     unpicked = []
-    for _sha, title, body in reversed(_commits(f"{parent}..{head}")):
+    for _sha, title, body in reversed(_commits(f"{parent}..{head}", merges=True)):
         named = _sources(body)
         sources |= named
         if not named:
@@ -442,8 +443,9 @@ def _same_patch(ours: str, theirs: str) -> set[str]:
 def _squashed_on_line(fork: str, commit: str) -> set[str]:
     """Picks named only by the pull requests of ``commit``'s own line, off ``main``.
 
-    Only a pull request made of nothing but picks counts: any other commit in it
-    could have undone one.
+    Only a pull request made of nothing but picks counts: any other commit in it,
+    a merge included, could have undone one. The picks are taken at their word, as
+    in a message that lists them.
     """
     off_main = set(_git("rev-list", f"refs/remotes/{REMOTE}/main..{commit}").split())
     carried: set[str] = set()

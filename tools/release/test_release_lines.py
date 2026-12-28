@@ -502,7 +502,8 @@ def _emptied_squashes(repo: Repo, bare: Path) -> None:
         Each pick writes a file of its own, so no squash has the patch of what it
         picked. ``then`` adds a last commit that names no pick: it reverts the
         last pick (``revert``), or that and then reapplies it (``reapply``), or
-        moves its file (``move``) or adds another (``edit``). ``merge`` merges a commit
+        moves its file (``move``), adds another (``edit``), or merges the line with
+        a resolution that drops the pick (``drop``). ``merge`` merges a commit
         in. The pull request's commits exist only on ``origin``.
         """
         base = repo.git("rev-parse", "HEAD")
@@ -521,6 +522,17 @@ def _emptied_squashes(repo: Repo, bare: Path) -> None:
         if then == "move":
             repo.git("mv", last, f"moved-{last}")
             repo.git("commit", "--quiet", "-m", "move it")
+        if then == "drop":
+            tip = repo.git("rev-parse", "HEAD")
+            repo.git("checkout", "--quiet", "--detach", base)
+            # A pick too, so the merge is the only commit that names none.
+            side = repo.commit(
+                "side.txt", "side\n", f"fix\n\n(cherry picked from commit {picks[0]})"
+            )
+            repo.git("checkout", "--quiet", "--detach", tip)
+            repo.git("merge", "--quiet", "--no-commit", "--no-ff", side)
+            repo.git("rm", "--quiet", "--force", last)
+            repo.git("commit", "--quiet", "-m", "Merge the line")
         if then == "edit" or not picks:
             repo.commit(f"pr{number}.txt", "adapted\n", f"adapt for #{number}")
         if merge:
@@ -681,7 +693,7 @@ def _emptied_squashes(repo: Repo, bare: Path) -> None:
     release("v1.1.0", "release/1.1")
     _ok(repo.check("v1.1.0"), "the newer line's own emptied pick")
     # A pull request with any other commit could have undone its pick, as #20 did.
-    for number, how in ((20, "revert"), (21, "edit")):
+    for number, how in ((20, "revert"), (21, "edit"), (26, "drop")):
         retract("v1.1.0", beta)
         squash(number, [fix_a, fix_c], f"fix: A and C, {how}", then=how)
         release("v1.1.0", "release/1.1")
