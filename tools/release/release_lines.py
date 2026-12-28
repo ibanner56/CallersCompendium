@@ -71,8 +71,6 @@ _CORE = r"(?P<major>0|[1-9]\d*)\.(?P<minor>0|[1-9]\d*)\.(?P<patch>0|[1-9]\d*)"
 _TAG_RE = re.compile(rf"^v{_CORE}(?P<beta>-beta)?$")
 # `git cherry-pick -x` appends this line; the SHA is the commit picked.
 _PICKED_FROM = re.compile(r"^\(cherry picked from commit ([0-9a-f]{40})\)$", re.MULTILINE)
-# `git revert` puts this in the message; the SHA is the commit undone.
-_REVERTS = re.compile(r"^This reverts commit ([0-9a-f]{40})\b", re.MULTILINE)
 # GitHub ends a squash merge's subject with its pull request's number. A picked
 # commit's subject can already end in another; the last is the merge's own.
 _PULL_REQUEST = re.compile(r"\(#([1-9]\d*)\)$")
@@ -330,25 +328,19 @@ def _remote_git(*args: str) -> str:
     return result.stdout
 
 
-def _paths(rev_range: str) -> set[str]:
-    return set(_git("diff", "--name-only", "--no-renames", "-z", rev_range).split("\0")) - {""}
+def pull_request_sources(sha: str, subject: str) -> tuple[set[str], list[str]] | None:
+    """What the pull request that ``sha`` squash-merged picked, read from its commits.
 
-
-def pull_request_sources(sha: str, subject: str) -> set[str] | None:
-    """The picks in the pull request that ``sha`` squash-merged, read from its commits.
-
-    For a squash whose own message names none: the message box can be cleared
+    For a squash whose own message names no pick: the message box can be cleared
     when merging, and a merged message cannot be edited. GitHub keeps a pull
-    request's commits at ``refs/pull/N/head``.
+    request's commits at ``refs/pull/N/head``. Returns every source they name,
+    and the subjects of the commits that name none.
 
     None means they cannot be vouched for: there is no such pull request;
     merging it into ``sha``'s parent does not give exactly ``sha``'s tree, so the
     subject names some other one; or it holds commits of ``main``, whose pick
-    lines are not its own. A pick is left out when a later commit's message says
-    it reverts it, or when ``sha`` changes none of the files the pick did. The
-    commits that name no pick are printed as a warning: nothing here can tell
-    follow-up edits from a fix made only on that line. Failing to reach
-    ``origin`` raises :class:`GitError`, since it says nothing about the picks.
+    lines are not its own. Failing to reach ``origin`` raises :class:`GitError`,
+    since it says nothing about the picks.
     """
     match = _PULL_REQUEST.search(subject)
     parents = _git("rev-parse", f"{sha}^@").split()
@@ -362,6 +354,8 @@ def pull_request_sources(sha: str, subject: str) -> set[str] | None:
     head = listed[0]
     if not _ref_exists(head):
         _remote_git("fetch", "--no-tags", "--quiet", "--no-write-fetch-head", REMOTE, ref)
+    if not _git("merge-base", parent, head, check=False).strip():
+        return None
     merged = subprocess.run(
         ["git", "merge-tree", "--write-tree", parent, head],
         capture_output=True, text=True, check=False,
@@ -373,27 +367,39 @@ def pull_request_sources(sha: str, subject: str) -> set[str] | None:
     own = _git("rev-list", f"{parent}..{head}", f"^refs/remotes/{REMOTE}/main")
     if own != _git("rev-list", f"{parent}..{head}"):
         return None
-    commits = _commits(f"{parent}..{head}")
-    reverted = {undone for _, _, body in commits for undone in _REVERTS.findall(body)}
-    changed = _paths(f"{parent}..{sha}")
     sources: set[str] = set()
     unpicked = []
-    for picked, title, body in commits:
+    for _sha, title, body in reversed(_commits(f"{parent}..{head}")):
         named = _sources(body)
+        sources |= named
         if not named:
             unpicked.append(title)
-        elif picked not in reverted and changed & _paths(f"{picked}^..{picked}"):
-            sources |= named
+    return sources, unpicked
+
+
+def _shipped_by_squash(sha: str, subject: str) -> set[str] | None:
+    """Every source an older line's squash names, even one its pull request undid again.
+
+    A fix wrongly thought shipped is a refusal the maintainer can answer; one
+    wrongly thought absent would ship a release without it. Commits that name no
+    pick are printed as a warning: nothing here can tell follow-up edits from a
+    fix made only on that line.
+    """
+    read = pull_request_sources(sha, subject)
+    if read is None:
+        return None
+    sources, unpicked = read
     if sources:
+        number = _PULL_REQUEST.search(subject)[1]
         print(
-            f"{sha[:12]} names no cherry-pick; #{match[1]}'s commits name "
+            f"{sha[:12]} names no cherry-pick; #{number}'s commits name "
             f"{', '.join(sorted(s[:12] for s in sources))}",
             file=sys.stderr,
         )
         if unpicked:
             print(
-                f"::warning::#{match[1]} also has commits that name no cherry-pick; check that "
-                f"none is a fix the newer line lacks: {'; '.join(reversed(unpicked))}",
+                f"::warning::#{number} also has commits that name no cherry-pick; check that "
+                f"none is a fix the newer line lacks: {'; '.join(unpicked)}",
                 file=sys.stderr,
             )
     return sources
@@ -434,16 +440,19 @@ def _same_patch(ours: str, theirs: str) -> set[str]:
 
 
 def _squashed_on_line(fork: str, commit: str) -> set[str]:
-    """Picks named only by the pull requests of ``commit``'s own line, off ``main``."""
+    """Picks named only by the pull requests of ``commit``'s own line, off ``main``.
+
+    Only a pull request made of nothing but picks counts: any other commit in it
+    could have undone one.
+    """
     off_main = set(_git("rev-list", f"refs/remotes/{REMOTE}/main..{commit}").split())
-    return set().union(
-        set(),
-        *(
-            pull_request_sources(sha, subject) or set()
-            for sha, subject, body in _commits(f"{fork}..{commit}")
-            if sha in off_main and not _sources(body)
-        ),
-    )
+    carried: set[str] = set()
+    for sha, subject, body in _commits(f"{fork}..{commit}"):
+        if sha in off_main and not _sources(body):
+            sources, unpicked = pull_request_sources(sha, subject) or (set(), [])
+            if not unpicked:
+                carried |= sources
+    return carried
 
 
 def missing_fixes(release: Release, commit: str, tags: Iterable[Release]) -> list[str]:
@@ -488,6 +497,7 @@ def missing_fixes(release: Release, commit: str, tags: Iterable[Release]) -> lis
     seen: set[str] = set()
     ours_by_fork: dict[str, set[str]] = {}
     squashed_by_fork: dict[str, set[str]] = {}
+    unread = ""
 
     def not_here(sources: set[str], ours: set[str]) -> list[str]:
         return sorted(
@@ -533,17 +543,25 @@ def missing_fixes(release: Release, commit: str, tags: Iterable[Release]) -> lis
         for sha, subject, sources, prep in unresolved:
             if sha not in changed or sha in same_patch:
                 continue
-            if not sources:
-                read = pull_request_sources(sha, subject)
-                # Skipped only once its pull request is known to have picked nothing.
-                if prep and read is not None and not read:
+            try:
+                if not sources:
+                    if unread:
+                        continue
+                    read = _shipped_by_squash(sha, subject)
+                    # Skipped only once its pull request is known to have picked nothing.
+                    if prep and read is not None and not read:
+                        continue
+                    sources = read or set()
+                if sources and not not_here(sources, ours_sources):
                     continue
-                sources = read or set()
-            if sources and not not_here(sources, ours_sources):
-                continue
-            if fork not in squashed_by_fork:
-                squashed_by_fork[fork] = _squashed_on_line(fork, commit)
-            ours = ours_sources | squashed_by_fork[fork]
+                if fork not in squashed_by_fork and not unread:
+                    squashed_by_fork[fork] = _squashed_on_line(fork, commit)
+            except GitError as error:
+                # Ask origin no more, but still name what is known to be missing.
+                unread = str(error)
+                if not sources:
+                    continue
+            ours = ours_sources | squashed_by_fork.get(fork, set())
             uncarried = not_here(sources, ours)
             if sha in ours or (sources and not uncarried):
                 continue
@@ -553,6 +571,10 @@ def missing_fixes(release: Release, commit: str, tags: Iterable[Release]) -> lis
                 else ""
             )
             missing.append(f"{sha[:12]} {subject} (shipped in {other.tag}{picks})")
+    if unread and not missing:
+        raise GitError(unread)
+    if unread:
+        missing.append(f"this list may be incomplete or wrong: a pull request could not be read ({unread})")
     return missing
 
 
