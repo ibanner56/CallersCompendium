@@ -27,7 +27,8 @@ pass before tagging.
 - [ ] Every fix a lower-ranked stable shipped from another line is on this
  line, or named on a `Not carried:` line of the tag message (or of a release
  tag ranked between them) with the reason. `meta` refuses the tag otherwise.
-- [ ] `release_lines.py check` passes on the local tag before you push it
+- [ ] `release_lines.py check` passes on the local tag before you push it,
+ and any commits it warns about are not fixes this release lacks
  ([What `meta` enforces](releasing.md#what-meta-enforces)); after the push, a
  refusal means replacing the tag
  ([The release-tag workflow](releasing.md#the-release-tag-workflow); a recovery's refusal means

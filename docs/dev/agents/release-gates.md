@@ -278,6 +278,18 @@ python3 tools/release/release_lines.py check --tag <TAG> --commit "$(git rev-par
 check the release run's `meta` job makes, and a refusal now costs nothing
 because the tag is still local: report it and stop.
 
+Two of its outcomes need more than "passed" or "refused", here and wherever a
+gate below runs it:
+
+- It passes with a `::warning::` that a pull request has commits naming no
+  cherry-pick. Show me the subjects it lists: one could be a fix an older line
+  shipped that this release lacks. At this gate, carry on to the report. At a
+  later one, stop before pushing or replacing the tag unless I have already
+  seen those subjects.
+- It exits `2` with a `git ls-remote …` or `git fetch …` message. It could not
+  reach `origin`, so it checked nothing: run it again, and if that fails too,
+  report the error and stop.
+
 Creating the local tag is authorized; pushing it is not. Stop there and report.
 
 ## Gate 2: push the tag
@@ -302,7 +314,8 @@ python3 tools/release/release_lines.py check --tag <TAG> --commit "$(git rev-par
 
 `git rev-list` must print `<SHA>`, the ancestry check must print `exit=0`,
 `ls-remote` must print nothing (the tag is not on the remote yet), and the line
-check must pass. `git log` lists what has merged since the preparation: on
+check must pass (a warning or an exit `2` is handled as in
+[Gate 1](#gate-1-merge-the-release-preparation-pull-request)). `git log` lists what has merged since the preparation: on
 `main` tell me and carry on, on a `release/X.Y` line it must print nothing. If
 anything differs, stop and tell me; do not retag, move, or force anything.
 
@@ -548,7 +561,8 @@ python3 tools/release/release_lines.py check --tag <TAG> --commit "$(git rev-par
 ```
 
 The line check reads the local tag's message, so it must run on the
-replacement, not before it. If the SHA, the message or the check is wrong, stop
+replacement, not before it; a warning or an exit `2` is handled as in
+[Gate 1](#gate-1-merge-the-release-preparation-pull-request). If the SHA, the message or the check is wrong, stop
 and tell me: the remote tag is still the old one. Only when all three are
 right, run the `Release tag` workflow as in [Gate 2](#gate-2-push-the-tag), with one
 more input, and follow it the same way through my approval and the check of the
@@ -624,7 +638,8 @@ Every value the session reports is re-derivable in one command.
 - **Before Gate 2:** the local tag's SHA is the release pull request's merge
   commit, which is on `origin/<LINE>` (on a `release/X.Y` line, its tip); the
   annotation has exactly one codename line; `git ls-remote --tags origin <TAG>`
-  is empty; `release_lines.py check` passes on the local tag.
+  is empty; `release_lines.py check` passes on the local tag, and you have read
+  any commit subjects it warned about.
 - **Before approving `release-tag`:** the run's summary shows the tag, the
   commit and the whole message; they match what the session echoed. A run that
   would overwrite an existing tag is titled `REPLACE tag …` and its summary says
