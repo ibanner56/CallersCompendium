@@ -621,7 +621,9 @@ section, which records who decided each part.
    and open the PR into `release/X.Y`. Keep the `(cherry picked from commit …)`
    line in each commit's message: the repository builds a squash merge's
    message from the PR's commit messages, so the merged commit carries every
-   pick's line, and the PR description is not used.
+   pick's line, and the PR description is not used. Do not clear the message
+   box when merging. If it was cleared, the release check reads the picks from
+   the PR's own commits instead ([What `meta` enforces](#what-meta-enforces)).
 
    **Re-soak** when a cherry-pick touches a migration, the schema, the sync wire
    format or the updater: prepare and tag the next patch beta on the line
@@ -696,10 +698,17 @@ it) against `origin/main` and every `origin/release/*`:
   `1.0.x` while `1.1` soaked. A change counts as carried when every
   `(cherry picked from commit …)` source it names is an ancestor of the tag or
   was cherry-picked onto this side too (a squash merge of a PR with several
-  picks names them all), or when a commit here has the same patch.
+  picks names them all), or when a commit here has the same patch. When a
+  squash merge's message names no pick, the check fetches the commits of the PR
+  its subject ends with (`refs/pull/N/head`) and reads the picks there. It
+  trusts them only if merging them into the squash's parent gives exactly the
+  squash's content, and it stops with an error, not a pass, when it cannot
+  reach `origin`. It does this for commits on the lines, not for `main`'s own:
+  a port to `main` of a fix made on an older line must keep its line.
   Release-preparation commits and commits that change nothing are not
   counted. A release-preparation commit is one whose subject starts
-  `docs(release):` and that names no cherry-pick; a one-commit PR's squash
+  `docs(release):` and that names no cherry-pick (with an empty message body,
+  its PR's commits are read too); a one-commit PR's squash
   takes the commit's own subject, not the PR title, so give the commit that
   subject too. A commit made on the older line itself is carried once
   this side has a `git cherry-pick -x` of it, even one adapted to apply. A fix

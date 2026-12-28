@@ -179,7 +179,7 @@ jobs:
           # was dispatched from main or the tag's line. A stable release leaves
           # the beta channel alone while a published beta outranks it, and its
           # notes also carry each X.Y version that a re-soak superseded
-          # (notes_also). These read git refs only, so they run from this
+          # (notes_also). These read git only, so they run from this
           # workflow's commit, before the checkout below: recovering a tag that
           # predates release_lines.py still gets them.
           server_changed=true
