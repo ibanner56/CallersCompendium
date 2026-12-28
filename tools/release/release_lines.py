@@ -71,6 +71,8 @@ _CORE = r"(?P<major>0|[1-9]\d*)\.(?P<minor>0|[1-9]\d*)\.(?P<patch>0|[1-9]\d*)"
 _TAG_RE = re.compile(rf"^v{_CORE}(?P<beta>-beta)?$")
 # `git cherry-pick -x` appends this line; the SHA is the commit picked.
 _PICKED_FROM = re.compile(r"^\(cherry picked from commit ([0-9a-f]{40})\)$", re.MULTILINE)
+# `git revert` puts this in the message; the SHA is the commit undone.
+_REVERTS = re.compile(r"^This reverts commit ([0-9a-f]{40})\b", re.MULTILINE)
 # GitHub ends a squash merge's subject with its pull request's number. A picked
 # commit's subject can already end in another; the last is the merge's own.
 _PULL_REQUEST = re.compile(r"\(#([1-9]\d*)\)$")
@@ -314,56 +316,86 @@ def _commits(rev_range: str) -> list[tuple[str, str, str]]:
 
 
 def _remote_git(*args: str) -> str:
-    """A git command that contacts ``origin``: never prompts, and tries three times."""
+    """A git command that contacts ``origin``; it is stopped after a minute."""
     env = dict(os.environ, GIT_TERMINAL_PROMPT="0")
-    for _attempt in range(3):
+    command = f"git {' '.join(args)}"
+    try:
         result = subprocess.run(
-            ["git", *args], capture_output=True, text=True, env=env, check=False
+            ["git", *args], capture_output=True, text=True, env=env, check=False, timeout=60
         )
-        if result.returncode == 0:
-            return result.stdout
-    raise GitError(f"git {' '.join(args)} failed: {result.stderr.strip()}")
+    except subprocess.TimeoutExpired as error:
+        raise GitError(f"{command} got no answer from {REMOTE} in 60 s") from error
+    if result.returncode != 0:
+        raise GitError(f"{command} failed: {result.stderr.strip()}")
+    return result.stdout
 
 
-def pull_request_sources(sha: str, subject: str) -> set[str]:
+def _paths(rev_range: str) -> set[str]:
+    return set(_git("diff", "--name-only", "--no-renames", "-z", rev_range).split("\0")) - {""}
+
+
+def pull_request_sources(sha: str, subject: str) -> set[str] | None:
     """The picks in the pull request that ``sha`` squash-merged, read from its commits.
 
     For a squash whose own message names none: the message box can be cleared
     when merging, and a merged message cannot be edited. GitHub keeps a pull
-    request's commits at ``refs/pull/N/head``. They count only when merging them
-    into ``sha``'s parent gives exactly ``sha``'s tree, so a subject that names
-    some other pull request proves nothing. Returns an empty set when there is no
-    such pull request or it names no pick. Failing to reach ``origin`` raises
-    :class:`GitError`, since that says nothing about what was picked.
+    request's commits at ``refs/pull/N/head``.
+
+    None means they cannot be vouched for: there is no such pull request;
+    merging it into ``sha``'s parent does not give exactly ``sha``'s tree, so the
+    subject names some other one; or it holds commits of ``main``, whose pick
+    lines are not its own. A pick is left out when a later commit's message says
+    it reverts it, or when ``sha`` changes none of the files the pick did. The
+    commits that name no pick are printed as a warning: nothing here can tell
+    follow-up edits from a fix made only on that line. Failing to reach
+    ``origin`` raises :class:`GitError`, since it says nothing about the picks.
     """
     match = _PULL_REQUEST.search(subject)
     parents = _git("rev-parse", f"{sha}^@").split()
     if match is None or len(parents) != 1:
-        return set()
+        return None
+    parent = parents[0]
     ref = f"refs/pull/{match[1]}/head"
     listed = _remote_git("ls-remote", REMOTE, ref).split()
     if not listed:
-        return set()
+        return None
     head = listed[0]
     if not _ref_exists(head):
         _remote_git("fetch", "--no-tags", "--quiet", "--no-write-fetch-head", REMOTE, ref)
     merged = subprocess.run(
-        ["git", "merge-tree", "--write-tree", parents[0], head],
+        ["git", "merge-tree", "--write-tree", parent, head],
         capture_output=True, text=True, check=False,
     )
     if merged.returncode not in (0, 1):
-        raise GitError(f"cannot merge {ref} into {parents[0][:12]}: {merged.stderr.strip()}")
+        raise GitError(f"cannot merge {ref} into {parent[:12]}: {merged.stderr.strip()}")
     if merged.returncode == 1 or merged.stdout.strip() != _git("rev-parse", f"{sha}^{{tree}}").strip():
-        return set()
+        return None
+    own = _git("rev-list", f"{parent}..{head}", f"^refs/remotes/{REMOTE}/main")
+    if own != _git("rev-list", f"{parent}..{head}"):
+        return None
+    commits = _commits(f"{parent}..{head}")
+    reverted = {undone for _, _, body in commits for undone in _REVERTS.findall(body)}
+    changed = _paths(f"{parent}..{sha}")
     sources: set[str] = set()
-    for _sha, _subject, body in _commits(f"{parents[0]}..{head}"):
-        sources |= _sources(body)
+    unpicked = []
+    for picked, title, body in commits:
+        named = _sources(body)
+        if not named:
+            unpicked.append(title)
+        elif picked not in reverted and changed & _paths(f"{picked}^..{picked}"):
+            sources |= named
     if sources:
         print(
             f"{sha[:12]} names no cherry-pick; #{match[1]}'s commits name "
             f"{', '.join(sorted(s[:12] for s in sources))}",
             file=sys.stderr,
         )
+        if unpicked:
+            print(
+                f"::warning::#{match[1]} also has commits that name no cherry-pick; check that "
+                f"none is a fix the newer line lacks: {'; '.join(reversed(unpicked))}",
+                file=sys.stderr,
+            )
     return sources
 
 
@@ -407,7 +439,7 @@ def _squashed_on_line(fork: str, commit: str) -> set[str]:
     return set().union(
         set(),
         *(
-            pull_request_sources(sha, subject)
+            pull_request_sources(sha, subject) or set()
             for sha, subject, body in _commits(f"{fork}..{commit}")
             if sha in off_main and not _sources(body)
         ),
@@ -501,9 +533,12 @@ def missing_fixes(release: Release, commit: str, tags: Iterable[Release]) -> lis
         for sha, subject, sources, prep in unresolved:
             if sha not in changed or sha in same_patch:
                 continue
-            sources = sources or pull_request_sources(sha, subject)
-            if prep and not sources:
-                continue
+            if not sources:
+                read = pull_request_sources(sha, subject)
+                # Skipped only once its pull request is known to have picked nothing.
+                if prep and read is not None and not read:
+                    continue
+                sources = read or set()
             if sources and not not_here(sources, ours_sources):
                 continue
             if fork not in squashed_by_fork:
@@ -613,7 +648,14 @@ def check(tag: str, commit: str, dispatch_ref: str | None) -> list[str]:
     errors += beta_after_stable_errors(release, tags)
     errors += superseded_stable_errors(release, tags)
     errors += schema_agreement_errors(release, commit, tags)
-    missing = missing_fixes(release, commit, tags)
+    try:
+        missing = missing_fixes(release, commit, tags)
+    except GitError as error:
+        if not errors:
+            raise
+        # What git already answered still refuses the release.
+        errors.append(f"cannot tell which older fixes {tag} carries: {error}")
+        return errors
     if missing:
         if dispatch_ref is None:
             remedy = (

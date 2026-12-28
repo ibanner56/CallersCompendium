@@ -702,13 +702,15 @@ it) against `origin/main` and every `origin/release/*`:
   squash merge's message names no pick, the check fetches the commits of the PR
   its subject ends with (`refs/pull/N/head`) and reads the picks there. It
   trusts them only if merging them into the squash's parent gives exactly the
-  squash's content, and it stops with an error, not a pass, when it cannot
-  reach `origin`. It does this for commits on the lines, not for `main`'s own:
+  squash's content and none of them is `main`'s, and it leaves out a pick the
+  PR took out again. It warns with the subjects of the PR's other commits, since
+  it cannot tell a follow-up edit from a fix made only on that line: read them.
+  When it cannot reach `origin` it stops with an error, not a pass. It does this for commits on the lines, not for `main`'s own:
   a port to `main` of a fix made on an older line must keep its line.
   Release-preparation commits and commits that change nothing are not
   counted. A release-preparation commit is one whose subject starts
   `docs(release):` and that names no cherry-pick (with an empty message body,
-  its PR's commits are read too); a one-commit PR's squash
+  its PR's commits must show that); a one-commit PR's squash
   takes the commit's own subject, not the PR title, so give the commit that
   subject too. A commit made on the older line itself is carried once
   this side has a `git cherry-pick -x` of it, even one adapted to apply. A fix

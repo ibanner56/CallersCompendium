@@ -105,7 +105,9 @@ Never derive any of these yourself:
 9. If `release_lines.py check` names fixes an older line shipped that this line
    lacks: for each, whether the maintainer will cherry-pick it onto the line or
    exempt it, and the reason in their words for a `Not carried:` line. You
-   neither make the cherry-pick nor write the reason.
+   neither make the cherry-pick nor write the reason. If it passes with a
+   warning that a pull request has commits naming no cherry-pick, show the
+   maintainer the subjects it lists: one could be a fix this line lacks.
 
 Ask 4–9 as soon as Part 1 shows they apply, before delivering the plan, so the
 plan is complete. Quote each answer verbatim in the derivations-table row it
@@ -162,7 +164,9 @@ Run and quote:
 - `git rev-parse --is-shallow-repository` must print `false`. A cloud session's
   clone can start shallow; run `git fetch --unshallow origin` first. In a
   shallow clone `release_lines.py check` can exit `2` with an empty
-  `git merge-base … failed:` message, and that is not a refusal.
+  `git merge-base … failed:` message, and that is not a refusal. Nor is exit
+  `2` with a `git ls-remote …` or `git fetch …` message: it could not reach
+  `origin` to read a pull request's commits, so run it again.
 - `git remote get-url origin` must be
   `https://github.com/ibanner56/CallersCompendium.git` (or the SSH form). If
   other remotes exist, you still push only to `origin`: the Claude review
@@ -707,7 +711,8 @@ Once the merge gate is authorized and the pull request is merged:
   `git merge-base --is-ancestor <sha> origin/<line>; echo "exit=$?"` prints
   `exit=0`, `git log -1 --format=%s <sha>` begins
   `docs(release): prepare <tag>`, and `git log -1 --format=%B <sha>` has no
-  `(cherry picked from commit …)` line.
+  `(cherry picked from commit …)` line. If that message is only the subject, it
+  was emptied when merging: check the pull request's own commits for the line.
 - List what has merged since: `git log --oneline <sha>..origin/<line>`. On
   `main` other work lands all the time and none of it is in this release: say
   what the command printed and carry on. On a `release/X.Y` line anything it
