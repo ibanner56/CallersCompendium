@@ -615,7 +615,11 @@ void main() {
         expect(figures, hasLength(1), reason: '$base');
         expect(figures.single.params['ender'], 'face', reason: '$base');
         expect(figures.single.params.containsKey('faceWhom'), isFalse);
-        expect(figures.single.note, 'face TB', reason: '$base');
+        expect(
+          figures.single.note,
+          'second role2, first role1, first role2, second role1; face TB',
+          reason: '$base',
+        );
       }
     });
   });

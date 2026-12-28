@@ -1839,7 +1839,11 @@ void main() {
           expect(trade.map((f) => f.move), ['down_the_hall', 'up_the_hall']);
           expect(trade.first.params['ender'], 'slidingDoors');
           expect(trade.first.params['beats'], 9);
-          expect(trade.first.note, 'Tag the line');
+          expect(
+            trade.first.note,
+            'second role1, second role2, first role1, first role2; '
+            'Tag the line',
+          );
 
           // Line Mania (TCB #4367), which gets there another way.
           final through = await figuresFor([
@@ -1852,7 +1856,8 @@ void main() {
           expect(through.first.params['beats'], 10);
           expect(
             through.first.note,
-            'with N2; Tag the line (Face center; pass through two across)',
+            'second role1, first role1, first role2, second role2; with N2; '
+            'Tag the line (Face center; pass through two across)',
           );
         });
 
@@ -1914,6 +1919,7 @@ void main() {
             expect(figures.single.params['beats'], 10);
             expect(
               figures.single.note,
+              'second role1, first role2, first role1, second role2; '
               '"Tag the line": as couples, trade while facing down',
             );
           },
@@ -1962,7 +1968,13 @@ void main() {
             ]);
             expect(figures, hasLength(1));
             expect(figures.single.params['ender'], ender);
-            expect(figures.single.note, startsWith('with N2; role'));
+            expect(
+              figures.single.note,
+              startsWith(
+                'first role1, first role2, second role1, second role2; '
+                'with N2; role',
+              ),
+            );
           });
         }
 

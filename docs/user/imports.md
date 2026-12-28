@@ -198,6 +198,10 @@ figure's note. With beats, it ends a walk down or up the hall. Otherwise it is
 kept as text: with beats after any other figure, for example, or with nothing
 above it.
 
+The Caller's Box writes the order a line of four stands in with letters, as in
+`go down the hall (W2-M1-W1-M2)`. That order goes in the walk's note, with your
+names for the roles: "second robin, first lark, first robin, second lark".
+
 To have every dance you import tagged automatically, with a "no card" tag for
 example, choose the tags under **Settings ▸ Defaults ▸ Import defaults**. See
 [Settings](./settings.md#import-defaults).

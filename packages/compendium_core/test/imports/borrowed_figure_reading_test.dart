@@ -3105,7 +3105,10 @@ void main() {
             'In a line of four, go up the hall (M2-W1-W2-M1); face neighbor';
         final row = imported([(4, line)]).single;
         expect((row.move, row.beats), ('up_the_hall', 4));
-        expect(row.note, 'face neighbor; M2-W1-W2-M1');
+        expect(
+          row.note,
+          'second role1, first role2, second role2, first role1; face neighbor',
+        );
         final stored = customFigure(
           line,
           beats: 4,

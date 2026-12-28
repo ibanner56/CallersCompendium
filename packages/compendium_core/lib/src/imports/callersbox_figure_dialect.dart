@@ -187,8 +187,10 @@ final FigureFrontEnd tcbFigureFrontEnd = FigureFrontEnd(
     // An arch and dive by any two groups (the maintainer's ruling, 25
     // December 2026).
     _tcbArchAndDive,
-    // `In a line of four, go up the hall (backwards)`: the walk's own `facing`.
-    _tcbHallBackwards,
+    // `In a line of four, go down the hall (W2-M1-W1-M2)`: the order of the
+    // dancers is the walk's note. `In a line of four, go up the hall
+    // (backwards)`: the walk's own `facing`.
+    _tcbHallBrackets,
     // `N2 Men allemande left 3/4` is `next role1s allemande left 3/4`;
     // `N2 Men roll away neighbor` is `role1s` rolling away `nextNeighbors`;
     // anything else is read as `Men … [with N2]`. It reads the rest of the
@@ -8921,8 +8923,6 @@ Figure? _swingWithManner(
 /// (`to new neighbors`, `, hopping`): the walk with those words as its note. The
 /// maintainer, 25 December 2026: "Lines of four up or down the hall are the
 /// standard down/up the hall. Lines of three stay custom", which no walk reads.
-/// The order of the dancers (`(M1-W1-M2-W2)`), which a walk's own reading leaves
-/// out, is kept in the note *(agent's call: these lines were text that held it)*.
 Figure? _hallWithTail(
   String text, {
   required int beats,
@@ -8945,23 +8945,47 @@ Figure? _hallWithTail(
   if (!_formationPrefixHallMoves.contains(hall.move)) return null;
   return hall.copyWith(
     params: {...hall.params, if (m[2] == null) 'ender': 'bendTheLine'},
-    note: combineFigureNotes(
-      combineFigureNotes(_hallOrderRe.firstMatch(m[1]!)?[1], hall.note),
-      m[2],
-    ),
+    note: combineFigureNotes(hall.note, m[2]),
   );
 }
 
-/// `(backwards)` on a walk up or down the hall, as the walk's `facing: backward`
-/// (dance 1013), which a note only repeated. The rest of the line is read through
-/// every other entry of [tcbFigureFrontEnd]. Other words about going backwards,
-/// `(ones backwards, twos forwards)`, have no field and stay the note.
-FigureMatch? _tcbHallBackwards(String scrubbed) {
-  if (!_backwardsRe.hasMatch(scrubbed)) return null;
-  final text = scrubbed.replaceFirst(_backwardsRe, '').trim();
+/// What a bracket on a walk up or down the hall says that the app words itself:
+///
+/// - The order the dancers stand in, `In a line of four, go down the hall
+///   (W2-M1-W1-M2)`, is the start of the walk's note, in role words every dialect
+///   shows as its own: `second role2, first role1, first role2, second role1` is
+///   "second robin, first lark, first robin, second lark". The maintainer asked on
+///   27 December 2026 for the gendered letters to be put so, with no new field.
+/// - `(backwards)` is the walk's `facing: backward` (dance 1013), which a note only
+///   repeated. Other words about going backwards, `(ones backwards, twos
+///   forwards)`, have no field and stay the note.
+///
+/// One reader takes every one of both off, then reads the rest through every
+/// other entry of [tcbFigureFrontEnd]. Those read their own rest through this one,
+/// so a bracket left for them, or for a second reader here, would multiply the
+/// work each time.
+FigureMatch? _tcbHallBrackets(String scrubbed) {
+  final orders = <String>[];
+  var backwards = false;
+  var text = scrubbed;
+  // Taking one off can leave another, `(back(M1-W1)wards)`.
+  for (var before = ''; before != text;) {
+    before = text;
+    text = text
+        .replaceAllMapped(_hallOrderRe, (order) {
+          orders.add(_dancerOrderWords(order[1]!));
+          return '';
+        })
+        .replaceAllMapped(_backwardsRe, (_) {
+          backwards = true;
+          return '';
+        });
+  }
+  if (text == scrubbed) return null;
+  text = text.trim();
   FigureMatch? walk;
   for (final pre in tcbFigureFrontEnd.preRecognizers) {
-    if (identical(pre, _tcbHallBackwards)) continue;
+    if (identical(pre, _tcbHallBrackets)) continue;
     walk = pre(text);
     if (walk != null) break;
   }
@@ -8974,16 +8998,37 @@ FigureMatch? _tcbHallBackwards(String scrubbed) {
   }
   return FigureMatch(
     walk.moveId,
-    params: {...walk.params, 'facing': 'backward'},
-    note: walk.note,
+    params: {...walk.params, if (backwards) 'facing': 'backward'},
+    note: combineFigureNotes(orders.join('; '), walk.note),
     assumedSubject: walk.assumedSubject,
   );
 }
 
+/// `W2-M1` as `second role2, first role1`.
+String _dancerOrderWords(String order) => [
+  for (final dancer in order.split('-'))
+    '${_coupleOrdinals[int.parse(dancer[1]) - 1]} '
+        '${dancer[0] == 'M' ? 'role1' : 'role2'}',
+].join(', ');
+
+/// The couple number of a dancer code, 1 to 9, as a word.
+const List<String> _coupleOrdinals = [
+  'first',
+  'second',
+  'third',
+  'fourth',
+  'fifth',
+  'sixth',
+  'seventh',
+  'eighth',
+  'ninth',
+];
+
 final RegExp _backwardsRe = RegExp(r'\s*\(backwards\)', caseSensitive: false);
 
-/// The order the dancers stand in, `(M1-W1-M2-W2)`.
-final RegExp _hallOrderRe = RegExp(r'\(([MW]\d(?:-[MW]\d){1,7})\)');
+/// The order the dancers stand in, `(M1-W1-M2-W2)`. Couple 3 is in one of ones and
+/// threes (dance 10802).
+final RegExp _hallOrderRe = RegExp(r'\s*\(([MW][1-9](?:-[MW][1-9]){1,7})\)');
 
 /// Group 1 the walk with its brackets, group 2 its last words where they are not
 /// the bend. Bounded, no nesting.
