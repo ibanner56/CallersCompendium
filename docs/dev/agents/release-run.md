@@ -105,7 +105,9 @@ Never derive any of these yourself:
 9. If `release_lines.py check` names fixes an older line shipped that this line
    lacks: for each, whether the maintainer will cherry-pick it onto the line or
    exempt it, and the reason in their words for a `Not carried:` line. You
-   neither make the cherry-pick nor write the reason.
+   neither make the cherry-pick nor write the reason. If it passes with a
+   warning that a pull request has commits naming no cherry-pick, show the
+   maintainer the subjects it lists: one could be a fix this line lacks.
 
 Ask 4–9 as soon as Part 1 shows they apply, before delivering the plan, so the
 plan is complete. Quote each answer verbatim in the derivations-table row it
@@ -162,7 +164,9 @@ Run and quote:
 - `git rev-parse --is-shallow-repository` must print `false`. A cloud session's
   clone can start shallow; run `git fetch --unshallow origin` first. In a
   shallow clone `release_lines.py check` can exit `2` with an empty
-  `git merge-base … failed:` message, and that is not a refusal.
+  `git merge-base … failed:` message, and that is not a refusal. Nor is exit
+  `2` with a `git ls-remote …` or `git fetch …` message: it could not reach
+  `origin` to read a pull request's commits, so run it again.
 - `git remote get-url origin` must be
   `https://github.com/ibanner56/CallersCompendium.git` (or the SSH form). If
   other remotes exist, you still push only to `origin`: the Claude review
@@ -252,7 +256,7 @@ Rows that apply to one kind only:
 |---|---|---|---|---|---|
 | a minor's first beta | forward-ports `main` is owed (the loop below) | a release tagged on a line and never forward-ported has its fixes listed again in this beta's notes; no gate catches a forgotten forward-port | | | |
 | a minor's first beta | the previous minor has its stable (`git tag --list`) | the lifecycle cuts the next beta after the promotion; if the previous minor is still a beta, say so and ask | | | |
-| any release on a `release/X.Y` line | what the line holds since the previous tag: `git log --no-merges --format='%h %s' <previous-tag>..origin/<line>`, and for each commit whether its message has a `(cherry picked from commit …)` line (`git log -1 --format=%B <sha>`) | everything on a line after its start arrives by cherry-pick; `meta` checks only where the line starts, so `main` work merged into it is yours to notice | | | |
+| any release on a `release/X.Y` line | what the line holds since the previous tag: `git log --no-merges --format='%h %s' <previous-tag>..origin/<line>`, and for each commit whether its message has a `(cherry picked from commit …)` line (`git log -1 --format=%B <sha>`; for a squash merge with an emptied message, look at its pull request's commits) | everything on a line after its start arrives by cherry-pick; `meta` checks only where the line starts, so `main` work merged into it is yours to notice | | | |
 | any release on a `release/X.Y` line | pipeline files that differ from `main`: `git diff --stat origin/<line> origin/main -- .github/workflows/release.yml tools/release` | a pipeline fix on `main` does nothing for the line until it is cherry-picked; list the differences so the maintainer can say whether any matters to this release | | | |
 | promotion | the beta's soak: `gh release view vX.Y.Z-beta --json publishedAt --jq .publishedAt`, and the days since | fewer than 7 is the maintainer's to waive (input 8) | | | |
 | promotion | superseded versions: `python3 tools/release/release_lines.py superseded --tag <tag>` | after a re-soak the stable's notes also carry each version it names; the preview must pass them as `--also-version` | | | |
@@ -707,7 +711,8 @@ Once the merge gate is authorized and the pull request is merged:
   `git merge-base --is-ancestor <sha> origin/<line>; echo "exit=$?"` prints
   `exit=0`, `git log -1 --format=%s <sha>` begins
   `docs(release): prepare <tag>`, and `git log -1 --format=%B <sha>` has no
-  `(cherry picked from commit …)` line.
+  `(cherry picked from commit …)` line. If that message is only the subject, it
+  was emptied when merging: check the pull request's own commits for the line.
 - List what has merged since: `git log --oneline <sha>..origin/<line>`. On
   `main` other work lands all the time and none of it is in this release: say
   what the command printed and carry on. On a `release/X.Y` line anything it

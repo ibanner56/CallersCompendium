@@ -4,12 +4,13 @@
 The repository mirrors the release-line model: betas on main, ``release/X.Y``
 branched at the beta, patches and promotions cut on the branch, fixes landing
 on main first and cherry-picked onto a line. ``origin/*`` refs are written with
-``update-ref`` so no remote is needed.
+``update-ref``, so only the pull-request cases need a remote.
 """
 
 from __future__ import annotations
 
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -30,6 +31,7 @@ class Repo:
         self.git("config", "user.name", "Test")
         self.git("config", "commit.gpgsign", "false")
         self.git("config", "tag.gpgsign", "false")
+        self.git("config", "merge.ff", "true")
 
     def git(self, *args: str) -> str:
         result = subprocess.run(
@@ -471,6 +473,244 @@ _DB = "packages/compendium_core/lib/src/storage/database.dart"
 _DUMP = "packages/compendium_core/drift_schemas/generated/drift_schema_v{}.json"
 
 
+def _emptied_squashes(repo: Repo, bare: Path) -> None:
+    """Squash merges whose message lost its picks: read from the pull request's commits."""
+    subprocess.run(["git", "init", "--quiet", "--bare", str(bare)], check=True)
+    trace = bare.with_name("trace.log")
+    repo.git("remote", "add", "origin", str(bare))
+
+    def asked() -> list[str]:
+        """The pull requests whose refs the tool asked origin for since the last call."""
+        text = trace.read_text(encoding="utf-8") if trace.exists() else ""
+        trace.unlink(missing_ok=True)
+        return re.findall(r"ls-remote origin refs/pull/(\d+)/head", text)
+
+    def check(tag: str) -> subprocess.CompletedProcess[str]:
+        asked()
+        os.environ["GIT_TRACE"] = str(trace)
+        try:
+            return repo.check(tag)
+        finally:
+            del os.environ["GIT_TRACE"]
+
+    def squash(
+        number: int, picks: list[str], subject: str, *, publish: bool = True,
+        then: str = "", merge: str = "",
+    ) -> str:
+        """Squash-merge a pull request of ``picks`` into HEAD's branch, message emptied.
+
+        Each pick writes a file of its own, so no squash has the patch of what it
+        picked. ``then`` adds a last commit that names no pick: it reverts the
+        last pick (``revert``), or that and then reapplies it (``reapply``), or
+        moves its file (``move``), adds another (``edit``), or merges the line with
+        a resolution that drops the pick (``drop``). ``merge`` merges a commit
+        in. The pull request's commits exist only on ``origin``.
+        """
+        base = repo.git("rev-parse", "HEAD")
+        branch = repo.git("branch", "--show-current")
+        repo.git("checkout", "--quiet", "--detach")
+        for index, source in enumerate(picks):
+            repo.commit(
+                f"pr{number}-{index}.txt", "picked\n",
+                f"fix\n\n(cherry picked from commit {source})",
+            )
+        last = f"pr{number}-{len(picks) - 1}.txt"
+        if then in ("revert", "reapply"):
+            repo.git("revert", "--no-edit", "HEAD")
+        if then == "reapply":
+            repo.git("revert", "--no-edit", "HEAD")
+        if then == "move":
+            repo.git("mv", last, f"moved-{last}")
+            repo.git("commit", "--quiet", "-m", "move it")
+        if then == "drop":
+            tip = repo.git("rev-parse", "HEAD")
+            repo.git("checkout", "--quiet", "--detach", base)
+            # A pick too, so the merge is the only commit that names none.
+            side = repo.commit(
+                "side.txt", "side\n", f"fix\n\n(cherry picked from commit {picks[0]})"
+            )
+            repo.git("checkout", "--quiet", "--detach", tip)
+            repo.git("merge", "--quiet", "--no-commit", "--no-ff", side)
+            repo.git("rm", "--quiet", "--force", last)
+            repo.git("commit", "--quiet", "-m", "Merge the line")
+        if then == "edit" or not picks:
+            repo.commit(f"pr{number}.txt", "adapted\n", f"adapt for #{number}")
+        if merge:
+            repo.git("merge", "--quiet", "--no-edit", merge)
+        head = repo.git("rev-parse", "HEAD")
+        if publish:
+            repo.git("push", "--quiet", "origin", f"{head}:refs/pull/{number}/head")
+        repo.git("checkout", "--quiet", branch)
+        repo.git("merge", "--quiet", "--squash", head)
+        repo.git("commit", "--quiet", "-m", f"{subject} (#{number})")
+        assert repo.git("rev-parse", "HEAD^") == base
+        # Drop the local copy, so the tool has to fetch it.
+        repo.git("reflog", "expire", "--expire=now", "--all")
+        repo.git("gc", "--quiet", "--prune=now")
+        gone = subprocess.run(
+            ["git", "cat-file", "-e", head], cwd=repo.root, capture_output=True, check=False
+        )
+        assert gone.returncode != 0, "the pull request's head must not be local"
+        return repo.git("rev-parse", "HEAD")
+
+    def release(tag: str, line: str) -> None:
+        repo.commit("app.txt", f"{tag}\n", f"docs(release): prepare {tag}")
+        repo.tag(tag)
+        repo.remote_ref(line)
+
+    def retract(tag: str, commit: str) -> None:
+        repo.git("tag", "-d", tag)
+        repo.git("reset", "--quiet", "--hard", commit)
+
+    repo.commit("app.txt", "1.0\n", "docs(release): prepare v1.0.0")
+    repo.tag("v1.0.0")
+    v100 = repo.git("rev-parse", "HEAD")
+    fix_a = repo.commit("a.txt", "A\n", "fix: A (#1)")
+    fix_b = repo.commit("b.txt", "B\n", "fix: B (#2)")
+    beta = repo.commit("app.txt", "1.1\n", "docs(release): prepare v1.1.0-beta")
+    repo.tag("v1.1.0-beta")
+    fix_c = repo.commit("c.txt", "C\n", "fix: C (#3)")
+    repo.remote_ref("main")
+    repo.git("checkout", "--quiet", "-b", "release/1.0", v100)
+
+    # The subject also carries the number of the pull request it picked.
+    merged = squash(10, [fix_a, fix_b], "fix: A and B (#1)", then="edit")
+    release("v1.0.1", "release/1.0")
+    carried = check("v1.1.0-beta")
+    assert asked() == ["10"], "T's own line is not read when nothing is missing"
+    assert "::warning::#10 also has commits" in carried.stderr, carried.stderr
+    assert "the newer line lacks: adapt for #10\n" in carried.stderr, carried.stderr
+    _ok(carried, "both picks of an emptied squash are in the beta")
+    assert f"{merged[:12]} names no cherry-pick; #10's commits name" in carried.stderr, carried.stderr
+    retract("v1.0.1", v100)
+
+    # One pick is missing from the beta: refused, and only that one is named.
+    squash(11, [fix_a, fix_c], "fix: A and C")
+    release("v1.0.1", "release/1.0")
+    half = repo.check("v1.1.0-beta")
+    _refused(half, "an emptied squash with a pick the beta lacks", f"not here: its pick of {fix_c[:12]})")
+    retract("v1.0.1", v100)
+
+    # So is one its pull request moved, or reverted and then reapplied.
+    for number, how in ((23, "move"), (24, "reapply")):
+        squash(number, [fix_a, fix_c], f"fix: A and C, {how}", then=how)
+        release("v1.0.1", "release/1.0")
+        _refused(repo.check("v1.1.0-beta"), how, f"not here: its pick of {fix_c[:12]})")
+        retract("v1.0.1", v100)
+
+    # No pull request of that number, or one that picks nothing: still refused.
+    squash(12, [fix_a], "fix: A", publish=False)
+    release("v1.0.1", "release/1.0")
+    _refused(repo.check("v1.1.0-beta"), "a squash whose pull request is gone", "fix: A (#12)")
+    retract("v1.0.1", v100)
+    squash(13, [], "fix: only on 1.0")
+    release("v1.0.1", "release/1.0")
+    _refused(repo.check("v1.1.0-beta"), "a pull request with no pick", "fix: only on 1.0 (#13)")
+    retract("v1.0.1", v100)
+
+    # A pull request that merged main holds main's commits, pick lines and all.
+    repo.git("checkout", "--quiet", "main")
+    port = repo.commit("port.txt", "ported\n", f"port\n\n(cherry picked from commit {fix_a})")
+    repo.git("checkout", "--quiet", "release/1.0")
+    repo.remote_ref("main", port)
+    squash(17, [], "fix: only on 1.0", merge=port)
+    release("v1.0.1", "release/1.0")
+    _refused(repo.check("v1.1.0-beta"), "a pull request that merged main", "fix: only on 1.0 (#17)")
+    repo.git("branch", "--force", "main", fix_c)
+    repo.remote_ref("main", fix_c)
+    retract("v1.0.1", v100)
+
+    # Nor does a pull request with a history of its own.
+    lone = repo.git("commit-tree", f"{v100}^{{tree}}", "-m", f"lone\n\n(cherry picked from commit {fix_a})")
+    repo.git("push", "--quiet", "origin", f"{lone}:refs/pull/25/head")
+    repo.commit("lone.txt", "lone\n", "fix: lone (#25)")
+    release("v1.0.1", "release/1.0")
+    _refused(repo.check("v1.1.0-beta"), "a pull request of another history", "fix: lone (#25)")
+    retract("v1.0.1", v100)
+
+    # A subject naming someone else's pull request (#10 picked A and B) proves
+    # nothing, even where it changes a file that one did.
+    other = repo.commit("pr10-0.txt", "unrelated\n", "fix: unrelated (#10)")
+    release("v1.0.1", "release/1.0")
+    _refused(repo.check("v1.1.0-beta"), "a commit that is not #10's merge", "fix: unrelated (#10)")
+    # An exemption settles it without asking origin.
+    repo.git("tag", "-d", "v1.1.0-beta")
+    repo.git("checkout", "--quiet", "--detach", beta)
+    repo.tag("v1.1.0-beta", f"Release v1.1.0-beta\n\nNot carried: {other[:12]} not needed")
+    repo.git("remote", "set-url", "origin", str(bare) + "-missing")
+    _ok(repo.check("v1.1.0-beta"), "an exemption with origin unreachable")
+    # Failing to read the pull request is an error, neither a pass nor a refusal.
+    repo.git("tag", "-d", "v1.1.0-beta")
+    repo.tag("v1.1.0-beta")
+    unread = repo.check("v1.1.0-beta")
+    assert unread.returncode == 2 and "ls-remote" in unread.stderr, unread.stderr
+    # But it does not hide a refusal git could already give.
+    both = repo.check("v1.1.0-beta", "--dispatch-ref", "refs/heads/topic")
+    _refused(both, "a wrong recovery ref with origin unreachable", "must be dispatched from main")
+    assert "cannot tell which older fixes" in both.stderr, both.stderr
+    # Nor a fix whose message already shows the beta lacks it.
+    repo.git("checkout", "--quiet", "release/1.0")
+    repo.commit("c10.txt", "C\n", f"fix: C for 1.0\n\n(cherry picked from commit {fix_c})")
+    repo.tag("v1.0.2")
+    known = repo.check("v1.1.0-beta")
+    _refused(known, "a known missing fix with origin unreachable", f"not here: its pick of {fix_c[:12]})")
+    assert "may be incomplete or wrong" in known.stderr and "ls-remote" in known.stderr, known.stderr
+    repo.git("tag", "-d", "v1.0.2")
+    repo.git("remote", "set-url", "origin", str(bare))
+    repo.git("checkout", "--quiet", "release/1.0")
+    retract("v1.0.1", v100)
+
+    # A preparation squash with an emptied message: silent when it picked
+    # nothing, refused when it picked something the beta lacks.
+    squash(14, [], "docs(release): prepare v1.0.1")
+    release("v1.0.1", "release/1.0")
+    _ok(repo.check("v1.1.0-beta"), "an emptied preparation squash with no pick")
+    retract("v1.0.1", v100)
+    squash(18, [fix_c], "docs(release): prepare v1.0.1", publish=False)
+    release("v1.0.1", "release/1.0")
+    _refused(
+        repo.check("v1.1.0-beta"), "an emptied preparation squash nothing vouches for",
+        "docs(release): prepare v1.0.1 (#18)",
+    )
+    retract("v1.0.1", v100)
+    # One whose message survived says it picked nothing; origin is not asked.
+    repo.commit("app.txt", "1.0.1\n", "docs(release): prepare v1.0.1 (#19)\n\nCo-authored-by: T <t@example.com>")
+    release("v1.0.1", "release/1.0")
+    _ok(check("v1.1.0-beta"), "a preparation squash with its message")
+    assert asked() == []
+    retract("v1.0.1", v100)
+    squash(15, [fix_c], "docs(release): prepare v1.0.1")
+    release("v1.0.1", "release/1.0")
+    _refused(
+        repo.check("v1.1.0-beta"), "an emptied preparation squash with a pick",
+        f"not here: its pick of {fix_c[:12]})",
+    )
+
+    # The newer line picked C too, in a squash whose message was emptied as well.
+    repo.git("checkout", "--quiet", "-b", "release/1.1", beta)
+    repo.remote_ref("release/1.1")
+    squash(16, [fix_c], "fix: C on 1.1")
+    release("v1.1.0", "release/1.1")
+    _ok(repo.check("v1.1.0"), "the newer line's own emptied pick")
+    # A pull request with any other commit could have undone its pick, as #20 did.
+    for number, how in ((20, "revert"), (21, "edit"), (26, "drop")):
+        retract("v1.1.0", beta)
+        squash(number, [fix_a, fix_c], f"fix: A and C, {how}", then=how)
+        release("v1.1.0", "release/1.1")
+        result = check("v1.1.0")
+        _refused(result, f"a newer line's pick, then {how}", f"not here: its pick of {fix_c[:12]})")
+        # main's own pull requests (#1 and #2 are in 1.1's history) are not read.
+        assert asked() == ["15", str(number)], how
+
+    # Once the older line's own pull request settles it, the newer line's is not read.
+    repo.git("checkout", "--quiet", "release/1.0")
+    retract("v1.0.1", v100)
+    squash(22, [fix_a], "fix: A")
+    release("v1.0.1", "release/1.0")
+    _ok(check("v1.1.0"), "a pick the newer line has from its beta")
+    assert asked() == ["22"]
+
+
 def _schema(repo: Repo, version: int, dumps: dict[int, str], message: str) -> str:
     """Commit ``database.dart`` at ``version`` and the given schema dumps."""
     files = {_DB: f"const int kCompendiumSchemaVersion = {version};\n"}
@@ -573,6 +813,9 @@ def main() -> int:
         _ports_and_recovery(Repo(Path(directory)))
     with tempfile.TemporaryDirectory() as directory:
         _one_zero_start(Repo(Path(directory)))
+    with tempfile.TemporaryDirectory() as directory:
+        (Path(directory) / "work").mkdir()
+        _emptied_squashes(Repo(Path(directory) / "work"), Path(directory) / "origin.git")
     with tempfile.TemporaryDirectory() as directory:
         _schema_agreement(Repo(Path(directory)))
     with tempfile.TemporaryDirectory() as directory:
