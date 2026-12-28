@@ -1,0 +1,14 @@
+{
+  "id": "groups-kept-on-every-move",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "Importing from The Caller's Box keeps a group named by couple and dancer on every figure; some still lost it. `[Centers (Ones and fours)] Partner California twirl` came in with nothing to say which couples danced it; the group is now its note."
+    ]
+  },
+  "core": {
+    "changed": [
+      "`CallersBoxAdapter` keeps a square-bracketed group with parentheses inside it as the note of any figure. On any move but a balance, a line with one stays text where the reading would supply who dances (`[End two (W2,M3)] Orbit clockwise 1/2`)."
+    ]
+  }
+}

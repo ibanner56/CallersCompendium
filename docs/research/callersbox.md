@@ -836,8 +836,9 @@ note-ified `face partner`, plus #733's `pass_through` carrying `to partner`.
 Neither change alone structures it — #734 could not, because the trailing walk
 clause failed; #733 could not, because the middle facing clause failed. Beats
 are unchanged (8 + 0 = the source's 8). Its `[Heads (ones+fours)]` / `(NR)`
-annotations are dropped, which is the pre-existing bare-`pass_through`
-annotation gap under #729's audit item, now reached by one more line.
+annotations were dropped, which is the pre-existing bare-`pass_through`
+annotation gap under #729's audit item, reached by one more line (the group is
+its note since 28 December 2026).
 `atypical_beats` warnings rise by 340 (20,463 → 20,803), almost all a 4-beat
 `pass_through` (`goodBeats: [2]`) — a leisurely pass through is a warning, not
 an error, and no beats param is fabricated to suppress it.

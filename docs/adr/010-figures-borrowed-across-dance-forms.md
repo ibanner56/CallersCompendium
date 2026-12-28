@@ -2027,6 +2027,7 @@ tracked those of 12 to 14 December 2026):
 | `Tag the line` after a walk down the hall | In The Caller's Box import, a whole `Tag the line` straight after a hall walk is that walk's sliding doors ending | #3376 | `ecf29285a` | 27 Dec 2026 |
 | `\|\|` lines neither side of which reads | In every import and typed entry, such a line is one text, as a `while` line is; a step under a title in a Caller's Box dance keeps its two sides | #3377 | `b3da0b7de` | 27 Dec 2026 |
 | Groups named on a star or a circle | In The Caller's Box import, a `[…]` group with parentheses inside it, on a star or a circle, is that figure's note | #3378 | `8feaaf6cf` | 27 Dec 2026 |
+| The order dancers stand in on a hall walk | The order in brackets on a walk up or down the hall is the start of its note, in role words, in every import and typed entry | #3379 | `2f1cf99ac` | 28 Dec 2026 |
 
 Follow-ups found during the work #2903 tracked were put to the maintainer
 there. The maintainer ruled (14 December 2026) that none of them is tracked

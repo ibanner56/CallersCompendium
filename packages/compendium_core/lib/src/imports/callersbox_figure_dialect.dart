@@ -6326,11 +6326,17 @@ FigureMatch? _bracketAnnotation(String scrubbed) {
 
   final def = contraTaxonomy.resolve(match.moveId);
   if (def == null) return null;
-  final keepsDescriptor = _descriptorNoteMoves.contains(match.moveId);
+  bool isLeading(_TypedAnnotation annotation) =>
+      scrubbed.substring(0, annotation.start).trim().isEmpty;
+  // One before a balance is [_tcbBalanceShapeGroups]'s, and the first of two
+  // alternatives (`[Heads (ones+fours)] balance ring // Balance star`) must read
+  // with no note.
+  bool leftToBalance(_TypedAnnotation annotation) =>
+      (match.moveId == 'balance' || match.moveId == 'balance_the_ring') &&
+      isLeading(annotation) &&
+      _isSquareRoleSetDescriptor(annotation.body);
   if (!annotations.any(
-    (annotation) =>
-        annotation.isSquare &&
-        (keepsDescriptor || !_isSquareRoleSetDescriptor(annotation.body)),
+    (annotation) => annotation.isSquare && !leftToBalance(annotation),
   )) {
     return null;
   }
@@ -6364,16 +6370,22 @@ FigureMatch? _bracketAnnotation(String scrubbed) {
       }
       continue;
     }
-    if (_isSquareRoleSetDescriptor(body)) {
-      if (keepsDescriptor) notes.add(body);
-      continue;
-    }
-
-    final isLeading = scrubbed.substring(0, annotation.start).trim().isEmpty;
+    if (leftToBalance(annotation)) continue;
+    final leading = isLeading(annotation);
     final who = resolveDancerSetPhrase(body);
     final matchWho = match.params['who'];
     final whoIsUnspecified = matchWho == ParamVocab.unspecified;
-    if (isLeading &&
+    if (_isSquareRoleSetDescriptor(body)) {
+      // `[End two (W2,M3)] Orbit clockwise 1/2` (dance 1583), whose reading has
+      // the ones orbit: as below.
+      if (leading && match.assumedSubject && roller == null) {
+        return const FigureMatch.customFallback();
+      }
+      notes.add(body);
+      continue;
+    }
+
+    if (leading &&
         roller == null &&
         who != null &&
         def.params.containsKey('who') &&
@@ -6383,7 +6395,7 @@ FigureMatch? _bracketAnnotation(String scrubbed) {
       continue;
     }
 
-    if (isLeading &&
+    if (leading &&
         who == null &&
         ((match.assumedSubject && roller == null) || whoIsUnspecified)) {
       // The bracket supplies an unmodelled (often non-duple) subject while the
@@ -6478,22 +6490,18 @@ final RegExp _squareBracketRelationRe = RegExp(
   caseSensitive: false,
 );
 
-/// TCB's `[Heads (ones+fours)]` form is a role-set descriptor, not a bracket
-/// annotation for display. It has historically structured without surfacing its
-/// nested parenthetical, and the parenthetical extractor similarly masks square
-/// spans before scanning them. Before a balance it is the note
-/// ([_tcbBalanceShapeGroups], the maintainer's rulings of 13 and 27 December
-/// 2026), and so it is on a star or a circle ([_descriptorNoteMoves]).
+/// Whether [body] is a role-set descriptor, TCB's `[Heads (ones+fours)]`. It is the
+/// figure's note in the source's words, since nothing else says who dances it
+/// (`[Groups of three (W1+twos, M1+threes)] Star right 1`, dance 12856): before a
+/// balance by [_tcbBalanceShapeGroups] (the maintainer's rulings of 13 and 27
+/// December 2026), and elsewhere by [_bracketAnnotation]. The maintainer asked for
+/// that on 27 December 2026 for a star and a circle and on 28 December for the
+/// last four lines known to lose one (dances 1583, 5684, 8166 and 19805), reversing
+/// the ruling of 13 December that left it out. A rule for every move, and one after
+/// the figure (`Circle left 3/4 [with shadow (M1+W2 with N2, M2+W1 with N1)]`,
+/// dance 10134), are the agent's calls.
 bool _isSquareRoleSetDescriptor(String body) =>
     body.contains('(') || body.contains(')');
-
-/// The moves whose line keeps a role-set descriptor as its note, in the source's
-/// words: `[Groups of three (W1+twos, M1+threes)] Star right 1` (dance 12856) says
-/// who dances it nowhere else (the maintainer, 27 December 2026, reversing for
-/// these two the ruling of 13 December). One after the figure is kept too
-/// (`Circle left 3/4 [with shadow (M1+W2 with N2, M2+W1 with N1)]`, dance 10134)
-/// *(agent's call)*. A balance's is [_tcbBalanceShapeGroups]'s.
-const Set<String> _descriptorNoteMoves = {'star', 'circle'};
 
 // --- `;`-run handedness / dancer consume (#843 Parts B and C) ----------------
 

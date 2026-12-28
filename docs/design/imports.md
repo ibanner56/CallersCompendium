@@ -1717,13 +1717,11 @@ merge is lossless:
   meanwhile, it is written on: `Cross trails (PR, NL)` keeps `PR, NL` (the
   maintainer, 23 December 2026). It is one the line reads the same without, so
   one with brackets inside it (`[Groups of three (ones+M2, threes+W2)]`) is
-  kept too, which the Caller's Box import does only on a star or a circle and
-  before a balance. One beside a balance's hand (`[Ones and threes] Partner
+  kept too, as the Caller's Box import does. One beside a balance's hand (`[Ones and threes] Partner
   balance (RH)`, `Partner balance (LH) (on side)`) is a note in every import: the
   reader takes the hand off and reads the rest through every other entry
   (`_balanceBesideHand`; the maintainer, 27 December 2026: "This detail should
-  not be lost"). A descriptor with parentheses after such a balance is still left
-  out, as on any move but a star or a circle, and a balance with two hand
+  not be lost"). A balance with two hand
   annotations stays text (no corpus line has either).
   A range at the start is taken off before the rest is read, and is the note:
   with it there, `(1-4) Ones pass through across (1R)` was text, since the
@@ -6027,10 +6025,17 @@ subject, so its display text reads back.
   whose shape must head the note (`[Ones+W2] Partner balance diamond`
   is `diamond; Ones+W2`). A role-set descriptor (`[Heads (ones+fours)]`) is
   kept as the source writes it (the maintainer's ruling, 2026-12-13). So it is
-  on a star or a circle (`[Groups of three (W1+twos, M1+threes)] Star right 1`,
-  dance 12856; the maintainer, 27 December 2026, reversing the first ruling for
-  these two), before the figure or after it *(agent's call)*, by
-  `_descriptorNoteMoves`. On every other move's line it is left out. `_tcbBalanceShapeGroups` reads
+  on any other move (`[Groups of three (W1+twos, M1+threes)] Star right 1`,
+  dance 12856), by `_bracketAnnotation`, reversing the first ruling, which left
+  it out there: the maintainer, 27 December 2026, for a star and a circle, and
+  28 December for the last four lines known to lose one (dances 1583, 5684, 8166
+  and 19805). A rule for every move, before the figure or after it, is the
+  *agent's call*; it takes in dance 8168's `[Other four (left-end couples)] C2
+  corner roll away (W roll L, M side-step R)`. On any move but a balance,
+  a line whose reading supplies who dances stays text with such a group before it,
+  as with one that has no parentheses: `[End two (W2,M3)] Orbit clockwise 1/2` (dance 1583)
+  read as the ones' orbit *(agent's call; rejected: the note beside a dancer it
+  contradicts)*. `_tcbBalanceShapeGroups` reads
   the rest of the line without the groups, through every other TCB entry,
   and claims the line only when that reading is a balance in a shape (a
   `formation`, `balance_the_ring`, or a subset's shape note), or a balance in
