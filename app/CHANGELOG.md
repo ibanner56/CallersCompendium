@@ -36,6 +36,26 @@ from that tag, so new entries need no visible or manually maintained suffix.
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-27
+
+### Added
+
+- **Settings > Program > Repeated dances** chooses what the program builder does when you add a dance the program already has: ask first, add it and mark each slot that holds it ("Also in slot 7"), or just add it. New installations ask first. If you already use the app, it keeps just adding until you change this.
+
+### Changed
+
+- On a phone, the in-app guide now leaves out keyboard shortcuts and other instructions for using a keyboard, and Find no longer turns them up. Tablets and computers still show them.
+- The guide's front page no longer ends with a note for people who write the guides.
+- In the program builder and in program templates, **Add note or break** is now **Add note**. **Insert break**, beside it, still adds a break in one tap.
+- The help at the top of **Add figures from text** now says what happens to a line the app can't recognize: it is kept as you typed it.
+
+### Fixed
+
+- Adding a move wording template to a dialect and saving it unchanged no longer alters how the move reads. Before, some moves lost words (a petronella lost its "balance &", long lines their "forward & back"), and some English country dance moves read oddly when they described another figure ("mad robining" in place of "with a mad robin"). Dialects you saved this way in version 1.0.0 read correctly again, and a template you never changed isn't kept the next time you save the dialect.
+- Adding a figure the app can't recognize, with no beat count, now changes the total and the beat warning at once, whether you use **Add figures from text** or have **Free-text entry** on. Before, they left out its 8 beats until your next change. If you saved with the line still in the box, the figure was stored with no beats, and that is fixed too: such a dance, or an unsaved draft like it, now opens with those beats counted.
+- Pasting text that isn't JSON into **Import** no longer says "This isn't a JSON file" when you didn't choose a file.
+- Device Sync: deleting a walkthrough snippet, resetting a formation's color or clearing a filter in a saved search on one device now does the same on your others. Before, the others kept it, and you were asked to choose which version to keep, even when only one had changed. Update all your devices: one still on 1.0.0 can bring the old entry back.
+
 ## [1.0.0] - 2026-12-21
 
 ### Added
