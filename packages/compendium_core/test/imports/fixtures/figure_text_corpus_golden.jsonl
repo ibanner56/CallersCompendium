@@ -1086,7 +1086,7 @@
 {"in":"a clause-final bracket remains attached before a semicolon split","fanOut":"[{\"schemaVersion\":1,\"move\":\"custom\",\"params\":{\"text\":\"a clause-final bracket remains attached before a semicolon split\"},\"customOrigin\":\"importGap\"}]"}
 {"in":"Neighbor swing [with women]; circle left","scrub":"Neighbor swing [with role2s]; circle left","fanOut":"[{\"schemaVersion\":1,\"move\":\"swing\",\"params\":{\"who\":\"neighbors\"},\"note\":\"with role2s\"},{\"schemaVersion\":1,\"move\":\"circle\",\"params\":{\"direction\":\"left\"}}]"}
 {"in":"a nested role-set descriptor does not become a note","fanOut":"[{\"schemaVersion\":1,\"move\":\"custom\",\"params\":{\"text\":\"a nested role-set descriptor does not become a note\"},\"customOrigin\":\"importGap\"}]"}
-{"in":"[Heads (ones+fours)] Pass through across (NR)","fanOut":"[{\"schemaVersion\":1,\"move\":\"pass_through\",\"params\":{\"where\":\"across\"},\"note\":\"NR\"}]"}
+{"in":"[Heads (ones+fours)] Pass through across (NR)","fanOut":"[{\"schemaVersion\":1,\"move\":\"pass_through\",\"params\":{\"where\":\"across\"},\"note\":\"Heads (ones+fours); NR\"}]"}
 {"in":"a non-duple compound dancer phrase stays custom","fanOut":"[{\"schemaVersion\":1,\"move\":\"custom\",\"params\":{\"text\":\"a non-duple compound dancer phrase stays custom\"},\"customOrigin\":\"importGap\"}]"}
 {"in":"[Ones and twos] do si do","fanOut":"[{\"schemaVersion\":1,\"move\":\"custom\",\"params\":{\"text\":\"[Ones and twos] do si do\"},\"customOrigin\":\"importGap\"}]"}
 {"in":"Ones and twos","fanOut":"[{\"schemaVersion\":1,\"move\":\"custom\",\"params\":{\"text\":\"Ones and twos\"},\"customOrigin\":\"importGap\"}]"}

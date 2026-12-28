@@ -178,16 +178,67 @@ void main() {
       });
     });
 
-    test('a group named with codes is left out on another move', () {
-      // Dance 8166.
-      final figure = _single(
-        '[Heads (ones+fours)] Pass through across (NR)',
-        beats: 8,
-      );
+    // The maintainer, 28 December 2026, asked whether to keep it on the last four
+    // lines known to lose it (dances 1583, 5684, 8166 and 19805): "Sure". Every
+    // move, and text for dance 1583, are the agent's calls.
+    group('a group named with codes is the note of any other move', () {
+      const lines = <String, (String, Object?, String)>{
+        // Dance 5684.
+        '[Centers (Ones and fours)] Partner California twirl': (
+          'california_twirl',
+          'partners',
+          'Centers (Ones and fours)',
+        ),
+        // Dance 8168.
+        '[Other four (left-end couples)] C2 corner roll away (W roll L, M '
+            'side-step R)': (
+          'roll_away',
+          'role1s',
+          'Other four (left-end couples); role2s roll left, role1s side-step '
+              'right',
+        ),
+        // Dance 19805, after the figure.
+        'Opposite do-si-do [Top pair (twos) with partner, others with '
+            'neighbor]': (
+          'do_si_do',
+          'opposites',
+          'Top pair (twos) with partner, others with neighbor',
+        ),
+      };
+      for (final MapEntry(key: line, value: (move, who, note))
+          in lines.entries) {
+        test('"$line"', () {
+          final figure = _single(line, beats: 8);
+          expect(figure.move, move);
+          expect(figure.params['who'], who);
+          expect(figure.note, note);
+        });
+      }
 
-      expect(figure.isCustom, isFalse);
-      expect(figure.move, 'pass_through');
-      expect(figure.note, isNull);
+      test('on the figure it is written on (dance 8166)', () {
+        final figures = _parse(
+          '[Heads (ones+fours)] Pass through across (NR); face partner; walk '
+          'forward to partner',
+        );
+        expect(figures.first.move, 'pass_through');
+        expect(figures.first.note, 'Heads (ones+fours); face partner');
+        expect(figures[1].note ?? '', isNot(contains('Heads')));
+      });
+
+      test('but the line stays text where the reading supplies who dances', () {
+        // Dance 1583: an orbit that names nobody reads as the ones'.
+        const line = '[End two (W2,M3)] Orbit clockwise 1/2';
+        final figure = _single(line, beats: 8);
+        expect(figure.isCustom, isTrue);
+        expect(figure.params['text'], line);
+        // Not corpus wording: after the figure it is a comment, not who dances.
+        expect(
+          _single('Orbit clockwise 1/2 [around shadow (M1+W2)]', beats: 8).note,
+          'around shadow (M1+W2)',
+        );
+        // Control.
+        expect(_single('Orbit clockwise 1/2', beats: 8).params['who'], 'ones');
+      });
     });
 
     // The maintainer, 27 December 2026: "This detail should not be lost".

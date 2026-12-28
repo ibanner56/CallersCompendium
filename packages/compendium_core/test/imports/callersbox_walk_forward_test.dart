@@ -469,7 +469,8 @@ void main() {
       );
       expect(figures.map((f) => f.move), ['pass_through', 'pass_through']);
       expect(figures[0].params['where'], 'across');
-      expect(figures[0].note, 'face partner'); // note-ified by #734
+      // The group, then the clause note-ified by #734.
+      expect(figures[0].note, 'Heads (ones+fours); face partner');
       expect(figures[1].note, 'to partner'); // destination, by #733
       expect(_totalBeats(figures), 4);
     });

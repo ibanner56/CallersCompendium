@@ -392,6 +392,25 @@ void main() {
       );
       expect(f.move, 'balance_the_ring');
       expect(f.note, 'or Balance star');
+      // Not corpus wording: a balance in no shape.
+      final plain = await _one(
+        '(4) [Heads (ones+fours)] Neighbor balance // Balance star',
+      );
+      expect(plain.move, 'balance');
+      expect(plain.note, 'or Balance star');
+    });
+
+    test('and after a balance', () async {
+      // Not corpus wording.
+      for (final (line, note) in [
+        ('Balance ring [with shadow (M1+W2)]', 'with shadow (M1+W2)'),
+        ('Neighbor balance [with shadow (M1+W2)]', 'with shadow (M1+W2)'),
+        ('Partner balance (RH) [with shadow (M1+W2)]', 'with shadow (M1+W2)'),
+      ]) {
+        final f = await _one('(4) $line');
+        expect(f.isCustom, isFalse, reason: line);
+        expect(f.note, note, reason: line);
+      }
     });
 
     test('but not a dancer that fills the who the line leaves open', () async {
