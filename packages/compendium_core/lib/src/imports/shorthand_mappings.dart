@@ -294,6 +294,13 @@ class ShorthandMappings {
     return true;
   }
 
+  /// Whether [figure] can be what a line of text stands for outside a dance: a
+  /// shorthand's target, or a figure of a `WordingLesson`. It has to be valid
+  /// for [taxonomy], a container's figures included, and hold nothing that only
+  /// a dance's own list has.
+  static bool canHold(Figure figure, Taxonomy taxonomy) =>
+      _passesValidation(figure, taxonomy);
+
   static bool _passesValidation(
     Figure figure,
     Taxonomy taxonomy, {
