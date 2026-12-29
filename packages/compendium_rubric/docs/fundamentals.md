@@ -415,12 +415,25 @@ pass by or a knot quarter from the knot's line down the set (any other figure se
 in it is deferred before the end check settles anything — and they return to **the side column their rank has left free**,
 which is well defined precisely because a centre wave is role-scoped (§8.5.5).
 
+**A wave's pair sharing a row takes its rows from its facing** *(2026-12-29; agent's call)*. One
+role sliding past each other while the other turns alone ("Women slide right (past W) || Men turn
+alone") puts each dancer beside someone new, but neither the slide nor the turn moves anyone to
+another row, so each new pair stands in one row: `L2-B^ R2-Bv . . .` over `. . . R1-A^ L1-Av` in You
+Can Get Your Own (Caller's Box #19639). Settling along the rows would put both in `c0`, which used
+to crash. In a wave the dancers facing down are the top row's and those facing up the bottom
+row's (§8.5.1), so each dancer of such a pair settles into the row they face from. A pair in the other
+half of the band that faces one way is a two-faced line's half and settles as one (§8.5.12). The
+`form_short_waves` that usually follows then forms the wave they already stand in, and moves
+nobody along it. The alternative, moving the row when the dancer turns alone, was left because a
+turn alone with no slide beside it would then put two dancers in one row and settle wrongly.
+
 **The wave figures normalize too.** They are defined over settled side columns, so letting
 the rule run before them is what makes them composable: forming short waves twice re-forms
 the wave from c0/c4 rather than compounding two offsets, and `form_a_long_wave`'s `out` case
 needs no code at all, because returning a centre dancer to the line they left *is* this rule.
 The figures that opt out are the ones **danceable while standing in a wave** — `balance`, whose
-canonical use is balancing the wave itself, `rory_o_more`, whose whole subject is the wave it
+canonical use is balancing the wave itself, a `forward_and_back` outside long lines and the English
+figures in place (`taxonomy.md`), which move nobody and say nothing about which line anyone is in, `rory_o_more`, whose whole subject is the wave it
 slides (normalizing first would delete it), `stand_still`, and an `allemande` of a quarter or
 three-quarter amount, which turns a pair from the wave it is holding (§8.5.7). A
 `pass_through` along the set keeps the offsets only when the set stands in short waves, as it
@@ -1027,7 +1040,7 @@ The two dancers in the centre can then turn a half by the hand there without the
 settling first (`Allemande.keepsWaveOffsetsIn`): they trade places in the centre and the line
 keeps its shape. Any other figure settles a two-faced line the way the dancers would (a band whose two rows hold
 one half each, with no row's two dancers facing opposite ways along the set; a pair facing
-opposite ways is a wave's, as a shift beside a wave leaves it, and settles as a wave): each half's
+opposite ways is a wave's, as a shift beside a wave leaves it, and settles by its facing, §8.5.4): each half's
 centre dancer steps into the other row on that half's side column, so the hands four stands
 as a couple on each side of the set (`normalizeWaveOffsets`, `twoFacedHalves`). In Boys from
 Brooklyn the N2 swing that follows the men's allemande ½ is danced from there, and lands in

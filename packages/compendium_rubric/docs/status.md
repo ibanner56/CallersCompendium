@@ -983,6 +983,25 @@
 > 15350, 2716, 7585); the app's one-time pass for v41 has already moved that
 > note into the fields where it was the figure's whole note.
 >
+> **Five simple gaps, and a crash (2026-12-29)**: built at the maintainer's
+> request are the English country dance figures that end in place (`ecd_set`,
+> `ecd_turn_single`, `ecd_honor`, `ecd_clap`, `ecd_siding`), a `balance` in a
+> stated shape, a `petronella` to the left or of any number of places, a
+> `pass_through` across by the ones or the twos alone, and a
+> `forward_and_back` outside long lines that goes back (`taxonomy.md` has
+> each; its limits are the agent's calls). A wave whose pairs each share a row
+> settles by its facing, which fixes the only two crashes (541 and 19639;
+> `fundamentals.md` §8.5.4). The change is later than the measurement above, so
+> the tables do not count it. Against `main` at `12237b7fb`, over the mirror less
+> its "Random Dances" records: 5,468 of 6,414 to 5,653 of 6,691 compiled in
+> scope (85.3% to 84.5%; the rate falls because 277 dances that were deferred
+> came into scope), 185 gained (the two crashes, and five in the core set:
+> 522, 2049, 10326, 11665, 19723), none lost. Of the other 167 dances no longer
+> stopped by one of the five, 73 stop at another deferral, 72 refuse at a
+> later figure and 22 end elsewhere. Possums in the House (12373), in the core
+> set, is one of the 72: its partner swing after a petronella from a diamond
+> finds other pairs.
+>
 > **Who raises the hand comes from the ender, not the note (2026-12-23)**:
 > `rightHandHigh` is the lark's and `rightHandHighRole2` (CallersCompendium
 > taxonomy v42, #3191) the robin's, on Hudson's rulings; the Caller's Box
@@ -1818,8 +1837,8 @@
 > balance straight after a `form_a_long_wave`, even across a phrase boundary,
 > stays custom.
 
-The compiler implements 54 canonical figures. Seventeen have no
-figure-specific deferred parameter value, 37 have an implemented core with
+The compiler implements 59 canonical figures. Twenty have no
+figure-specific deferred parameter value, 39 have an implemented core with
 explicit deferrals (see
 [Implementation summary](#implementation-summary)), and none of the figures
 this table has tracked since September remains entirely deferred (`dolphin_hey`, the last, was built as a
@@ -1920,11 +1939,11 @@ implementation may have a defect.
 
 | Status | Count | Figures |
 | --- | ---: | --- |
-| **Full parameter surface** | 17 | `arch_and_dive`, `balance_the_ring`, `box_circulate`, `box_the_gnat`, `butterfly_whirl`, `california_twirl`, `dolphin_hey` (a no-op, user-ruled 2026-12-05), `facing_star`, `form_a_long_wave`, `give_and_take`*, `revolving_door`, `slide_along_set`, `square_through`, `stand_still`, `star_through`, `turn_alone`, `turn_as_couples` |
-| **Implemented with explicit deferrals** | 37 | `allemande`, `balance` (a stated shape, taxonomy v41), `cast`, `chain`, `circle` (an `unspecified` count, or a `who` but everyone, taxonomy v41), `circular_hey`, `contra_corners` (a half one, taxonomy v41), `courtesy_turn` (`endFacing: shadows`), `cross_trails`, `do_si_do`, `down_the_hall`, `figure_8`, `form_long_waves` (`whom: shadows`), `form_short_waves`, `gate`, `hey`, `long_lines`, `mad_robin`, `orbit`, `pass_the_ocean` (any `where` but across), `pass_through`, `petronella` (any but the plain ring one, taxonomy v41), `poussette`, `promenade`, `pull_by`, `right_left_through`, `roll_away` (a guiding dancer who stays put, taxonomy v41), `rory_o_more` (`twoPlaces: ends`), `shift`, `shoulder_round`, `slice`, `star` (an `unspecified` count, or a `who` but everyone, taxonomy v41), `star_promenade`, `swing`, `two_hand_turn`, `up_the_hall`, `zig_zag` (two places but as the progression, more than two, or half of one, taxonomy v41) |
+| **Full parameter surface** | 20 | `arch_and_dive`, `balance`, `balance_the_ring`, `box_circulate`, `box_the_gnat`, `butterfly_whirl`, `california_twirl`, `dolphin_hey` (a no-op, user-ruled 2026-12-05), `ecd_clap`, `ecd_honor`, `facing_star`, `form_a_long_wave`, `give_and_take`*, `revolving_door`, `slide_along_set`, `square_through`, `stand_still`, `star_through`, `turn_alone`, `turn_as_couples` |
+| **Implemented with explicit deferrals** | 39 | `allemande`, `cast`, `chain`, `circle` (an `unspecified` count, or a `who` but everyone, taxonomy v41), `circular_hey`, `contra_corners` (a half one, taxonomy v41), `courtesy_turn` (`endFacing: shadows`), `cross_trails`, `do_si_do`, `down_the_hall`, `ecd_set` (moving forward), `ecd_siding` and `ecd_turn_single` (a stated ending), `figure_8`, `form_long_waves` (`whom: shadows`), `form_short_waves`, `gate`, `hey`, `long_lines` (and `forward_and_back` in any formation, not going back), `mad_robin`, `orbit`, `pass_the_ocean` (any `where` but across), `pass_through`, `petronella` (by a pair, or by fewer than everyone, taxonomy v41), `poussette`, `promenade`, `pull_by`, `right_left_through`, `roll_away` (a guiding dancer who stays put, taxonomy v41), `rory_o_more` (`twoPlaces: ends`), `shift`, `shoulder_round`, `slice`, `star` (an `unspecified` count, or a `who` but everyone, taxonomy v41), `star_promenade`, `swing`, `two_hand_turn`, `up_the_hall`, `zig_zag` (two places but as the progression, more than two, or half of one, taxonomy v41) |
 | **Structural containers** | 3 | `meanwhile` (simultaneous figures by different dancers), `modifier` (a main figure changed by ordered modifier figures) and a nested `sequence`; none is an ordinary taxonomy move. Built 2026-11-23 |
 
-The external vocabulary (`supportedMoves`) reports 65 supported names: the 54
+The external vocabulary (`supportedMoves`) reports 70 supported names: the 59
 canonical implementations, the three containers, and eight aliases that resolve
 onto the canonical figures:
 
@@ -1936,7 +1955,7 @@ onto the canonical figures:
 - `pass_by` resolves to `pass_through` with `passType: by` (taxonomy v40); a
   pass by that states a direction, or leaves `who` unstated, is deferred;
 - `long_lines` resolves to `forward_and_back`, which the table above lists as
-  `long_lines` because only its long-lines formation is built.
+  `long_lines`; in any other formation it is built as its own operation.
 
 \* `give_and_take` has no deliberate parameter deferral, but it refuses a
 hands four whose two takers stand on the same side of the set; see
@@ -1951,8 +1970,9 @@ since taxonomy v41, keeps its own row, since this compiler builds it as its
 own figure. The `long_lines` row is `forward_and_back`, which that alias
 resolves to. Each of the 2,284 dances in its four outcome columns names
 `long_lines`: core keeps a forward and back in long lines under that alias,
-and one in any other formation is deferred when the record is read, so no
-dance naming `forward_and_back` is in this table. **Pass** means the
+and one in any other formation was deferred when the record was read at this
+measurement (built since, 2026-12-29), so no dance naming `forward_and_back`
+is in this table. **Pass** means the
 complete dance compiled to its claimed progression. **Mismatch**,
 **refused**, and **crash** are also whole-dance outcomes, so those columns
 show correlation rather than necessarily blaming the listed figure.
@@ -2149,7 +2169,8 @@ figures it holds and is not counted as a move. A refusal inside a
   is deferred. An unstated turn is
   refused except for a bare hand cast closing a line of four, which lands as
   `bendTheLine` does. `face:along` is refused.
-- `long_lines` requires `goBack:true`.
+- `long_lines` requires `goBack:true`, and `forward_and_back` in any other
+  formation defers `goBack:false`.
 - `circle` and `star` defer a count (`places`) stated as the `unspecified`
   sentinel (taxonomy v39) rather than guessing the default; no importer
   writes the sentinel today. They also defer a `who` other than everyone
@@ -2164,12 +2185,6 @@ figures it holds and is not counted as a move. A refusal inside a
 - `swing` supports side-column landings but not `where:center`; a `role1s` or
   `role2s` swing is danced in the centre from where the pair stand
   (`fundamentals.md` §8.5.9).
-- `balance` is built with no stated shape only: any stated `formation`
-  (taxonomy v41) is deferred, as `forward_and_back` defers its other
-  formations. That is a star, diamond, facing star, cloverleaf, long lines or
-  custom shape, and a ring that is not a plain `balance_the_ring` (one that
-  states a hand, or is danced by fewer than everyone). A `balance_the_ring`
-  is unaffected.
 - `roll_away` is built with the guiding dancer half-sashaying across; one who
   stays put (`halfSashay: false` with `guideStaysPut`, taxonomy v41) moves
   only the rolled dancer, which is deferred.
@@ -2177,10 +2192,13 @@ figures it holds and is not counted as a move. A refusal inside a
   is two progressions (fundamentals §10.17); an unflagged two-place weave,
   one in a dance that progresses once, three places, two with an ender, and
   half a place, a veer (#2919), are deferred.
-- `petronella` is built for the whole ring, one place to the right; a
-  two-person petronella, one by fewer than everyone, of more than one place or
-  to the left (`twoPerson`, `who`, `places`, `direction`, taxonomy v41) is
-  deferred.
+- `petronella` is built for the whole ring, any number of places either way; a
+  two-person petronella and one by fewer than everyone (`twoPerson`, `who`,
+  taxonomy v41) are deferred.
+- `pass_through` by the ones or the twos alone is built across the set only,
+  and one by a role is deferred.
+- `ecd_set` moving forward, and `ecd_turn_single` or `ecd_siding` with a stated
+  ending place (but `place`) or ending facing, are deferred.
 - Couple-`who` `orbit` executes under the existing ruling, but its true
   compound `meanwhile` interaction remains unresolved. It is less strongly
   grounded than the same-role case.
@@ -2229,7 +2247,9 @@ records as `other`.
 
 The 1,226 deferred dances, by the deferral that stopped each one first. The
 harness stops at the first, so each count is a floor on the dances that hold
-the deferral and a ceiling on the dances building it would make compile.
+the deferral and a ceiling on the dances building it would make compile. Five
+of these rows were built on 2026-12-29, in whole or in part (the log entry
+"Five simple gaps, and a crash").
 
 | Deferral | Dances stopped first |
 | --- | ---: |
@@ -2352,6 +2372,15 @@ reported as `unstructured`, an import-pipeline problem, not as a deferral.
 ## Known crashes
 
 No crash is open. Every crash below is closed.
+
+*Here's To You Mrs. Robinson* (541) and *You Can Get Your Own* (19639)
+crashed on `main` at `12237b7fb`, with `Bad state: Cell collision`, at the
+`form_short_waves` after "Women slide right (past W) || Men turn alone" (541
+has the roles the other way). At `dc972160b` both still had a figure left as
+free text, so neither had reached the compiler. The slide and the turn leave
+a wave whose pairs each share a row, which settling now reads by facing
+(`fundamentals.md` §8.5.4). Both compile since 2026-12-29, and 541's record is
+a regression test.
 
 *Penguin Quits!* (2109) was the one crash on `main` at `b768cc3e7`, with
 `Bad state: Cell collision at (r0,c0): L-D and R-B`. It is a Double dance

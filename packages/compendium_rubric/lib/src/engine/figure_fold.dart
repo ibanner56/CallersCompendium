@@ -454,9 +454,9 @@ class FigureFold {
       // danced has nobody to pass: it crosses over and faces back in, ready
       // to come back into the set *(from Hudson's positions for Pass the
       // Pie, filled 2026-12-05; reading it this way is the agent's call)*.
-      if (_ringFacedOut &&
-          !figure.progression &&
-          figure.operation is PassThrough) {
+      // One the ones or the twos dance alone passes nobody else.
+      if (figure.operation case final PassThrough pass
+          when _ringFacedOut && !figure.progression && !pass.byOneCouple) {
         next = _endsCrossOver(state, next);
       }
       changedOver = figure.progression && !value.held;

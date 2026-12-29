@@ -38,8 +38,13 @@ OpError? _requireTravelAxis(Direction dir, String moveName) {
 /// *(user-ruled 2026-12-02: "always reach"; Caller's Box annotates each pass
 /// with a numbered neighbour, as in Pass Thru Two)*. Any other [who] is
 /// descriptive and not checked *(agent's call, 2026-11-24: checking every set
-/// cost 19 compiling dances)*. A role or couple-number set, where only some
-/// dancers pass, is refused by the parser instead.
+/// cost 19 compiling dances)*.
+///
+/// **By the ones or the twos** only that couple passes, across the set, and
+/// trades places; the other couple stays where it is. The two must stand
+/// across from each other, or the figure is refused
+/// ([ErrorKind.notAdjacent]). A role, or a couple passing any other way than
+/// across, is deferred by the parser instead.
 ///
 /// **On a diagonal** (`leftDiagonal`, `rightDiagonal`) each couple on a side
 /// line walks through to the other line of the grouping above or below, the
@@ -149,10 +154,32 @@ final class PassThrough extends Operation {
   bool keepsWaveOffsetsIn(Formation formation) =>
       dir == Direction.along && standsInShortWaves(formation);
 
+  /// Whether one couple passes and the other stays put.
+  bool get byOneCouple => who == WhoSet.ones || who == WhoSet.twos;
+
   @override
-  OpError? checkPreconditions(Formation formation) => _isDiagonal
-      ? _diagonalPlan(formation).errorOrNull
-      : _requireTravelAxis(dir, name);
+  OpError? checkPreconditions(Formation formation) {
+    if (_isDiagonal) return _diagonalPlan(formation).errorOrNull;
+    if (!byOneCouple) return _requireTravelAxis(dir, name);
+    if (dir != Direction.across) {
+      return OpError(
+        ErrorKind.unsupportedParam,
+        '$name by ${who!.key} is defined for dir:across only; '
+        'dir:${dir.key} is deferred',
+      );
+    }
+    for (final pair in whoPairsInSet(formation, who!)) {
+      final a = formation.stateOf(pair.a).position;
+      final b = formation.stateOf(pair.b).position;
+      if (a.row == b.row) continue;
+      return OpError(
+        ErrorKind.notAdjacent,
+        '$name across by ${who!.key} needs each couple across the set from '
+        'each other, but ${pair.a} and ${pair.b} are not',
+      );
+    }
+    return null;
+  }
 
   Result<Map<DancerId, DancerState>, OpError> _diagonalPlan(
     Formation formation,
@@ -176,6 +203,7 @@ final class PassThrough extends Operation {
     for (final band in handsFourBands(formation)) {
       for (final row in [band.topRow, band.bottomRow]) {
         for (final id in formation.dancersInRow(row)) {
+          if (byOneCouple && !whoIncludes(formation, id, who!)) continue;
           final facing = formation.stateOf(id).facing;
           if (!facing.isConcrete) continue;
           final aligned = dir == Direction.across || _isDiagonal
@@ -203,6 +231,9 @@ final class PassThrough extends Operation {
         Ok(:final value) => Ok(formation.withUpdates(value)),
         Err(:final error) => Err(error),
       };
+    }
+    if (byOneCouple) {
+      return Ok(swapPairs(formation, whoPairsInSet(formation, who!)));
     }
     return Ok(
       reflectBands(

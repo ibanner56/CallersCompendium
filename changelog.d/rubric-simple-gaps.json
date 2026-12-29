@@ -1,0 +1,20 @@
+{
+  "id": "rubric-simple-gaps",
+  "user_visible": true,
+  "app": {
+    "added": [
+      "The dance check can now follow a balance in a stated shape (such as a diamond or a star), a reverse petronella or one of more than one place, a pass through across by only the ones or only the twos, a forward and back that isn't in long lines, and a set, turn single, honor, clap or siding."
+    ],
+    "fixed": [
+      "The dance check no longer stops with \"The check ran into a problem of its own with this dance.\" when one role slides past each other in a wave while the other turns alone."
+    ]
+  },
+  "rubric": {
+    "added": [
+      "`ecd_set`, `ecd_turn_single`, `ecd_honor`, `ecd_clap` and `ecd_siding` (`EnglishInPlace`), `forward_and_back` outside long lines (`ForwardAndBack`), `Balance.formation`, `Petronella.places` and `Petronella.direction`, and `pass_through` across by the ones or the twos alone."
+    ],
+    "fixed": [
+      "A short wave whose pairs each share a row, as a one-role slide beside a turn alone leaves it, settles by each dancer's facing instead of throwing a cell collision (Here's To You Mrs. Robinson, Caller's Box #541, and You Can Get Your Own, #19639)."
+    ]
+  }
+}
