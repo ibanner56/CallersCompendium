@@ -2092,7 +2092,9 @@ form short waves. The others can be notes".
   (`_weaveIntoTwoFacedLine`).
 - **`finish proper` after a swing** sets `endFacing: up` and stays a note (the
   maintainer, 2026-12-29): a couple facing up is proper. A facing the line
-  states wins (`_swingFinishingProper`; *agent's call*).
+  states wins, also one `endFacing` cannot hold (`finish proper; face partner`,
+  dance 16845), which stays a note with nothing filled
+  (`_swingFinishingProper`; *agent's call*).
 - These three read a clause of the figure's own line, as it is imported. A
   figure stored before keeps its note, as with `face up` above.
 - **Everything else is a note** on the figure before it, after any move

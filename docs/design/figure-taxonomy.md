@@ -3958,8 +3958,8 @@ of when it was written; the release tags say whether it still is.
     slot of its own, which no stored wording has). The importers read both the
     new words and "the second time". Changing `length` keeps the target, in the
     editor and in a compound (it used to be dropped at `half` and `full`). The
-    editor offers it behind "More options" there, and beside `length` on a
-    partial hey.
+    editor offers it as "ends facing" behind "More options" there, and as
+    "until meeting" beside `length` on a partial hey.
   - **Canonical text is unchanged**: the hey's template has never named the
     target. The param's choices and default are unchanged, so no signature or
     search facet changes.

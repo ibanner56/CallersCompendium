@@ -1961,7 +1961,10 @@ int _slidesIn(core.Figure figure) =>
 /// again has left its minor set and come back, so that N2 is not a
 /// progression marker: a note-only mention other than a weave to N2 followed
 /// by such a figure is skipped, and the scan goes on to the next mention. A mention carried in a
-/// param keeps its earlier ruling and is never skipped. A note clause that
+/// param keeps its earlier ruling and is never skipped. A hey's `meetTarget`
+/// is the exception, whatever the dance came from: it says whom the hey ends
+/// facing, so it is read as the note "face N2" is ([_heyEndsFacing]; agent's
+/// call, 2026-12-29). A note clause that
 /// speaks of only some dancers or of other neighbours too is not a mention
 /// (see [_partialMention]).
 ///

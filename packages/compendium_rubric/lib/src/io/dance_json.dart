@@ -189,7 +189,8 @@ class _Params {
   /// together, chosen from [Operation.dancerSets]. That is right for a slot
   /// naming the dancers you are with during the figure, and wrong for the rest:
   ///
-  /// - `hey.pass2` and `meetTarget`, and `form_long_waves.who` and `whom`, are
+  /// - `hey.pass2` and `meetTarget` (read on a partial hey only), and
+  ///   `form_long_waves.who` and `whom`, are
   ///   outside `dancerSets`, so they are resolved in whatever phase the figure
   ///   was handed, or (`form_long_waves`) by membership with no phase check.
   /// - `courtesy_turn.endFacing` is in `dancerSets` but names whom you face

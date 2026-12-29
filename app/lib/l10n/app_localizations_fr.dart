@@ -12439,6 +12439,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get figureParamHeyUntilMeeting => 'jusqu’à la rencontre';
 
   @override
+  String get figureParamHeyEndsFacing => 'finit face à';
+
+  @override
   String figureParamHeyRicochetFirstTime(String dancers) {
     return 'ricochet : $dancers, 1re fois';
   }

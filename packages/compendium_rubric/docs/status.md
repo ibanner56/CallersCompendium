@@ -2090,7 +2090,8 @@ figures it holds and is not counted as a move. A refusal inside a
   other dancer-set slot (`whom`, `who2`, `sides`, ...) it is deferred at
   parse time.
 - `shadows` is deferred at parse time in `hey`'s `pass2` (across the set
-  only; a diagonal hey reads it) and `meetTarget`, `cast`'s `who` and
+  only; a diagonal hey reads it) and `meetTarget` (a partial hey only; a `half` or
+  `full` one does not read it), `cast`'s `who` and
   `whom`, `circular_hey`'s `who2`, `courtesy_turn`'s `endFacing` and
   `form_long_waves`' `who` and `whom` (`optionalWhoBesidesShadows`; the
   taxonomy admits `shadows` in `form_long_waves`' `whom` only). Most of these

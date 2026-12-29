@@ -3,11 +3,11 @@
   "user_visible": true,
   "app": {
     "added": [
-      "A half or full hey can say whom the dancers end facing. Set \"until meeting\" under More options, and the line reads \"half hey - end facing next neighbors\"."
+      "A half or full hey can say whom the dancers end facing. Set \"ends facing\" under More options, and the line reads \"half hey - end facing next neighbors\"."
     ],
     "changed": [
       "A hey longer than half that names a meeting reads \"until ones meet in the second half\". It used to say \"the second time\", which was wrong for dancers who meet only once.",
-      "Changing a hey's length keeps the dancers it runs until meeting.",
+      "Changing a hey's length keeps the dancers you picked for \"until meeting\" or \"ends facing\".",
       "Imports from The Caller's Box fill in more of the figure: whom a hey ends facing, a half hey that stops a pass early to meet the next neighbors, a weave the line that ends in a two-faced line or reaches a partner, and the facing of a swing that finishes proper. Dances you already imported keep these as notes."
     ]
   },

@@ -134,6 +134,12 @@ void main() {
         'half',
         'face partner',
       ),
+      (
+        'three passes to N2 in other words, not corpus wording',
+        'Hey 1/2 (WR;PL;MR); face next neighbor',
+        'half',
+        'face next neighbor',
+      ),
     ]) {
       test('$id: "$line" keeps the note', () {
         final f = _one(line);
@@ -236,6 +242,19 @@ void main() {
         final f = _one(line);
         expect(f.params['endFacing'], 'down', reason: line);
         expect(f.note, 'finish proper', reason: line);
+      }
+    });
+
+    test('a facing the param cannot hold leaves the swing its notes', () {
+      // Dance 16845; the other two are not corpus wording.
+      for (final line in [
+        'Ones swing; finish proper; face partner',
+        'Ones swing; face neighbor; finish proper',
+        'Ones swing; finish proper; ones face down',
+      ]) {
+        final f = _one(line);
+        expect(f.params, isNot(contains('endFacing')), reason: line);
+        expect(f.note, line.substring('Ones swing; '.length));
       }
     });
 

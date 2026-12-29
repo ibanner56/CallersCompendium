@@ -1500,7 +1500,7 @@ List<Figure>? _withClauseNotes(
       if (weave != null) {
         out[host] = weave;
         // `form two-faced line with N2` also says with whom, so it is kept.
-        if (text.toLowerCase() == 'form two-faced line') continue;
+        if (!text.toLowerCase().contains(' with ')) continue;
       }
     }
     if (!_noteEligibleClause(text) &&
@@ -1570,8 +1570,7 @@ List<Figure>? _withClauseNotes(
   }
   if (length != 'half' ||
       passes.length != 3 ||
-      target != 'nextNeighbors' ||
-      words == 'next' ||
+      words != 'n2' ||
       list[1]!.contains('~') ||
       list[1]!.toLowerCase().contains('ricochet')) {
     return null;
@@ -1614,15 +1613,21 @@ final RegExp _twoFacedLineRe = RegExp(
 /// `endFacing`, finishing facing up; else [figure] itself. A couple facing up
 /// is proper, and the words stay as the note *(the maintainer, 2026-12-29;
 /// rejected: a `proper` value of its own)*. A facing the line states wins,
-/// whichever order it writes the two in *(agent's call)*.
-Figure _swingFinishingProper(Figure figure) =>
-    figure.move == 'swing' &&
-        !figure.params.containsKey('endFacing') &&
-        (figure.note ?? '')
-            .split(';')
-            .any((clause) => clause.trim().toLowerCase() == 'finish proper')
-    ? figure.copyWith(params: {...figure.params, 'endFacing': 'up'})
-    : figure;
+/// whichever order it writes the two in, also one the param cannot hold
+/// (`Ones swing; finish proper; face partner`, TCB 16845), which leaves the
+/// swing with its notes alone *(agent's call)*.
+Figure _swingFinishingProper(Figure figure) {
+  if (figure.move != 'swing' || figure.params.containsKey('endFacing')) {
+    return figure;
+  }
+  final clauses = [
+    for (final clause in (figure.note ?? '').split(';')) clause.trim(),
+  ];
+  return clauses.any((c) => c.toLowerCase() == 'finish proper') &&
+          !clauses.any(isTcbFacingStatement)
+      ? figure.copyWith(params: {...figure.params, 'endFacing': 'up'})
+      : figure;
+}
 
 /// Clause-count bound for the note fallback (OWASP; see [_withClauseNotes]).
 /// The Caller's Box mirror's longest top-level `;` compound is 5 clauses, so
@@ -6354,7 +6359,7 @@ _WeavePath? _weavePath(String body) {
         'partner' => 'partners',
         'shadow' => 'shadows',
         // `shadow S1` names the shadow by its code.
-        _ => tcbPassPerson(code.split(RegExp(r'\s+')).last),
+        _ => tcbPassPerson(code.substring(code.lastIndexOf(' ') + 1)),
       };
       if (destination == null) return null;
       legEnded = true;

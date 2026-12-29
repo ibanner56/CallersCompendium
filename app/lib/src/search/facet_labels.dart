@@ -678,7 +678,14 @@ String? _heyParamLabel(
     ('hey', 'pass1') || ('circular_hey', 'who') => l10n.figureParamHeyFirstPass,
     ('hey', 'pass2') ||
     ('circular_hey', 'who2') => l10n.figureParamHeySecondPass,
-    ('hey', 'meetTarget') => l10n.figureParamHeyUntilMeeting,
+    // A hey is run until its target meet; a half or full one is danced whole
+    // and ends facing them (v42). With no hey to ask, as in a search, the
+    // label is the general one.
+    ('hey', 'meetTarget') =>
+      params != null &&
+              const {'half', 'full'}.contains(params['length'] ?? 'half')
+          ? l10n.figureParamHeyEndsFacing
+          : l10n.figureParamHeyUntilMeeting,
     ('hey', 'rico1' || 'rico2' || 'rico3' || 'rico4') => _heyRicochetLabel(
       l10n,
       paramKey,

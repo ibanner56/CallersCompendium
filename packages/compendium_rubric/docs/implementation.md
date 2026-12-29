@@ -557,7 +557,8 @@ that also names a distance set is danced in the phase the distance picks, and
 the shadows phase rule is not applied, though remembered pairs still pair first and a stranding pairing is still refused (the agent's call, following the
 user's ruling that nothing ties the two sets together). Only `dancerSets` choose the phase, so the
 parser defers `shadows` in slots that cannot choose it: `hey.pass2`/
-`meetTarget` and `form_long_waves.who`/`whom` (outside it) and
+`meetTarget` (the target on a partial hey only; a `half` or `full` one is not
+read) and `form_long_waves.who`/`whom` (outside it) and
 `courtesy_turn.endFacing` (whom you face afterwards). `whoMatches`
 reads the numbers as they stand, so a couple waiting out at an end has the
 same-number couple beside it as its shadows; with nobody out at an end, the
@@ -977,7 +978,8 @@ it is the first *(agent's call)*.
 > reading's first half *(Hudson's note on Ebb and Flow, 2026-12-08:
 > "Progression is on figure 1"; every such weave is the agent's call)*. A note-only mention followed later by a figure
 > naming plain `neighbors` is an excursion out of the minor set and back, so it
-> is skipped and the scan goes on; a param mention is never skipped. A note
+> is skipped and the scan goes on; a param mention is never skipped, but a hey's `meetTarget`
+> is read as the note "face N2" is, whatever the dance came from. A note
 > clause that speaks of only some dancers or of other neighbours too ("M1 with
 > N2, W1 with N1", "Heads with N2", "face N2 M2") is not a mention. Notes inside
 > a container count, as params do *(agent's call)*.
