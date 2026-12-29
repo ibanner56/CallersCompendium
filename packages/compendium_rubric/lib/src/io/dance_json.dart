@@ -577,8 +577,8 @@ const Set<String> _roleCentre = {'role1s', 'role2s'};
 /// decides who stands where in the centre line, so the figure is deferred
 /// rather than guessed (as [_statedPlaces] does). The
 /// centre is read from this package's own `centre`/`centreHand`, else from the
-/// core's `center`/`centerHand` when it names a role: a centre of corners or couples was never
-/// read before v41, and is still ignored rather than refused.
+/// core's `center`/`centerHand` when it names a role: a centre of corners or
+/// couples was never read before v41, and is still ignored rather than refused.
 Operation _buildStarPromenade(_Params p) {
   final turn = p.numberOr(['travel', 'turn'], 0.5);
   if (p._raw['who'] == _Params._unspecified &&
