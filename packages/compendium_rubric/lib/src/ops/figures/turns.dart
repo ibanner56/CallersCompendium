@@ -1300,9 +1300,9 @@ final class Orbit extends Operation {
 /// A half is a 180° rotation of the whole ring, which is the diagonal swap.
 /// A quarter needs a direction, and the Compendium removed this move's
 /// `hand` parameter, so it is deferred unless the record states the centre
-/// pair and its hand (Caller's Box's "(WR)", kept as the note and read by
-/// the import into [centre] and [centreHand]). Then the couples go into, or
-/// out of, the long line down the centre (§8.5.16).
+/// pair and its hand (Caller's Box's "(WR)", which the import writes to
+/// `center` and `centerHand`). Then the couples go into, or out of, the long
+/// line down the centre (§8.5.16).
 final class StarPromenade extends Operation {
   const StarPromenade({
     this.who = WhoSet.role1s,

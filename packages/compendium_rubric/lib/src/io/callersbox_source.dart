@@ -1213,10 +1213,9 @@ bool retryPlacesDifferently(BridgedDance attempt, BridgedDance fallback) =>
 /// Beyond that it does things the source did not, these among them: it may
 /// supply the progression flag (see [assumedProgressionIndex]), it reads a slide
 /// after a balanced long wave as the Rory O'More it is (see
-/// [_slidesTheWave]), it reads a single-file circle around the major set to
-/// N2 as the promenade along the set it is (see [_promenadesAroundTheSet]),
-/// it reads a hall figure noted "backwards" as a line backing along the hall
-/// (see [_hallBackwards]). It also marks a roll away where the
+/// [_slidesTheWave]), and it reads a single-file circle around the major set to
+/// N2 as the promenade along the set it is (see [_promenadesAroundTheSet]).
+/// It also marks a roll away where the
 /// guiding dancer stays put, which a figure in memory tells by its flag alone
 /// and a record by a marker (see [_staysPutMarker]).
 ///
@@ -1443,9 +1442,6 @@ BridgedDance bridgeCoreDance(
                     ..._recordParams(figures[index].params),
                     ..._staysPutMarker(figures[index]),
                     'eighths': ?_circleEighths(figures[index]),
-                    if (figures[index].move == 'star_promenade')
-                      ..._starCentre(figures[index]),
-                    if (_hallBackwards(figures[index])) 'facing': 'backward',
                     'endFacing': ?_staplerEndFacing(figures, index),
                   },
             if (figures[index].progression ||
@@ -1613,7 +1609,6 @@ Map<String, Object?> _recordParams(Map<String, Object?> params) => {
                   'params': {
                     ..._recordParams(child.params),
                     ..._staysPutMarker(child),
-                    if (_hallBackwards(child)) 'facing': 'backward',
                   },
                   if (child.progression) 'progression': true,
                 }
@@ -2004,33 +1999,6 @@ int? _circleEighths(core.Figure figure) {
   if (places is! int || places != (eighths + 1) ~/ 2) return null;
   return eighths;
 }
-
-/// The centre pair a `star_promenade` states, as the record's `centre` and
-/// `centreHand`, or nothing when it states none (§8.5.16). Caller's Box writes
-/// it as "(WR)": since `compendium_core`'s taxonomy v41 (#2789) the import
-/// fills the figure's `center` and `centerHand` params; before that it kept
-/// the note "role2s by the right in the center", which is still read for a
-/// figure stored that way. Only a role centre is read, as before.
-Map<String, String> _starCentre(core.Figure figure) {
-  final centre = figure.params['center'];
-  final hand = figure.params['centerHand'];
-  if ((centre == 'role1s' || centre == 'role2s') &&
-      (hand == 'right' || hand == 'left')) {
-    return {'centre': centre! as String, 'centreHand': hand! as String};
-  }
-  final stated = {
-    for (final match in _starCentreNote.allMatches(figure.note ?? ''))
-      (match.group(1)!, match.group(2)!),
-  };
-  // Two different centres in one note say nothing usable.
-  if (stated.length != 1) return const {};
-  final (noteCentre, noteHand) = stated.single;
-  return {'centre': noteCentre, 'centreHand': noteHand};
-}
-
-final _starCentreNote = RegExp(
-  r'\b(role1s|role2s) by the (right|left) in the center\b',
-);
 
 /// A note that is only an amount in eighths: "3/8", "1 & 3/8".
 final _eighthsNote = RegExp(r'^(?:([0-9]+)\s*(?:&|and)\s*)?([0-9]+)\s*/\s*8$');
@@ -2478,26 +2446,6 @@ List<core.Figure> _requireDecoded(core.Dance dance) =>
       'dance',
       'has an undecodable transcription',
     ));
-
-/// Whether [figure] is a hall figure whose note says the line backs along
-/// the hall: one clause of the note reads just "backwards".
-///
-/// Caller's Box writes "In a line of four, go up the hall (backwards)", and
-/// the import states that facing. An older import kept the "(backwards)" only as
-/// the figure's note, beside any other clause ("backwards; with
-/// nextNeighbors"), and dances still hold it so. Read as `facing: backward`,
-/// the line travels with its back to the way it goes, as written, instead of
-/// turning round first. A figure that already states a facing keeps it, and
-/// a lead by part of the set ("ones lead down") is left alone, since a lead
-/// takes only `forward`. A hall figure inside a container is read the same
-/// way. *(Agent's call, 2026-11-24.)*
-bool _hallBackwards(core.Figure figure) =>
-    (figure.move == 'up_the_hall' || figure.move == 'down_the_hall') &&
-    figure.params['facing'] == null &&
-    (figure.params['who'] ?? 'everyone') == 'everyone' &&
-    (figure.note ?? '')
-        .split(';')
-        .any((clause) => clause.trim().toLowerCase() == 'backwards');
 
 /// The way the line of four a dance starts in faces, for the Swingline
 /// Stapler (`docs/fundamentals.md` §10.10), or `null` when the Stapler does

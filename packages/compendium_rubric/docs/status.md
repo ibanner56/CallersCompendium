@@ -970,8 +970,18 @@
 > deferred. Read as the import of `284e938c3` left them, 26 dances that
 > compile stop compiling until imported again (Boys from Brooklyn, 13694,
 > among them), and with swings' "face up" still a note, as before
-> 2026-12-12, nine more. The notes "backwards" on a hall figure and the
-> centre pair of a star promenade, from older imports, are still read.
+> 2026-12-12, nine more.
+>
+> **Nor are "backwards" on a hall figure and a star promenade's centre pair
+> (2026-12-29)**: the bridge read both from the notes of older imports, and no
+> longer does *(user-ruled 2026-12-29)*. The import writes `facing` and
+> `center`/`centerHand`. Against `main` at `663441230`, over the same mirror,
+> no dance changes its outcome (5,468 compile). With "backwards" still only a
+> note, as imported before 2026-12-26, six dances stop compiling until
+> imported again (1013, 10140, 19388, 5373, 5397, 891). With the centre pair
+> only a note, as imported before taxonomy v41, five would (10221, 10821,
+> 15350, 2716, 7585); the app's one-time pass for v41 has already moved that
+> note into the fields where it was the figure's whole note.
 >
 > **Who raises the hand comes from the ender, not the note (2026-12-23)**:
 > `rightHandHigh` is the lark's and `rightHandHighRole2` (CallersCompendium

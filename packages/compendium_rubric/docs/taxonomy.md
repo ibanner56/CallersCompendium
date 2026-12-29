@@ -2180,11 +2180,9 @@ To be defined later with worked examples.
   - `centre`, `centreHand` — the role whose dancers join hands in the centre and the hand they
     join. A dance record may spell them `center` and `centerHand`, as the Compendium stores them;
     that spelling is read only for a role centre, and another is ignored, as before v41.
-    The Caller's Box bridge reads them from the Compendium's `center` and `centerHand`
-    (taxonomy v41, #2789), which the import fills for "(WR)", "(ML)" and the like; before v41
-    the import kept those as the note "role2s by the right in the center", which the bridge
-    still reads for a figure stored that way. Only a role centre is read. Absent unless the
-    record states them. *(Agent's call, 2026-12-09; the params since #2789.)*
+    The Caller's Box import fills them for "(WR)", "(ML)" and the like (taxonomy v41, #2789);
+    before v41 it kept those as the note "role2s by the right in the center", which is not read
+    *(user-ruled 2026-12-29)*. Absent unless the record states them. *(Agent's call, 2026-12-09; the params since #2789.)*
 - **preconditions:** four dancers present in the h4; a quarter needs `centre` and `centreHand`, a
   partner `who`, and the couples on the side lines as column-mates or in the centre line.
 - **effect:** by `turn` amount (ring O = `[(topRow,c0),(topRow,c4),(botRow,c4),(botRow,c0)]`):
@@ -3192,9 +3190,8 @@ To be defined later with worked examples.
     **ending facing** (below); does not affect position, since travel is inert.
     Caller's Box writes a line backing along the hall as "go up the hall (backwards)", which
     the import states as `backward`. An older import kept it only as the note
-    `backwards`, and dances still hold it so; the bridge reads a note with that clause,
-    on a figure stating no `facing` and led by the whole hands four, as `backward`, inside a
-    container too *(agent's call, 2026-11-24)*.
+    `backwards`, which is not read *(user-ruled 2026-12-29: importing the dance again fills
+    it)*.
   - `ender` — choice, default `turnCouple`. 8 of 12 values implemented (below).
   - `beats` — int, default 8 (baseline good=[8]).
 - **preconditions:** the h4 must be **complete** (four dancers). When the input is not already a
