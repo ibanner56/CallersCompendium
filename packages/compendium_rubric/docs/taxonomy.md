@@ -1199,6 +1199,7 @@ To be defined later with worked examples.
   - `shoulder` — enum {`left`, `right`}. Which shoulder dancers pass (sets the orbit direction).
     **`shoulder:left` is the `see_saw` alias** (CallersCompendium `MoveAlias` `see_saw` →
     `do_si_do` with `pinnedParams: {shoulder: 'left'}`); a left-shoulder do si do, same effect.
+    `mirror` (v41) is a [mirror turn](#mirror-turns).
   - `circling` — number in **[0.25 .. 2.5], step 0.25**. How far around the orbit goes
     (**1 = once around = back to place**).
   - `beats` — int. Timing (universal).
@@ -1255,7 +1256,7 @@ To be defined later with worked examples.
     like `do_si_do`.
   - `hand` — enum {`left`, `right`}. Which hand/arm is given; **right = clockwise, left =
     counter-clockwise**. (Doesn't change whole/half end positions; sets direction for the
-    quarter/wave case.)
+    quarter/wave case.) `mirror` (v41) is a [mirror turn](#mirror-turns).
   - `travel` — rotation number **[0.25 .. 2.5], step 0.25**, default `1.5` (`1.0` until taxonomy v38). (Same concept as
     `do_si_do`'s `circling`.)
   - `beats` — int, default 8.
@@ -1851,7 +1852,7 @@ To be defined later with worked examples.
     `do_si_do`).
   - `shoulder` — enum {`left`, `right`}, default `right`. Which shoulder passes = orbit direction
     **and the focus** that sets the output facing (below). Irrelevant to end *position* for
-    whole/half turns.
+    whole/half turns. `mirror` (v41) is a [mirror turn](#mirror-turns).
   - `travel` — rotation number (CallersCompendium's name for `do_si_do`'s `circling`), default
     `1.0`. How far around (**1 = once around = back to place**).
   - `beats` — int, default 8 (baseline good=[8]).
@@ -1963,8 +1964,9 @@ To be defined later with worked examples.
   - `where` — direction, default `along`. `across` = across the set; `along` = up/down the set.
     Stated `unspecified` (v40 admits it), it is **deferred** at parse time rather than read as
     `along`.
-  - `shoulder` — enum {`left`, `right`}, default `right`. Which shoulder passes; **no end-position
-    effect** (styling).
+  - `shoulder` — enum {`left`, `right`, `mirror`}, default `right`. Which shoulder passes; **no
+    end-position effect** (styling). `mirror` (v41) says the two pairs pass by opposite shoulders;
+    its `center` is not read, since nothing here depends on it (built 2026-12-29).
   - `beats` — int, default 2 (baseline good=[2]).
 - **preconditions:** `where` on a diagonal is refused only where the diagonal
   `right_left_through` is (couples already waiting out at the ends, or a side line with no couple
@@ -2195,7 +2197,8 @@ To be defined later with worked examples.
   - `travel` — rotation, default `1.0`. Orbit amount (plays the role `circling` does for do_si_do).
   - `direction` — spin direction {`clockwise`, `counterclockwise`}, default **`unspecified`**
     (Compendium v20/#295). A *clockwise* mad robin begins with the left-hand person going in front.
-    **Styling** for whole/half turns (180° lands opposite either way).
+    **Styling** for whole/half turns (180° lands opposite either way). `mirror` (v41) is a
+    [mirror turn](#mirror-turns).
   - `whom` — dancer set, default **`unspecified`** (Compendium v20/#295). The pair you travel
     **around**. Descriptive; the along-set axis is already fixed by the effect below.
   - `beats` — int, default 6 (baseline good=[6, 8]).
@@ -2221,6 +2224,32 @@ To be defined later with worked examples.
   `SwapRowsSameCol`, FigureSimulator.cs:2868); user (do_si_do-family along-set orbit; whole=no-op,
   half=column-mate swap, quarter deferred; **end facing is across the set**); CallersCompendium
   taxonomy `mad_robin` MoveDef.
+
+### Mirror turns
+
+- **summary:** Not a move: `mirror` in place of the `hand`, `shoulder` or `direction` of an
+  `allemande`, `do_si_do`, `shoulder_round` or `mad_robin` (taxonomy v41, #2829). The two pairs of
+  a hands four turn **opposite ways**, one couple going through the middle of the other: "neighbor
+  mirror allemande 1½, ones split twos". Built as `MirrorTurn` around the plain figure
+  (2026-12-29; the maintainer asked for mirror figures, and every rule below is the *agent's call*).
+- **params:** the plain figure's own, and `center`, the couple going through the middle, default
+  `unspecified`. A `center` of `firstCorners` or `secondCorners` is **deferred**, as is an
+  `allemande` with the next or previous neighbours' role (`nextRole1s` and the like). A `gate`'s
+  `mirror` is its own rule (`gate`, below).
+- **sense:** each pair on a side line turns so that its `center` dancer moves into the set first:
+  clockwise (a right hand or right shoulder) where that dancer is the upper of a pair on the c0
+  line or the lower of one on the c4 line, counter-clockwise otherwise.
+- **effect:** each pair ends where the plain figure by its own hand puts it.
+  - **Whole and half turns** end in the same places as the plain figure, whatever `center` says or
+    if it says nothing. They never stay in a short wave (`fundamentals.md` §8.5.15) and are not
+    retried as one (§8.5.8), since both pairs of a wave hold the same hand.
+  - **A quarter** brings the `center` couple into the middle of a line across the set, and **three
+    quarters** the other couple (`fundamentals.md` §8.5.20). It is **refused** as deferred
+    (`unsupportedParam`) unless both pairs of every hands four stand on the side lines, each with
+    one `center` dancer, and turn opposite ways.
+- **facing (output):** the plain figure's, by each pair's own hand. Where the sense is unknown on a
+  whole or half turn (no `center`, or a pair that is not on a side line with one `center` dancer),
+  a facing that depends on it is left open (`flexible`).
 
 ### `star_promenade`
 
@@ -2469,7 +2498,9 @@ To be defined later with worked examples.
   - `where` — direction, default `unspecified`. Used when `who` is absent:
     `along` swaps rows and `across` swaps columns.
   - `balance` — flag, default `false`. Styling; **no end-state effect**.
-  - `hand` — handedness, default `right`. Styling; no position effect.
+  - `hand` — handedness, default `right`. Styling; no position effect. `mirror`
+    (v41), the two pairs pulling by opposite hands, is read as `pass_through`'s
+    is.
   - `beats` — int, default 2 (baseline good=[2, 4]).
 - **preconditions:** a stated `who` must resolve to adjacent dancers able to
   pass; a direction-selected pull-by requires an along/across axis.
@@ -2886,8 +2917,8 @@ To be defined later with worked examples.
   swapping positions**. The shoulder-named twin of `pull_by` (hand-named).
 - **params** (meets CallersCompendium baseline `{who, shoulder, beats}`):
   - `who` — dancer set, default `neighbors`. **The pair that passes by** (swaps).
-  - `shoulder` — enum {`left`, `right`}, default `right`. Which shoulder passes; **styling**, no
-    position effect.
+  - `shoulder` — enum {`left`, `right`, `mirror`}, default `right`. Which shoulder passes;
+    **styling**, no position effect. `mirror` as `pass_through`'s.
   - `beats` — int, default 2 (baseline good=[2]).
 - **preconditions:** the `who` pair must be resolvable and facing to pass (along their axis).
 - **effect:** **swap each `who` pair** (default neighbors → column-mates → row swap in DI; partners

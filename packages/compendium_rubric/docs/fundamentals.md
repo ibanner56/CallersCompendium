@@ -437,7 +437,8 @@ The figures that opt out are the ones **danceable while standing in a wave** —
 canonical use is balancing the wave itself, a `forward_and_back` outside long lines and the English
 figures in place (`taxonomy.md`), which move nobody and say nothing about which line anyone is in, `rory_o_more`, whose whole subject is the wave it
 slides (normalizing first would delete it), `stand_still`, and an `allemande` of a quarter or
-three-quarter amount, which turns a pair from the wave it is holding (§8.5.7). A
+three-quarter amount, which turns a pair from the wave it is holding (§8.5.7). A mirror turn of
+such an amount keeps the offsets only to refuse a short wave (§8.5.20). A
 `pass_through` along the set keeps the offsets only when the set stands in short waves, as it
 walks forward out of them (§8.5.11). An `allemande` half by the two centre dancers of a two-faced line keeps the line
 (§8.5.12), which also settles differently from a wave; an `allemande` whole or half by pairs already
@@ -1423,6 +1424,26 @@ compile from the settled set), and only where the centre dancer faces the dancer
 row's side line. In Sail the Breakers it gives Hudson's grid after the partner swing. Taken
 out, the change loses 12486, 16344 and 4256; Sail the Breakers also compiles without it,
 through §8.5.8's retry.
+
+### 8.5.20 A mirror turn a quarter past lands in a line with one couple in the middle
+
+*(Agent's call, 2026-12-29. It follows the rule ratified for a `mirror` gate: 1¼ with the ones
+going forward from long lines puts the ones in the middle.)* In a mirror allemande, do si do or
+shoulder round the pair on one side line turns clockwise and the pair on the other
+counter-clockwise, so that one couple goes through the middle of the other. After a quarter that
+couple is in the middle, and after three quarters the other one is. Each pair takes the §8.5.1
+offset by its own hand, so "neighbor mirror allemande 1¼, ones split twos" from Duple Improper is:
+
+```text
+[[0, R1-A(d), 0, L1-A(d), 0],
+ [L2-B(u), 0, 0, 0, R2-B(u)]]
+```
+
+It is a line across the set, not a wave: the middle two face the same way, down, and the outside
+two face up. It is held over the band's two rows as a wave is, and the next figure settles it as
+§8.5.4 does, back to the side lines. That includes a quarter allemande or shoulder round, which
+would turn a pair of a wave from its hold (§8.5.7): the two pairs here hold opposite hands. A mirror `mad_robin` puts the same couple in the middle, but by its
+own rule (§8.5.6): everyone faces across, and nobody changes rows for three quarters.
 
 ## 9. Starting Formations
 

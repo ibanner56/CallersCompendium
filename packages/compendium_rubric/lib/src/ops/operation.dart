@@ -34,6 +34,7 @@ part 'figures/gate.dart';
 part 'figures/give_and_take.dart';
 part 'figures/hall.dart';
 part 'figures/hey.dart';
+part 'figures/mirror_turn.dart';
 part 'figures/pair_swaps.dart';
 part 'figures/petronella.dart';
 part 'figures/promenade.dart';
@@ -325,7 +326,8 @@ sealed class Operation {
   /// `stand_still`, `rory_o_more`, which has no meaning outside a wave at
   /// all, and an `allemande` or `shoulder_round` of a quarter or
   /// three-quarter amount, which turns a pair from the wave it stands in
-  /// (§8.5.7). [ForwardAndBack] and [EnglishInPlace] leave the offsets for the
+  /// (§8.5.7). A [MirrorTurn] of such an amount keeps them only to refuse a
+  /// short wave (§8.5.20). [ForwardAndBack] and [EnglishInPlace] leave the offsets for the
   /// next figure to settle, since they move nobody and name no shape the
   /// matrix holds. Others decide from the set they are handed
   /// ([keepsWaveOffsetsIn]).

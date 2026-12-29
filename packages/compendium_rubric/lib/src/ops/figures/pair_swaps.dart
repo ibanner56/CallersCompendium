@@ -170,7 +170,8 @@ final class PullByDancers extends Operation {
   final bool balance;
 
   /// Which hand passes. Styling; no positional effect.
-  final Hand hand;
+  /// `null` for a mirror, where the two pairs pass by opposite sides.
+  final Hand? hand;
 
   @override
   String get name => 'pull_by_dancers';
@@ -203,7 +204,7 @@ final class PullByDancers extends Operation {
   int get hashCode => Object.hash(name, who, balance, hand);
 
   @override
-  String toString() => 'pull_by_dancers(${who.key}, ${hand.key})';
+  String toString() => 'pull_by_dancers(${who.key}, ${hand?.key ?? 'mirror'})';
 }
 
 /// `pass_by` — the `who` pair walk forward and pass by the given shoulder.
@@ -216,7 +217,8 @@ final class PassBy extends Operation {
   final WhoSet who;
 
   /// Which shoulder passes. Styling; no positional effect.
-  final Hand shoulder;
+  /// `null` for a mirror, where the two pairs pass by opposite sides.
+  final Hand? shoulder;
 
   @override
   String get name => 'pass_by';
@@ -255,7 +257,7 @@ final class PassBy extends Operation {
   int get hashCode => Object.hash(name, who, shoulder);
 
   @override
-  String toString() => 'pass_by(${who.key}, ${shoulder.key})';
+  String toString() => 'pass_by(${who.key}, ${shoulder?.key ?? 'mirror'})';
 }
 
 /// `box_the_gnat` — two facing dancers join hands and trade places, one turning

@@ -56,7 +56,7 @@ lib/
       geometry.dart             bands, groupings, waiting-out, rings, travel direction
     ops/
       operation.dart            sealed Operation base + `part` directives for every figure
-      figures/*.dart            30 part files, one family each (containers.dart: modifier, meanwhile, nested sequence)
+      figures/*.dart            35 part files, one family each (containers.dart: modifier, meanwhile, nested sequence)
       params.dart               shared param enums (Hand, WhoSet, Direction, ...)
       who.dart                  who-set resolution + cross-hands-four refusal
       transforms.dart           reusable state transforms (swaps, reflections, waves)
@@ -676,8 +676,9 @@ authority. Implementation notes:
 - `Operation.apply` **settles offsets before every figure** except those with
   `preservesWaveOffsets` — which is exactly `balance`, `stand_still`,
   `forward_and_back` outside long lines, the English figures in place,
-  `rory_o_more`, `shift` and a quarter or three-quarter `allemande`
-  (fundamentals §8.5.7), and those whose `keepsWaveOffsetsIn` reads the set
+  `rory_o_more`, `shift`, a quarter or three-quarter `allemande` or
+  `shoulder_round` (fundamentals §8.5.7) and a quarter or three-quarter mirror
+  turn, which refuses a short wave rather than settle it (§8.5.20), and those whose `keepsWaveOffsetsIn` reads the set
   they are handed (an odd-quarter `star_promenade` keeps the centre line it
   stands in, §8.5.16, a `right_left_through` across reads the long wave
   down the centre, §8.5.17, and a `swing` that refuses from the settled set

@@ -68,7 +68,8 @@ final class PassThrough extends Operation {
   final Direction dir;
 
   /// Which shoulder passes. Styling; no positional effect.
-  final Hand shoulder;
+  /// `null` for a mirror, where the two pairs pass by opposite sides.
+  final Hand? shoulder;
 
   /// The pairing the source names as passing, or `null` when it names none.
   /// A distance set reaches; any other is descriptive (see the class
@@ -256,7 +257,7 @@ final class PassThrough extends Operation {
 
   @override
   String toString() =>
-      'pass_through(${[if (who != null) who!.key, dir.key].join(', ')})';
+      'pass_through(${[if (who != null) who!.key, dir.key, if (shoulder == null) 'mirror'].join(', ')})';
 }
 
 /// `pull_by_direction` — a hand pass named by axis rather than by dancer.
@@ -277,7 +278,8 @@ final class PullByDirection extends Operation {
   final Direction dir;
 
   /// Which hand pulls. Styling; no positional effect.
-  final Hand hand;
+  /// `null` for a mirror, where the two pairs pass by opposite sides.
+  final Hand? hand;
 
   @override
   String get name => 'pull_by_direction';
@@ -309,7 +311,8 @@ final class PullByDirection extends Operation {
   int get hashCode => Object.hash(name, balance, dir, hand);
 
   @override
-  String toString() => 'pull_by_direction(${dir.key}, ${hand.key})';
+  String toString() =>
+      'pull_by_direction(${dir.key}, ${hand?.key ?? 'mirror'})';
 }
 
 /// What a `zig_zag` is said to lead into.

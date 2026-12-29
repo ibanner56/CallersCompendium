@@ -1,0 +1,17 @@
+{
+  "id": "rubric-mirror-figures",
+  "user_visible": true,
+  "app": {
+    "added": [
+      "The dance check can now follow mirror figures, such as a neighbor mirror allemande where the ones split the twos."
+    ]
+  },
+  "rubric": {
+    "added": [
+      "`mirror` on `allemande`, `do_si_do`, `shoulder_round` and `mad_robin` (`MirrorTurn`, with the `center` couple going through the middle), and on `pass_through`, `pass_by` and `pull_by`."
+    ],
+    "changed": [
+      "`PassThrough.shoulder`, `PassBy.shoulder`, `PullByDancers.hand` and `PullByDirection.hand` are nullable: `null` is a mirror."
+    ]
+  }
+}

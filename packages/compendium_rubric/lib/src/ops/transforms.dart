@@ -345,6 +345,12 @@ enum WaveHoldShape {
 /// Every shape of [WaveHoldShape] is recognized: the two side-pair shapes,
 /// the pair of one hands four in a centre long wave, and the centre pair of a
 /// short wave (§8.5.7).
+///
+/// The line a mirror turn leaves (§8.5.20) is not a wave, though each of its
+/// side pairs stands as a short wave's does: its two middle dancers share a row
+/// and face the same way. Its pairs hold opposite hands, so a turn by one hand
+/// could start from the hold for one of them only; both settle first instead
+/// *(agent's call, from review)*.
 ({WaveHoldShape shape, Hand hand})? waveHoldOf(
   Formation formation,
   DancerPair pair,
@@ -365,6 +371,11 @@ enum WaveHoldShape {
       upper.facing == Facing.down &&
       (cols.containsAll(const {0, 1}) ||
           cols.containsAll(const {east - 1, east}))) {
+    final inner = a.col == 1 || a.col == east - 1 ? a : b;
+    final across = formation.dancerAt(Position(inner.row, east - inner.col));
+    if (across != null && formation.stateOf(across).facing == inner.facing) {
+      return null;
+    }
     shape = WaveHoldShape.short;
     towardB = b.col > a.col ? Facing.acrossEast : Facing.acrossWest;
   } else if (a.facing.isAlongHall &&

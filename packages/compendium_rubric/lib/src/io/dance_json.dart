@@ -5,7 +5,9 @@ import 'package:compendium_core/compendium_core.dart'
         balanceFormations,
         contraTaxonomy,
         forwardAndBackFormations,
-        halfPlaceValue;
+        halfPlaceValue,
+        mirrorCenterParam,
+        mirrorSide;
 import 'package:meta/meta.dart';
 
 import '../domain/formation_type.dart';
@@ -420,12 +422,47 @@ Operation _buildSwing(_Params p) => Swing(
   prefix: p.optionalString(['prefix']) ?? 'none',
 );
 
-Operation _buildDoSiDo(_Params p) => DoSiDo(
-  who: p.enumOr(['who'], WhoSet.fromWhoKey, WhoSet.neighbors),
-  // `travel` is the v35 spelling; both earlier spellings remain readable.
-  circling: p.numberOr(['travel', 'turn', 'circling'], 1),
-  shoulder: p.enumOr(['shoulder'], Hand.fromKey, Hand.right),
+Operation _buildDoSiDo(_Params p) => _mirrorable(
+  p,
+  'shoulder',
+  DoSiDo(
+    who: p.enumOr(['who'], WhoSet.fromWhoKey, WhoSet.neighbors),
+    // `travel` is the v35 spelling; both earlier spellings remain readable.
+    circling: p.numberOr(['travel', 'turn', 'circling'], 1),
+    shoulder: _sideOr(p, 'shoulder') ?? Hand.right,
+  ),
 );
+
+/// Whether the figure is a mirror (taxonomy v41): its [side] param holds
+/// [mirrorSide] in place of a hand, a shoulder or a direction.
+bool _isMirror(_Params p, String side) => p._raw[side] == mirrorSide;
+
+/// The hand or shoulder at [side], right when unstated, or `null` for a
+/// mirror.
+Hand? _sideOr(_Params p, String side) =>
+    _isMirror(p, side) ? null : p.enumOr([side], Hand.fromKey, Hand.right);
+
+/// [turn], or its [MirrorTurn] when the param [side] says it is a mirror.
+///
+/// Core stores the [mirrorCenterParam] only on a mirror, so it is read only
+/// there. A center of `firstCorners` or `secondCorners` is deferred, since
+/// this package has no such set; so is a mirror allemande by one role with
+/// the next or previous neighbours' role, which no pair of a hands four
+/// dances. *(Agent's calls.)*
+Operation _mirrorable(_Params p, String side, Operation turn) {
+  if (!_isMirror(p, side)) return turn;
+  if (turn case Allemande(amongNeighbours: _?)) {
+    p._fail(
+      'who',
+      'a mirror allemande one hands four over is deferred',
+      deferred: true,
+    );
+  }
+  return MirrorTurn(
+    turn,
+    center: p.optionalEnum([mirrorCenterParam], WhoSet.fromKey),
+  );
+}
 
 /// A `direction` stated as `unspecified` is deferred rather than read as its
 /// `counterclockwise` default (the v39 rule that
@@ -577,16 +614,20 @@ Operation _buildHey(_Params p) {
 
 // --- Turns -----------------------------------------------------------------
 
-Operation _buildAllemande(_Params p) => Allemande(
-  amongNeighbours: switch (p.optionalString(['who'])) {
-    'nextRole1s' || 'nextRole2s' => 1,
-    'prevRole1s' || 'prevRole2s' => -1,
-    _ => null,
-  },
-  who: p.enumOr(['who'], WhoSet.fromWhoKey, WhoSet.neighbors),
-  hand: p.enumOr(['hand'], Hand.fromKey, Hand.right),
-  // Taxonomy v38: an omitted travel is once and a half.
-  turn: p.numberOr(['travel', 'turn'], 1.5),
+Operation _buildAllemande(_Params p) => _mirrorable(
+  p,
+  'hand',
+  Allemande(
+    amongNeighbours: switch (p.optionalString(['who'])) {
+      'nextRole1s' || 'nextRole2s' => 1,
+      'prevRole1s' || 'prevRole2s' => -1,
+      _ => null,
+    },
+    who: p.enumOr(['who'], WhoSet.fromWhoKey, WhoSet.neighbors),
+    hand: _sideOr(p, 'hand') ?? Hand.right,
+    // Taxonomy v38: an omitted travel is once and a half.
+    turn: p.numberOr(['travel', 'turn'], 1.5),
+  ),
 );
 
 Operation _buildTwoHandTurn(_Params p) => TwoHandTurn(
@@ -594,17 +635,27 @@ Operation _buildTwoHandTurn(_Params p) => TwoHandTurn(
   turn: p.numberOr(['travel', 'turn'], 1),
 );
 
-Operation _buildShoulderRound(_Params p) => ShoulderRound(
-  who: p.enumOr(['who'], WhoSet.fromWhoKey, WhoSet.neighbors),
-  shoulder: p.enumOr(['shoulder'], Hand.fromKey, Hand.right),
-  turn: p.numberOr(['travel', 'turn'], 1),
+Operation _buildShoulderRound(_Params p) => _mirrorable(
+  p,
+  'shoulder',
+  ShoulderRound(
+    who: p.enumOr(['who'], WhoSet.fromWhoKey, WhoSet.neighbors),
+    shoulder: _sideOr(p, 'shoulder') ?? Hand.right,
+    turn: p.numberOr(['travel', 'turn'], 1),
+  ),
 );
 
-Operation _buildMadRobin(_Params p) => MadRobin(
-  who: p.enumOr(['who'], WhoSet.fromWhoKey, WhoSet.role2s),
-  turn: p.numberOr(['travel', 'turn'], 1),
-  direction: p.optionalEnum(['direction'], SpinDirection.fromKey),
-  whom: p.optionalEnum(['whom'], WhoSet.fromKey),
+Operation _buildMadRobin(_Params p) => _mirrorable(
+  p,
+  'direction',
+  MadRobin(
+    who: p.enumOr(['who'], WhoSet.fromWhoKey, WhoSet.role2s),
+    turn: p.numberOr(['travel', 'turn'], 1),
+    direction: _isMirror(p, 'direction')
+        ? null
+        : p.optionalEnum(['direction'], SpinDirection.fromKey),
+    whom: p.optionalEnum(['whom'], WhoSet.fromKey),
+  ),
 );
 
 Operation _buildOrbit(_Params p) => Orbit(
@@ -835,7 +886,7 @@ Operation _buildPullBy(_Params p) {
   final who = p.optionalEnum(['who'], WhoSet.fromWhoKey);
   final where = p.optionalEnum(['where', 'dir'], Direction.fromKey);
   final balance = p.boolOr(['balance'], false);
-  final hand = p.enumOr(['hand'], Hand.fromKey, Hand.right);
+  final hand = _sideOr(p, 'hand');
 
   // v35 unified the two wire moves. A named dancer set is the more specific
   // reading when both axes are present; otherwise the move is spatial.
@@ -876,7 +927,7 @@ Operation _buildBoxTheGnat(_Params p) => BoxTheGnat(
 ///   a role, are deferred. So is a `where` stated `unspecified` (the rule
 ///   `core_taxonomy_alignment_test.dart` enforces).
 Operation _buildPassThrough(_Params p) {
-  final shoulder = p.enumOr(['shoulder'], Hand.fromKey, Hand.right);
+  final shoulder = _sideOr(p, 'shoulder');
   final type = p.optionalString(['passType']) ?? 'through';
   if (type == 'by') {
     // Filed under `pass_by`, the alias's own meanings already fill both
