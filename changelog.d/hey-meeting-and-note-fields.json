@@ -8,7 +8,7 @@
     "changed": [
       "A hey longer than half that names a meeting reads \"until ones meet in the second half\". It used to say \"the second time\", which was wrong for dancers who meet only once.",
       "Changing a hey's length keeps the dancers you picked for \"until meeting\" or \"ends facing\".",
-      "Imports from The Caller's Box fill in more of the figure: whom a hey ends facing, a half hey that stops a pass early to meet the next neighbors, a weave the line that ends in a two-faced line or reaches a partner, and the facing of a swing that finishes proper. Dances you already imported keep these as notes, and the dance check no longer reads them there: if such a dance stops passing, import it again."
+      "Imports from The Caller's Box fill in more of the figure: whom a hey ends facing, a half hey that stops a pass early to meet the next neighbors, a weave the line that ends in a two-faced line or reaches a partner, and the facing of a swing that finishes proper. Dances you already imported keep these as notes, and the dance check no longer reads them there, nor a swing's \"face up\" in a dance you imported before version 1.0. If such a dance stops passing, import it again and choose Re-import."
     ]
   },
   "core": {
@@ -26,7 +26,7 @@
       "A `half` or `full` hey's `meetTarget` places a progression as the note \"face N2\" did, and never stops the hey being danced."
     ],
     "removed": [
-      "The bridge no longer reads a half hey's `face N2`, a weave's `form two-faced line` or two-leg pass list, or a swing's `face up` or `finish proper` from the figure's note. The Caller's Box import writes them into params."
+      "The bridge no longer reads a half hey's `face N2` as three passes (the note still places a progression), a weave's `form two-faced line`, or a swing's `face up` or `finish proper` from the figure's note. The Caller's Box import writes them into params."
     ]
   }
 }

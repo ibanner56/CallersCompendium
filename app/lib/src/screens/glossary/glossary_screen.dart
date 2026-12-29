@@ -849,8 +849,10 @@ class GlossaryFigureDetail extends StatelessWidget {
                   p,
                   moveId: entry.targetMoveId,
                   // The example's, so a label that names dancers names the
-                  // ones the example above does.
-                  params: exampleParams,
+                  // ones the example above does. Its length is left out: the
+                  // list is of the move at any length, and a hey's target is
+                  // labelled by the length it is asked for.
+                  params: {...exampleParams}..remove('length'),
                   dialect: dialect,
                 ),
             ].join(', '),
