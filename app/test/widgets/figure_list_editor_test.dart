@@ -1353,6 +1353,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('figure-0-more-options')));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('figure-0-meetTarget')), findsOneWidget);
+      expect(find.text('ends facing'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('figure-0-more-options')));
       await tester.pumpAndSettle();
 
@@ -1361,6 +1362,8 @@ void main() {
       await _selectDropdownOption(tester, 'figure-0-length', 'less than half');
       expect(find.byKey(const ValueKey('figure-0-meetTarget')), findsOneWidget);
       expect(find.byKey(const ValueKey('figure-0-shoulder')), findsNothing);
+
+      expect(find.text('until meeting'), findsOneWidget);
 
       // Pick a target pair and confirm it lands on the draft.
       await _selectDropdownOption(tester, 'figure-0-meetTarget', 'neighbors');

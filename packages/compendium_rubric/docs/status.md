@@ -959,14 +959,19 @@
 > length and takes the target (taxonomy v42), a weave the line that ends
 > "form two-faced line" has the `allemande` ender, one of two legs ending "to
 > partner" has `places` and `destination`, and a swing that ends "finish
-> proper" has `endFacing: up`. The bridge still reads the notes, for dances
-> imported before, until Hudson decides what becomes of those. Measured
-> against `main` at `284e938c3` over the mirror less its "Random Dances"
-> records: 5,468 compiled before and after, none gained or lost. One dance
-> changes its failure: Firefly Pedicabs (14434), whose weave is now two places
-> and deferred. With the bridge's reading of those notes switched off, the
-> new import gives the same outcome for every dance; the old one loses 26 and
-> gains one (Roll Reversal, 10697).
+> proper" has `endFacing: up`. The bridge no longer reads those notes, nor
+> a swing's "face up", which the import has written as `endFacing` since
+> 2026-12-12. A dance imported before keeps the note, and importing it again
+> fills the fields *(user-ruled 2026-12-29; rejected: a one-time pass over
+> stored dances, and going on reading their notes)*. Measured against `main`
+> at `284e938c3` over the mirror less its "Random Dances" records: 5,468
+> compiled before and after, none gained or lost. One dance changes its
+> failure: Firefly Pedicabs (14434), whose weave is now two places and
+> deferred. Read as the import of `284e938c3` left them, 26 dances that
+> compile stop compiling until imported again (Boys from Brooklyn, 13694,
+> among them), and with swings' "face up" still a note, as before
+> 2026-12-12, nine more. The notes "backwards" on a hall figure and the
+> centre pair of a star promenade, from older imports, are still read.
 >
 > **Who raises the hand comes from the ender, not the note (2026-12-23)**:
 > `rightHandHigh` is the lark's and `rightHandHighRole2` (CallersCompendium

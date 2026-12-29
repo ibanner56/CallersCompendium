@@ -492,31 +492,9 @@ int? diagonalTradeProgressionIndex(core.Dance dance) {
   return weaves.length == 1 ? weaves.single : null;
 }
 
-/// Whether [figure] is a one-place-as-imported `zig_zag` whose note is a
-/// two-leg pass list, "L;R to S1; R;L to partner": the weave passes one
-/// couple and then the next, two places. The importer reads that list as
-/// `places: 2` (#2705), but until 2026-12-29 left one ending at a partner as a
-/// note, so this is for a dance imported before then. The bridge writes `places: 2` for it only on the
-/// reading that makes it the progression of a multiple-progression dance,
-/// and leaves the import's one place on every other reading. Reading the
-/// note here is the agent's call, for Weaving Together (Caller's Box
-/// #10865), whose double progression Hudson puts on that weave (positioning
-/// sheet, 2026-12-21).
-bool _twoLegWeaveNote(core.Figure figure) =>
-    figure.move == 'zig_zag' &&
-    !figure.params.containsKey('places') &&
-    _twoLegPassList.hasMatch(figure.note ?? '');
-
-final RegExp _twoLegPassList = RegExp(
-  r'^\s*([RL])\s*;\s*([RL])\s+to\s+[^;]+;\s*\2\s*;\s*\1\s+to\s+[^;]+$',
-  caseSensitive: false,
-);
-
-/// Whether [figure] is a `zig_zag` of two places, as imported or as
-/// [_twoLegWeaveNote] reads it.
+/// Whether [figure] is a `zig_zag` of two places.
 bool _weavesTwoPlaces(core.Figure figure) =>
-    figure.move == 'zig_zag' &&
-    (figure.params['places'] == 2 || _twoLegWeaveNote(figure));
+    figure.move == 'zig_zag' && figure.params['places'] == 2;
 
 bool _tradesCouplesOnTheDiagonal(core.Figure figure) => switch (figure.move) {
   'right_left_through' => const {
@@ -1238,14 +1216,7 @@ bool retryPlacesDifferently(BridgedDance attempt, BridgedDance fallback) =>
 /// [_slidesTheWave]), it reads a single-file circle around the major set to
 /// N2 as the promenade along the set it is (see [_promenadesAroundTheSet]),
 /// it reads a hall figure noted "backwards" as a line backing along the hall
-/// (see [_hallBackwards]), it reads a swing noted "face up" or "finish
-/// proper" as finishing facing up (see [_swingNoteFacing]), and it reads a
-/// half hey noted "face N2" as three passes stopping at the next neighbours
-/// (see [_heyStopsAtNextNeighbours]), and, on the reading that makes it the
-/// progression, it reads a weave noted with two legs of passes as weaving two
-/// places (see [_twoLegWeaveNote]). The import writes those last three into
-/// params itself since 2026-12-29 (taxonomy v42), so the note readings are for
-/// dances imported before. It also marks a roll away where the
+/// (see [_hallBackwards]). It also marks a roll away where the
 /// guiding dancer stays put, which a figure in memory tells by its flag alone
 /// and a record by a marker (see [_staysPutMarker]).
 ///
@@ -1474,24 +1445,8 @@ BridgedDance bridgeCoreDance(
                     'eighths': ?_circleEighths(figures[index]),
                     if (figures[index].move == 'star_promenade')
                       ..._starCentre(figures[index]),
-                    if (figures[index].move == 'zig_zag' &&
-                        _noteSays(figures[index], _twoFacedLine))
-                      'ender': 'allemande',
-                    if (_twoLegWeaveNote(figures[index]) &&
-                        (index == diagonalAt ||
-                            (figures[index].progression &&
-                                rounds >= 2 &&
-                                figures.where((f) => f.progression).length ==
-                                    1)))
-                      'places': 2,
                     if (_hallBackwards(figures[index])) 'facing': 'backward',
-                    'endFacing':
-                        ?_swingNoteFacing(figures[index]) ??
-                        _staplerEndFacing(figures, index),
-                    if (_heyStopsAtNextNeighbours(figures[index])) ...{
-                      'length': 'lessThanHalf',
-                      'meetTarget': 'nextNeighbors',
-                    },
+                    'endFacing': ?_staplerEndFacing(figures, index),
                   },
             if (figures[index].progression ||
                 index == assumedAt ||
@@ -1504,24 +1459,6 @@ BridgedDance bridgeCoreDance(
     assumedProgressionAt: assumedAt,
     laterProgressionsAt: laterAt,
   );
-}
-
-/// Whether [figure] is a half hey Caller's Box writes as "Hey 1/2 (…); face
-/// N2", which the import kept until 2026-12-29 as a half hey whose note ends
-/// with the clause `face N2`; it now writes the length and target. Hudson ruled (2026-11-24) that this wording, and only this one,
-/// is a less-than-half hey stopping at the next neighbours. A hey with a
-/// ricochet on either centre meeting, or with its last pass marked partial
-/// ("~", [_partialLastPassNote]), is left as the import read it (agent's
-/// call).
-bool _heyStopsAtNextNeighbours(core.Figure figure) {
-  if (figure.move != 'hey' || figure.params['length'] != 'half') return false;
-  if (figure.params['rico1'] == true || figure.params['rico2'] == true) {
-    return false;
-  }
-  final clauses = [
-    for (final clause in (figure.note ?? '').split(';')) clause.trim(),
-  ];
-  return clauses.last == 'face N2' && !clauses.contains(_partialLastPassNote);
 }
 
 /// Whether [figure] is a single-file promenade around the major set to the
@@ -1677,7 +1614,6 @@ Map<String, Object?> _recordParams(Map<String, Object?> params) => {
                     ..._recordParams(child.params),
                     ..._staysPutMarker(child),
                     if (_hallBackwards(child)) 'facing': 'backward',
-                    'endFacing': ?_swingNoteFacing(child),
                   },
                   if (child.progression) 'progression': true,
                 }
@@ -2098,11 +2034,6 @@ final _starCentreNote = RegExp(
 
 /// A note that is only an amount in eighths: "3/8", "1 & 3/8".
 final _eighthsNote = RegExp(r'^(?:([0-9]+)\s*(?:&|and)\s*)?([0-9]+)\s*/\s*8$');
-
-/// A note clause saying a weave ends in a two-faced line ("Weave the line
-/// ...; form two-faced line"), which lands as `ender: allemande` does
-/// (`docs/fundamentals.md` §8.5.12).
-final _twoFacedLine = RegExp(r'\bform two-faced line\b');
 
 /// A note clause that ends facing the next neighbours: "face N2".
 final _faceNextNeighbors = RegExp(r'\bface\s+(N2|nextNeighbors?)\b');
@@ -2567,37 +2498,6 @@ bool _hallBackwards(core.Figure figure) =>
     (figure.note ?? '')
         .split(';')
         .any((clause) => clause.trim().toLowerCase() == 'backwards');
-
-/// The finishing facing a swing's note states, as the swing's `endFacing`, or
-/// null when the note states none or the swing already carries one (as
-/// `endFacing` or `face`).
-///
-/// Caller's Box writes a swing's ending as a note clause after the swing
-/// ("Ones swing; face up", "Ones swing; finish proper"). The import writes
-/// `endFacing` from it (`face up` since 2026-12-12, `finish proper` since
-/// 2026-12-29); before, the clause was only the swing's note. Read here, it
-/// finishes the swing facing up the hall, which on a side line is also what
-/// leaves the couple proper: facing up, the lark on the left stands in c0.
-///
-/// Only the exact clauses `face up` and `finish proper` are read. *(Agent's
-/// call 2026-11-24, measured on the corpus. Reading `face down` as well
-/// compiled two more dances and lost three Becket dances whose partner swing
-/// ends "face down" in a line of four across the hall, which a swing on the
-/// side line does not model.)*
-String? _swingNoteFacing(core.Figure figure) {
-  if (figure.move != 'swing' ||
-      figure.params['endFacing'] != null ||
-      figure.params['face'] != null) {
-    return null;
-  }
-  for (final clause in (figure.note ?? '').split(';')) {
-    switch (clause.trim().toLowerCase()) {
-      case 'face up' || 'finish proper':
-        return 'up';
-    }
-  }
-  return null;
-}
 
 /// The way the line of four a dance starts in faces, for the Swingline
 /// Stapler (`docs/fundamentals.md` §10.10), or `null` when the Stapler does

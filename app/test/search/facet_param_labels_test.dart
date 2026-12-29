@@ -86,15 +86,15 @@ void main() {
       expect(label('pass1'), 'first pass');
       expect(label('pass2'), 'second pass');
       expect(label('meetTarget'), 'until meeting');
-      // Danced whole, a half or full hey ends facing its target (v42). An
-      // unstated length is a half hey.
+      // Danced whole, a half or full hey ends facing its target (v42). A
+      // search row with no length picked is about heys of any length.
       String target(Map<String, Object?> params) => figureParamKeyLabel(
         l10n,
         'meetTarget',
         moveId: 'hey',
         params: params,
       );
-      expect(target({}), 'ends facing');
+      expect(target({}), 'until meeting');
       expect(target({'length': 'half'}), 'ends facing');
       expect(target({'length': 'full'}), 'ends facing');
       expect(target({'length': 'lessThanHalf'}), 'until meeting');

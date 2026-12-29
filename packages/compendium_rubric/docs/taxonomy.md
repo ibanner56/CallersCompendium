@@ -1033,13 +1033,10 @@ To be defined later with worked examples.
     `endFacing` as an input synonym for `face`.
     Caller's Box writes a swing's ending as a clause after it ("Ones swing; face up", "Ones
     swing; finish proper"), which the import writes as `endFacing: up` (`face up` since
-    2026-12-12; `finish proper`, whose words stay as a note too, since 2026-12-29). For a swing
-    imported before that, the bridge reads a note clause that is exactly `face up` or `finish
-    proper`, on a swing stating no `endFacing`, as `up`, inside a container too. Facing up, the lark on the left stands in
-    c0, which is proper. `face down` is not read *(agent's call, 2026-11-24)*: reading it too
-    compiled two more Caller's Box dances and lost three Becket dances whose partner swing ends
-    "face down" in a line of four across the hall, which a swing on the side line does not
-    model.
+    2026-12-12; `finish proper`, whose words stay as a note too, since 2026-12-29). A swing
+    imported before that keeps the clause as a note, which is not read *(user-ruled 2026-12-29:
+    importing the dance again fills it)*. Facing up, the lark on the left stands in
+    c0, which is proper.
   - `beats` — int. Timing (universal).
 - **`who` semantics** (within a hands four `L1-x / R1-x / L2-y / R2-y`), canonical spellings:
   - `ones` = the #1 couple (L1, R1); `twos` = the #2 couple (L2, R2).
@@ -2475,8 +2472,8 @@ To be defined later with worked examples.
     bake in follow-ons" stance). `ring` has **no end-position effect**. `allemande` ends the weave
     in a **two-faced line** in each hands four (user-ruled 2026-12-04, Hudson's positions for
     Boys from Brooklyn; see `docs/fundamentals.md` §8.5.12). The Caller's Box import
-    writes the ender for "form two-faced line" (2026-12-29); the bridge still reads that clause
-    from the note of a weave imported before it did.
+    writes the ender for "form two-faced line" (2026-12-29); a weave imported before keeps the
+    clause as a note, which is not read *(user-ruled 2026-12-29)*.
   - `beats` — int, default 6 (baseline good=[6]).
   - `places` (taxonomy v41, #2705) — int 1–5, default 1, or half a place, `0.5` (#2919, a
     "veer": one slide and no zag). `1` compiles, and so does `2` on a top-level weave flagged as
@@ -3931,8 +3928,7 @@ To be defined later with worked examples.
 - **⭐ three passes, stopping to face the next neighbours** *(user-ruled 2026-11-24: Caller's
   Box's "Hey 1/2 (…); face N2", and only that wording, is a less-than-half hey stopping at the
   next neighbours)*. The Caller's Box import writes that half hey as `length: lessThanHalf,
-  meetTarget: nextNeighbors` (2026-12-29), and the bridge reads the note of one imported before it
-  did the same way, unless it has a ricochet on either centre meeting or a last pass
+  meetTarget: nextNeighbors` (2026-12-29), unless it has a ricochet on either centre meeting or a last pass
   marked partial ("~"), which are left as the import read them (agent's call). The weave stops
   where the last pass of a half hey would begin. Any other `meetTarget` (a ContraDB "hey until
   partners meet", say) is refused. From the half-hey table above:

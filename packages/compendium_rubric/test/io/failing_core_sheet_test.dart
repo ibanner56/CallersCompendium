@@ -5,7 +5,6 @@
 import 'dart:io';
 
 import 'package:compendium_core/compendium_core.dart' as core;
-import 'package:compendium_core/testing.dart' as core_test;
 import 'package:compendium_rubric/compendium_rubric.dart';
 import 'package:test/test.dart';
 
@@ -263,47 +262,6 @@ void main() {
       'L2-D . . . R2-D',
     ], type: FormationType.dupleImproper);
     expect(RollAway.firstShadowRollPairs(partnered), isNull);
-  });
-
-  test('the two-leg weave note is two places only on the reading that '
-      'makes it the progression', () async {
-    final imported = await _danced('10865');
-    final weave = decodedFigures(imported)![5];
-    expect(weave.params['places'], 2);
-
-    // The same dance imported before 2026-12-29, when the import kept the two
-    // legs only as a note.
-    final dance = imported.copyWith(
-      figures: [
-        for (final (i, f) in decodedFigures(imported)!.indexed)
-          i == 5
-              ? core_test.testFigure(
-                  move: 'zig_zag',
-                  params: {'beats': ?weave.params['beats']},
-                  note: 'R;L to S1; L;R to partner',
-                )
-              : f,
-      ],
-    );
-    Object? places(BridgedDance bridged) =>
-        ((bridged.record['figures']! as List)[5] as Map)['params'] is Map
-        ? (((bridged.record['figures']! as List)[5] as Map)['params']
-              as Map)['places']
-        : null;
-
-    expect(places(bridgeCoreDance(dance, useDiagonalTradeReading: true)), 2);
-    expect(places(bridgeCoreDance(dance)), isNull);
-
-    // Flagged as the progression, it weaves two places; with another figure
-    // flagged too, it stays one place.
-    core.Dance flagged(Set<int> at) => dance.copyWith(
-      figures: [
-        for (final (i, f) in decodedFigures(dance)!.indexed)
-          f.copyWith(progression: at.contains(i)),
-      ],
-    );
-    expect(places(bridgeCoreDance(flagged({5}))), 2);
-    expect(places(bridgeCoreDance(flagged({0, 5}))), isNull);
   });
 
   group('right hand high, left hand low (Hudson, 2026-12-22)', () {
