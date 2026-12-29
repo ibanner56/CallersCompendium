@@ -1002,6 +1002,20 @@
 > set, is one of the 72: its partner swing after a petronella from a diamond
 > finds other pairs.
 >
+> **Mirror figures (2026-12-29)**: at the maintainer's request, `mirror` is
+> read on every move taxonomy v41 gives it to. A mirror `allemande`,
+> `do_si_do`, `shoulder_round` or `mad_robin` turns its two pairs opposite
+> ways (`taxonomy.md`, "Mirror turns"; `fundamentals.md` §8.5.20), and a
+> mirror `pass_through`, `pass_by` or `pull_by` ends where the plain one does.
+> The rules are the agent's calls. The change is later than the measurement
+> above, so the tables do not count it. Against the entry above, over the
+> same mirror: 5,653 of 6,691 to 5,703 of 6,761 compiled in scope (84.5% to
+> 84.4%), 50 gained (five in the core set: 4999, 10398, 13773, 18021, 18064),
+> none lost. Of the other 34 dances no longer stopped by a mirror, 14 stop at
+> another deferral, 16 refuse and 4 end elsewhere; only two (10419 and 15010)
+> refuse at a mirror figure, whose next neighbours are not where it needs
+> them.
+>
 > **Who raises the hand comes from the ender, not the note (2026-12-23)**:
 > `rightHandHigh` is the lark's and `rightHandHighRole2` (CallersCompendium
 > taxonomy v42, #3191) the robin's, on Hudson's rulings; the Caller's Box
@@ -2136,6 +2150,10 @@ figures it holds and is not counted as a move. A refusal inside a
 ### Amounts and fractions
 
 - `poussette` and `figure_8` support half and full amounts only.
+- A mirror `allemande`, `do_si_do`, `shoulder_round` or `mad_robin` of a
+  quarter or three quarters is deferred unless its two pairs stand on the side
+  lines and its `center` says which couple goes through the middle; at any
+  amount, a `center` of corners is deferred.
 - `contra_corners` supports full only: a half one (taxonomy v41, #2847) is
   deferred, as the ruled landing is a full one's.
 - `hey` defers mid-pass lengths and late ricochets that cannot occur at the
@@ -2249,7 +2267,8 @@ The 1,226 deferred dances, by the deferral that stopped each one first. The
 harness stops at the first, so each count is a floor on the dances that hold
 the deferral and a ceiling on the dances building it would make compile. Five
 of these rows were built on 2026-12-29, in whole or in part (the log entry
-"Five simple gaps, and a crash").
+"Five simple gaps, and a crash"), and the `mirror` row after them ("Mirror
+figures").
 
 | Deferral | Dances stopped first |
 | --- | ---: |

@@ -67,6 +67,7 @@ void main() {
   checkValueSemantics(const PassThrough(), const PassThrough(), {
     'dir': const PassThrough(dir: Direction.across),
     'shoulder': const PassThrough(shoulder: Hand.left),
+    'mirror': const PassThrough(shoulder: null),
     'who': const PassThrough(who: WhoSet.neighbors),
   });
 
@@ -74,6 +75,7 @@ void main() {
     'balance': const PullByDirection(balance: true),
     'dir': const PullByDirection(dir: Direction.across),
     'hand': const PullByDirection(hand: Hand.left),
+    'mirror': const PullByDirection(hand: null),
   });
 
   checkValueSemantics(const ZigZag(), const ZigZag(), {
@@ -108,11 +110,13 @@ void main() {
     'who': const PullByDancers(who: WhoSet.partners),
     'balance': const PullByDancers(balance: true),
     'hand': const PullByDancers(hand: Hand.left),
+    'mirror': const PullByDancers(hand: null),
   });
 
   checkValueSemantics(const PassBy(), const PassBy(), {
     'who': const PassBy(who: WhoSet.partners),
     'shoulder': const PassBy(shoulder: Hand.left),
+    'mirror': const PassBy(shoulder: null),
   });
 
   checkValueSemantics(const BoxTheGnat(), const BoxTheGnat(), {
@@ -256,6 +260,21 @@ void main() {
     'turn': const TwoHandTurn(turn: 0.5),
   });
 
+  checkValueSemantics(
+    const MirrorTurn(Allemande(), center: WhoSet.ones),
+    const MirrorTurn(Allemande(hand: Hand.left), center: WhoSet.ones),
+    {
+      'center': const MirrorTurn(Allemande(), center: WhoSet.twos),
+      'no center': const MirrorTurn(Allemande()),
+      'who': const MirrorTurn(
+        Allemande(who: WhoSet.partners),
+        center: WhoSet.ones,
+      ),
+      'amount': const MirrorTurn(Allemande(turn: 0.5), center: WhoSet.ones),
+      'figure': const MirrorTurn(ShoulderRound(), center: WhoSet.ones),
+      'plain': const Allemande(),
+    },
+  );
   checkValueSemantics(const ShoulderRound(), const ShoulderRound(), {
     'who': const ShoulderRound(who: WhoSet.partners),
     'shoulder': const ShoulderRound(shoulder: Hand.left),
