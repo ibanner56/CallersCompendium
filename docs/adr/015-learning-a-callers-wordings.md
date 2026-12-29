@@ -1,9 +1,13 @@
 # ADR-015: Learning a caller's own wordings
 
-- **Status**: Proposed (29 December 2026). The learner of §3 is built in the
-  core library and nothing in the app uses it yet. Everything else here (the
-  prompt, the explanation, the review screen, storage, sync and backup) waits
-  for the maintainer's answers to §8.
+- **Status**: Accepted (29 December 2026). Proposed the same day; the
+  maintainer answered its open questions that day (§8). The learner of §3 is
+  built in the core library, reasons included, and nothing in the app uses it
+  yet. Not built (§9): storage, sync and backup; the prompt; showing and
+  correcting the reasons; the review screen; and pasted text, imports and
+  re-checking. Issue
+  [#3389](https://github.com/ibanner56/CallersCompendium/issues/3389) tracks
+  these.
 - **Roadmap item**: none.
 - **Deciders**: @ibanner56
 - **Relates to**: [the sync specification](../design/sync-spec.md) §6.15;
@@ -18,9 +22,9 @@
 - **The maintainer asked** marks what the maintainer's request for this feature
   says. §1.1 lists it.
 - **Author's call** marks a choice the author of this record made, with the
-  alternative it rejected. The maintainer reviews these in the pull request.
-- **Open** marks a question of §8. What is written about it before then is a
-  recommendation.
+  alternative it rejected. The maintainer accepted the record with these in it
+  (§8, question 9). The mark stays, to show whose choice each was.
+- **The maintainer decided** marks an answer of §8.
 - **Not established** marks something this record depends on that nobody has
   checked.
 
@@ -240,7 +244,8 @@ A wrong reading that nobody is told about is worse than a question. So:
 
 All of this asks more often than a bolder learner would. *Author's call*:
 accepting a suggestion in the prompt of §5 is quick, and a figure that is
-quietly wrong may only be noticed at the dance.
+quietly wrong may only be noticed at the dance. What the app does when in doubt
+*the maintainer decided*: it asks, with the guess filled in (§8, question 7).
 
 The work is bounded. A line, or a stretch of one between counts, of more than 24
 words is only read back exactly, and so is a lesson of more than six figures.
@@ -318,35 +323,53 @@ lessons, and less than 0.1 ms to read a line, compiled on a desktop-class
 machine.
 **Not established** on a phone.
 
-## 5. In the app (proposed)
+## 5. In the app (not built)
+
+Lessons apply to lines the caller types or pastes and to imports of their own
+files, and not to published sources (*the maintainer decided*, §8, question 2).
 
 1. **The prompt.** When a typed line isn't read, it is added as a custom line as
    today, and the app asks beside it: "Not recognized. Which figure is it?" The
    figure form opens with the best guess filled in and what is in doubt marked.
-   **Skip** leaves the line as it is. Before saving, it says what will be
+   **Accepting a guess teaches too**: it is kept as a lesson, the same as an
+   answer the caller filled in (*the maintainer decided*, §8, question 7).
+   **Skip** leaves the line as it is. Before saving, the form says what will be
    learned, with the parts that can change marked, and offers "only this line".
-2. **Why.** A figure read from text carries a mark. Its tooltip, also opened by
-   a tap, shows the line, what each word was taken for, and the lesson or "the
-   app's own reader". **Correct** opens the figure form, and saving there
-   teaches a lesson.
-3. **Review.** A screen lists the lessons and the learned words, to edit, limit
+2. **Pasted text and imports.** The app first asks whether the caller wants to go
+   through the unread lines at all, and whether now. Only then does it show them,
+   in one list with the commonest first, which can be skipped (*the maintainer
+   decided*, §8, question 5). *Author's call*: a single line can be skipped too,
+   and so can the rest of the list at any point.
+3. **Why.** A figure read from text carries a mark until the dance being edited
+   is saved. Its tooltip, also opened by a tap, shows the line, what each word was
+   taken for, and the lesson or "the app's own reader". **Correct** opens the
+   figure form, and saving there teaches a lesson. Nothing about the reason is
+   stored with the figure (*the maintainer decided*, §8, question 4), so a dance
+   opened again shows none.
+4. **Review.** A screen lists the lessons and the learned words, to edit, limit
    to their own line, or delete. It lists no rules to edit: a rule is changed by
    changing a lesson.
+5. **Lines saved before the lesson.** Teaching a lesson changes no line already
+   saved, and the app doesn't offer to read any again. "Re-check unrecognized
+   figures" uses the lessons when the caller opens it (*the maintainer decided*,
+   §8, question 6), but not for a dance that came from a published source: that is
+   the author's reading of question 2.
 
-## 6. Storage, sync and backup (proposed)
+## 6. Storage, sync and backup (not built)
 
 - One settings record per lesson, under a prefix, as saved searches have
   (`saved_search:<id>`): the line, its figures, "only this line", the dance
-  form, and when it was taught, which orders the lessons on every device.
+  form, and when it was taught, which orders the lessons on every device. *The
+  maintainer decided* on one record per lesson (§8, question 1).
 - A new sync capability holds the records back until every attached device can
   read them (sync specification §6.15). No database migration is needed. The
   server has to be deployed before a client that advertises the capability.
 - Records under the prefix join the backup's validated settings, so an export
   holds them.
-- Privacy: the line is text the caller typed, so it could contain a name. The
-  recommendation is to classify it as a saved search is: the app user's own
-  configuration, shareable between their devices. It would not go into files a
-  caller shares with others.
+- Privacy: the line is text the caller typed, so it could contain a name. *The
+  maintainer decided* (§8, question 8) that it is classified as a saved search
+  is: the app user's own configuration, which syncs between their devices and
+  goes into backups, but never into files a caller shares with others.
 
 ## 7. Alternatives rejected
 
@@ -366,37 +389,67 @@ All *author's calls*.
   design, and stored as one collection, which two devices can't both add to
   without a conflict.
 
-## 8. Open questions
+## 8. Questions and the maintainer's answers
 
-1. **Storage.** One record per lesson, as in §6? *Recommended*: yes. The
-   alternative, one record for the whole collection, asks the caller to choose
-   between two devices' lessons whenever both have learned something.
-2. **Where lessons apply.** *Recommended*: lines the caller types or pastes, and
-   imports of their own files, but not published sources such as ContraDB and
-   The Caller's Box, whose wording isn't the caller's.
-3. **Free-text entry is off by default**, so few would meet the prompt.
-   *Recommended*: turn it on for everyone when the prompt ships.
+The maintainer answered on 29 December 2026. Text in quotation marks is theirs.
+Questions 1 to 6 are the ones this record was proposed with. The rest were asked
+with them.
+
+1. **Storage.** One record per lesson, as saved searches have, or one record
+   for the whole collection, as figure shorthands have? With one for all, two
+   devices that both learned something would have the caller choose between them.
+   **Answer: one record per lesson.**
+2. **Where lessons apply.** Lines the caller types, text they paste, imports of
+   their own files, or published sources such as ContraDB and The Caller's Box?
+   **Answer: the first three**, as the author recommended. (A published source's
+   wording isn't the caller's.)
+3. **Free-text entry is off by default**, so few would meet the prompt. Turn it
+   on for everyone, for new installs only, or leave it off? **Answer:** none of
+   these was picked: "I have a separate session working on enabling free-text
+   entry for all installs". So the author doesn't count it as a stage of this
+   record.
 4. **The reasons after a dance is saved.** The text a figure came from isn't
-   kept. *Recommended*: show the reasons while the dance is being edited, and
-   store nothing on the figure. Keeping them would add the text to every
-   figure, and so to sync, share files and the privacy registry.
-5. **Pasted text and imports.** *Recommended*: ask about each typed line at
-   once, but gather the unread lines of a pasted text into one list to go
-   through or skip as a whole.
-6. **Lines already saved as custom.** *Recommended*: after a lesson, offer to
-   read the caller's other unrecognized lines with it, through "Re-check
-   unrecognized figures", and change none without asking.
+   kept. Show the reasons only while the dance is being edited, or store the
+   text with every figure, and so in sync, share files and the privacy registry?
+   **Answer: only while editing.** Nothing is stored.
+5. **Pasted text and imports.** Collect the unread lines in one list to go
+   through, ask about each in turn, or don't ask? **Answer: one list, commonest
+   first, that can be skipped, and:** "The first step should be asking the user
+   if they'd like to do this review at all / right now, rather than springing a
+   list on them that they have to know they can skip."
+6. **Lines already saved as custom.** After a lesson, offer to read them with it,
+   change them at once, or leave them until the caller opens "Re-check
+   unrecognized figures"? **Answer: leave them.** The author had recommended
+   offering instead.
+7. **When the learner isn't sure.** Ask with the guess filled in, use the guess
+   and mark it to be checked, or ask without showing it? **Answer: ask with the
+   guess filled in, and:** "The user confirmation should also be a learning
+   moment, retained for the future".
+8. **Privacy class.** Like a saved search, this device only, or something else?
+   **Answer: like a saved search.** Lessons sync and are backed up, and are never
+   in files shared with others.
+9. **This record.** Accept it as the design to build on, with these answers?
+   **Answer: yes.**
+10. **What is built next.** **Answer:** storage, sync and backup, then the
+    prompt, each as a pull request of its own.
+11. **Tracking.** One issue for all the remaining steps? **Answer: yes**
+    ([#3389](https://github.com/ibanner56/CallersCompendium/issues/3389)).
 
 ## 9. Stages
 
-1. The learner, its tests and the measurements (this record's pull request).
+1. The learner, its tests and the measurements
+   ([#3388](https://github.com/ibanner56/CallersCompendium/pull/3388)).
 2. Storage, sync, backup and the privacy classification.
-3. The prompt.
-4. Reasons and corrections.
+3. The prompt, after the change that turns free-text entry on for every install:
+   both change the dance editor.
+4. Showing the reasons, and corrections.
 5. The review screen.
-6. Pasted text, imports and re-checking.
+6. Pasted text, imports, and "Re-check unrecognized figures" with lessons.
 
-Stage 2 comes first because a lesson that is lost teaches callers not to bother.
+Only stage 1 is built. Issue
+[#3389](https://github.com/ibanner56/CallersCompendium/issues/3389) tracks the
+rest, with acceptance criteria. Stage 2 comes first because a lesson that is lost
+teaches callers not to bother.
 
 ## 10. Consequences
 
@@ -409,7 +462,8 @@ Stage 2 comes first because a lesson that is lost teaches callers not to bother.
   depends on another. One more lesson, for a line it got wrong, narrows it.
 - The app's own reader sometimes keeps words it can't read as a note. Such a
   line counts as read, so it brings no prompt. The reasons of §3.5 show those
-  words, and the caller can correct it from there.
+  words, and the caller can correct it from there, until the dance is saved. For
+  an import, which saves its dances, nothing points them out.
 - Two readers of a line now exist. The order of §3.3 keeps the first one in
   charge.
 

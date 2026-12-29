@@ -3,7 +3,7 @@
   "user_visible": false,
   "core": {
     "added": [
-      "Add `LearnedWordings` (ADR-015, proposed), which reads a caller's own figure wordings from lines they have explained (`WordingLesson`), and lines like them, with the reasons (`LearnedReading`, `LearnedPiece`). Nothing uses or stores it yet."
+      "Add `LearnedWordings` (ADR-015), which reads a caller's own figure wordings from lines they have explained (`WordingLesson`), and lines like them, with the reasons (`LearnedReading`, `LearnedPiece`). Nothing uses or stores it yet."
     ]
   }
 }
