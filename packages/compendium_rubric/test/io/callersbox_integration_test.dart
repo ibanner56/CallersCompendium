@@ -1240,38 +1240,9 @@ void main() {
       }
     });
 
-    test('a hall figure noted "backwards" backs along the hall', () {
-      // Caller's Box "go up the hall (backwards)" is a note in a dance
-      // from an older import.
-      // Agent's call 2026-11-24.
-      core.Figure hall(
-        String? note, [
-        Map<String, Object?> params = const {},
-      ]) =>
-          core_test.testFigure(move: 'up_the_hall', params: params, note: note);
-      final dance = _shapedLike(
-        shape: core.FormationShape.dupleImproper,
-        figures: [
-          hall('backwards'),
-          hall('backwards; with nextNeighbors'),
-          hall('backwards', {'facing': 'forward'}),
-          hall(null),
-          hall('ones follow twos'),
-          hall('backwards', {'who': 'ones'}),
-        ],
-      );
-      final facings = [
-        for (final record
-            in bridgeCoreDance(dance).record['figures']! as List<Object?>)
-          ((record! as Map<String, Object?>)['params']!
-              as Map<String, Object?>)['facing'],
-      ];
-      expect(facings, ['backward', 'backward', 'forward', null, null, null]);
-    });
-
     // Hudson, 2026-12-29: a detail an older import left only in a note is not
     // read; importing the dance again puts it in a field.
-    test('a swing, a hey or a weave is not changed by what its note says', () {
+    test('a figure is not changed by what its note says', () {
       final figures = [
         core_test.testFigure(move: 'swing', note: 'face up'),
         core_test.testFigure(move: 'swing', note: 'finish proper'),
@@ -1289,6 +1260,12 @@ void main() {
           note: 'R;L to S1; L;R to partner',
           progression: true,
         ),
+        core_test.testFigure(move: 'up_the_hall', note: 'backwards'),
+        core_test.testFigure(
+          move: 'star_promenade',
+          params: const {'who': 'partners'},
+          note: 'role2s by the right in the center',
+        ),
       ];
       List<Object?> params(List<core.Figure> figures) => [
         for (final record
@@ -1302,46 +1279,15 @@ void main() {
           (record! as Map<String, Object?>)['params'],
       ];
       expect(params(figures), [for (final f in figures) f.params]);
-      expect(
-        params([
-          core.Figure.modifier(figures: figures.take(2).toList(), beats: 8),
-        ]),
-        [
-          {
-            'beats': 8,
-            'figures': [
-              for (final f in figures.take(2))
-                {'move': f.move, 'params': f.params},
-            ],
-          },
-        ],
-      );
-    });
-
-    test('inside a container too', () {
-      final dance = _shapedLike(
-        shape: core.FormationShape.dupleImproper,
-        figures: [
-          core.Figure.modifier(
-            figures: [
-              core_test.testFigure(move: 'up_the_hall', note: 'backwards'),
-              figure('turn_alone'),
-            ],
-            beats: 8,
-          ),
-        ],
-      );
-      final container =
-          (bridgeCoreDance(dance).record['figures']! as List<Object?>).first!
-              as Map<String, Object?>;
-      final children =
-          (container['params']! as Map<String, Object?>)['figures']!
-              as List<Object?>;
-      expect(
-        ((children.first! as Map<String, Object?>)['params']!
-            as Map<String, Object?>)['facing'],
-        'backward',
-      );
+      final contained = [figures.first, figures[5], figures.last];
+      expect(params([core.Figure.modifier(figures: contained, beats: 8)]), [
+        {
+          'beats': 8,
+          'figures': [
+            for (final f in contained) {'move': f.move, 'params': f.params},
+          ],
+        },
+      ]);
     });
 
     test('a modifier carries a container child to the record as a figure', () {

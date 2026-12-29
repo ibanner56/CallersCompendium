@@ -1,0 +1,14 @@
+{
+  "id": "older-figure-notes",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "The dance check no longer reads \"backwards\" on an up or down the hall, or who is in the center of a star promenade, from a figure's note. If a dance you imported from The Caller's Box stops passing, import it again and choose Re-import."
+    ]
+  },
+  "rubric": {
+    "removed": [
+      "The bridge no longer reads a hall figure's `backwards` or a star promenade's center pair from the figure's note. The Caller's Box import writes `facing`, `center` and `centerHand`."
+    ]
+  }
+}
