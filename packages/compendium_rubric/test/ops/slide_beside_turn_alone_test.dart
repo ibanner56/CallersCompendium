@@ -96,6 +96,46 @@ void main() {
     ]);
   });
 
+  test('between figures the wave is seated in its own rows', () {
+    final seated = OperationInvocation(
+      _slide(Hand.right),
+    ).apply(waved).valueOrNull!;
+
+    expect(seated.toRolesNotation(), [
+      '. R2-B . . L1-A',
+      'L2-B . . R1-A .',
+      '. R2-D . . L1-C',
+      'L2-D . . R1-C .',
+    ]);
+  });
+
+  test('two progressions flagged from the wave do not collide', () {
+    // The slide flagged, then a figure that keeps the wave flagged, then one
+    // that settles it.
+    for (final kept in const [
+      Balance(),
+      StandStill(),
+      EnglishInPlace('ecd_set'),
+      ForwardAndBack(formation: 'linesOfFour'),
+    ]) {
+      var state = startingFormation(FormationType.dupleImproper, handsFour: 3);
+      for (final figure in [
+        const OperationInvocation(_neighborWave),
+        OperationInvocation(_slide(Hand.right), progression: true),
+        OperationInvocation(kept, progression: true),
+        const OperationInvocation(
+          Circle(turn: CircleDirection.left, places: 4),
+        ),
+      ]) {
+        state = switch (figure.apply(state)) {
+          Ok(:final value) => value,
+          Err(:final error) => fail('$figure refused: ${error.message}'),
+        };
+      }
+      expect(state.dancers, hasLength(12), reason: '$kept');
+    }
+  });
+
   test(
     'Here\'s To You Mrs. Robinson (#541) compiles, where it crashed',
     () async {

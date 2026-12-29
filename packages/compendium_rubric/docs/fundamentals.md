@@ -422,10 +422,12 @@ another row, so each new pair stands in one row: `L2-B^ R2-Bv . . .` over `. . .
 Can Get Your Own (Caller's Box #19639). Settling along the rows would put both in `c0`, which used
 to crash. In a wave the dancers facing down are the top row's and those facing up the bottom
 row's (§8.5.1), so each dancer of such a pair settles into the row they face from. A pair in the other
-half of the band that faces one way is a two-faced line's half and settles as one (§8.5.12). The
-`form_short_waves` that usually follows then forms the wave they already stand in, and moves
-nobody along it. The alternative, moving the row when the dancer turns alone, was left because a
-turn alone with no slide beside it would then put two dancers in one row and settle wrongly.
+half of the band that faces one way is a two-faced line's half and settles as one (§8.5.12). Between
+figures such a wave is seated in those rows straight away, everyone keeping their column
+(`seatWaveRows`), so a progression flagged on the slide or on a figure after it re-groups the set
+under an ordinary short wave. The alternative, moving the row when the dancer turns alone, was
+left because a turn alone with no slide beside it would then put two dancers in one row and settle
+wrongly.
 
 **The wave figures normalize too.** They are defined over settled side columns, so letting
 the rule run before them is what makes them composable: forming short waves twice re-forms
@@ -2202,7 +2204,7 @@ This one is applied as the figure is danced, not as a retry (`FigureFold`,
 `mirrorWaitingOut` in `engine/end_effects.dart`). Only positions trade, as in §10.7. It is
 limited *(agent's call, measured 2026-12-02 on rubric `83600a24`)*:
 
-- to **circles**: mirroring the same couples after any figure that takes everyone across lost
+- to **circles**, and a `petronella` of two places, which is one *(agent's call, 2026-12-29)*: mirroring the same couples after any figure that takes everyone across lost
   10 dances and gained none;
 - to couples **a figure other than a progression sent out**: a couple out after a change-over
   comes back in on the side §10.3.2 gives it. Mirroring every couple out lost 29 dances in

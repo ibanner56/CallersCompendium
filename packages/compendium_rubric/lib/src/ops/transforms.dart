@@ -778,6 +778,41 @@ Map<DancerId, DancerState>? _settledRowHalves(Formation formation, Band band) {
   return changes;
 }
 
+/// [formation] with every wave whose pairs share a row ([_settledRowHalves])
+/// moved into the rows a short wave stands in (§8.5.1): each dancer keeps
+/// their column and facing and takes the row they face from.
+///
+/// Left in the shared rows, the pairs would be split between hands fours by
+/// the next change-over, where nothing can tell which row they belong in. A
+/// two-faced line ([twoFacedHalves]) is left alone. A hands four with a wave's
+/// pair on one side and a two-faced line's half on the other is no line the
+/// rows can hold, so it settles outright.
+Formation seatWaveRows(Formation formation) {
+  final changes = <DancerId, DancerState>{};
+  for (final band in handsFourBands(formation)) {
+    if (twoFacedHalves(formation, band) != null) continue;
+    final settled = _settledRowHalves(formation, band);
+    if (settled == null) continue;
+    final seated = {
+      for (final MapEntry(key: id, value: state) in settled.entries)
+        id: state.movedTo(
+          Position(state.position.row, formation.stateOf(id).col),
+        ),
+    };
+    final isWave =
+        [band.topRow, band.bottomRow].every(
+          (row) => seated.values.where((state) => state.row == row).length == 2,
+        ) &&
+        seated.entries.every((entry) {
+          final facing = entry.value.facing;
+          return facing ==
+              (entry.value.row == band.topRow ? Facing.down : Facing.up);
+        });
+    changes.addAll(isWave ? seated : settled);
+  }
+  return changes.isEmpty ? formation : formation.withUpdates(changes);
+}
+
 /// Whether a gate's two-faced line stands in any hands four of [formation]:
 /// a two-faced line ([twoFacedHalves]) whose halves face into the band, the
 /// top row's down the hall and the bottom row's up, as a fractional `gate`

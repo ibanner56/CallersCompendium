@@ -714,7 +714,7 @@ authority. Implementation notes:
 `io/dance_json.dart` is the single place raw maps exist. Past it, everything is
 typed.
 
-- **`_registry`** maps `move` string -> builder. **57 entries** (the 54 figures and
+- **`_registry`** maps `move` string -> builder. **62 entries** (the 59 figures and
   the three containers of §15). A move not in the
   table is an error, never a skip: silently dropping a figure would change the
   dance and then compare the result against the oracle anyway.

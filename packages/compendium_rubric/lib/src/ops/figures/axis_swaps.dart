@@ -41,8 +41,8 @@ OpError? _requireTravelAxis(Direction dir, String moveName) {
 /// cost 19 compiling dances)*.
 ///
 /// **By the ones or the twos** only that couple passes, across the set, and
-/// trades places; the other couple stays where it is. The two must stand
-/// across from each other, or the figure is refused
+/// trades places; the other couple stays where it is. The two must stand in
+/// one row, across the set or in a line of four, or the figure is refused
 /// ([ErrorKind.notAdjacent]). A role, or a couple passing any other way than
 /// across, is deferred by the parser instead.
 ///

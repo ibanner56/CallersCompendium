@@ -325,7 +325,9 @@ sealed class Operation {
   /// `stand_still`, `rory_o_more`, which has no meaning outside a wave at
   /// all, and an `allemande` or `shoulder_round` of a quarter or
   /// three-quarter amount, which turns a pair from the wave it stands in
-  /// (§8.5.7); and only them. Others decide from the set they are handed
+  /// (§8.5.7). [ForwardAndBack] and [EnglishInPlace] leave the offsets for the
+  /// next figure to settle, since they move nobody and name no shape the
+  /// matrix holds. Others decide from the set they are handed
   /// ([keepsWaveOffsetsIn]).
   ///
   /// Moving nobody is not sufficient. `balance_the_ring` needs a ring of four

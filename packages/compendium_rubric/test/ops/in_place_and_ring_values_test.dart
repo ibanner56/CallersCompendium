@@ -123,6 +123,10 @@ void main() {
 
     test('one that would move or turn a dancer is deferred', () {
       _expectDeferred('ecd_set', const {'where': 'forward'}, 'where');
+      _expectDeferred('ecd_set', const {'where': 'elsewhere'}, 'where');
+      for (final move in ['balance', 'forward_and_back']) {
+        _expectDeferred(move, const {'formation': 'noSuchShape'}, 'formation');
+      }
       for (final move in ['ecd_turn_single', 'ecd_siding']) {
         for (final destination in core.ecdDestinations) {
           if (const {'place', 'unspecified'}.contains(destination)) continue;
@@ -180,9 +184,38 @@ void main() {
       );
     });
 
+    test('two places trade a couple sent out as a circle of two does', () {
+      List<String> after(Operation ring) {
+        final fold = FigureFold();
+        var state = startingFormation(FormationType.becketCw, handsFour: 3);
+        for (final (index, figure) in [
+          const SlideAlongSet(slide: SlideDirection.left),
+          ring,
+        ].indexed) {
+          state = switch (fold.step(
+            OperationInvocation(figure),
+            state,
+            index: index,
+          )) {
+            Ok(:final value) => value,
+            Err(:final error) => fail('$figure refused: ${error.message}'),
+          };
+        }
+        return state.toRolesNotation();
+      }
+
+      for (final direction in CircleDirection.values) {
+        expect(
+          after(Petronella(direction: direction, places: 2)),
+          after(Circle(turn: direction, places: 2)),
+        );
+      }
+    });
+
     test('by a pair, or by part of the ring, is deferred', () {
       _expectDeferred('petronella', const {'twoPerson': true}, 'twoPerson');
       _expectDeferred('petronella', const {'who': 'role2s'}, 'who');
+      _expectDeferred('petronella', const {'places': 0}, 'places');
     });
   });
 

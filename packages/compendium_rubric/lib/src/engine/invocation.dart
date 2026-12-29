@@ -114,12 +114,16 @@ class OperationInvocation {
 
   /// The figure's own transform. A flagged figure is danced knowing its
   /// change-over follows (`docs/fundamentals.md` §10.2.4).
+  /// The operation danced, with any wave it leaves whose pairs share a row
+  /// seated in its own rows ([seatWaveRows]), so that no change-over re-groups
+  /// the set under it.
   Result<Formation, OpError> _danced(Formation formation, int progressions) =>
-      progression
-      ? asChangeOver(
-          () => operation.apply(formation, progressions: progressions),
-        )
-      : operation.apply(formation, progressions: progressions);
+      (progression
+              ? asChangeOver(
+                  () => operation.apply(formation, progressions: progressions),
+                )
+              : operation.apply(formation, progressions: progressions))
+          .map(seatWaveRows);
 
   /// How many progressions this entry spends: none unflagged, otherwise
   /// [Operation.progressionsSpent].

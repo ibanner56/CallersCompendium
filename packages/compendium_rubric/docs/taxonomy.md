@@ -1978,8 +1978,8 @@ To be defined later with worked examples.
   - `where:across` → **column swap** within each row: `(r,c0) ↔ (r,c4)` for all dancers.
   - `where:across` by the `ones` or the `twos` → that couple trades places and the other couple
     stays: `[[R1-A,0,0,0,L1-A],[L2-B,0,0,0,R2-B]]` → `[[L1-A,0,0,0,R1-A],[L2-B,0,0,0,R2-B]]`
-    ("Ones pass through across"). A couple not across from each other, as in Becket, is refused
-    (`notAdjacent`), and only the couple who pass can raise the facing warning *(agent's calls)*.
+    ("Ones pass through across"). A couple not in one row, as in Becket, is refused
+    (`notAdjacent`); in a line of four the two trade ends or centres whoever stands between. And only the couple who pass can raise the facing warning *(agent's calls)*.
   - `dir:along` → **row swap** within each side column: `(r0,c) ↔ (r1,c)` for all dancers.
   - `leftDiagonal` / `rightDiagonal` → the couple on each grouping's west line trades lines with
     the couple on the east line of the grouping above / below, the couples the diagonal
