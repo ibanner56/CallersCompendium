@@ -165,6 +165,9 @@ void main() {
       allOf(
         contains('first pass, '),
         contains('robins ricochet, 1st time, larks ricochet, 1st time'),
+        // The label for a hey of any length, not the example's half.
+        contains('until meeting'),
+        isNot(contains('ends facing')),
       ),
     );
   });

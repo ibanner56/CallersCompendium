@@ -189,7 +189,8 @@ class _Params {
   /// together, chosen from [Operation.dancerSets]. That is right for a slot
   /// naming the dancers you are with during the figure, and wrong for the rest:
   ///
-  /// - `hey.pass2` and `meetTarget`, and `form_long_waves.who` and `whom`, are
+  /// - `hey.pass2` and `meetTarget` (read on a partial hey only), and
+  ///   `form_long_waves.who` and `whom`, are
   ///   outside `dancerSets`, so they are resolved in whatever phase the figure
   ///   was handed, or (`form_long_waves`) by membership with no phase check.
   /// - `courtesy_turn.endFacing` is in `dancerSets` but names whom you face
@@ -496,15 +497,22 @@ Operation _buildHey(_Params p) {
   final pass2 = dir == Direction.across
       ? p.optionalWhoBesidesShadows(['pass2'])
       : p.optionalEnum(['pass2'], WhoSet.fromKey);
+  final length = p.enumOr(['length'], HeyLength.fromKey, HeyLength.half);
   return HeyForFour(
     pass1: p.enumOr(['pass1'], WhoSet.fromKey, WhoSet.role2s),
-    length: p.enumOr(['length'], HeyLength.fromKey, HeyLength.half),
+    length: length,
     // Both of these arrive as the `unspecified` sentinel far more often than
     // not, which `_Params` already reads as absent. `pass2` is an anchor and
     // `meetTarget` only decides whether a lessThanHalf hey is danced, so
     // neither selects anybody.
     pass2: pass2,
-    meetTarget: p.optionalWhoBesidesShadows(['meetTarget']),
+    // On a half or full hey (taxonomy v42) the target is only whom the dancers
+    // end facing: every pass is danced and they land the same whoever it is,
+    // so it is not read, and a target this compiler has no set for (shadows,
+    // fifth neighbors) does not stop the hey.
+    meetTarget: length == HeyLength.half || length == HeyLength.full
+        ? null
+        : p.optionalWhoBesidesShadows(['meetTarget']),
     shoulder: p.enumOr(['shoulder'], Hand.fromKey, Hand.right),
     dir: dir,
     rico1: p.boolOr(['rico1'], false),

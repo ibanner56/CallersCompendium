@@ -951,6 +951,28 @@
 > alternate, six Dar Trek Voyager versions, Whitewater, Whitewater Roll,
 > Janet's Journey A), none lost, 2 in the core set.
 >
+> **Heys, weaves and "finish proper" come from fields, not notes
+> (2026-12-29)**: on Hudson's ruling that figure notes are free text and not
+> an input to rely on, the Caller's Box import now writes what the bridge read
+> from five notes: a half hey of three passes ending "face N2" is
+> `lessThanHalf` with a `meetTarget`, a whole hey ending "face N2" keeps its
+> length and takes the target (taxonomy v42), a weave the line that ends
+> "form two-faced line" has the `allemande` ender, one of two legs ending "to
+> partner" has `places` and `destination`, and a swing that ends "finish
+> proper" has `endFacing: up`. The bridge no longer reads those notes, nor
+> a swing's "face up", which the import has written as `endFacing` since
+> 2026-12-12. A dance imported before keeps the note, and importing it again
+> fills the fields *(user-ruled 2026-12-29; rejected: a one-time pass over
+> stored dances, and going on reading their notes)*. Measured against `main`
+> at `284e938c3` over the mirror less its "Random Dances" records: 5,468
+> compiled before and after, none gained or lost. One dance changes its
+> failure: Firefly Pedicabs (14434), whose weave is now two places and
+> deferred. Read as the import of `284e938c3` left them, 26 dances that
+> compile stop compiling until imported again (Boys from Brooklyn, 13694,
+> among them), and with swings' "face up" still a note, as before
+> 2026-12-12, nine more. The notes "backwards" on a hall figure and the
+> centre pair of a star promenade, from older imports, are still read.
+>
 > **Who raises the hand comes from the ender, not the note (2026-12-23)**:
 > `rightHandHigh` is the lark's and `rightHandHighRole2` (CallersCompendium
 > taxonomy v42, #3191) the robin's, on Hudson's rulings; the Caller's Box
@@ -2073,7 +2095,8 @@ figures it holds and is not counted as a move. A refusal inside a
   other dancer-set slot (`whom`, `who2`, `sides`, ...) it is deferred at
   parse time.
 - `shadows` is deferred at parse time in `hey`'s `pass2` (across the set
-  only; a diagonal hey reads it) and `meetTarget`, `cast`'s `who` and
+  only; a diagonal hey reads it) and `meetTarget` (a partial hey only; a `half` or
+  `full` one does not read it), `cast`'s `who` and
   `whom`, `circular_hey`'s `who2`, `courtesy_turn`'s `endFacing` and
   `form_long_waves`' `who` and `whom` (`optionalWhoBesidesShadows`; the
   taxonomy admits `shadows` in `form_long_waves`' `whom` only). Most of these

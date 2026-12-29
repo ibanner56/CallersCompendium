@@ -12292,6 +12292,9 @@ class AppLocalizationsDa extends AppLocalizations {
   String get figureParamHeyUntilMeeting => 'indtil man mødes';
 
   @override
+  String get figureParamHeyEndsFacing => 'slutter vendt mod';
+
+  @override
   String figureParamHeyRicochetFirstTime(String dancers) {
     return '$dancers ricochet, 1. gang';
   }

@@ -17389,11 +17389,17 @@ abstract class AppLocalizations {
   /// **'second pass'**
   String get figureParamHeySecondPass;
 
-  /// Label of a contra hey's meeting parameter: the dancers who, on meeting, end a partial hey (#3120). Lower case.
+  /// Label of a contra hey's meeting parameter: the dancers who, on meeting, end a partial hey (#3120). Also names the parameter in a search, for a hey of any length. Lower case.
   ///
   /// In en, this message translates to:
   /// **'until meeting'**
   String get figureParamHeyUntilMeeting;
+
+  /// Label of the same parameter on a half or full contra hey, which is danced whole: the dancers whom the dancers face when it ends. Lower case.
+  ///
+  /// In en, this message translates to:
+  /// **'ends facing'**
+  String get figureParamHeyEndsFacing;
 
   /// Label of a contra hey switch: these dancers ricochet (push off and go back) the first time they meet. {dancers} is the group as the figure's line names it, in the caller's own words, such as "robins", "ones" or "others", so word it to fit any plural group (#3199). Lower case.
   ///

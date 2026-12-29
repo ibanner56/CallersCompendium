@@ -2072,10 +2072,10 @@ void main() {
           'role2s start a hey - rights in center, lefts on ends - until someone meets',
         );
       });
-      test('betweenHalfAndFull reads the second-time clause', () {
+      test('betweenHalfAndFull reads the second-half clause', () {
         expect(
           s('betweenHalfAndFull'),
-          'role2s start a hey - rights in center, lefts on ends - until someone meets the second time',
+          'role2s start a hey - rights in center, lefts on ends - until someone meets in the second half',
         );
       });
       // issue #576: a set `meetTarget` names WHICH pair you run until you meet.
@@ -2097,10 +2097,10 @@ void main() {
           'role2s start a hey - rights in center, lefts on ends - until partners meet',
         );
       });
-      test('betweenHalfAndFull names the meetTarget pair + second time', () {
+      test('betweenHalfAndFull names the meetTarget pair + second half', () {
         expect(
           sTarget('betweenHalfAndFull', 'partners'),
-          'role2s start a hey - rights in center, lefts on ends - until partners meet the second time',
+          'role2s start a hey - rights in center, lefts on ends - until partners meet in the second half',
         );
       });
       test('meetTarget unspecified keeps the generic "someone" clause', () {
@@ -2109,15 +2109,22 @@ void main() {
           'role2s start a hey - rights in center, lefts on ends - until someone meets',
         );
       });
-      test('meetTarget is ignored for non-partial lengths (half/full)', () {
+      test('a half or full hey ends facing its meetTarget (v42)', () {
         expect(
           sTarget('half', 'partners'),
-          'role2s start a half hey - rights in center, lefts on ends',
+          'role2s start a half hey - rights in center, lefts on ends - end facing partners',
         );
         expect(
-          sTarget('full', 'partners'),
-          'role2s start a full hey - rights in center, lefts on ends',
+          sTarget('full', 'neighbors'),
+          'role2s start a full hey - rights in center, lefts on ends - end facing neighbors',
         );
+        // No target, or one out of the domain, says nothing.
+        for (final target in ['unspecified', 'bogusToken']) {
+          expect(
+            sTarget('full', target),
+            'role2s start a full hey - rights in center, lefts on ends',
+          );
+        }
       });
       test(
         'an out-of-domain meetTarget falls back to "someone" (allow-list)',
@@ -3686,13 +3693,13 @@ void main() {
           'role2s start a hey - rights in center, lefts on ends - until someone meets',
         );
       });
-      test('betweenHalfAndFull appends "…the second time"', () {
+      test('betweenHalfAndFull appends "…in the second half"', () {
         expect(
           renderer.render(
             Figure(move: 'hey', params: {'length': 'betweenHalfAndFull'}),
             d,
           ),
-          'role2s start a hey - rights in center, lefts on ends - until someone meets the second time',
+          'role2s start a hey - rights in center, lefts on ends - until someone meets in the second half',
         );
       });
       test('partial hey with a meetTarget names the pair (issue #576)', () {

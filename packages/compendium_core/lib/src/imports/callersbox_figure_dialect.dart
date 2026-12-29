@@ -1451,7 +1451,10 @@ class _DeclinedClause {
 /// reads `to partner; face down` and neither half is lost. On the Caller's
 /// Box ([tcb]) a bare `face <x>` clause that the figure's `endFacing` holds
 /// is that param instead of a note ([tcbWithEndFacing]): `Ones swing; face
-/// up` is a swing with `endFacing: up`.
+/// up` is a swing with `endFacing: up`. So are a facing after a hey
+/// ([_heyWithFacing]) and `form two-faced line` after a weave
+/// ([_weaveIntoTwoFacedLine]), and a swing's `finish proper` fills its
+/// `endFacing` beside the note ([_swingFinishingProper]).
 List<Figure>? _withClauseNotes(
   List<String> clauses,
   List<Figure> parsed,
@@ -1465,6 +1468,7 @@ List<Figure>? _withClauseNotes(
   // Notes to add, keyed by the index in `parsed` they belong to.
   final notes = <int, String>{};
   final out = List<Figure>.of(parsed);
+  final declinedAt = {for (final d in declined) d.clause};
   for (final d in declined) {
     final text = scrubFn(clauses[d.clause]).trim();
     // The host is the last structured figure emitted BEFORE this clause. -1
@@ -1479,6 +1483,26 @@ List<Figure>? _withClauseNotes(
       out[host] = faced;
       continue;
     }
+    if (tcb) {
+      // The clause the host was read from: the last one before this that read.
+      var from = d.clause - 1;
+      while (from > 0 && declinedAt.contains(from)) {
+        from--;
+      }
+      final hey = _heyWithFacing(out[host], clauses[from], text);
+      if (hey != null) {
+        out[host] = hey.hey;
+        final rest = combineFigureNotes(notes[host], hey.rest);
+        if (rest != null) notes[host] = rest;
+        continue;
+      }
+      final weave = _weaveIntoTwoFacedLine(out[host], text);
+      if (weave != null) {
+        out[host] = weave;
+        // `form two-faced line with N2` also says with whom, so it is kept.
+        if (!text.toLowerCase().contains(' with ')) continue;
+      }
+    }
     if (!_noteEligibleClause(text) &&
         !(tcb && _tcbHostTailNote(parsed[host], text))) {
       return null;
@@ -1489,11 +1513,120 @@ List<Figure>? _withClauseNotes(
   }
   for (final entry in notes.entries) {
     final figure = out[entry.key];
-    out[entry.key] = figure.copyWith(
+    final noted = figure.copyWith(
       note: combineFigureNotes(figure.note, entry.value),
     );
+    out[entry.key] = tcb ? _swingFinishingProper(noted) : noted;
   }
   return out;
+}
+
+/// [host] with the facing [clause] after it (`face N3`, `face shadow (new
+/// partner)`) as its `meetTarget`, and the bracket's words, if any, as `rest`
+/// to note; or null when the clause stays a note. [hostText] is the clause
+/// [host] was read from, whose pass list says how much of the hey is danced:
+///
+/// - a list of **every pass** of a half (4) or full (8) hey keeps its length,
+///   and the target is whom the dancers face at the end. A last pass marked
+///   partial (`~`) is a listed pass.
+/// - a half hey listing only **three** and ending `face N2` stops short of the
+///   fourth: `lessThanHalf`, until the next neighbors meet *(the maintainer,
+///   2026-11-24, of this wording and no other)*. One with a ricochet is left
+///   as it was *(agent's call: that ruling was not about one)*.
+/// - any other count (`Hey (WR;PL;MR;N2L;WR;PL;MR); face N2`, seven) is left
+///   as it was, the facing a note.
+///
+/// The maintainer approved filling the fields from these lines
+/// (2026-12-29). `face next` is the next neighbors *(agent's call)*. A
+/// facing that names no pair the param takes (`face out`) stays a note.
+({Figure hey, String? rest})? _heyWithFacing(
+  Figure host,
+  String hostText,
+  String clause,
+) {
+  if (host.move != 'hey' || host.params.containsKey('meetTarget')) return null;
+  final m = _heyFacingRe.firstMatch(clause);
+  if (m == null) return null;
+  final words = m[1]!.toLowerCase();
+  final target = words == 'next'
+      ? 'nextNeighbors'
+      : tcbPassPerson(words) ?? resolveDancerSetPhrase(words);
+  final targets = contraTaxonomy.moves['hey']!.params['meetTarget']!.choices!;
+  if (target == null || !targets.contains(target)) return null;
+  final list = _heyPassListRe.firstMatch(hostText);
+  if (list == null) return null;
+  final passes = list[1]!.split(';');
+  final length = host.params['length'];
+  final full = switch (length) {
+    'half' => 4,
+    'full' => 8,
+    _ => null,
+  };
+  if (passes.length == full) {
+    return (
+      hey: host.copyWith(params: {...host.params, 'meetTarget': target}),
+      rest: m[2],
+    );
+  }
+  if (length != 'half' ||
+      passes.length != 3 ||
+      words != 'n2' ||
+      list[1]!.contains('~') ||
+      list[1]!.toLowerCase().contains('ricochet')) {
+    return null;
+  }
+  return (
+    hey: host.copyWith(
+      params: {...host.params, 'length': 'lessThanHalf', 'meetTarget': target},
+    ),
+    rest: m[2],
+  );
+}
+
+/// `face <who>`, one word or two (group 1), with at most one bracket after it
+/// (group 2, its words).
+final RegExp _heyFacingRe = RegExp(
+  r'^face\s+([a-z0-9]+(?:\s+[a-z0-9]+)?)(?:\s*\(([^()]{1,60})\))?$',
+  caseSensitive: false,
+);
+
+/// The first bracket on a hey line that holds a `;`: its pass list.
+final RegExp _heyPassListRe = RegExp(r'\(([^();]{1,40};[^()]{1,120})\)');
+
+/// [host], a weave the line, with `ender: allemande` when [clause] says it
+/// ends in a two-faced line, which is what that ender leaves *(the
+/// maintainer, 2026-12-04, of TCB 13694, Boys from Brooklyn)*; else null.
+Figure? _weaveIntoTwoFacedLine(Figure host, String clause) =>
+    host.move == 'zig_zag' &&
+        !host.params.containsKey('ender') &&
+        _twoFacedLineRe.hasMatch(clause)
+    ? host.copyWith(params: {...host.params, 'ender': 'allemande'})
+    : null;
+
+/// `form two-faced line`, with whom at most.
+final RegExp _twoFacedLineRe = RegExp(
+  r'^form\s+(?:a\s+)?two-faced\s+line(?:\s+with\s+[a-z0-9]+)?$',
+  caseSensitive: false,
+);
+
+/// [figure], a swing whose note says `finish proper` and that states no
+/// `endFacing`, finishing facing up; else [figure] itself. A couple facing up
+/// is proper, and the words stay as the note *(the maintainer, 2026-12-29;
+/// rejected: a `proper` value of its own)*. A facing the line states wins,
+/// whichever order it writes the two in, also one the param cannot hold
+/// (`Ones swing; finish proper; face partner`, TCB 16845), which leaves the
+/// swing with its notes alone *(agent's call)*.
+Figure _swingFinishingProper(Figure figure) {
+  if (figure.move != 'swing' || figure.params.containsKey('endFacing')) {
+    return figure;
+  }
+  final clauses = [
+    for (final clause in (figure.note ?? '').split(';')) clause.trim(),
+  ];
+  return clauses.any((c) => c.toLowerCase() == 'finish proper') &&
+          !clauses.any(isTcbFacingStatement)
+      ? figure.copyWith(params: {...figure.params, 'endFacing': 'up'})
+      : figure;
 }
 
 /// Clause-count bound for the note fallback (OWASP; see [_withClauseNotes]).
@@ -6222,7 +6355,12 @@ _WeavePath? _weavePath(String body) {
     if (sides.isNotEmpty && side == sides.last) return null;
     sides.add(side);
     if (code != null) {
-      destination = tcbPassPerson(code);
+      destination = switch (code) {
+        'partner' => 'partners',
+        'shadow' => 'shadows',
+        // `shadow S1` names the shadow by its code.
+        _ => tcbPassPerson(code.substring(code.lastIndexOf(' ') + 1)),
+      };
       if (destination == null) return null;
       legEnded = true;
     }
@@ -6256,9 +6394,10 @@ bool _weaveLegsBreakChain(String body) {
 }
 
 /// One side of a weave's path, `R` or `L`, optionally ending a leg with `to
-/// <code>` (`N2`, `S1`, `P`): group 1 the side, group 2 the code.
+/// <code>` (`N2`, `S1`, `P`) or the word for one (`to partner`, `to shadow`,
+/// `to shadow S1`): group 1 the side, group 2 the code or word.
 final RegExp _weaveSideRe = RegExp(
-  r'^([RL])(?:\s+to\s+([a-z][0-9]?))?$',
+  r'^([RL])(?:\s+to\s+([a-z][0-9]?|partner|shadow(?:\s+s[12])?))?$',
   caseSensitive: false,
 );
 

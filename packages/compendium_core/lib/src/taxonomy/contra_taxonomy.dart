@@ -117,9 +117,9 @@ const _circularHeyWho2Choices = [
   ParamVocab.unspecified,
 ];
 
-// hey's `meetTarget` (issue #576): which pair you run a partial hey until you
-// meet. ContraDB's `dancer%%N` meeting target is drawn from `chooser_pairz`
-// (pairs only — never single dancers, and NOT `everyone`/`centers`, which are
+// hey's `meetTarget` (issue #576): which pair you run a hey until you meet.
+// ContraDB's `dancer%%N` meeting target is drawn from `chooser_pairz` (pairs
+// only — never single dancers, and NOT `everyone`/`centers`, which are
 // nonsensical as a hey meeting target), plus an `unspecified` sentinel default.
 // chooser_pairz = pairDancerSets minus {everyone, centers}, so we spell it out
 // rather than derive it, keeping the domain explicit and stable.
@@ -2032,8 +2032,10 @@ final Taxonomy contraTaxonomy = Taxonomy(
           defaultValue: 'half',
           choices: ['lessThanHalf', 'half', 'betweenHalfAndFull', 'full'],
         ),
-        // issue #576: which pair you run the hey until you meet, meaningful only
-        // for the two partial lengths (`lessThanHalf`/`betweenHalfAndFull`).
+        // issue #576: which pair you run the hey until you meet. On the two
+        // partial lengths (`lessThanHalf`/`betweenHalfAndFull`) the hey stops
+        // short, at that meeting. On `half` and `full` (v42, the maintainer,
+        // 2026-12-29) every pass is danced and the dancers end facing them.
         // ContraDB's `dancer%%N` meeting target (chooser_pairz); default
         // `unspecified` keeps existing data + beat math byte-stable (the
         // renderer only names the target when set; beats stay driven by

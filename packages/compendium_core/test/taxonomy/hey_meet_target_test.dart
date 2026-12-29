@@ -10,8 +10,9 @@ import 'package:compendium_core/testing.dart';
 /// you run until you meet, encoding ContraDB's deferred `dancer%%N` meeting
 /// target. The param is additive: it rides the existing `figures_json` figure
 /// codec (no schema bump), the default `unspecified` renders exactly as before
-/// (the generic "until someone meets…" clause), a named pair is surfaced ONLY
-/// for the two partial lengths, and the hey canonical `renderTemplate`
+/// (the generic "until someone meets…" clause on a partial length, nothing on a
+/// half or full one), a named pair ends a partial hey at that meeting and says
+/// whom a half or full one ends facing (v42), and the hey canonical `renderTemplate`
 /// (`{pass1} {move} {shoulder}`) is unchanged, so canonical/FTS/dedupe text and
 /// beat math stay byte-stable regardless of the target.
 void main() {
@@ -163,7 +164,7 @@ void main() {
     });
   });
 
-  group('display render — named target only for partial lengths', () {
+  group('display render — named target', () {
     test('unspecified keeps the generic "until someone meets" clause', () {
       expect(
         renderer.render(hey(length: 'lessThanHalf'), Dialect.canonical),
@@ -171,7 +172,7 @@ void main() {
       );
       expect(
         renderer.render(hey(length: 'betweenHalfAndFull'), Dialect.canonical),
-        'role2s start a hey - rights in center, lefts on ends - until someone meets the second time',
+        'role2s start a hey - rights in center, lefts on ends - until someone meets in the second half',
       );
     });
 
@@ -185,13 +186,13 @@ void main() {
       );
     });
 
-    test('betweenHalfAndFull names the target + "the second time"', () {
+    test('betweenHalfAndFull names the target + "in the second half"', () {
       expect(
         renderer.render(
           hey(length: 'betweenHalfAndFull', meetTarget: 'partners'),
           Dialect.canonical,
         ),
-        'role2s start a hey - rights in center, lefts on ends - until partners meet the second time',
+        'role2s start a hey - rights in center, lefts on ends - until partners meet in the second half',
       );
     });
 
@@ -213,19 +214,23 @@ void main() {
       );
     });
 
-    test('meetTarget is ignored for half/full (no clause, byte-identical)', () {
+    test('a half or full hey ends facing the target (v42)', () {
       expect(
         renderer.render(
           hey(length: 'half', meetTarget: 'partners'),
           Dialect.canonical,
         ),
-        'role2s start a half hey - rights in center, lefts on ends',
+        'role2s start a half hey - rights in center, lefts on ends - end facing partners',
       );
       expect(
         renderer.render(
           hey(length: 'full', meetTarget: 'partners'),
           Dialect.canonical,
         ),
+        'role2s start a full hey - rights in center, lefts on ends - end facing partners',
+      );
+      expect(
+        renderer.render(hey(length: 'full'), Dialect.canonical),
         'role2s start a full hey - rights in center, lefts on ends',
       );
     });

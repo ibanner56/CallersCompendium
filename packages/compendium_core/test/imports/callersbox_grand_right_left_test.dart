@@ -356,10 +356,10 @@ void main() {
         {
           'who': 'thirdNeighbors',
           'slide': 'left',
-          'places': null,
-          'destination': null,
+          'places': 2,
+          'destination': 'partners',
         },
-        'L;R to S1; R;L to partner',
+        null,
       ),
       'dance 15257': (
         'Weave the line with neighbor N2 (L;R to P)',
@@ -383,7 +383,9 @@ void main() {
           'places': null,
           'destination': null,
         },
-        'L;R to P; R; form two-faced line',
+        // The two-faced line is the `ender` (2026-12-29), tested in
+        // `callersbox_note_fields_test.dart`.
+        'L;R to P; R',
       ),
       // Custom until the maintainer's ruling on the survey's T5 lines
       // (2026-12-12): a clause that only says what shape the dancers form is

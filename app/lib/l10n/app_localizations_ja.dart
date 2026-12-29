@@ -11798,6 +11798,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get figureParamHeyUntilMeeting => '出会うまで';
 
   @override
+  String get figureParamHeyEndsFacing => '終わりに向き合う相手';
+
+  @override
   String figureParamHeyRicochetFirstTime(String dancers) {
     return '$dancersのリコシェ（1回目）';
   }

@@ -93,26 +93,25 @@ void main() {
   });
 
   group('hey length (#576)', () {
-    test('a full or half length drops a stale meetTarget', () {
-      for (final length in ['half', 'full']) {
+    test('every length keeps the meetTarget (v42)', () {
+      for (final length in [
+        'lessThanHalf',
+        'half',
+        'betweenHalfAndFull',
+        'full',
+      ]) {
         final result = change(
           'hey',
-          {...defaults('hey'), 'length': 'lessThanHalf', 'meetTarget': 'x'},
+          {
+            ...defaults('hey'),
+            'length': length == 'full' ? 'half' : 'full',
+            'meetTarget': 'neighbors',
+          },
           'length',
           length,
         );
-        expect(result.params.containsKey('meetTarget'), isFalse);
+        expect(result.params['meetTarget'], 'neighbors', reason: length);
       }
-    });
-
-    test('a partial length keeps it', () {
-      final result = change(
-        'hey',
-        {...defaults('hey'), 'meetTarget': 'neighbors'},
-        'length',
-        'betweenHalfAndFull',
-      );
-      expect(result.params['meetTarget'], 'neighbors');
     });
   });
 

@@ -1713,6 +1713,8 @@ FigureMatch? _hey(String text) {
   if (length == null) {
     length = _eatHeyUntil(s, params);
     if (length != null) params['length'] = length;
+  } else if (_eatHeyEndFacing(s) case final target?) {
+    params['meetTarget'] = target;
   }
   final ricoSave = s.pos;
   final ricoParams = <String, Object?>{};
@@ -1724,9 +1726,10 @@ FigureMatch? _hey(String text) {
   return FigureMatch('hey', params: params, note: s.note());
 }
 
-/// Consumes a hey's partial-length clause, "- until someone meets [the second
-/// time]" or "- until GROUP meet [the second time]" (ContraDB
-/// hey-length wording, which the app's display mirrors; #2121), and
+/// Consumes a hey's partial-length clause, "- until someone meets" or "- until
+/// GROUP meet", ending "the second time" (ContraDB's hey-length wording, and
+/// the app's before taxonomy v42) or "in the second half" (the app's) on the
+/// longer length (#2121), and
 /// returns the length it states, setting the named `meetTarget` in [params].
 /// Returns null, consuming nothing, when there is no such clause.
 String? _eatHeyUntil(_Scan s, Map<String, Object?> params) {
@@ -1747,9 +1750,25 @@ String? _eatHeyUntil(_Scan s, Map<String, Object?> params) {
       return null;
     }
   }
-  final second = s.eatPhrase('the second time');
+  final second =
+      s.eatPhrase('the second time') || s.eatPhrase('in the second half');
   if (target != null) params['meetTarget'] = target;
   return second ? 'betweenHalfAndFull' : 'lessThanHalf';
+}
+
+/// Consumes a half or full hey's "- end facing GROUP" (taxonomy v42), returning
+/// the `meetTarget` it names. Returns null, consuming nothing, when there is no
+/// such clause or the hey cannot meet that group.
+String? _eatHeyEndFacing(_Scan s) {
+  final save = s.pos;
+  if (s.eat('-') && s.eatPhrase('end facing')) {
+    final target = _displaySubject(s);
+    if (target != null && (_heyMeetTargets?.contains(target) ?? false)) {
+      return target;
+    }
+  }
+  s.reset(save);
+  return null;
 }
 
 /// The pairs a hey's `meetTarget` takes.

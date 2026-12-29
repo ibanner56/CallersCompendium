@@ -780,6 +780,22 @@ void main() {
       expect(dance.figures.single.operation, const Swing(who: WhoSet.shadows));
     });
 
+    test('a half or full hey does not read whom it ends facing (v42)', () {
+      // Every pass is danced and the dancers land the same whoever they end
+      // facing, so a set this compiler does not have stops nothing.
+      for (final length in ['half', 'full']) {
+        for (final target in ['nextNeighbors', 'shadows', 'fifthNeighbors']) {
+          final params = '{"length": "$length", "meetTarget": "$target"}';
+          final dance = _parseOk(_record('{"move": "hey", "params": $params}'));
+          expect(
+            (dance.figures.single.operation as HeyForFour).meetTarget,
+            isNull,
+            reason: params,
+          );
+        }
+      }
+    });
+
     group('shadows in a slot that does not pick the band phase', () {
       // These slots are resolved outside the band phase a figure naming
       // shadows is danced in, or (endFacing) name whom you face afterwards.
@@ -791,8 +807,12 @@ void main() {
         ('form_long_waves', 'whom'),
       ]) {
         test('$move.$key: shadows is deferred', () {
+          // A half hey does not read its `meetTarget` at all (below).
+          final length = key == 'meetTarget'
+              ? '"length": "lessThanHalf", '
+              : '';
           final error = _parseErr(
-            _record('{"move": "$move", "params": {"$key": "shadows"}}'),
+            _record('{"move": "$move", "params": {$length"$key": "shadows"}}'),
           );
 
           expect(error.path, 'figures[0].params.$key');

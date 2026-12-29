@@ -557,7 +557,8 @@ that also names a distance set is danced in the phase the distance picks, and
 the shadows phase rule is not applied, though remembered pairs still pair first and a stranding pairing is still refused (the agent's call, following the
 user's ruling that nothing ties the two sets together). Only `dancerSets` choose the phase, so the
 parser defers `shadows` in slots that cannot choose it: `hey.pass2`/
-`meetTarget` and `form_long_waves.who`/`whom` (outside it) and
+`meetTarget` (the target on a partial hey only; a `half` or `full` one is not
+read) and `form_long_waves.who`/`whom` (outside it) and
 `courtesy_turn.endFacing` (whom you face afterwards). `whoMatches`
 reads the numbers as they stand, so a couple waiting out at an end has the
 same-number couple beside it as its shadows; with nobody out at an end, the
@@ -852,9 +853,7 @@ it is the first *(agent's call)*.
   N3 and N4 place). The bridge *adds* other fields, these among them: a hall figure whose note
   is "backwards" (Caller's Box "go up the hall (backwards)", which an older
   import kept only as a note) gets `facing: backward`, unless it states a facing or
-  is led by part of the set *(agent's call, 2026-11-24)*; and a swing whose note
-  is "face up" or "finish proper" (Caller's Box "Ones swing; face up") gets
-  `endFacing: up`, unless it states one *(agent's call, 2026-11-24)*. A
+  is led by part of the set *(agent's call, 2026-11-24)*. A
   `roll_away` whose `halfSashay` is false gets `guideStaysPut: true`, the
   marker core's figure codec stores beside a stay put and a figure in memory
   never holds: the parser reads a bare `false` as the default a build before
@@ -960,7 +959,10 @@ it is the first *(agent's call)*.
 > those mentions only as a note. A note dancing *with* the next neighbours
 > ("[with N2]", imported as `with nextNeighbors`) is a reach like a param. A note
 > ending *facing* them ("face N2") places the progression on that figure itself,
-> since it must be done by then, and so does a walk forward to them ("Walk
+> since it must be done by then. So does a hey whose `meetTarget` is
+> `nextNeighbors`, which is how the import writes "Hey …; face N2" since
+> 2026-12-29 (its `meetTarget` is not the param mention above; agent's call),
+> and so does a walk forward to them ("Walk
 > forward to N2", imported as a `pass_through` noted `to n2`, however the walkers or annotations are
 > written) *(agent's call,
 > 2026-12-05, from Hudson's note on Mountains in Sunny Windows)*. A weave the
@@ -974,7 +976,8 @@ it is the first *(agent's call)*.
 > reading's first half *(Hudson's note on Ebb and Flow, 2026-12-08:
 > "Progression is on figure 1"; every such weave is the agent's call)*. A note-only mention followed later by a figure
 > naming plain `neighbors` is an excursion out of the minor set and back, so it
-> is skipped and the scan goes on; a param mention is never skipped. A note
+> is skipped and the scan goes on; a param mention is never skipped, but a hey's `meetTarget`
+> is read as the note "face N2" is, whatever the dance came from. A note
 > clause that speaks of only some dancers or of other neighbours too ("M1 with
 > N2, W1 with N1", "Heads with N2", "face N2 M2") is not a mention. Notes inside
 > a container count, as params do *(agent's call)*.

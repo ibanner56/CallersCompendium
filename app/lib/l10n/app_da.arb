@@ -11450,6 +11450,10 @@
   "@figureParamHeyUntilMeeting": {
     "x-sourceSha256": "90f09ff71474ebbc753ec001e6957279154425e7ca1e771d95fc974c37c2755d"
   },
+  "figureParamHeyEndsFacing": "slutter vendt mod",
+  "@figureParamHeyEndsFacing": {
+    "x-sourceSha256": "29c50c9759e9527073eab2c50410aebce19cbffa95e6e016fda25ebe9a22634f"
+  },
   "figureParamHeyRicochetFirstTime": "{dancers} ricochet, 1. gang",
   "@figureParamHeyRicochetFirstTime": {
     "x-sourceSha256": "8f22ed3b51aa4f5bdb43c5ade0a29c16cf261e87eaef3202508fa7cef21eb318"

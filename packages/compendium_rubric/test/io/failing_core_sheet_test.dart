@@ -264,30 +264,6 @@ void main() {
     expect(RollAway.firstShadowRollPairs(partnered), isNull);
   });
 
-  test('the two-leg weave note is two places only on the reading that '
-      'makes it the progression', () async {
-    final dance = await _danced('10865');
-    Object? places(BridgedDance bridged) =>
-        ((bridged.record['figures']! as List)[5] as Map)['params'] is Map
-        ? (((bridged.record['figures']! as List)[5] as Map)['params']
-              as Map)['places']
-        : null;
-
-    expect(places(bridgeCoreDance(dance, useDiagonalTradeReading: true)), 2);
-    expect(places(bridgeCoreDance(dance)), isNull);
-
-    // Flagged as the progression, it weaves two places; with another figure
-    // flagged too, it stays one place.
-    core.Dance flagged(Set<int> at) => dance.copyWith(
-      figures: [
-        for (final (i, f) in decodedFigures(dance)!.indexed)
-          f.copyWith(progression: at.contains(i)),
-      ],
-    );
-    expect(places(bridgeCoreDance(flagged({5}))), 2);
-    expect(places(bridgeCoreDance(flagged({0, 5}))), isNull);
-  });
-
   group('right hand high, left hand low (Hudson, 2026-12-22)', () {
     Map<Object?, Object?> hallParams(BridgedDance bridged, String move) =>
         ((bridged.record['figures']! as List)

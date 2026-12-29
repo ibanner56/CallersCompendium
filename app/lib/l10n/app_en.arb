@@ -16253,7 +16253,11 @@
   },
   "figureParamHeyUntilMeeting": "until meeting",
   "@figureParamHeyUntilMeeting": {
-    "description": "Label of a contra hey's meeting parameter: the dancers who, on meeting, end a partial hey (#3120). Lower case."
+    "description": "Label of a contra hey's meeting parameter: the dancers who, on meeting, end a partial hey (#3120). Also names the parameter in a search, for a hey of any length. Lower case."
+  },
+  "figureParamHeyEndsFacing": "ends facing",
+  "@figureParamHeyEndsFacing": {
+    "description": "Label of the same parameter on a half or full contra hey, which is danced whole: the dancers whom the dancers face when it ends. Lower case."
   },
   "figureParamHeyRicochetFirstTime": "{dancers} ricochet, 1st time",
   "@figureParamHeyRicochetFirstTime": {

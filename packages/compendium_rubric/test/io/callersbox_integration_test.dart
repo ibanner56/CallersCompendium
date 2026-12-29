@@ -1269,35 +1269,53 @@ void main() {
       expect(facings, ['backward', 'backward', 'forward', null, null, null]);
     });
 
-    test('a swing noted "face up" or "finish proper" finishes facing up', () {
-      // Caller's Box "Ones swing; face up" arrives as a note on the swing.
-      // Agent's call 2026-11-24: "face down" is not read (see
-      // `_swingNoteFacing`).
-      core.Figure swing(
-        String? note, [
-        String move = 'swing',
-        Map<String, Object?> params = const {},
-      ]) => core_test.testFigure(move: move, params: params, note: note);
-      final dance = _shapedLike(
-        shape: core.FormationShape.dupleProper,
-        figures: [
-          swing('face up'),
-          swing('finish proper'),
-          swing('with nextNeighbors; face up'),
-          swing('face down'),
-          swing('face up [with n0]'),
-          swing('face up', 'swing', {'endFacing': 'down'}),
-          swing('face up', 'allemande'),
-          swing(null),
+    // Hudson, 2026-12-29: a detail an older import left only in a note is not
+    // read; importing the dance again puts it in a field.
+    test('a swing, a hey or a weave is not changed by what its note says', () {
+      final figures = [
+        core_test.testFigure(move: 'swing', note: 'face up'),
+        core_test.testFigure(move: 'swing', note: 'finish proper'),
+        core_test.testFigure(
+          move: 'hey',
+          params: const {'length': 'half', 'pass1': 'role2s'},
+          note: 'face N2',
+        ),
+        core_test.testFigure(
+          move: 'zig_zag',
+          note: 'L;R to N2; R; form two-faced line',
+        ),
+        core_test.testFigure(
+          move: 'zig_zag',
+          note: 'R;L to S1; L;R to partner',
+          progression: true,
+        ),
+      ];
+      List<Object?> params(List<core.Figure> figures) => [
+        for (final record
+            in bridgeCoreDance(
+                  _shapedLike(
+                    shape: core.FormationShape.dupleImproper,
+                    figures: figures,
+                  ).copyWith(progression: core.Progression.double),
+                ).record['figures']!
+                as List<Object?>)
+          (record! as Map<String, Object?>)['params'],
+      ];
+      expect(params(figures), [for (final f in figures) f.params]);
+      expect(
+        params([
+          core.Figure.modifier(figures: figures.take(2).toList(), beats: 8),
+        ]),
+        [
+          {
+            'beats': 8,
+            'figures': [
+              for (final f in figures.take(2))
+                {'move': f.move, 'params': f.params},
+            ],
+          },
         ],
       );
-      final facings = [
-        for (final record
-            in bridgeCoreDance(dance).record['figures']! as List<Object?>)
-          ((record! as Map<String, Object?>)['params']!
-              as Map<String, Object?>)['endFacing'],
-      ];
-      expect(facings, ['up', 'up', 'up', null, null, 'down', null, null]);
     });
 
     test('inside a container too', () {
@@ -1323,32 +1341,6 @@ void main() {
         ((children.first! as Map<String, Object?>)['params']!
             as Map<String, Object?>)['facing'],
         'backward',
-      );
-    });
-
-    test('a swing inside a container reads its facing too', () {
-      final dance = _shapedLike(
-        shape: core.FormationShape.dupleProper,
-        figures: [
-          core.Figure.modifier(
-            figures: [
-              core_test.testFigure(move: 'swing', note: 'face up'),
-              figure('turn_alone'),
-            ],
-            beats: 8,
-          ),
-        ],
-      );
-      final container =
-          (bridgeCoreDance(dance).record['figures']! as List<Object?>).first!
-              as Map<String, Object?>;
-      final children =
-          (container['params']! as Map<String, Object?>)['figures']!
-              as List<Object?>;
-      expect(
-        ((children.first! as Map<String, Object?>)['params']!
-            as Map<String, Object?>)['endFacing'],
-        'up',
       );
     });
 
@@ -1692,54 +1684,49 @@ void main() {
       expect(assumedProgressionIndex(dance), 1);
     });
 
-    group('a half hey noted "face N2"', () {
-      // Hudson ruled 2026-11-24 that "Hey 1/2 (…); face N2", and only that
-      // wording, is a less-than-half hey stopping at the next neighbours.
-      core.Figure hey({String? note, Map<String, Object?> extra = const {}}) =>
-          core_test.testFigure(
-            move: 'hey',
-            params: {
-              'length': 'half',
-              'pass1': 'role2s',
-              'pass2': 'partners',
-              'beats': 8,
-              ...extra,
-            },
-            note: note,
+    group('a hey stating whom it ends facing (taxonomy v42)', () {
+      // The import's reading, since v42, of the note "face N2".
+      core.Figure hey(String length, String target) => core_test.testFigure(
+        move: 'hey',
+        params: {'length': length, 'pass1': 'role2s', 'meetTarget': target},
+      );
+
+      test('is the N2 placement, as the note was', () {
+        for (final length in ['lessThanHalf', 'half', 'full']) {
+          final dance = _shapedLike(
+            shape: core.FormationShape.dupleImproper,
+            figures: [
+              figure('star'),
+              hey(length, 'nextNeighbors'),
+              figure('circle'),
+            ],
           );
-
-      Map<String, Object?> bridgedParams(core.Figure first) {
-        final dance = _shapedLike(
-          shape: core.FormationShape.dupleImproper,
-          figures: [first, figure('swing')],
-        );
-        return ((bridgeCoreDance(dance).record['figures']! as List<Object?>)[0]!
-                as Map<String, Object?>)['params']!
-            as Map<String, Object?>;
-      }
-
-      test('is bridged as three passes stopping at the next neighbours', () {
-        for (final note in ['face N2', 'with hands; face N2']) {
-          final params = bridgedParams(hey(note: note));
-          expect(params['length'], 'lessThanHalf', reason: note);
-          expect(params['meetTarget'], 'nextNeighbors', reason: note);
+          expect(nextNeighborsProgressionIndex(dance), 1, reason: length);
         }
       });
 
-      test('any other note, a ricochet or a partial last pass is left', () {
-        for (final figure in [
-          hey(),
-          hey(note: 'face N2 then swing'),
-          hey(note: 'face N2; with hands'),
-          hey(note: 'last pass partial; face N2'),
-          hey(note: 'face N2', extra: {'rico1': true}),
-          hey(note: 'face N2', extra: {'rico2': true}),
-          hey(note: 'face N2', extra: {'length': 'full'}),
-        ]) {
-          final params = bridgedParams(figure);
-          expect(params['length'], isNot('lessThanHalf'), reason: '$figure');
-          expect(params.containsKey('meetTarget'), isFalse, reason: '$figure');
-        }
+      test('is the N3 placement of a second progression', () {
+        final dance = _shapedLike(
+          shape: core.FormationShape.dupleImproper,
+          figures: [
+            figure('star'),
+            figure('circle'),
+            hey('full', 'thirdNeighbors'),
+            figure('swing'),
+          ],
+        );
+        expect(laterNeighborsProgressionIndex(dance, n: 3, after: 0), 2);
+      });
+
+      test('is skipped when the dance comes back to its neighbours', () {
+        final dance = _shapedLike(
+          shape: core.FormationShape.dupleImproper,
+          figures: [
+            hey('half', 'nextNeighbors'),
+            figure('swing', {'who': 'neighbors'}),
+          ],
+        );
+        expect(nextNeighborsProgressionIndex(dance), isNull);
       });
     });
 
@@ -4086,8 +4073,8 @@ void main() {
       return weave['params']! as Map<String, Object?>;
     }
 
-    test('the bridge reads "form two-faced line" as an allemande ender, and '
-        'nothing else as one', () async {
+    test('"form two-faced line" is an allemande ender, and nothing else is '
+        'one', () async {
       expect((await weaveParams(brooklyn()))['ender'], 'allemande');
       expect(
         (await weaveParams(brooklyn(twoFaced: false))).containsKey('ender'),
