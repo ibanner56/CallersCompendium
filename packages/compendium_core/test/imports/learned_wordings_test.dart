@@ -1,0 +1,2362 @@
+import 'package:compendium_core/compendium_core.dart';
+import 'package:compendium_core/src/imports/borrowed_figure_reading.dart'
+    show leavesLineUnread;
+import 'package:compendium_core/testing.dart';
+import 'package:test/test.dart';
+
+/// The app's own reader for typed contra lines.
+List<Figure> _builtIn(String line) =>
+    parseFreeTextFigureEntry(line, danceForm: DanceForm.contra);
+
+/// A figure as the editor makes it: each of [values] picked in turn.
+Figure _picked(String move, [Map<String, Object?> values = const {}]) {
+  final params = contraTaxonomy.entryParams(move);
+  var picked = move;
+  for (final MapEntry(:key, :value) in values.entries) {
+    picked = applyParamChange(
+      contraTaxonomy,
+      move: picked,
+      params: params,
+      key: key,
+      value: value,
+      beatsTouched: false,
+      aggressiveBeats: false,
+    );
+  }
+  return testFigure(move: picked, params: params);
+}
+
+LearnedWordings _taught(
+  Map<String, List<Figure>> lessons, {
+  bool exactOnly = false,
+}) => LearnedWordings([
+  for (final MapEntry(:key, :value) in lessons.entries)
+    _lesson(key, value, exactOnly: exactOnly),
+], taxonomy: contraTaxonomy);
+
+WordingLesson _lesson(
+  String text,
+  List<Figure> figures, {
+  bool exactOnly = false,
+}) =>
+    WordingLesson(id: text, text: text, figures: figures, exactOnly: exactOnly);
+
+Figure _swing(String who, [Map<String, Object?> values = const {}]) =>
+    _picked('swing', {'who': who, ...values});
+
+Figure _allemande(String who, String hand, [double travel = 1.5]) =>
+    _picked('allemande', {'who': who, 'hand': hand, 'travel': travel});
+
+final _balanceTheWave = _picked('balance', {
+  'who': 'everyone',
+  'formation': 'custom',
+  'formationText': 'wave',
+});
+
+final _halfHey = _picked('hey', {
+  'pass1': 'role2s',
+  'length': 'half',
+  'shoulder': 'right',
+});
+
+final _hey = _taught({
+  'robins half hey right': [_halfHey],
+});
+
+extension on LearnedWordings {
+  ResolvedLine read(String line, {Dialect? dialect}) =>
+      resolve(line, builtIn: _builtIn, dialect: dialect);
+
+  /// The one figure a lesson reads [line] as.
+  Figure figure(String line) {
+    final read = this.read(line);
+    expect(read.learned, isNotNull, reason: '"$line" is not read');
+    return read.figures.single;
+  }
+
+  void leaves(String line) {
+    final read = this.read(line);
+    expect(read.learned, isNull, reason: '$line: ${read.learned?.pieces}');
+    expect(leavesLineUnread(read.figures), isTrue, reason: line);
+  }
+}
+
+void main() {
+  test('the lines below need a lesson: the app does not read them', () {
+    for (final line in [
+      'robins half hey right',
+      'larks full hey left',
+      'nbr alle L 1x',
+      'partner right-shoulder and swing',
+      'neighbor zig left, zag right',
+      'pass the ocean waves (robins in)',
+      'make the long ones',
+      'N alle R 1.5 to wavy line',
+      'zwing',
+    ]) {
+      expect(leavesLineUnread(_builtIn(line)), isTrue, reason: line);
+    }
+  });
+
+  group('a taught line', () {
+    test('is read back as taught, however it is cased or punctuated', () {
+      for (final line in [
+        'robins half hey right',
+        'Robins, half hey: RIGHT.',
+      ]) {
+        final read = _hey.read(line);
+        expect(read.figures, [_halfHey]);
+        expect(read.learned!.kind, LearnedReadingKind.exact);
+        expect(read.learned!.lessonIds, ['robins half hey right']);
+      }
+    });
+
+    test('is read in the words of another dialect', () {
+      final read = _hey.read(
+        'follows half hey right',
+        dialect: Dialect.leadsFollows,
+      );
+      expect(read.figures, [_halfHey]);
+    });
+
+    test('takes a count written on the line', () {
+      for (final line in [
+        '(12) robins half hey right',
+        '[12] robins half hey right',
+        '12 robins half hey right',
+        'robins half hey right (12)',
+        'robins half hey right (12 beats)',
+        '(12) robins half hey right (12)',
+      ]) {
+        expect(_hey.figure(line).params['beats'], 12, reason: line);
+        expect(_hey.figure(line.replaceFirst('robins', 'larks')).params, {
+          ..._halfHey.params,
+          'pass1': 'role1s',
+          'beats': 12,
+        }, reason: line);
+      }
+    });
+
+    test('is not read with a count that is none, or with two', () {
+      for (final count in ['(8) ', '(1234) ', '4 bars ', '8 ', '(0) ']) {
+        _hey.leaves('${count}robins half hey right (12)');
+        if (count != '(8) ') _hey.leaves('${count}robins half hey right');
+      }
+    });
+
+    test('may start with a number that is no count', () {
+      final learned = _taught({
+        '2 hand turn partner': [
+          _picked('two_hand_turn', {'who': 'partners'}),
+        ],
+        '4 in line down the hall, turn as cpls': [_picked('down_the_hall')],
+      });
+      expect(learned.figure('2 hand turn partner').params['beats'], 8);
+      expect(learned.figure('2 hand turn neighbor').params['beats'], 8);
+      expect(
+        learned.figure('4 in line down the hall, turn as cpls').params['beats'],
+        8,
+      );
+      expect(
+        learned
+            .figure('4 in line down the hall, turn as cpls (6)')
+            .params['beats'],
+        6,
+      );
+      final bars = _taught({
+        '16 bars zonk': [
+          _picked('california_twirl', {'who': 'neighbors'}),
+        ],
+      });
+      expect(bars.figure('16 bars zonk').params['beats'], 4);
+      bars.leaves('12 bars zonk');
+    });
+
+    test('is not read with more beats than a figure may have', () {
+      for (final who in ['robins', 'larks']) {
+        expect(_hey.figure('$who half hey right (64)').params['beats'], 64);
+        expect(_hey.read('$who half hey right (65)').learned, isNull);
+      }
+    });
+
+    test('keeps the beats of its own count for that count', () {
+      final learned = _taught({
+        'neighbor zwing (12)': [
+          _swing('neighbors', {'beats': 12}),
+        ],
+      });
+      Object? beats(String line) => learned.figure(line).params['beats'];
+      expect(beats('neighbor zwing (12)'), 12);
+      expect(beats('neighbor zwing'), 8);
+      expect(beats('neighbor zwing (10)'), 10);
+      expect(beats('partner zwing'), 8);
+    });
+
+    test('is not read with a count that may say another value', () {
+      // A swing of 16 beats has a balance in it, and a hey of 16 is a full one.
+      final zwing = _taught({
+        'neighbor zwing': [_swing('neighbors')],
+        'robins weave': [_halfHey],
+      });
+      for (final who in ['neighbor', 'partner']) {
+        expect(zwing.figure('$who zwing (12)').params['beats'], 12);
+        zwing.leaves('$who zwing (16)');
+        expect(zwing.candidates('$who zwing (16)').single.unstated, [
+          (figure: 0, param: 'prefix'),
+        ]);
+      }
+      zwing
+        ..leaves('robins weave (16)')
+        ..leaves('robins weave (14)');
+      expect(zwing.figure('robins weave (8)'), _halfHey);
+    });
+
+    test('is not read without a count that may have said a value', () {
+      final learned = _taught({
+        'robins weave (8)': [_halfHey],
+        'robins wind (10)': [
+          _halfHey.copyWith(params: {..._halfHey.params, 'beats': 10}),
+        ],
+        // The app reads one of 4 beats, and one without a count, as no balance.
+        'N gnat time (8)': [
+          _picked('box_the_gnat', {'who': 'neighbors'}),
+        ],
+        // This one has a balance unless it says otherwise.
+        'spin zork (8)': [_picked('petronella')],
+        'N zork (16)': [
+          _swing('neighbors', {'prefix': 'balance'}),
+        ],
+        'N zwing (8)': [_swing('neighbors')],
+        '(16) zonk thru 2': [
+          _picked('square_through', {'places': 2, 'beats': 16}),
+        ],
+      });
+      learned
+        ..leaves('robins weave')
+        ..leaves('larks weave')
+        ..leaves('robins wind')
+        ..leaves('N zork')
+        ..leaves('P zork')
+        ..leaves('zonk thru 2');
+      // A plain swing is what one says without a count.
+      expect(learned.figure('N zwing').params['prefix'], 'none');
+      expect(learned.figure('P zwing').params['prefix'], 'none');
+      learned.leaves('P gnat time');
+      expect(learned.figure('spin zork').params['balance'], isTrue);
+      // An amount may be less where the count is.
+      final around = _taught({
+        'circ L zork': [
+          _picked('circle', {'places': 4}),
+        ],
+        'circ L zink 4': [
+          _picked('circle', {'places': 4}),
+        ],
+      });
+      around.leaves('circ L zork (6)');
+      expect(around.candidates('circ L zork (6)').single.unstated, [
+        (figure: 0, param: 'places'),
+      ]);
+      expect(around.figure('circ L zink 3 (6)').params['places'], 3);
+      expect(around.figure('circ L zork (8)').params['places'], 4);
+      // One the figure does not say cannot be wrong.
+      final gate = _taught({
+        '1s gait 2s': [
+          _picked('gate', {'who': 'ones', 'whom': 'twos'}),
+        ],
+      });
+      expect(gate.figure('1s gait 2s (6)').params['beats'], 6);
+      // Half of these take 4 beats, all of them 8, and the app has 8 for both.
+      final half = _taught({
+        'RH star (4)': [
+          _picked('star', {'hand': 'right', 'places': 2, 'beats': 4}),
+        ],
+        'circ L (6)': [
+          _picked('circle', {'direction': 'left', 'places': 3}),
+        ],
+        'circ L, LH zork (8)': [
+          _picked('circle', {'direction': 'left', 'places': 2, 'beats': 4}),
+          _picked('star', {'hand': 'left', 'places': 2, 'beats': 4}),
+        ],
+      });
+      half
+        ..leaves('RH star (8)')
+        ..leaves('RH star')
+        ..leaves('LH star (8)')
+        ..leaves('circ L, LH zork (16)')
+        ..leaves('circ R, RH zork (16)')
+        ..leaves('circ L, LH zork');
+      expect(half.figure('circ R (6)').params['places'], 3);
+      // What isn't an amount goes with the usual count: no balance here.
+      final swg = _taught({
+        'P swg (10)': [
+          _swing('partners', {'beats': 10}),
+        ],
+      });
+      expect(swg.figure('N swg (8)').params['prefix'], 'none');
+      // The app reads this once `circ` is spelled out, and not as the lesson.
+      expect(half.read('circ R (8)').learned!.kind, LearnedReadingKind.words);
+      expect(half.figure('circ R (8)').params, isNot(contains('places')));
+      learned.leaves('robins wind (8)');
+    });
+
+    test('is not read with a count that its two lessons read otherwise', () {
+      final learned = _taught({
+        'zork (8)': [_swing('neighbors')],
+        'zork (4)': [_picked('california_twirl')],
+      });
+      expect(learned.figure('zork (4)').move, 'california_twirl');
+      learned
+        ..leaves('zork')
+        ..leaves('zork (6)');
+    });
+
+    test('takes any count that its own words leave no doubt about', () {
+      // For its line only, so that no pattern can read it.
+      final learned = _taught({
+        'robins half hey right': [_halfHey],
+      }, exactOnly: true);
+      expect(learned.figure('robins half hey right (16)').params, {
+        ..._halfHey.params,
+        'beats': 16,
+      });
+      final counted = _taught({
+        'N zwing (14)': [
+          _swing('neighbors', {'beats': 14}),
+        ],
+      });
+      // As long as the lesson's own, though nearer to a balance and swing.
+      expect(counted.figure('P zwing (14)').params, {
+        ...counted.figure('N zwing (14)').params,
+        'who': 'partners',
+      });
+      counted.leaves('P zwing (15)');
+    });
+
+    test(
+      'means what its own count says, though its words are taught twice',
+      () {
+        final full = _picked('hey', {'pass1': 'role2s', 'length': 'full'});
+        final learned = _taught({
+          'robins hey right (8)': [_halfHey],
+          'robins hey right (16)': [full],
+        });
+        expect(learned.figure('robins hey right (8)'), _halfHey);
+        expect(learned.figure('(16) robins hey right'), full);
+        expect(learned.figure('larks hey right (8)').params['length'], 'half');
+        learned
+          ..leaves('robins hey right')
+          ..leaves('robins hey right (12)');
+      },
+    );
+
+    test('of several figures is divided where the lesson divides it', () {
+      final half = _picked('hey', {'pass1': 'role2s', 'length': 'half'});
+      final learned = _taught({
+        'N alle L 1, 1/2 hey robins right': [
+          _allemande('neighbors', 'left', 1),
+          half,
+        ],
+        'star, L alle 1x N': [
+          _picked('star', {'hand': 'right'}),
+          _allemande('neighbors', 'left', 1),
+        ],
+        'P alle L, 1/2 zork': [
+          _allemande('partners', 'left'),
+          _picked('california_twirl'),
+        ],
+      });
+      List<Object?> travels(String line) => [
+        for (final f in learned.read(line).figures) f.params['travel'],
+      ];
+      expect(travels('N alle L 1; 1/2 hey robins right.'), [1, null]);
+      expect(travels('P alle L 1, 1/2 hey robins right'), [1, null]);
+      for (final line in [
+        'star (L alle 1x N)',
+        '(star) L alle 1x N',
+        '"star", L "alle" 1x N',
+      ]) {
+        expect(travels(line), [null, 1], reason: line);
+      }
+      learned
+        ..leaves('N alle L 1 1/2, hey robins right')
+        ..leaves('N alle L 1 1/2 hey robins right')
+        ..leaves('N alle L, 1, 1/2 hey robins right')
+        ..leaves('star L, alle 1x N')
+        ..leaves('P alle L 1/2, zork');
+      // One figure is one figure, however it is punctuated.
+      expect(_hey.figure('robins, half: hey (right)'), _halfHey);
+      expect(_hey.figure('robins, full: hey (right)').params['length'], 'full');
+      // A count divides a line too.
+      final counted = _taught({
+        'N zwing (8), P prom': [_swing('neighbors'), _picked('promenade')],
+      });
+      for (final line in [
+        'N zwing (8) P prom',
+        'N zwing, (8) P prom',
+        'N zwing (8) , P prom',
+      ]) {
+        final read = counted.read(line).learned!;
+        expect(read.kind, LearnedReadingKind.exact, reason: line);
+      }
+      final pieces = learned
+          .read('P alle L 1, 1/2 hey robins right')
+          .learned!
+          .pieces
+          .map((p) => p.words);
+      expect(pieces.join(' '), 'p alle l 1 1/2 hey role2s right');
+    });
+
+    test('replaces a line that it says otherwise however that is divided', () {
+      final swing = [_swing('neighbors')];
+      final two = [_swing('neighbors'), _picked('california_twirl')];
+      List<Figure> read(List<(String, List<Figure>)> lessons, String line) =>
+          LearnedWordings([
+            for (final (text, figures) in lessons) _lesson(text, figures),
+          ], taxonomy: contraTaxonomy).read(line).figures;
+      const divided = 'N zork, zonk';
+      const whole = 'N zork zonk';
+      expect(read([(divided, two), (whole, swing)], divided), swing);
+      expect(read([(whole, swing), (divided, two)], divided), two);
+      expect(
+        leavesLineUnread(read([(whole, swing), (divided, two)], whole)),
+        isTrue,
+      );
+    });
+
+    test('may have a figure of another form, which only it is read as', () {
+      // The app's own reader borrows this one for a contra.
+      const line = 'partner turn left 3/4';
+      final borrowed = _builtIn(line).single;
+      expect(contraTaxonomy.resolve(borrowed.move), isNull);
+      final learned = _taught({
+        'partner zork': [borrowed],
+      });
+      expect(learned.figure('partner zork'), borrowed);
+      learned
+        ..leaves('neighbor zork')
+        ..leaves('partner zork (6)')
+        ..leaves('partner zork (neighbors)');
+    });
+
+    test('of several figures takes only a count of them all', () {
+      final learned = _taught({
+        'roll away and zwing yr partner': [
+          _picked('roll_away', {'whom': 'partners'}),
+          _swing('partners'),
+        ],
+      });
+      List<Object?> beats(String line) => [
+        for (final f in learned.read(line).figures) f.params['beats'],
+      ];
+      expect(beats('roll away and zwing yr partner'), [4, 8]);
+      expect(beats('roll away and zwing yr partner (12)'), [4, 8]);
+      learned.leaves('roll away and zwing yr partner (16)');
+      learned.leaves('(24) roll away and zwing yr partner');
+      // The beats that the caller set by hand are the ones to count.
+      final own = _taught({
+        'whirl and prom N': [
+          _swing('neighbors', {'beats': 12}),
+          _picked('promenade', {'who': 'neighbors'}),
+        ],
+        'zork and prom N (20)': [
+          _swing('neighbors', {'beats': 12}),
+          _picked('promenade', {'who': 'neighbors'}),
+        ],
+      });
+      expect(own.read('whirl and prom N (20)').learned, isNotNull);
+      expect(own.read('(20) zork and prom N').learned, isNotNull);
+      own
+        ..leaves('whirl and prom N (18)')
+        ..leaves('zork and prom N');
+      // Or the figures' usual ones, by the pattern.
+      expect(
+        own.read('whirl and prom N (16)').learned!.kind,
+        LearnedReadingKind.pattern,
+      );
+    });
+
+    test('means what the later of two lessons says', () {
+      final learned = LearnedWordings([
+        WordingLesson(id: '1', text: 'twirl thing', figures: [_halfHey]),
+        WordingLesson(
+          id: '2',
+          text: 'Twirl thing',
+          figures: [_picked('california_twirl')],
+        ),
+      ], taxonomy: contraTaxonomy);
+      expect(learned.figure('twirl thing').move, 'california_twirl');
+      expect(learned.read('twirl thing').learned!.lessonIds, ['2']);
+    });
+
+    test('teaches nothing without figures the taxonomy takes', () {
+      final learned = _taught({
+        'mystery one': const [],
+        // invalid-fixture: a move of no taxonomy, as a newer app could sync.
+        'mystery two': [Figure(move: 'no_such_move')],
+      });
+      expect(learned.isEmpty, isTrue);
+      learned
+        ..leaves('mystery one')
+        ..leaves('mystery two');
+    });
+
+    test('is not read from the lesson a later one replaced, though the later '
+        'one is for a newer app', () {
+      final learned = LearnedWordings([
+        _lesson('robins twirl thing', [_picked('california_twirl')]),
+        // invalid-fixture: a move of no taxonomy, as a newer app could sync.
+        _lesson('robins twirl thing', [Figure(move: 'no_such_move')]),
+      ], taxonomy: contraTaxonomy);
+      learned.leaves('robins twirl thing');
+    });
+
+    test('may be figures danced at once, which it reads for itself only', () {
+      final both = Figure.meanwhile(
+        figures: [_swing('ones'), _swing('twos')],
+        beats: 8,
+      );
+      final learned = _taught({
+        'ones zonk the lot': [both],
+      });
+      expect(learned.figure('ones zonk the lot'), both);
+      learned
+        ..leaves('twos zonk the lot')
+        ..leaves('ones zonk the lot (12)');
+      // Its beats are its own: it has no usual ones.
+      final counted = _taught({
+        '(8) ones zonk the lot': [both],
+      });
+      expect(counted.figure('ones zonk the lot'), both);
+    });
+  });
+
+  group('a line like a taught one', () {
+    test('is read with its own values', () {
+      final read = _hey.read('larks full hey left');
+      expect(read.learned!.kind, LearnedReadingKind.pattern);
+      expect(read.learned!.lessonIds, ['robins half hey right']);
+      final hey = read.figures.single;
+      expect(hey.move, 'hey');
+      expect(hey.params, containsPair('pass1', 'role1s'));
+      expect(hey.params, containsPair('length', 'full'));
+      expect(hey.params, containsPair('shoulder', 'left'));
+    });
+
+    test('names every lesson that reads it so', () {
+      final learned = _taught({
+        'robins half hey right': [_halfHey],
+        'larks full hey right': [
+          _picked('hey', {'pass1': 'role1s', 'length': 'full'}),
+        ],
+        'larks weave': [
+          _picked('hey', {'pass1': 'role1s'}),
+        ],
+      });
+      expect(
+        learned.read('ones half hey left').learned!.lessonIds,
+        unorderedEquals(['robins half hey right', 'larks full hey right']),
+      );
+    });
+
+    test('has the beats and hands that follow from its values', () {
+      expect(_halfHey.params['beats'], 8);
+      expect(_hey.figure('larks full hey left').params['beats'], 16);
+      final chain = _taught({
+        'robins chain over': [
+          _picked('chain', {'who': 'role2s'}),
+        ],
+      });
+      expect(chain.figure('larks chain over').params['hand'], 'left');
+    });
+
+    test('has its usual beats, whatever the lesson set by hand', () {
+      final learned = _taught({
+        'robins half hey right': [
+          _halfHey.copyWith(params: {..._halfHey.params, 'beats': 10}),
+        ],
+      });
+      expect(learned.figure('robins half hey right').params['beats'], 10);
+      expect(learned.figure('larks half hey right').params['beats'], 8);
+      expect(learned.figure('larks full hey left').params['beats'], 16);
+    });
+
+    test('has the beats the editor gives a balance', () {
+      final learned = _taught({
+        'N gnat time': [
+          _picked('box_the_gnat', {'who': 'neighbors'}),
+        ],
+        for (final (who, dancers) in [('P', 'partners'), ('shadow', 'shadows')])
+          '$who plain gnat': [
+            _picked('box_the_gnat', {'who': dancers, 'balance': false}),
+          ],
+        'square bit 2 hands': [_picked('square_through')],
+      });
+      Object? beats(String line) => learned.figure(line).params['beats'];
+      expect(beats('P gnat time'), 8);
+      expect(beats('N plain gnat'), 4);
+      expect(beats('square bit 2 hands'), 8);
+    });
+
+    test('has no progression and no marks of a step in it', () {
+      final learned = _taught({
+        'nbr zwing on': [
+          _swing('neighbors')
+              .copyWith(progression: true)
+              .withStepMarks(uncounted: true, phraseLabel: 'A1'),
+        ],
+      });
+      for (final line in ['nbr zwing on', 'partner zwing on']) {
+        final figure = learned.figure(line);
+        expect(figure.progression, isFalse);
+        expect(figure.hasStepMarks, isFalse);
+      }
+    });
+
+    test('states no beats when the lesson states none', () {
+      final params = {..._halfHey.params}..remove('beats');
+      final learned = _taught({
+        'robins half hey right': [_halfHey.copyWith(params: params)],
+      });
+      final read = learned.figure('robins full hey right');
+      expect(read.params, {...params, 'length': 'full'});
+    });
+
+    test('is only a suggestion when the lesson has a note of its own', () {
+      final learned = _taught({
+        'nbr zwing nicely': [
+          _swing('neighbors').copyWith(note: 'watch the new dancers'),
+        ],
+        'shadow twirl (nicely)': [
+          _picked('california_twirl', {
+            'who': 'shadows',
+          }).copyWith(note: 'nicely'),
+        ],
+      });
+      learned.leaves('partner zwing nicely');
+      final suggestion = learned.candidates('partner zwing nicely').single;
+      expect(suggestion.unstated, [(figure: 0, param: 'note')]);
+      expect(suggestion.figures.single.params['who'], 'partners');
+      // The line itself has this one.
+      final twirl = learned.figure('partner twirl (nicely)');
+      expect(twirl.params['who'], 'partners');
+      expect(twirl.note, 'nicely');
+    });
+
+    test('takes whom it is danced with for stated once the line says so', () {
+      final learned = _taught({
+        'nbr zwing': [_swing('neighbors').copyWith(assumedSubject: true)],
+      });
+      expect(learned.figure('partner zwing').assumedSubject, isFalse);
+    });
+
+    test('says what each of its words was taken for', () {
+      final pieces = _hey.read('larks full hey left').learned!.pieces;
+      expect(
+        [for (final p in pieces) (p.words, p.param, p.value)],
+        [
+          ('role1s', 'pass1', 'role1s'),
+          ('full', 'length', 'full'),
+          ('hey', null, null),
+          ('left', 'shoulder', 'left'),
+        ],
+      );
+    });
+
+    test('is read when a figure it does not change is danced by everyone', () {
+      final learned = _taught({
+        'balance the wave and neighbor whirl': [
+          _balanceTheWave,
+          _swing('neighbors'),
+        ],
+      });
+      expect(learned.read('balance the wave and partner whirl').figures, [
+        _balanceTheWave,
+        _swing('partners'),
+      ]);
+    });
+
+    test('takes a value that is also part of a name of the move', () {
+      final cast = _picked('cast', {'who': 'ones', 'direction': 'down'});
+      final learned = _taught({
+        'ones cast down zonk': [cast],
+      });
+      expect(
+        learned.figure('twos cast up zonk'),
+        _picked('cast', {'who': 'twos', 'direction': 'up'}),
+      );
+    });
+
+    test('is not read in another order', () {
+      _hey
+        ..leaves('full hey left larks')
+        ..leaves('larks hey full left');
+      final balance = _taught({
+        'balance N zwing': [
+          _swing('neighbors', {'prefix': 'balance'}),
+        ],
+      });
+      expect(balance.figure('balance P zwing').params['prefix'], 'balance');
+      balance.leaves('P zwing, balance');
+      // A lesson that tells its figures out of order shows no more than that.
+      final after = _taught({
+        'partner zonk neighbor': [
+          _swing('neighbors'),
+          _allemande('partners', 'left'),
+        ],
+      });
+      expect(after.candidates('partner zonk shadow'), isEmpty);
+    });
+
+    test('is not read when its values could change places', () {
+      final learned = _taught({
+        'robins whirl larks': [
+          _picked('roll_away', {'who': 'role2s', 'whom': 'role1s'}),
+        ],
+      });
+      expect(learned.figure('ones whirl twos').params, {
+        ...learned.figure('robins whirl larks').params,
+        'who': 'ones',
+        'whom': 'twos',
+      });
+      learned.leaves('ones twos whirl');
+      // With one of two left out it is the second, for a suggestion.
+      final together = _taught({
+        'robins larks whirl': [
+          _picked('roll_away', {'who': 'role2s', 'whom': 'role1s'}),
+        ],
+      });
+      final read = together.candidates('ones whirl').single;
+      expect(read.figures.single.params['who'], 'ones');
+      expect(read.unstated, [(figure: 0, param: 'whom')]);
+    });
+
+    test('is not read when a word of it is left over', () {
+      _hey
+        ..leaves('larks full hey left twice')
+        ..leaves('larks hey partners left')
+        ..leaves('larks full hey left again and again');
+    });
+
+    test('is not read when it lacks a word of the pattern', () {
+      _hey.leaves('larks full left');
+      final twice = _taught({
+        'robins zoom right zoom': [
+          _picked('cast', {'who': 'role2s', 'direction': 'right'}),
+        ],
+      });
+      expect(twice.figure('larks zoom left zoom').params['direction'], 'left');
+      twice.leaves('larks zoom left');
+    });
+
+    test('is not read when it leaves out a value, but gives a suggestion', () {
+      // `hey` alone is as likely a full hey as the usual half.
+      _hey.leaves('larks hey left');
+      final suggestion = _hey.candidates('role1s hey left').single;
+      expect(suggestion.unstated, [(figure: 0, param: 'length')]);
+      expect(suggestion.figures.single.params['pass1'], 'role1s');
+    });
+
+    test('takes a word that would do for two of its values for the first', () {
+      final learned = _taught({
+        'N zonk left right yo': [
+          _picked('allemande', {'who': 'neighbors', 'hand': 'left'}),
+          _picked('star', {'hand': 'right'}),
+        ],
+      });
+      final offered = learned.candidates('N zonk right yo').single;
+      expect(offered.figures.first.params['hand'], 'right');
+      expect(offered.unstated, contains((figure: 1, param: 'hand')));
+    });
+
+    test('says of dancers it leaves out that they are assumed', () {
+      final learned = _taught({
+        'neighbors whirl': [_swing('neighbors')],
+      });
+      final read = learned.candidates('whirl').single;
+      expect(read.unstated, [(figure: 0, param: 'who')]);
+      expect(read.figures.single.assumedSubject, isTrue);
+      expect(learned.figure('partners whirl').assumedSubject, isFalse);
+    });
+
+    test('gives no suggestion without a value its move requires', () {
+      final learned = _taught({
+        'neighbors zoom across': [
+          _picked('pass_through', {'who': 'neighbors', 'where': 'across'}),
+        ],
+      });
+      expect(learned.read('partners zoom across').learned, isNotNull);
+      expect(learned.candidates('zoom across'), isEmpty);
+      expect(learned.candidates('neighbors zoom'), isEmpty);
+      // Nor where the word for it is another figure's too.
+      final both = _taught({
+        for (final (word, who) in [('N', 'neighbors'), ('P', 'partners')])
+          '$word zonk and yo': [
+            _swing(who),
+            _picked('pass_through', {'who': who}),
+          ],
+      });
+      final read = both.read('shadow zonk and yo').figures;
+      expect(read.map((f) => f.params['who']), ['shadows', 'shadows']);
+      expect(both.candidates('zonk and yo'), isEmpty);
+    });
+
+    test('gives suggestions only when no lesson says all of it', () {
+      final learned = _taught({
+        'neighbors whirl': [_swing('neighbors')],
+        'neighbors whirl balance': [
+          _swing('neighbors', {'prefix': 'balance'}),
+        ],
+      });
+      final read = learned.candidates('partners whirl').single;
+      expect(read.unstated, isEmpty);
+      expect(read.lessonIds, ['neighbors whirl']);
+    });
+
+    test('is not read when the lesson has no words but its values', () {
+      final learned = _taught({
+        'robins half right': [_halfHey],
+      });
+      expect(learned.read('robins half right').learned, isNotNull);
+      learned.leaves('larks full left');
+      final two = _taught({
+        'N left, P right': [
+          _allemande('neighbors', 'left'),
+          _allemande('partners', 'right'),
+        ],
+      });
+      expect(two.read('N left, P right').learned, isNotNull);
+      two.leaves('P right, N left');
+    });
+
+    test('is not read from a lesson for its line only', () {
+      final learned = _taught({
+        'robins half hey right': [_halfHey],
+      }, exactOnly: true);
+      expect(learned.figure('robins half hey right'), _halfHey);
+      learned.leaves('larks full hey left');
+      final word = {
+        'nbr swing round': [
+          _picked('swing', {'who': 'neighbors'}),
+        ],
+      };
+      expect(_taught(word).words, isNotEmpty);
+      expect(_taught(word, exactOnly: true).words, isEmpty);
+    });
+
+    test('is not read from a figure with wording of its own', () {
+      for (final figure in [
+        _halfHey.copyWith(wordingOverride: 'robins weave'),
+        _halfHey.copyWith(walkthroughOverride: 'robins start by the right'),
+      ]) {
+        final learned = _taught({
+          'robins half hey right': [figure],
+        });
+        expect(learned.read('robins half hey right').learned, isNotNull);
+        learned.leaves('larks full hey left');
+      }
+    });
+
+    test('does not change a value the figure repeats in its note', () {
+      final learned = _taught({
+        'mad robin cw (larks in front)': [
+          _picked('mad_robin', {
+            'who': 'role1s',
+            'direction': 'clockwise',
+          }).copyWith(note: 'larks in front'),
+        ],
+      });
+      expect(
+        learned.figure('mad robin ccw (larks in front)').params['direction'],
+        'counterclockwise',
+      );
+      learned.leaves('mad robin cw (robins in front)');
+    });
+
+    test('does not take an everyday word for a usual value', () {
+      // A swing ends facing in anyway: this line does not say so.
+      final learned = _taught({
+        'ones spin in the corner': [
+          _picked('swing', {'who': 'ones'}),
+        ],
+      });
+      expect(learned.figure('twos spin in the corner').params['who'], 'twos');
+      learned.leaves('ones spin out the corner');
+    });
+  });
+
+  group("the app's own reading", () {
+    test('is kept for a line the caller has corrected none like', () {
+      final learned = _taught({
+        'robins allemande left 1.5 zoom': [
+          _picked('allemande', {'who': 'role2s', 'hand': 'left'}),
+        ],
+      });
+      final read = learned.read('larks allemande left 1.5');
+      expect(read.learned, isNull);
+      expect(read.figures, _builtIn('larks allemande left 1.5'));
+    });
+
+    test('is kept beside a lesson for a line it does not read', () {
+      final swing = _swing('partners');
+      final learned = _taught({
+        'neighbors whirl': [_swing('neighbors')],
+      });
+      final read = learned.resolve(
+        'partners whirl',
+        builtIn: (line) => line == 'partners whirl'
+            ? [_allemande('partners', 'left')]
+            : _builtIn(line),
+      );
+      expect(read.learned, isNull);
+      expect(read.figures, [_allemande('partners', 'left')]);
+      expect(learned.read('partners whirl').figures, [swing]);
+    });
+
+    test('gives way to a correction, there and in lines like it', () {
+      const line = 'partner california twirl';
+      expect(_builtIn(line).single.move, 'california_twirl');
+      final learned = _taught({
+        line: [
+          _picked('box_the_gnat', {'who': 'partners'}),
+        ],
+      });
+      expect(learned.figure(line).move, 'box_the_gnat');
+      final neighbor = learned.figure('neighbor california twirl');
+      expect(neighbor.move, 'box_the_gnat');
+      expect(neighbor.params['who'], 'neighbors');
+      expect(learned.read('partner swing').learned, isNull);
+    });
+
+    test('stands in lines like a correction that may be its line only', () {
+      const line = 'robins chain to partner';
+      final learned = _taught({
+        line: [
+          _picked('chain', {'who': 'role2s', 'where': 'leftDiagonal'}),
+        ],
+      });
+      expect(learned.figure(line).params['where'], 'leftDiagonal');
+      const larks = 'larks chain to partner';
+      expect(learned.read(larks).learned, isNull);
+      expect(learned.read(larks).figures, _builtIn(larks));
+      expect(learned.candidates(larks).single.unstated, [
+        (figure: 0, param: 'where'),
+      ]);
+    });
+
+    test('is not displaced by a lesson that agrees with it', () {
+      const line = 'robins chain to partner';
+      final learned = _taught({line: _builtIn(line)});
+      expect(learned.read('larks chain to partner').learned, isNull);
+    });
+  });
+
+  group('a word that could state two things', () {
+    test('is kept to a line that names its figures out of order', () {
+      final star = _picked('star', {'hand': 'left'});
+      final learned = _taught({
+        'star L after N alle L': [_allemande('neighbors', 'left'), star],
+        'zork L after N zonk L': [_allemande('neighbors', 'left'), star],
+        'N alle L after P alle L': [
+          _allemande('partners', 'left'),
+          _allemande('neighbors', 'left'),
+        ],
+        'N alle L zink star L': [_allemande('neighbors', 'left'), star],
+        'star L following N alle L': [_allemande('neighbors', 'left'), star],
+        'P swg after': [_swing('partners')],
+      });
+      // Which `L` is whose would be a guess.
+      for (final line in [
+        'star R after N alle L',
+        'star L after N alle R',
+        'zork R after N zonk L',
+        'N alle R after P alle L',
+        'star R following N alle L',
+      ]) {
+        learned.leaves(line);
+        expect(learned.candidates(line), isEmpty, reason: line);
+      }
+      expect(learned.read('star L after N alle L').learned, isNotNull);
+      expect(learned.read('P alle R zink star L').learned, isNotNull);
+      expect(learned.read('N swg after').learned, isNotNull);
+    });
+
+    final partner = [
+      _picked('shoulder_round', {'who': 'partners'}),
+      _picked('swing', {'who': 'partners'}),
+    ];
+    final neighbor = [
+      _picked('shoulder_round', {'who': 'neighbors'}),
+      _picked('swing', {'who': 'neighbors'}),
+    ];
+
+    test('is kept to its lesson: one line does not show which', () {
+      _taught({
+        'partner right-shoulder and swing': partner,
+      }).leaves('neighbor right-shoulder and swing');
+    });
+
+    test('is settled by a second lesson, for every line', () {
+      final read = _taught({
+        'partner right-shoulder and swing': partner,
+        'neighbor right-shoulder and swing': neighbor,
+      }).read('shadow right-shoulder and swing');
+      expect(
+        [
+          for (final figure in read.figures)
+            (figure.move, figure.params['who']),
+        ],
+        [('shoulder_round', 'shadows'), ('swing', 'shadows')],
+      );
+    });
+
+    test('is not settled by a lesson for its line only', () {
+      const line = 'shadow right-shoulder and swing';
+      LearnedWordings of({required bool only}) => LearnedWordings([
+        _lesson('partner right-shoulder and swing', partner),
+        _lesson('neighbor right-shoulder and swing', neighbor, exactOnly: only),
+      ], taxonomy: contraTaxonomy);
+      expect(of(only: false).read(line).learned, isNotNull);
+      of(only: true).leaves(line);
+    });
+
+    test('is settled the other way when the lessons say so', () {
+      // The second figure is always with partners.
+      final learned = _taught({
+        'partner right-shoulder and swing': partner,
+        'neighbor right-shoulder and swing': [neighbor.first, partner.last],
+      });
+      final read = learned.read('shadow right-shoulder and swing');
+      expect(
+        [for (final figure in read.figures) figure.params['who']],
+        ['shadows', 'partners'],
+      );
+      // Or the first one is.
+      final other = _taught({
+        'partner right-shoulder and swing': partner,
+        'neighbor right-shoulder and swing': [partner.first, neighbor.last],
+      });
+      expect(
+        other
+            .read('shadow right-shoulder and swing')
+            .figures
+            .map((f) => f.params['who']),
+        ['partners', 'shadows'],
+      );
+    });
+
+    test('includes a lone R or L while the role goes unsaid', () {
+      // R is the robins here, and would be taken for a right hand.
+      _taught({
+        'R ch': [
+          _picked('chain', {'who': 'role2s'}),
+        ],
+      }).leaves('L ch');
+      // Whichever robins it is.
+      final next = _taught({
+        'next L alle L': [_allemande('nextRole1s', 'left')],
+      });
+      for (final line in ['next R alle L', 'next L alle R', 'next R alle R']) {
+        next.leaves(line);
+      }
+      // With no role in the figure it can only be the hand.
+      final neighbors = _taught({
+        'N whirl L': [_allemande('neighbors', 'left')],
+      });
+      expect(neighbors.figure('N whirl R').params['hand'], 'right');
+    });
+
+    test('is kept when the line states it once more', () {
+      // Whom to swing and whom to circle to: the lesson has them the same.
+      final learned = _taught({
+        'circ L 3/4 to P, P whirl': [
+          _picked('circle', {'direction': 'left', 'places': 3}),
+          _swing('partners'),
+        ],
+        'P bal, P twirl': [
+          _swing('partners', {'prefix': 'balance'}),
+        ],
+      });
+      learned
+        ..leaves('circ L 3/4 to N, P whirl')
+        ..leaves('circ L 3/4 to P, N whirl')
+        ..leaves('N bal, P twirl')
+        ..leaves('P bal, N twirl');
+      final circle = learned.read('circ R 3/4 to P, P whirl').figures.first;
+      expect(circle.params['direction'], 'right');
+    });
+
+    test('is not read from the end of a longer name', () {
+      final learned = _taught({
+        'new partner twizzle': [_swing('partners')],
+      });
+      expect(learned.figure('new shadow twizzle').params['who'], 'shadows');
+      learned.leaves('new neighbor twizzle');
+    });
+
+    test('is kept where two values of one figure are the same', () {
+      const line = 'zork around larks, larks in front';
+      Figure robin(String who, String whom) =>
+          _picked('mad_robin', {'who': who, 'whom': whom});
+      // Which of the larks go in front, and which do they go around?
+      final same = _taught({
+        line: [robin('role1s', 'role1s')],
+      });
+      expect(same.figure(line), robin('role1s', 'role1s'));
+      same
+        ..leaves('zork around robins, larks in front')
+        ..leaves('zork around larks, robins in front');
+      final both = _taught({
+        line: [robin('role1s', 'role1s')],
+        'zork around robins, larks in front': [robin('role1s', 'role2s')],
+      });
+      expect(
+        both.figure('zork around larks, robins in front'),
+        robin('role2s', 'role1s'),
+      );
+      // Two figures are told in order.
+      final two = _taught({
+        'N alle L, star L': [
+          _allemande('neighbors', 'left'),
+          _picked('star', {'hand': 'left'}),
+        ],
+      });
+      final hands = two.read('N alle R, star L').figures;
+      expect(hands.map((f) => f.params['hand']), ['right', 'left']);
+    });
+
+    test('in one figure is kept to its lesson too', () {
+      final learned = _taught({
+        'larks star prom w/ L hands': [
+          _picked('star_promenade', {
+            'who': 'role1s',
+            'center': 'role1s',
+            'centerHand': 'left',
+          }),
+        ],
+      });
+      learned.leaves('robins star prom w/ L hands');
+    });
+  });
+
+  group('a value that no word of the lesson states', () {
+    final toWave = _taught({
+      'N alle left 3/4 to a wave, robins in the middle': [
+        _allemande('neighbors', 'left', 0.75),
+        _picked('form_short_waves', {
+          'center': 'role2s',
+          'centerHand': 'right',
+        }),
+      ],
+    });
+
+    test('is a suggestion where it may follow from what differs', () {
+      // The hand in the middle of the wave is the one that did not turn.
+      const line = 'N alle right 3/4 to a wave, robins in the middle';
+      toWave.leaves(line);
+      final suggestion = toWave.candidates(line).single;
+      expect(suggestion.unstated, contains((figure: 1, param: 'centerHand')));
+      expect(suggestion.figures.first.params['hand'], 'right');
+    });
+
+    test('is a suggestion in a position, though it is the usual one', () {
+      final learned = _taught({
+        'N alle R 1.5 to wavy line': [
+          _allemande('neighbors', 'right'),
+          _picked('form_short_waves'),
+        ],
+      });
+      learned.leaves('N alle R 1x to wavy line');
+      expect(
+        learned.candidates('N alle R 1x to wavy line').single.unstated,
+        contains((figure: 1, param: 'center')),
+      );
+    });
+
+    test('is read once a second lesson has it with another value', () {
+      final waves = _picked('form_short_waves');
+      final learned = _taught({
+        'N alle R 1.5 to wavy line': [_allemande('neighbors', 'right'), waves],
+        'P alle R 1.5 to wavy line': [_allemande('partners', 'right'), waves],
+      });
+      final read = learned.read('shadow alle R 1.5 to wavy line');
+      expect(read.learned!.lessonIds, hasLength(2));
+      expect(read.figures.first.params['who'], 'shadows');
+      // Another turn is still in doubt, and so are dancers of another kind:
+      // the larks do not turn into the wave that neighbors do.
+      learned
+        ..leaves('shadow alle R 1x to wavy line')
+        ..leaves('larks alle R 1.5 to wavy line')
+        ..leaves('ones alle R 1.5 to wavy line');
+      final roles = _taught({
+        'robins alle R 1.5 to wavy line': [
+          _allemande('role2s', 'right'),
+          waves,
+        ],
+        'P alle R 1.5 to wavy line': [_allemande('partners', 'right'), waves],
+      });
+      for (final who in ['larks', 'shadow']) {
+        final line = '$who alle R 1.5 to wavy line';
+        expect(roles.read(line).learned, isNotNull, reason: line);
+      }
+      roles
+        ..leaves('ones alle R 1.5 to wavy line')
+        // One lark is not the larks.
+        ..leaves('first role1 alle R 1.5 to wavy line');
+      final couples = _taught({
+        for (final who in ['ones', 'twos'])
+          '$who alle R 1.5 to wavy line': [_allemande(who, 'right'), waves],
+      });
+      expect(couples.read('threes alle R 1.5 to wavy line').learned, isNotNull);
+      // Nor do these say anything of the whole set, or of its corners.
+      learned
+        ..leaves('everyone alle R 1.5 to wavy line')
+        ..leaves('centers alle R 1.5 to wavy line')
+        ..leaves('first corners alle R 1.5 to wavy line');
+      // An amount settles nothing but itself: half a turn more puts the other
+      // ones in the middle.
+      final amounts = _taught({
+        'N alle R 3/4 to wavy line': [
+          _allemande('neighbors', 'right', 0.75),
+          waves,
+        ],
+        'N alle R 1 3/4 to wavy line': [
+          _allemande('neighbors', 'right', 1.75),
+          waves,
+        ],
+      });
+      for (final amount in ['1/4', '1/2', '1', '1 1/4', '1 1/2']) {
+        amounts.leaves('N alle R $amount to wavy line');
+      }
+    });
+
+    test('is a suggestion when it is who else is in the figure', () {
+      // The usual ones for the lesson, but nobody rolls away from themselves.
+      final learned = _taught({
+        'larks roll zork': [
+          _picked('roll_away', {'who': 'role1s'}),
+        ],
+        'P zonk thru 4': [
+          _picked('square_through', {'who': 'partners', 'places': 4}),
+        ],
+      });
+      for (final (line, param) in [
+        ('partners roll zork', 'whom'),
+        ('N zonk thru 4', 'who2'),
+      ]) {
+        learned.leaves(line);
+        expect(learned.candidates(line).single.unstated, [
+          (figure: 0, param: param),
+        ]);
+      }
+      // Not when it is something else that differs.
+      expect(learned.figure('P zonk thru 3').params['who2'], 'neighbors');
+    });
+
+    test('is a suggestion though the app reads the words spelled out', () {
+      // Once around is the lesson's; the app would say once and a half.
+      final learned = _taught({
+        'nbr alle L': [_allemande('neighbors', 'left', 1)],
+      });
+      learned.leaves('nbr alle R');
+      expect(
+        learned.candidates('nbr alle R').single.figures.single.params['travel'],
+        1,
+      );
+      // A value that the lesson's line states and this one does not is no such
+      // doubt: here is a reader that has another usual one.
+      final stated = _taught({
+        'nbr alle L 1x': [_allemande('neighbors', 'left', 1)],
+      });
+      final read = stated.resolve(
+        'nbr alle R',
+        builtIn: (line) => line == 'neighbors allemande R'
+            ? [_allemande('neighbors', 'right', 2)]
+            : _builtIn(line),
+      );
+      expect(read.learned?.kind, LearnedReadingKind.words);
+      expect(read.figures.single.params['travel'], 2);
+      // Nor is a note, which stays with the lesson's line.
+      final noted = _taught({
+        'nbr allemande left': [
+          _allemande('neighbors', 'left').copyWith(note: 'gently'),
+        ],
+      });
+      expect(
+        noted.figure('nbr allemande right'),
+        _builtIn('neighbors allemande right').single,
+      );
+    });
+
+    test('is a suggestion when no word is there to say it', () {
+      const line = 'partner swing';
+      final down = {'endFacing': 'down'};
+      final one = _taught({
+        line: [_swing('partners', down)],
+      });
+      expect(one.figure(line).params['endFacing'], 'down');
+      expect(one.read('neighbor swing').learned, isNull);
+      expect(one.read('neighbor swing').figures, _builtIn('neighbor swing'));
+      expect(one.candidates('neighbor swing').single.unstated, [
+        (figure: 0, param: 'endFacing'),
+      ]);
+      // A second lesson shows that the caller means it of every swing.
+      final two = _taught({
+        line: [_swing('partners', down)],
+        'neighbor swing': [_swing('neighbors', down)],
+      });
+      expect(two.figure('shadow swing').params['endFacing'], 'down');
+      // The word for the move does not say it, however short.
+      final short = _taught({
+        'partner S': [_swing('partners', down)],
+      });
+      expect(short.candidates('neighbor S').single.unstated, [
+        (figure: 0, param: 'endFacing'),
+      ]);
+      // Other words may say it, or may not.
+      final words = _taught({
+        'partner swing in a line': [_swing('partners', down)],
+      });
+      words.leaves('shadow swing in a line');
+      expect(words.candidates('shadow swing in a line'), hasLength(1));
+    });
+
+    test('is read when the editor fills it in from those stated', () {
+      final chain = _picked('chain', {'who': 'role1s'});
+      expect(chain.params['hand'], 'left');
+      final learned = _taught({
+        'larks chain over': [chain],
+      });
+      expect(learned.figure('robins chain over').params['hand'], 'right');
+    });
+  });
+
+  group('a number', () {
+    final circle = _taught({
+      'circ L 3': [
+        _picked('circle', {'direction': 'left', 'places': 3}),
+      ],
+      'nbr alle L 1.5': [_allemande('neighbors', 'left')],
+    });
+
+    test('states places or turns, with or without its zero', () {
+      expect(circle.figure('circ R 4').params['places'], 4);
+      expect(circle.figure('circ R 8 places').params['places'], 8);
+      final zonk = _taught({
+        'zonk L 3 places': [
+          _picked('circle', {'direction': 'left', 'places': 3}),
+        ],
+      });
+      expect(zonk.figure('zonk R 8 places').params['places'], 8);
+      expect(zonk.figure('zonk R 1 place').params['places'], 1);
+      zonk
+        ..leaves('zonk R 4')
+        ..leaves('zonk R 1');
+      expect(circle.figure('nbr alle R .5').params['travel'], 0.5);
+      expect(circle.figure('nbr alle R 1').params['travel'], 1);
+    });
+
+    test('that could be something else is not taken for either', () {
+      for (final line in [
+        'circ R .5', // half a place
+        'circ R 8', // as likely the beats
+        'nbr alle R 3', // as likely three places
+        'nbr alle R 8',
+        'circ R 2', // two places, or twice around
+      ]) {
+        circle.leaves(line);
+      }
+      // Once around, which is not the lesson's kind of number: the app's own
+      // reader knows it.
+      final once = circle.read('circ R 1');
+      expect(once.learned!.kind, LearnedReadingKind.words);
+      expect(once.figures.single.params['places'], 4);
+      final both = _taught({
+        'zonk L 3': [
+          _picked('circle', {'direction': 'left', 'places': 3}),
+        ],
+        'zonk L 1': [
+          _picked('circle', {'direction': 'left', 'places': 4}),
+        ],
+        'zork L 2': [
+          _picked('circle', {'direction': 'left', 'places': 2}),
+        ],
+      });
+      expect(both.figure('zonk R 1').params['places'], 4);
+      expect(both.figure('zonk R 3').params['places'], 3);
+      expect(both.figure('zork R 2').params['places'], 2);
+      both
+        ..leaves('zonk L 2')
+        ..leaves('zork L 3');
+    });
+
+    test('in brackets is a count and never a value', () {
+      final learned = _taught({
+        'circ L 3 nbr zwing': [
+          _picked('circle', {'direction': 'left', 'places': 3}),
+          _swing('neighbors'),
+        ],
+        'bal ring zonk': [_picked('balance_the_ring')],
+        'circ L 3': [
+          _picked('circle', {'direction': 'left', 'places': 3}),
+        ],
+      });
+      learned
+        ..leaves('circ L (4) nbr zwing')
+        ..leaves('circ L (4) nbr zwing (4)');
+      final parts = learned.read('bal ring zonk (4) circ L 4 (8)').figures;
+      expect([for (final f in parts) f.params['beats']], [4, 8]);
+      expect(parts.last.params['places'], 4);
+    });
+  });
+
+  test('a line whose values rule each other out is not read', () {
+    // Everyone has no one hand to balance by.
+    final learned = _taught({
+      'N zonk R hand yo': [
+        _picked('balance', {'who': 'neighbors', 'hand': 'right'}),
+      ],
+    });
+    expect(learned.figure('P zonk L hand yo').params['hand'], 'left');
+    learned.leaves('everyone zonk R hand yo');
+    // Nor when the hand is one that lines like it do not change.
+    final twice = _taught({
+      'N zonk right hand, right': [
+        _picked('balance', {'who': 'neighbors', 'hand': 'right'}),
+      ],
+    });
+    expect(twice.figure('P zonk right hand, right').params['hand'], 'right');
+    twice.leaves('everyone zonk right hand, right');
+    expect(twice.candidates('everyone zonk right hand, right'), isEmpty);
+    // Nor does a lesson for it say anything of the lines that can be read.
+    final both = _taught({
+      'N zonk R hand yo': [
+        _picked('balance', {'who': 'neighbors', 'hand': 'right'}),
+      ],
+      'everyone zonk R hand yo': [_picked('balance_the_ring')],
+    });
+    expect(both.figure('P zonk L hand yo').params['hand'], 'left');
+    // And it settles no doubt about them: here, who is in the wave.
+    final wave = _picked('form_short_waves', {
+      'sides': 'shadows',
+      'centerHand': 'right',
+    });
+    final doubt = _taught({
+      'N bal left hand, zork': [
+        _picked('balance', {'who': 'neighbors', 'hand': 'left'}),
+        wave,
+      ],
+      'everyone bal left hand, zork': [_picked('balance_the_ring'), wave],
+    });
+    doubt.leaves('P bal left hand, zork');
+    expect(doubt.candidates('P bal left hand, zork'), isNotEmpty);
+  });
+
+  group('lessons that disagree', () {
+    test('do not disagree over a note, which stays with its line', () {
+      final learned = _taught({
+        'robins half hey right': [_halfHey],
+        'larks half hey right': [
+          _picked('hey', {
+            'pass1': 'role1s',
+            'length': 'half',
+          }).copyWith(note: 'mine'),
+        ],
+      });
+      expect(learned.figure('ones half hey right').params['pass1'], 'ones');
+    });
+
+    test('narrow the pattern to what they agree on', () {
+      final cross = _picked('pass_by', {'who': 'role2s', 'shoulder': 'left'});
+      final loop = _picked('box_circulate', {'who': 'role1s'});
+      final one = _taught({
+        'robins go across L-shoulder': [cross],
+      });
+      expect(one.figure('ones go across L-shoulder').params['who'], 'ones');
+      final both = _taught({
+        'robins go across L-shoulder': [cross],
+        'larks go across L-shoulder': [loop],
+      });
+      expect(both.figure('robins go across L-shoulder'), cross);
+      expect(both.figure('larks go across L-shoulder'), loop);
+      both.leaves('ones go across L-shoulder');
+      expect(
+        both.figure('robins go across R-shoulder').params['shoulder'],
+        'right',
+      );
+    });
+
+    test('do not disagree over beats, which stay with their line', () {
+      Figure swing(String who, int beats) {
+        final figure = _swing(who);
+        return figure.copyWith(params: {...figure.params, 'beats': beats});
+      }
+
+      final learned = _taught({
+        'robins whirl': [swing('role2s', 10)],
+        'larks whirl': [swing('role1s', 12)],
+      });
+      expect(learned.read('larks whirl').figures.single.params['beats'], 12);
+      expect(learned.figure('ones whirl'), _swing('ones'));
+    });
+
+    test('hold a pattern to its order, when that is what differs', () {
+      final learned = _taught({
+        'robins whirl 1.5': [
+          _picked('two_hand_turn', {'who': 'role2s', 'travel': 1.5}),
+        ],
+        '1.5 whirl robins': [
+          _picked('shoulder_round', {'who': 'role2s', 'travel': 1.5}),
+        ],
+      });
+      expect(learned.figure('larks whirl 1').move, 'two_hand_turn');
+      expect(learned.figure('1 whirl larks').move, 'shoulder_round');
+    });
+
+    test('narrow a pattern by a lesson for its line only', () {
+      final cross = _picked('pass_by', {'who': 'role2s', 'shoulder': 'left'});
+      WordingLesson lesson(String text, Figure figure, {bool only = false}) =>
+          WordingLesson(
+            id: text,
+            text: text,
+            figures: [figure],
+            exactOnly: only,
+          );
+      final robins = lesson('robins go across L-shoulder', cross);
+      final larks = lesson(
+        'larks go across L-shoulder',
+        _picked('box_circulate', {'who': 'role1s'}),
+        only: true,
+      );
+      LearnedWordings of(List<WordingLesson> lessons) =>
+          LearnedWordings(lessons, taxonomy: contraTaxonomy);
+      const line = 'ones go across L-shoulder';
+      expect(of([robins]).figure(line).params['who'], 'ones');
+      // Who it is turns out to matter, so another who is not read.
+      of([robins, larks]).leaves(line);
+      of([larks, robins]).leaves(line);
+    });
+
+    test('about a line give suggestions, not a reading', () {
+      // Each holds the values its own note repeats, and takes any other, so
+      // neither shows that the other is wrong. One is closer to the line.
+      final learned = _taught({
+        'robins half dizzy right (robins first)': [
+          _halfHey.copyWith(note: 'robins first'),
+        ],
+        'larks full dizzy left (robins first)': [
+          _picked('hey', {
+            'pass1': 'role1s',
+            'length': 'full',
+            'shoulder': 'left',
+          }).copyWith(note: 'left robins'),
+        ],
+      });
+      const line = 'robins half dizzy left (robins first)';
+      learned.leaves(line);
+      expect(
+        learned.candidates(line).map((reading) => reading.figures.single.note),
+        ['robins first', 'left robins'],
+      );
+    });
+  });
+
+  group('an abbreviation', () {
+    final learned = _taught({
+      'nbr alle L 1x': [
+        _picked('allemande', {
+          'who': 'neighbors',
+          'hand': 'left',
+          'travel': 1.0,
+        }),
+      ],
+    });
+
+    test('is learned from the figure it was taught with', () {
+      expect(
+        {for (final word in learned.words) word.word: word.meaning},
+        {'alle': 'allemande', 'nbr': 'neighbors'},
+      );
+      expect(learned.words.last.lessonIds, ['nbr alle L 1x']);
+    });
+
+    test('of a role stays in its pattern', () {
+      // `lds` is short for the leads here, and as well for the ladies.
+      final learned = _taught({
+        'lds roll fls away': [
+          _picked('roll_away', {'who': 'role1s', 'whom': 'role2s'}),
+        ],
+        'rbns zwing': [_swing('role2s')],
+        'chayn w/ roles swapped': [
+          _picked('chain', {'who': 'role1s'}),
+        ],
+        'mad rob': [_picked('mad_robin')],
+        'LL': [_picked('long_lines')],
+      });
+      expect([for (final word in learned.words) word.word], ['ll']);
+      learned
+        ..leaves('roles swing')
+        ..leaves('rob do si do')
+        ..leaves('lds do si do')
+        ..leaves('rbns chain');
+      expect(learned.figure('rbns zwing').params['who'], 'role2s');
+    });
+
+    test('is no word that states a value', () {
+      // This `one` is whom they go around, not short for the ones.
+      final learned = LearnedWordings([
+        WordingLesson(
+          id: 'around',
+          text: 'sprt around one',
+          figures: [
+            Figure(
+              move: 'sq_separate',
+              params: {'who': 'ones', 'around': 'aroundOne'},
+            ),
+          ],
+        ),
+      ], taxonomy: squareTaxonomy);
+      expect([for (final word in learned.words) word.word], ['sprt']);
+    });
+
+    test('goes for numbered couples written short', () {
+      final learned = _taught({
+        'robins zwing': [_swing('role2s')],
+      });
+      expect(learned.figure('1s zwing').params['who'], 'ones');
+      expect(learned.figure('2s zwing').params['who'], 'twos');
+    });
+
+    test(
+      'of one letter, or two that fit other words, stays in its pattern',
+      () {
+        final learned = _taught({
+          'C L 3/4': [
+            _picked('circle', {'direction': 'left', 'places': 3}),
+          ],
+          'P S': [_swing('partners')],
+          // `ch` would do for a chase as well.
+          'robins ch over': [
+            _picked('chain', {'who': 'role2s'}),
+          ],
+          'nb zwing': [_swing('neighbors')],
+        });
+        expect([for (final word in learned.words) word.word], ['nb']);
+        expect(learned.figure('C R 1/2').params['direction'], 'right');
+        expect(learned.figure('N S').params['who'], 'neighbors');
+        // The robins' chain, and a star.
+        learned
+          ..leaves('robins C')
+          ..leaves('S L 1x')
+          ..leaves('ch the neighbors');
+      },
+    );
+
+    test('is given up when a lesson for its line only says otherwise', () {
+      final shadows = _lesson('shd zwing', [_swing('shadows')]);
+      Iterable<String> words(List<WordingLesson> lessons) => LearnedWordings(
+        lessons,
+        taxonomy: contraTaxonomy,
+      ).words.map((w) => w.word);
+      expect(words([shadows]), ['shd']);
+      expect(
+        words([
+          shadows,
+          _lesson('partner shd round', [
+            _picked('shoulder_round', {'who': 'partners'}),
+          ], exactOnly: true),
+        ]),
+        isNot(contains('shd')),
+      );
+    });
+
+    test('is read in other lines, by the app and by patterns', () {
+      final swing = learned.read('nbr swing');
+      expect(swing.learned!.kind, LearnedReadingKind.words);
+      expect(swing.figures, _builtIn('neighbors swing'));
+      expect(swing.learned!.pieces.single.spelledOut, 'neighbors');
+      final turn = learned.figure('nbr alle R 1 1/2');
+      expect(turn.params, containsPair('hand', 'right'));
+      expect(turn.params, containsPair('travel', 1.5));
+    });
+
+    test('says which lessons taught it, beside those of the pattern', () {
+      final both = _taught({
+        'nbr zwing': [_swing('neighbors')],
+        'robins half hey right': [_halfHey],
+      });
+      expect(
+        both.read('nbr half hey left').learned!.lessonIds,
+        unorderedEquals(['nbr zwing', 'robins half hey right']),
+      );
+    });
+
+    test('is read by the app where a pattern would leave out a value', () {
+      final learned = _taught({
+        'nbr swing balance': [
+          _picked('swing', {'who': 'neighbors', 'prefix': 'balance'}),
+        ],
+      });
+      expect(learned.candidates('nbr swing').single.unstated, [
+        (figure: 0, param: 'prefix'),
+      ]);
+      expect(learned.read('nbr swing').figures, _builtIn('neighbors swing'));
+    });
+
+    test("gives way to a word of the caller's dialect", () {
+      final own = Dialect(
+        name: 'own',
+        roles: const {
+          'role1': RoleTerm('lark'),
+          'role2': RoleTerm('nb', plural: 'nbr'),
+        },
+      );
+      expect(learned.read('nbr swing').learned, isNotNull);
+      expect(learned.read('nbr swing', dialect: own).learned, isNull);
+    });
+
+    test('is not used when words of the line would be left over', () {
+      // The app would read `neighbors swing` and keep `zonk` as a note.
+      expect(_builtIn('neighbors swing zonk').single.note, 'zonk');
+      learned.leaves('nbr swing zonk');
+    });
+
+    test('with two meanings is not learned', () {
+      final shadow = {
+        'shd zwing': [_swing('shadows')],
+      };
+      expect(_taught(shadow).words.single.word, 'shd');
+      final split = _taught({
+        ...shadow,
+        'partner shd round': [
+          _picked('shoulder_round', {'who': 'partners'}),
+        ],
+      });
+      expect(split.words, isEmpty);
+      expect(split.figure('shd zwing').params['who'], 'shadows');
+    });
+
+    test('never gives a word the app knows another meaning', () {
+      final learned = _taught({
+        // A move's name, dancers, and an everyday word.
+        'star thing': [_picked('starburst')],
+        'all thing': [_allemande('partners', 'left')],
+        'start thing': [_picked('starburst')],
+      });
+      expect(learned.words, isEmpty);
+    });
+
+    test('is never a single letter', () {
+      // The app has one word it would do for.
+      final learned = _taught({
+        'whirl u': [
+          _picked('cast', {'direction': 'up'}),
+        ],
+      });
+      expect(learned.words, isEmpty);
+    });
+
+    test('is not read by the app where two lessons disagree', () {
+      final learned = _taught({
+        'bal zonk': [_balanceTheWave],
+        'robins half balance right (robins first)': [
+          _halfHey.copyWith(note: 'robins first'),
+        ],
+        'larks full balance left (robins first)': [
+          _picked('hey', {
+            'pass1': 'role1s',
+            'length': 'full',
+            'shoulder': 'left',
+          }).copyWith(note: 'left robins'),
+        ],
+      });
+      const line = 'robins half bal left (robins first)';
+      expect(learned.words.single.word, 'bal');
+      expect(learned.candidates(line), hasLength(2));
+      final read = learned.resolve(
+        line,
+        builtIn: (line) =>
+            line.contains('balance') ? [_swing('neighbors')] : _builtIn(line),
+      );
+      expect(read.learned, isNull);
+    });
+  });
+
+  group('a line of several figures', () {
+    final learned = _taught({
+      'balance the wave': [_balanceTheWave],
+    });
+    List<(String, Object?)> read(LearnedWordings learned, String line) {
+      final read = learned.read(line);
+      expect(read.learned?.kind, LearnedReadingKind.parts, reason: line);
+      return [
+        for (final f in read.figures)
+          (
+            f.move,
+            f.params['beats'] ??
+                canonicalBeatsFor(contraTaxonomy, f.move, f.params),
+          ),
+      ];
+    }
+
+    test('is read a figure at a time by the counts between them', () {
+      final read = learned.read(
+        'balance the wave (4) neighbors allemande right 3/4',
+      );
+      expect(read.learned!.kind, LearnedReadingKind.parts);
+      expect(read.learned!.lessonIds, ['balance the wave']);
+      expect(
+        [for (final figure in read.figures) figure.move],
+        ['balance', 'allemande'],
+      );
+      expect(read.learned!.pieces.last.figure, 1);
+    });
+
+    test('gives each count to the figure before it', () {
+      expect(read(learned, 'balance the wave (2) neighbors swing'), [
+        ('balance', 2),
+        ('swing', 8),
+      ]);
+      expect(read(learned, 'balance the wave [4], neighbors swing (12).'), [
+        ('balance', 4),
+        ('swing', 12),
+      ]);
+      expect(read(_hey, 'neighbors swing (12) larks full hey left (10)'), [
+        ('swing', 12),
+        ('hey', 10),
+      ]);
+    });
+
+    test('or to the one after it, when the line starts with a count', () {
+      expect(read(learned, '(2) balance the wave (12) neighbors swing'), [
+        ('balance', 2),
+        ('swing', 12),
+      ]);
+    });
+
+    test('is not read when the counts could be either', () {
+      learned.leaves('(2) balance the wave (4) neighbors swing (12)');
+    });
+
+    test('may state counts, which other lines are held to', () {
+      final learned = _taught({
+        'N zwing (8), P prom': [_swing('neighbors'), _picked('promenade')],
+        'N whirl (12), P prom': [
+          _swing('neighbors', {'beats': 12}),
+          _picked('promenade'),
+        ],
+      });
+      expect(learned.read('shadow zwing (8), P prom').learned, isNotNull);
+      expect(learned.read('N whirl (12), P prom').learned, isNotNull);
+      // Its usual beats are not those that the line says.
+      learned.leaves('shadow whirl (12), P prom');
+    });
+
+    test('says which figure each of its words is for', () {
+      final pieces = _hey
+          .read('neighbors swing (16) larks full hey left')
+          .learned!
+          .pieces;
+      expect(
+        [for (final p in pieces) (p.words, p.figure)],
+        [
+          ('neighbors swing', 0),
+          ('role1s', 1),
+          ('full', 1),
+          ('hey', 1),
+          ('left', 1),
+        ],
+      );
+    });
+
+    test('is read so when the app keeps the later ones as a note', () {
+      const line = 'neighbors swing (16) larks full hey left';
+      expect(leavesLineUnread(_builtIn(line)), isFalse);
+      expect(_builtIn(line).single.note, contains('hey left'));
+      final read = _hey.read(line);
+      expect([for (final f in read.figures) f.move], ['swing', 'hey']);
+      expect(read.figures.map((f) => f.note), [null, null]);
+    });
+
+    test('is not read when one of them is not', () {
+      learned.leaves('balance the wave (4) robins do the thing');
+    });
+
+    test('is not read when a later one does not say with whom', () {
+      final swg = _taught({
+        'P swg': [_swing('partners')],
+        'zork': [_swing('partners')],
+        'N zonk': [
+          _picked('california_twirl', {'who': 'neighbors'}),
+        ],
+        'circ L 3 to N': [
+          _picked('circle', {'direction': 'left', 'places': 3}),
+        ],
+      });
+      // It may be with the neighbor the line speaks of, not the usual partner,
+      // whether it is a lesson that leaves it open or the app's own reader.
+      swg
+        ..leaves('circ L 3 to N (8) swg (8)')
+        ..leaves('circ L 3 to N (8) do si do (8)')
+        ..leaves('neighbor balance (4) swg (12)')
+        ..leaves('neighbor balance (4) zork (12)')
+        ..leaves('neighbor balance (4) circle left 3/4 (6) zork (12)')
+        ..leaves('N zonk (4) swing (12)');
+      // Nor is a figure read whose words the learner knows nothing of: the app
+      // borrows this hand turn from another dance form.
+      const turn = 'partner turn left 3/4';
+      expect(leavesLineUnread(_builtIn(turn)), isFalse);
+      expect(contraTaxonomy.resolve(_builtIn(turn).single.move), isNull);
+      swg
+        ..leaves('N zonk (4) $turn')
+        ..leaves('$turn (8) zork (12)');
+      expect(swg.read('$turn (8) N zonk').learned, isNotNull);
+      expect(swg.read('neighbor balance (4) P swg (12)').learned, isNotNull);
+      // Nor does this one, though nothing before it speaks of others.
+      swg.leaves('circle left 3/4 (6) zork (12)');
+      // The first is read as it is on its own, and everyone needs no words.
+      expect(swg.read('zork (12) neighbor balance (4)').learned, isNotNull);
+      expect(swg.read('P swg (12) circle left 3/4 (6)').learned, isNotNull);
+    });
+
+    test('is not read when the app left words of one over', () {
+      final swg = _taught({
+        'P swg': [_swing('partners')],
+        'N dosie, slow': [
+          _picked('do_si_do', {'who': 'neighbors'}).copyWith(note: 'slow'),
+        ],
+      });
+      // The caller has said what this one's note is.
+      final read = swg.read('N dosie, slow (8) P swg (12)');
+      expect(read.learned?.kind, LearnedReadingKind.parts);
+      expect(read.figures.first.note, 'slow');
+      for (final part in [
+        'circle left (half)',
+        'partner do si do (1 1/2)',
+        'neighbor allemande left (3/4)',
+        'petronella, new neighbor',
+        'pass through to new neighbor',
+      ]) {
+        expect(_builtIn(part).single.note, isNotNull, reason: part);
+        expect(swg.read('$part (8) P swg (8)').learned, isNull, reason: part);
+      }
+    });
+
+    test("is left to the app's own reader without a lesson in it", () {
+      const line = 'neighbors swing (8) circle left 3/4';
+      expect(leavesLineUnread(_builtIn(line)), isTrue);
+      for (final part in line.split(' (8) ')) {
+        expect(leavesLineUnread(_builtIn(part)), isFalse, reason: part);
+      }
+      expect(learned.read(line).learned, isNull);
+      expect(learned.read(line).figures, _builtIn(line));
+    });
+  });
+
+  group('a remark in brackets that ends a line', () {
+    test('is never passed over, but gives a suggestion with it', () {
+      // It could say anything, in words the app has no meaning for.
+      for (final remark in [
+        'whole',
+        'no L sh',
+        'WR;PL',
+        '3/4',
+        'all the way home',
+      ]) {
+        _hey.leaves('larks full hey left ($remark)');
+        final offered = _hey.candidates('role1s full hey left ($remark)');
+        expect(offered.single.figures.single.note, remark);
+        expect(offered.single.figures.single.params['length'], 'full');
+        expect(offered.single.unstated, [(figure: 0, param: 'note')]);
+        expect(offered.single.pieces.last.isNote, isTrue);
+        expect(offered.single.lessonIds, ['robins half hey right']);
+      }
+    });
+
+    test('is one doubt more', () {
+      final offered = _hey.candidates('role1s hey left (slowly)').single;
+      expect(
+        offered.unstated,
+        unorderedEquals([
+          (figure: 0, param: 'length'),
+          (figure: 0, param: 'note'),
+        ]),
+      );
+    });
+
+    test('is read when the caller explained it', () {
+      final learned = _taught({
+        'robins half hey right': [_halfHey],
+        'robins half hey right (to the wave)': [
+          _halfHey.copyWith(note: 'to the wave'),
+        ],
+      });
+      expect(
+        learned.figure('robins half hey right (to the wave)').note,
+        'to the wave',
+      );
+      learned.leaves('robins half hey right (to the ring)');
+    });
+
+    test('is suggested with the role words as other notes have them', () {
+      final offered = _hey.candidates(
+        'robins full hey left (larks loop)',
+        dialect: Dialect.larksRobins,
+      );
+      expect(offered.single.figures.single.note, 'role1s loop');
+    });
+
+    test('takes the place of a note that is the lesson\'s own', () {
+      final learned = _taught({
+        'robins half hey right': [_halfHey.copyWith(note: 'slowly')],
+      });
+      final offered = learned.candidates('role2s half hey right (big smile)');
+      expect(offered.single.figures.single.note, 'big smile');
+    });
+
+    test('may stand beside the count', () {
+      for (final line in [
+        'role1s full hey left (all the way home) (12)',
+        'role1s full hey left (12) (all the way home)',
+      ]) {
+        _hey.leaves(line);
+        final figure = _hey.candidates(line).single.figures.single;
+        expect(figure.note, 'all the way home');
+        expect(figure.params['beats'], 12);
+      }
+      expect(
+        _hey.candidates('(4) role1s full hey left (all the way home) (12)'),
+        isEmpty,
+      );
+    });
+
+    test('gives none when it is not the only one, or holds another', () {
+      for (final line in [
+        'role1s full hey left (all the way home) (slowly)',
+        'role1s full hey left (a (big) smile)',
+        'role1s full hey left (all the way home) slowly',
+      ]) {
+        expect(_hey.candidates(line), isEmpty, reason: line);
+      }
+      // Nor is there one between these.
+      final zork = _taught({
+        'zork': [_swing('partners')],
+      });
+      expect(zork.candidates('zork (4) ()'), isEmpty);
+    });
+
+    test("leaves the app's own readings to it", () {
+      const line = 'neighbors swing (all the way home)';
+      final read = _hey.read(line);
+      expect(read.learned, isNull);
+      expect(read.figures, _builtIn(line));
+      expect(_hey.candidates(line), isEmpty);
+    });
+  });
+
+  group('explaining a reading', () {
+    List<Object?> explained(LearnedWordings learned, String line) => [
+      for (final p in learned.explain(line, learned.read(line).figures))
+        (p.words, p.figure, p.isName ? 'name' : p.param, p.value),
+    ];
+
+    test("says what the words of the app's own reading set", () {
+      expect(explained(_taught({}), 'larks allemande left 1 1/2'), [
+        ('role1s', 0, 'who', 'role1s'),
+        ('allemande', 0, 'name', null),
+        ('left', 0, 'hand', 'left'),
+        ('1 1/2', 0, 'travel', 1.5),
+      ]);
+    });
+
+    test('names the move of each of two figures alike', () {
+      final learned = _taught({
+        'neighbors swing, partner swing': [
+          _swing('neighbors'),
+          _swing('partners'),
+        ],
+      });
+      expect(explained(learned, 'neighbors swing, partner swing'), [
+        ('neighbors', 0, 'who', 'neighbors'),
+        ('swing', 0, 'name', null),
+        ('partner', 1, 'who', 'partners'),
+        ('swing', 1, 'name', null),
+      ]);
+    });
+
+    test('tells a value from the name it is part of', () {
+      final pieces = LearnedWordings(const [], taxonomy: contraTaxonomy)
+          .explain('ones cast down', [
+            _picked('cast', {'who': 'ones', 'direction': 'down'}),
+          ]);
+      expect(pieces.map((p) => (p.words, p.isName, p.param, p.value)), [
+        ('ones', false, 'who', 'ones'),
+        ('cast', true, null, null),
+        ('down', false, 'direction', 'down'),
+      ]);
+    });
+
+    test('shows the words that the figure does not account for', () {
+      expect(explained(_taught({}), 'neighbors swing very slowly'), [
+        ('neighbors', 0, 'who', 'neighbors'),
+        ('swing', 0, 'name', null),
+        ('very slowly', 0, null, null),
+      ]);
+    });
+
+    test('reads amounts of several words', () {
+      final amounts = _taught({
+        'star L zonk': [
+          _picked('star', {'hand': 'left', 'places': 4}),
+        ],
+      });
+      expect(explained(amounts, 'circle left all the way').last, (
+        'all way',
+        0,
+        'places',
+        4,
+      ));
+      expect(explained(amounts, 'neighbors do-si-do once and a half').last, (
+        'once and half',
+        0,
+        'travel',
+        1.5,
+      ));
+    });
+
+    test('tells the figures of a line apart', () {
+      const line = 'partner right-shoulder and swing';
+      final learned = _taught({
+        line: [
+          _picked('shoulder_round', {'who': 'partners'}),
+          _picked('swing', {'who': 'partners'}),
+        ],
+      });
+      expect(explained(learned, line).last, ('swing', 1, 'name', null));
+      // One word for both is given for the first.
+      final both = LearnedWordings(const [], taxonomy: contraTaxonomy).explain(
+        'partner zonk',
+        [_swing('partners'), _allemande('partners', 'left')],
+      );
+      expect((both.first.param, both.first.figure), ('who', 0));
+    });
+
+    test('has nothing to say of a line that is not read', () {
+      expect(_hey.explain('do the thing', _builtIn('do the thing')), isEmpty);
+    });
+  });
+
+  group('bounds', () {
+    test('a longer line than patterns take is only read back exactly', () {
+      final long = 'robins ${'la ' * maxLearnedWords}hey right';
+      final learned = _taught({
+        long: [_halfHey],
+      });
+      expect(learned.figure(long), _halfHey);
+      learned.leaves(long.replaceFirst('robins', 'larks'));
+    });
+
+    test('neither the lesson nor the line may be longer', () {
+      // `once and half` is two words more than `once`.
+      String line(int others, String travel) =>
+          'N ${'very ' * others}zwirl L $travel';
+      Figure turn(double travel) => _allemande('neighbors', 'left', travel);
+      const most = maxLearnedWords - 4;
+      final learned = _taught({
+        line(most, 'once'): [turn(1)],
+        line(most - 1, 'once and half'): [turn(1.5)],
+      });
+      learned
+        ..leaves(line(most, 'once and half'))
+        ..leaves(line(most - 1, 'once'));
+      final shorter = _taught({
+        line(most - 2, 'once'): [turn(1)],
+      });
+      expect(
+        shorter.figure(line(most - 2, 'once and half')).params['travel'],
+        1.5,
+      );
+    });
+
+    test('a lesson with too many ways to read it is only read exactly', () {
+      final turn = _picked('allemande', {
+        'who': 'neighbors',
+        'hand': 'right',
+        'travel': 0.5,
+      });
+      String line(String who, int times) =>
+          '$who whirl ${'half right ' * times}'.trim();
+      final learned = _taught({
+        line('neighbors', 11): List.filled(6, turn),
+        line('neighbors', 1): [turn],
+      });
+      expect(learned.read(line('neighbors', 11)).learned, isNotNull);
+      learned.leaves(line('partners', 11));
+      expect(
+        learned.explain(line('neighbors', 11), List.filled(6, turn)),
+        isEmpty,
+      );
+      expect(learned.explain(line('neighbors', 2), [turn, turn]), isNotEmpty);
+      expect(learned.read(line('partners', 1)).learned, isNotNull);
+    });
+
+    test('a line of six figures with the same dancers is not one of those', () {
+      String line(String who) =>
+          [for (final word in 'abcdef'.split('')) '$who z$word left'].join(' ');
+      final learned = _taught({
+        line('partner'): List.filled(6, _allemande('partners', 'left')),
+      });
+      final read = learned.read(
+        line('partner').replaceFirst('partner', 'shadow'),
+      );
+      expect(read.learned, isNotNull);
+      expect(
+        [for (final figure in read.figures) figure.params['who']],
+        ['shadows', for (var i = 1; i < 6; i++) 'partners'],
+      );
+    });
+
+    test('a long line is not matched at all', () {
+      final line = 'larks full hey left (${'x' * maxFreeTextEntryLength})';
+      expect(_hey.read(line.substring(0, 60)).learned, isNull);
+      expect(_hey.candidates('${line.substring(0, 60)})'), isNotEmpty);
+      expect(_hey.read(line).learned, isNull);
+      // Whatever the app's own reader makes of it.
+      final zonk = _builtIn('zonk');
+      final read = _hey.resolve(line, builtIn: (_) => zonk);
+      expect(read.learned, isNull);
+      expect(read.figures, zonk);
+      expect(_hey.candidates(line), isEmpty);
+      expect(_hey.explain(line, [_halfHey]), isEmpty);
+      // Nor is one of many short parts.
+      const parts = 'robins half hey right (8) ';
+      final many = parts * (maxFreeTextEntryLength ~/ parts.length);
+      for (final (line, isRead) in [(many, true), ('$many$parts', false)]) {
+        final read = _hey.resolve(line, builtIn: (_) => zonk);
+        expect(read.learned, isRead ? isNotNull : isNull);
+      }
+    });
+
+    test('more figures than patterns take are only read back exactly', () {
+      List<Figure> list(int length) => [
+        _allemande('neighbors', 'right'),
+        for (var i = 1; i < length; i++) _picked('balance_the_ring'),
+      ];
+      final learned = _taught({
+        'neighbors whirl a lot': list(7),
+        'neighbors whirl a bit': list(6),
+      });
+      expect(learned.read('neighbors whirl a lot').figures, list(7));
+      expect(learned.read('partners whirl a bit').figures, hasLength(6));
+      learned.leaves('partners whirl a lot');
+    });
+
+    test('lessons there is no time to compare read no other lines', () {
+      final robins = _lesson('robins go across L-shoulder', [
+        _picked('pass_by', {'who': 'role2s', 'shoulder': 'left'}),
+      ]);
+      final larks = _lesson('larks go across L-shoulder', [
+        _picked('box_circulate', {'who': 'role1s'}),
+      ]);
+      const line = 'ones go across L-shoulder';
+      LearnedWordings of(List<WordingLesson> lessons, int steps) =>
+          LearnedWordings(lessons, taxonomy: contraTaxonomy, buildSteps: steps);
+      var read = 0;
+      for (var steps = 0; steps <= 1000; steps += 10) {
+        final alone = of([robins], steps);
+        if (alone.read(line).learned != null) read++;
+        expect(
+          alone.read('robins go across L-shoulder').learned,
+          isNotNull,
+          reason: '$steps steps',
+        );
+        // The two disagree about it.
+        of([larks, robins], steps).leaves(line);
+        of([robins, larks], steps).leaves(line);
+      }
+      expect(read, inExclusiveRange(0, 100));
+    });
+
+    test('a word there is no time to compare is not learned', () {
+      final shadows = _lesson('shd zwing', [_swing('shadows')]);
+      final shoulder = _lesson('partner shd round', [
+        _picked('shoulder_round', {'who': 'partners'}),
+      ]);
+      List<LearnedWord> words(List<WordingLesson> lessons, int steps) =>
+          LearnedWordings(
+            lessons,
+            taxonomy: contraTaxonomy,
+            buildSteps: steps,
+          ).words;
+      var learned = 0;
+      for (var steps = 0; steps <= 200; steps++) {
+        if (words([shadows], steps).isNotEmpty) learned++;
+        expect(words([shadows, shoulder], steps), isEmpty, reason: '$steps');
+        expect(words([shoulder, shadows], steps), isEmpty, reason: '$steps');
+      }
+      expect(learned, inExclusiveRange(0, 200));
+    });
+
+    test('the newest lessons are compared first', () {
+      final lessons = [
+        _lesson('robins half zonk right', [_halfHey]),
+        _lesson('neighbors zonk', [_swing('neighbors')]),
+      ];
+      final read = <String>{};
+      for (var steps = 0; steps <= 400; steps++) {
+        final learned = LearnedWordings(
+          lessons,
+          taxonomy: contraTaxonomy,
+          buildSteps: steps,
+        );
+        read.add(
+          [
+            for (final line in ['larks full zonk left', 'partners zonk'])
+              learned.read(line).learned == null ? 'no' : 'yes',
+          ].join(' '),
+        );
+      }
+      expect(read, {'no no', 'no yes', 'yes yes'});
+    });
+
+    test('text of any shape is read without throwing', () {
+      for (final line in [
+        '',
+        '   ',
+        '()',
+        '(((',
+        '(4)',
+        '(4) (4) (4)',
+        '1/2',
+        '½ hey (½)',
+        'hey\u202Eright\u0000',
+        '🦆 half hey 🦆',
+        'robins half hey right (${'x' * 5000})',
+      ]) {
+        expect(() => _hey.read(line), returnsNormally, reason: line);
+        expect(() => _hey.candidates(line), returnsNormally, reason: line);
+        expect(
+          () => _taught({
+            line: [_halfHey],
+          }).read('larks full hey left'),
+          returnsNormally,
+          reason: line,
+        );
+      }
+    });
+  });
+
+  test('removing a lesson leaves nothing of it', () {
+    final lessons = {
+      'robins half hey right': [_halfHey],
+      'nbr swing round': [
+        _picked('swing', {'who': 'neighbors'}),
+      ],
+    };
+    final before = _taught(lessons);
+    expect(before.read('larks full hey left').learned, isNotNull);
+    expect(before.words, isNotEmpty);
+    final after = _taught({...lessons}..remove('robins half hey right'));
+    after.leaves('larks full hey left');
+    expect(_taught({}).words, isEmpty);
+  });
+}

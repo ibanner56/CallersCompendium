@@ -1,0 +1,421 @@
+# ADR-015: Learning a caller's own wordings
+
+- **Status**: Proposed (29 December 2026). The learner of §3 is built in the
+  core library and nothing in the app uses it yet. Everything else here (the
+  prompt, the explanation, the review screen, storage, sync and backup) waits
+  for the maintainer's answers to §8.
+- **Roadmap item**: none.
+- **Deciders**: @ibanner56
+- **Relates to**: [the sync specification](../design/sync-spec.md) §6.15;
+  [ADR-010](010-figures-borrowed-across-dance-forms.md) §4.4 (how a typed line
+  is read); issues [#419](https://github.com/ibanner56/CallersCompendium/issues/419)
+  (free-text entry) and
+  [#420](https://github.com/ibanner56/CallersCompendium/issues/420) (figure
+  shorthands).
+
+## How to read this record
+
+- **The maintainer asked** marks what the maintainer's request for this feature
+  says. §1.1 lists it.
+- **Author's call** marks a choice the author of this record made, with the
+  alternative it rejected. The maintainer reviews these in the pull request.
+- **Open** marks a question of §8. What is written about it before then is a
+  recommendation.
+- **Not established** marks something this record depends on that nobody has
+  checked.
+
+## 1. Context
+
+### 1.1 What was asked for
+
+The maintainer asked for the following:
+
+- When a caller types a figure the app doesn't recognize, the app says so and
+  asks which structured figure they meant. A button skips this and leaves the
+  line as custom text.
+- The app learns from the answers. The same text is read the next time, and
+  **similar** text follows without a prompt: told what `robins half hey right`
+  means, the app reads `larks full hey left`.
+- What it has learned is kept where the caller can review and correct it.
+- Wherever a built-in or a learned rule turned text into a figure, a tooltip
+  says why, and offers to correct it.
+- It works without a network session and without an agent at runtime.
+- Nobody has to go into the settings first to set up what they might need.
+- What it has learned syncs between the caller's devices and is part of a
+  backup or export.
+
+### 1.2 What the app has today
+
+- One reader for typed lines, `parseFreeTextFigureEntry`. A line it can't read
+  becomes a custom figure marked as unrecognized.
+- [Figure shorthands](../user/authoring.md): an exact line the caller sets up
+  in the settings beforehand, with its figures. Nothing is read from one for any
+  other line.
+- "Re-check unrecognized figures", which reads old lines again with a newer
+  reader.
+
+### 1.3 How callers write
+
+Two Caller's Companion libraries were read with the app's importer. They are not
+committed; the figures are aggregates.
+
+| | Library A | Library B |
+| --- | --- | --- |
+| Contra dances | 370 | 975 |
+| Figures left unread | 490 of 2,927 (17%) | 2,553 of 6,456 (40%) |
+| Different lines among them | 358 | 1,989 |
+
+In Library B, 1,858 of the 1,989 different lines occur once. Remembering lines
+exactly can't help with those, which is the reason to learn from them.
+
+## 2. What the research says
+
+There are two families of language models that improve with use. **Statistical**
+ones (neural networks, and the intent models in voice assistants) usually need
+many examples, give no reason a person can check, and can't be corrected at one
+point. **Rule-learning** ones work from one example at a time and keep rules a
+person can read. A caller gives one example at a time, the maintainer asked for
+reasons and corrections, and it has to work offline, so this record follows the
+second family.
+
+- **Learning a language from definitions.** Wang, Ginn, Liang and Manning
+  ([Naturalizing a Programming Language via Interactive
+  Learning](https://arxiv.org/abs/1704.06956), ACL 2017) let users define an
+  utterance the system didn't know in words it did, and turned each definition
+  into a general rule by finding the parts of the line that matched parts of its
+  meaning. By the end, 85.9% of the last 10,000 accepted utterances used such
+  rules. This is the closest work to this feature. Two of its choices are
+  adopted here: new rules need a **higher bar of precision**, because wrong ones
+  "degrade the user experience"; and the **core language is protected** from
+  being redefined. It makes places of simple values, and of whole phrases where
+  they match best. This record keeps to **simple values** (*author's call*): one
+  caller's lessons are too few to show which phrases can stand for each other.
+- **Words apart from sentence shapes.** Kwiatkowski, Zettlemoyer, Goldwater and
+  Steedman ([Lexical Generalization in CCG Grammar Induction for Semantic
+  Parsing](https://aclanthology.org/D11-1140.pdf), EMNLP 2011) learn what a word
+  means separately from the patterns words are used in, and found that
+  generalization "benefits greatly" from it. That is why §3 learns words and
+  patterns separately: `nbr`, seen once, is then known in every pattern.
+- **One example is ambiguous.** Work on programming by example (the research
+  behind Excel's Flash Fill) found that a single example fits a very large
+  number of programs. Singh and Gulwani ([Predicting a Correct Program in
+  Programming by Example](https://doi.org/10.1007/978-3-319-21690-4_23), CAV
+  2015) cut the examples needed with a learned ranking, from 4.17 to 1.48 on
+  average. Le and others ([Interactive Program
+  Synthesis](https://arxiv.org/abs/1703.03539)) argue that ranking "is not a
+  complete solution" and that the system should ask. With no body of data to
+  rank by, this design **asks** where an example leaves a doubt.
+- **Explaining and correcting.** Kulesza and others ([Principles of Explanatory
+  Debugging](https://web.engr.oregonstate.edu/~burnett/Reprints/iui15-elucidebug.pdf),
+  IUI 2015) found that people who were shown why a learning system decided as it
+  did, and could change those reasons, corrected it up to twice as efficiently.
+  Their principles include being reversible and always honoring the user's
+  feedback. Amershi and others ([Guidelines for Human-AI
+  Interaction](https://www.microsoft.com/en-us/research/publication/guidelines-for-human-ai-interaction/),
+  CHI 2019) add easy dismissal, easy correction, doing less when in doubt, and
+  showing what an action will change later.
+
+## 3. The learner (built)
+
+`LearnedWordings` in
+`packages/compendium_core/lib/src/imports/learned_wordings.dart`. It is plain
+Dart with no storage, network or model file, and the same lessons in the same
+order always give the same readings.
+
+### 3.1 It keeps lessons, not rules
+
+A **lesson** is one line and the figures the caller says it means. That is all
+there is to keep. Every rule is worked out again from the lessons.
+
+*Author's call.* Correcting or deleting a lesson then leaves nothing of it
+behind, two devices' lessons merge by putting them together, and a better
+learner later improves lessons already taught with nothing to migrate. The
+alternative, storing the derived rules, would need all three to be solved.
+
+### 3.2 What it learns from a lesson
+
+1. **The line itself.** The same words are read the same way again. A count is
+   part of the line, as §3.4 explains.
+2. **Its pattern.** The words that state a value of the figure become places
+   that take any value of the same kind. In `robins half hey right` those are
+   who starts, how far, and which shoulder. Every other word has to be there. A
+   new value is applied as the figure editor would apply it, so what depends on
+   it follows: the full hey is 16 beats.
+3. **Its words.** An unknown word that abbreviates what the figure says (`nbr`,
+   `alle`) is known in every other line, for the app's own reader too. A single
+   letter is not, nor are two that would do for something else as well. Nor is a
+   word for a role: `lds` is the leads to one caller and the ladies to another,
+   so it stays in its pattern.
+
+Some of what a lesson's figures say belongs to its own line and goes no further:
+beats set by hand and a note of the caller's. A lesson whose figure has wording
+written for it is only read back exactly, and so is one whose figure the app's
+own reader borrows from another dance form (ADR-010). A progression and a step's
+marks say where the figure stood in its dance, so they aren't learned at all. A
+lesson can't use a figure the caller made themselves (*author's call*): that
+figure can change or be deleted, and how a lesson then follows it is for stage 2
+of §9 to settle.
+
+### 3.3 The order of reading
+
+1. A line the caller explained.
+2. The same line with another count, or a pattern, from a lesson that
+   **corrects** the app's own reading of its line.
+3. The app's own reader.
+4. Step 2 for any other lesson.
+5. The app's own reader again, with the caller's abbreviations spelled out.
+6. A line with counts between its figures (`balance the wave (4) neighbors
+   swing`), a figure at a time.
+
+*Author's call.* A line the app already reads so keeps its reading, unless the
+caller has corrected one like it, or the app read only the first of several
+counted figures and kept the rest as a note (step 6). The alternative, lessons
+first, would let one careless lesson take over lines that were right.
+
+*Author's call.* In step 6 a count belongs to the figure **before** it, as in
+the example, unless the line starts with one; then each belongs to the figure
+after it. Such a line with counts at both ends is not read. Of the 430 unread
+lines of Library B (§1.3) with a count inside, 428 have none at either end, and
+in those the author read it belongs to the figure before. Where a lesson's own
+line holds several figures, a count at its start or end has to be the total of
+their beats.
+
+Every figure after the first has to say its dancers, unless they are everyone or
+the figure leaves them open. In `circle left 3 to neighbor (8) swing (8)` the
+swing is hardly the usual one with a partner. A line is also left alone if the
+app's own reader leaves words of a figure over, because they may matter to the
+next.
+
+### 3.4 Doubt is never read silently
+
+A wrong reading that nobody is told about is worse than a question. So:
+
+- **No word is ignored.** `larks full hey left twice` is not read, because
+  nothing accounts for `twice`.
+- **No value is made up.** Told `half hey, robins right`, the app doesn't take
+  `hey, robins right` for a half hey. It offers its best guess in the prompt.
+- **What the lesson's own line doesn't say is not assumed of others.** `N alle
+  left 3/4 to a wave` can be taught with a wave that has the robins in the
+  middle. Another turn may end in another wave, so for `N alle right 3/4 to a
+  wave` that is offered, not read, until a second lesson shows it holds. Then it
+  is read for dancers like those of the two lessons, and for no amount but
+  theirs: what holds for partners and neighbors may not for larks, and half a
+  turn more puts the other dancers in the middle. The same goes for who else is
+  in the figure (whom the larks roll away) and for a note that the line doesn't
+  have.
+- **A count can say what a figure is**, not just how long it takes. `robins hey
+  right (8)` is half a hey and `(16)` a full one, and a swing of 16 beats has a
+  balance in it. So the two lines are two lessons, and another count, or none,
+  is taken only where the usual beats of the app's own figures don't point to
+  another value that the line leaves out. An amount that it leaves out needs the
+  usual count in the lesson and the line: `right hand star (4)`, taught as half
+  a star, says nothing about `right hand star (8)`. Where counts stand inside a
+  line, lines like it are read only if their figures take the same beats.
+- **Where a line of several figures is divided is part of it.** `alle left 1,
+  1/2 hey` is not `alle left 1 1/2, hey`.
+- **A word that could state two values is held to its lesson.** In `partner
+  shoulder round and swing` one word gives both figures their dancers. The
+  learner doesn't assume so. A second lesson with `neighbor` shows it, and from
+  then on the line is read with other such dancers. In the same way `R ch` could
+  be the robins or a right hand, and is kept to itself. So is a value that the
+  figure's note repeats, that the line states twice (`circle left to partner,
+  partner swing`), or that two parts of one figure share (`mad robin around
+  larks, larks in front`). A line that puts one figure `after` another (`star
+  left after neighbors allemande left`) is only read back exactly.
+- **Lessons that disagree narrow the pattern** to what they agree on. That is
+  how a correction works, too: it is another lesson, which outranks the pattern
+  for its line and limits it for lines like it.
+- **Patterns that disagree about a line** are all offered, and none is read.
+- **A remark in brackets that no lesson has** is never passed over by a lesson.
+  It can change what the rest means, in words nothing here knows: `(no
+  balance)`, `(the whole way)`, `(WR;PL)`. The line is offered with the remark
+  as the figure's note. *Author's call*: the alternative, reading it when the
+  remark seems harmless, was tried, and every version let through remarks that
+  weren't. The app's own reader does keep such words as a note and reads the
+  rest, as it did before.
+- **A number that could be something else** is left alone: `(4)` is a count and
+  never an amount, and the `2` of `2 hand turn` is no count. `circle left 3` can
+  only be three places, but a `1` is once around and a `2` could be either, so a
+  lesson with a `3` says nothing about those.
+
+All of this asks more often than a bolder learner would. *Author's call*:
+accepting a suggestion in the prompt of §5 is quick, and a figure that is
+quietly wrong may only be noticed at the dance.
+
+The work is bounded. A line, or a stretch of one between counts, of more than 24
+words is only read back exactly, and so is a lesson of more than six figures.
+There is a limit on the steps that comparing all of the lessons may take. Past
+it some or all of them are only read back exactly.
+
+### 3.5 Reasons
+
+Each learned reading says which lessons it comes from, and one read by a pattern
+says what each word was taken for. `explain` does that for any other reading,
+the app's own included, by matching the line's words with the figures that came
+out, and points out words that nothing accounts for. It works from the result,
+so it says which words agree with which values, not which rule of the reader
+fired.
+
+## 4. What it achieves
+
+`packages/compendium_core/tool/measure_learned_wordings.dart` reproduces the
+first three measurements and the speed.
+
+**Simulated callers**, 600 lines each, five runs. Each writes figures drawn from
+the import corpus in a style of their own, and explains whatever isn't read. The
+styles were made up, so this compares two ways of learning and doesn't predict
+how often a real caller would be asked. The lines always say all that their
+figure means and hold no counts, so they don't test the rules of §3.4 about what
+a line leaves out.
+
+| Explained per 600 lines | Remembering lines | Learner |
+| --- | --- | --- |
+| Full words, own order | 59 | 27 |
+| Abbreviations | 116 | 68 |
+| Single letters | 119 | 46 |
+| Whole phrases | 86 | 36 |
+| The first two and phrases mixed | 148 | 81 |
+
+None of these 15,000 lines was read wrongly from a lesson. Earlier versions did
+misread some, all over a single letter: a lone `R` or `L`, or a letter taken for
+the same word in every line. The rules for those in §3.2 and §3.4 come from
+that.
+
+**Real lines in the import corpus.** With 20 of its unread lines explained by
+hand, 19 other different lines were read from them. The tool prints them, and
+the author found none wrong.
+
+**Agreement with the app's own reader.** Each of the 1,370 corpus lines the app
+reads was taught alone, with the app's own reading of it, and the rest were read
+from that one lesson. Of the 7,541 readings this gave, 12 differ from the app's.
+In all 12 the app itself treats the same words differently from line to line
+(`face up` is a value in one and a note in another), and the learner does as its
+lesson did. An earlier version, without the rules of §3.4 on counts, divided
+lines and values the lesson leaves out, differed in 251 of 9,803.
+
+**Library B of §1.3.** With 40 of its lines explained by hand, mostly the
+commonest:
+
+| Unread lines, of 2,553 | |
+| --- | --- |
+| The 40 lines themselves, wherever they recur | 436 |
+| Other lines, read from them | 91 (46 different ones) |
+| Other lines with a suggestion | 113 (89 different ones) |
+
+The author checked all 46 by reading them and found none wrong. This library
+helped to shape the rules (the first attempt misread a hey's length, which led
+to one of them), so it isn't a test on lines the learner has never met. An
+earlier version read 189 other lines. Most of the difference is lines with a
+remark, which are now suggestions. Of 927 unread lines from a sample of The
+Caller's Box, whose wording is its own, the same lessons read none.
+
+So learning adds to remembering, and three quarters of Library B's unread lines
+would still need an answer of their own. **Not established**: how often a real
+caller is prompted, and whether they find the prompt worth it.
+
+**Speed**: about 0.3 seconds to build from 489 lessons, once per change of the
+lessons, and less than 0.1 ms to read a line, compiled on a desktop-class
+machine.
+**Not established** on a phone.
+
+## 5. In the app (proposed)
+
+1. **The prompt.** When a typed line isn't read, it is added as a custom line as
+   today, and the app asks beside it: "Not recognized. Which figure is it?" The
+   figure form opens with the best guess filled in and what is in doubt marked.
+   **Skip** leaves the line as it is. Before saving, it says what will be
+   learned, with the parts that can change marked, and offers "only this line".
+2. **Why.** A figure read from text carries a mark. Its tooltip, also opened by
+   a tap, shows the line, what each word was taken for, and the lesson or "the
+   app's own reader". **Correct** opens the figure form, and saving there
+   teaches a lesson.
+3. **Review.** A screen lists the lessons and the learned words, to edit, limit
+   to their own line, or delete. It lists no rules to edit: a rule is changed by
+   changing a lesson.
+
+## 6. Storage, sync and backup (proposed)
+
+- One settings record per lesson, under a prefix, as saved searches have
+  (`saved_search:<id>`): the line, its figures, "only this line", the dance
+  form, and when it was taught, which orders the lessons on every device.
+- A new sync capability holds the records back until every attached device can
+  read them (sync specification §6.15). No database migration is needed. The
+  server has to be deployed before a client that advertises the capability.
+- Records under the prefix join the backup's validated settings, so an export
+  holds them.
+- Privacy: the line is text the caller typed, so it could contain a name. The
+  recommendation is to classify it as a saved search is: the app user's own
+  configuration, shareable between their devices. It would not go into files a
+  caller shares with others.
+
+## 7. Alternatives rejected
+
+All *author's calls*.
+
+- **A small language model on the device.** It could read more of the long tail.
+  It is a large download, differs between devices, can't give the actual reason
+  for a reading, and can be wrong with nothing to correct.
+- **A statistical classifier trained on the caller's lines.** A caller supplies
+  tens of examples, not thousands, and one correction changes it unpredictably.
+- **Nearest match** (read a line as the most similar known one). `robins half
+  hey right` and `robins half hey left` are one word apart and different
+  figures.
+- **Letting callers write patterns.** That is the set-up beforehand that the
+  maintainer asked to avoid.
+- **Extending figure shorthands.** They are set up beforehand and are exact by
+  design, and stored as one collection, which two devices can't both add to
+  without a conflict.
+
+## 8. Open questions
+
+1. **Storage.** One record per lesson, as in §6? *Recommended*: yes. The
+   alternative, one record for the whole collection, asks the caller to choose
+   between two devices' lessons whenever both have learned something.
+2. **Where lessons apply.** *Recommended*: lines the caller types or pastes, and
+   imports of their own files, but not published sources such as ContraDB and
+   The Caller's Box, whose wording isn't the caller's.
+3. **Free-text entry is off by default**, so few would meet the prompt.
+   *Recommended*: turn it on for everyone when the prompt ships.
+4. **The reasons after a dance is saved.** The text a figure came from isn't
+   kept. *Recommended*: show the reasons while the dance is being edited, and
+   store nothing on the figure. Keeping them would add the text to every
+   figure, and so to sync, share files and the privacy registry.
+5. **Pasted text and imports.** *Recommended*: ask about each typed line at
+   once, but gather the unread lines of a pasted text into one list to go
+   through or skip as a whole.
+6. **Lines already saved as custom.** *Recommended*: after a lesson, offer to
+   read the caller's other unrecognized lines with it, through "Re-check
+   unrecognized figures", and change none without asking.
+
+## 9. Stages
+
+1. The learner, its tests and the measurements (this record's pull request).
+2. Storage, sync, backup and the privacy classification.
+3. The prompt.
+4. Reasons and corrections.
+5. The review screen.
+6. Pasted text, imports and re-checking.
+
+Stage 2 comes first because a lesson that is lost teaches callers not to bother.
+
+## 10. Consequences
+
+- The learner relies on the vocabulary the parser and the taxonomy already hold.
+  A value they have no word for can't become a place in a pattern: a square's
+  heads and sides have none yet, for one.
+- Two amounts are the same kind only when they are written alike (§3.4), so a
+  caller who writes `square through 2` and `square through 4` is asked twice.
+- A pattern can still be too broad where the figures give no hint that a value
+  depends on another. One more lesson, for a line it got wrong, narrows it.
+- The app's own reader sometimes keeps words it can't read as a note. Such a
+  line counts as read, so it brings no prompt. The reasons of §3.5 show those
+  words, and the caller can correct it from there.
+- Two readers of a line now exist. The order of §3.3 keeps the first one in
+  charge.
+
+## 11. Revisit triggers
+
+- Callers skip most prompts, or turn the feature off.
+- A lesson is found to have changed a line it shouldn't have.
+- Building takes long enough to notice on a phone, or a caller has more than a
+  thousand lessons.

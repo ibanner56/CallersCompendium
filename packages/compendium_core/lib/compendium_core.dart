@@ -89,6 +89,7 @@ export 'src/imports/generic_json_adapter.dart';
 export 'src/imports/import_error.dart';
 export 'src/imports/import_pipeline.dart';
 export 'src/imports/label_lines.dart';
+export 'src/imports/learned_wordings.dart';
 export 'src/imports/published_collection.dart';
 export 'src/imports/text_document_adapter.dart';
 export 'src/imports/insert_call_shorthands.dart';
