@@ -5,6 +5,7 @@
 import 'dart:io';
 
 import 'package:compendium_core/compendium_core.dart' as core;
+import 'package:compendium_core/testing.dart' as core_test;
 import 'package:compendium_rubric/compendium_rubric.dart';
 import 'package:test/test.dart';
 
@@ -266,7 +267,24 @@ void main() {
 
   test('the two-leg weave note is two places only on the reading that '
       'makes it the progression', () async {
-    final dance = await _danced('10865');
+    final imported = await _danced('10865');
+    final weave = decodedFigures(imported)![5];
+    expect(weave.params['places'], 2);
+
+    // The same dance imported before 2026-12-29, when the import kept the two
+    // legs only as a note.
+    final dance = imported.copyWith(
+      figures: [
+        for (final (i, f) in decodedFigures(imported)!.indexed)
+          i == 5
+              ? core_test.testFigure(
+                  move: 'zig_zag',
+                  params: {'beats': ?weave.params['beats']},
+                  note: 'R;L to S1; L;R to partner',
+                )
+              : f,
+      ],
+    );
     Object? places(BridgedDance bridged) =>
         ((bridged.record['figures']! as List)[5] as Map)['params'] is Map
         ? (((bridged.record['figures']! as List)[5] as Map)['params']

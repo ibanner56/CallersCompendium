@@ -389,7 +389,8 @@ renamed many: `gate.face` is now `endFacing`, `form_long_waves.hand` is
   Allow-listed: an unknown/tolerantly-decoded token falls back to "someone"
   rather than injecting text. The editor surfaces the field ONLY when
   `length ∈ {lessThanHalf, betweenHalfAndFull}` (and clears a stale value when
-  length returns to half/full). Purely additive: default `unspecified` renders
+  length returns to half/full). *(Since v42 the target applies to every length,
+  and "the second time" reads "in the second half"; see that entry.)* Purely additive: default `unspecified` renders
   and serializes exactly as before (canonical `renderTemplate` unchanged, no
   `paramBeats`, beats stay driven by `length`) — distinct from `schemaVersion`,
   the param rides the existing `figures_json` codec, so no DB migration.
@@ -3942,6 +3943,32 @@ of when it was written; the release tags say whether it still is.
     ender, and opening the figure's editor there replaces the value with the
     move's default ender, which then syncs, as for the dancer tokens v41
     added.
+- v42, amended before release (a hey's `meetTarget` on every length): `hey`
+  takes a `meetTarget` at `half` and `full` too. There every pass is danced,
+  and the target is whom the dancers end facing. At the two partial lengths it
+  is still where the hey stops.
+  - **The maintainer's decisions (2026-12-29):** the target on every length,
+    rather than a facing param of its own, and new wording, since "until next
+    neighbors meet the second time" is untrue of dancers the hey meets once.
+  - **Agent's calls:** the words. `half` and `full` read `- end facing next
+    neighbors`; `betweenHalfAndFull` reads `- until ones meet in the second
+    half`, and `- until someone meets in the second half` with no target;
+    `lessThanHalf` is unchanged. The new words fill the hey's existing `until`
+    slot, so a user's own hey wording that has the slot shows them (rejected: a
+    slot of its own, which no stored wording has). The importers read both the
+    new words and "the second time". Changing `length` keeps the target, in the
+    editor and in a compound (it used to be dropped at `half` and `full`). The
+    editor offers it behind "More options" there, and beside `length` on a
+    partial hey.
+  - **Canonical text is unchanged**: the hey's template has never named the
+    target. The param's choices and default are unchanged, so no signature or
+    search facet changes.
+  - Migration: none. A hey already stored with a half or full length and a
+    target, which only an import or a hand-made file could write, now shows it.
+  - **Older devices (v41)**, read in the v1.0.0 code, not run on a v41 build:
+    the value is valid there. The line of a half or full hey does not show it,
+    the editor keeps it without offering it, and changing `length` to `half` or
+    `full` there drops it.
 
 ### ECD taxonomy versions
 

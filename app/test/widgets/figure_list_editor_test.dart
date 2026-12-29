@@ -1335,7 +1335,7 @@ void main() {
   });
 
   group('hey meetTarget (#576)', () {
-    testWidgets('meetTarget surfaces only for partial lengths and round-trips', (
+    testWidgets('meetTarget is offered on every length and round-trips', (
       tester,
     ) async {
       final drafts = <FigureDraft>[
@@ -1346,27 +1346,30 @@ void main() {
       await _pump(tester, drafts);
       await _openFigure(tester, 0);
 
-      // half (default): meetTarget is filtered out of the param list entirely
-      // — never inline, and not behind "More options" either.
+      // half (default): behind "More options", so the first three fields
+      // inline are pass1, length and shoulder.
+      expect(find.byKey(const ValueKey('figure-0-shoulder')), findsOneWidget);
       expect(find.byKey(const ValueKey('figure-0-meetTarget')), findsNothing);
       await tester.tap(find.byKey(const ValueKey('figure-0-more-options')));
       await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('figure-0-meetTarget')), findsNothing);
+      expect(find.byKey(const ValueKey('figure-0-meetTarget')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('figure-0-more-options')));
+      await tester.pumpAndSettle();
 
-      // Switch to a partial length: meetTarget appears (inline, right after
-      // length).
+      // Switch to a partial length: inline, right after length, and shoulder
+      // makes room for it.
       await _selectDropdownOption(tester, 'figure-0-length', 'less than half');
       expect(find.byKey(const ValueKey('figure-0-meetTarget')), findsOneWidget);
+      expect(find.byKey(const ValueKey('figure-0-shoulder')), findsNothing);
 
       // Pick a target pair and confirm it lands on the draft.
       await _selectDropdownOption(tester, 'figure-0-meetTarget', 'neighbors');
       expect(drafts.single.params['meetTarget'], 'neighbors');
 
-      // Switching back to a non-partial length hides meetTarget AND clears the
-      // now-irrelevant stored value.
+      // A half hey keeps the value: whom it ends facing (taxonomy v42).
       await _selectDropdownOption(tester, 'figure-0-length', 'half');
       expect(find.byKey(const ValueKey('figure-0-meetTarget')), findsNothing);
-      expect(drafts.single.params.containsKey('meetTarget'), isFalse);
+      expect(drafts.single.params['meetTarget'], 'neighbors');
     });
   });
 

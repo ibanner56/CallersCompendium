@@ -17389,7 +17389,7 @@ abstract class AppLocalizations {
   /// **'second pass'**
   String get figureParamHeySecondPass;
 
-  /// Label of a contra hey's meeting parameter: the dancers who, on meeting, end a partial hey (#3120). Lower case.
+  /// Label of a contra hey's meeting parameter: the dancers a partial hey runs until they meet, and whom a half or full hey ends facing (#3120, taxonomy v42). Lower case.
   ///
   /// In en, this message translates to:
   /// **'until meeting'**

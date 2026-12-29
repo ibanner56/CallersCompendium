@@ -1019,9 +1019,9 @@ reverse. Two adjacent rows, one on each half, make a **two-faced line**. When th
 progression, as in Boys from Brooklyn, the line is made with the new neighbours: the couple that
 came down the set and the one that came up to meet it, in the hands fours of the next figure.
 Boys from Brooklyn after "Weave the line ... (L;R to N2); form two-faced line":
-`[[R1-A,L1-A,0,0,0],[0,0,0,L2-D,R2-D]]`. The Caller's Box bridge reads the note clause
-"form two-faced line" on a weave as `ender: allemande` (agent's call: in the bridge rather than
-the core importer, so the imported record is unchanged).
+`[[R1-A,L1-A,0,0,0],[0,0,0,L2-D,R2-D]]`. The core importer writes
+"form two-faced line" on a weave as `ender: allemande` *(user-ruled 2026-12-29; until then the
+bridge read it from the note, which it still does for a weave imported before)*.
 
 The two dancers in the centre can then turn a half by the hand there without the line
 settling first (`Allemande.keepsWaveOffsetsIn`): they trade places in the centre and the line
@@ -2708,8 +2708,9 @@ readings below cost a dance that compiled without them.
   the two dancers in each end row trade sides as they turn to weave back in; the second is
   danced on the shifted bands and brings them back in. A `Double` dance that flags nothing and
   has no diagonal couples trade (§10.16) reads its one such weave as both progressions. The
-  Caller's Box bridge reads a two-leg pass list note ("L;R to S1; R;L to partner"), which the
-  import keeps as a note, as `places: 2`, but only on the reading that makes that weave the
+  Caller's Box import writes a two-leg pass list ("L;R to S1; R;L to partner") as `places: 2`
+  (one ending at a partner since 2026-12-29). For a weave imported before that, the bridge reads
+  the list from the note as `places: 2`, but only on the reading that makes that weave the
   progression, and only when no other figure is flagged; every other reading keeps the import's
   one place. Outside a Becket set each pass is the one-place weave; in a Becket set a first pass
   handed the shifted bands (a couple already out at an end) is refused, since no worked example

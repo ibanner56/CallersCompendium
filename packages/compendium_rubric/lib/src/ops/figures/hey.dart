@@ -155,7 +155,9 @@ final class HeyForFour extends Operation {
   /// reported through [WarningKind.anchorMismatch] when the two disagree.
   final WhoSet? pass2;
 
-  /// Whom the dancers are to meet when the weave stops part way.
+  /// Whom the dancers are to meet when the weave stops part way. Null on a
+  /// half or full hey read from a record, where the taxonomy's `meetTarget`
+  /// says only whom they end facing (v42) and moves nobody.
   ///
   /// It decides whether a [HeyLength.lessThanHalf] hey is danced: only
   /// `nextNeighbors` is, as three passes (user-ruled 2026-11-24 for Caller's

@@ -27,8 +27,6 @@ void seedChainHand(String moveId, Map<String, Object?> params) {
 /// (#709), so a parameter a compound fills in gets exactly the follow-on
 /// changes the editor would have made. The rules, in order:
 ///
-/// - **hey `length`** (#576): a full or half length drops a stale
-///   `meetTarget`, which only applies to the partial lengths.
 /// - **promenade `where`** (v30, #989): `in`, `out`, `up` or `down` leave no
 ///   rotation, so `direction` is reset to the `unspecified` sentinel. It is
 ///   written rather than removed, because the spec default is concrete.
@@ -105,10 +103,6 @@ String applyParamChange(
   required bool aggressiveBeats,
   bool seedFractionAmount = true,
 }) {
-  if (move == 'hey' && key == 'length') {
-    final partial = value == 'lessThanHalf' || value == 'betweenHalfAndFull';
-    if (!partial) params.remove('meetTarget');
-  }
   if (move == 'promenade' && key == 'where') {
     const rotationless = {'in', 'out', 'up', 'down'};
     if (rotationless.contains(value)) {

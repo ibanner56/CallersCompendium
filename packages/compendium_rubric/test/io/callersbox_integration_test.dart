@@ -1743,6 +1743,52 @@ void main() {
       });
     });
 
+    group('a hey stating whom it ends facing (taxonomy v42)', () {
+      // The import's reading, since v42, of the note "face N2".
+      core.Figure hey(String length, String target) => core_test.testFigure(
+        move: 'hey',
+        params: {'length': length, 'pass1': 'role2s', 'meetTarget': target},
+      );
+
+      test('is the N2 placement, as the note was', () {
+        for (final length in ['lessThanHalf', 'half', 'full']) {
+          final dance = _shapedLike(
+            shape: core.FormationShape.dupleImproper,
+            figures: [
+              figure('star'),
+              hey(length, 'nextNeighbors'),
+              figure('circle'),
+            ],
+          );
+          expect(nextNeighborsProgressionIndex(dance), 1, reason: length);
+        }
+      });
+
+      test('is the N3 placement of a second progression', () {
+        final dance = _shapedLike(
+          shape: core.FormationShape.dupleImproper,
+          figures: [
+            figure('star'),
+            figure('circle'),
+            hey('full', 'thirdNeighbors'),
+            figure('swing'),
+          ],
+        );
+        expect(laterNeighborsProgressionIndex(dance, n: 3, after: 0), 2);
+      });
+
+      test('is skipped when the dance comes back to its neighbours', () {
+        final dance = _shapedLike(
+          shape: core.FormationShape.dupleImproper,
+          figures: [
+            hey('half', 'nextNeighbors'),
+            figure('swing', {'who': 'neighbors'}),
+          ],
+        );
+        expect(nextNeighborsProgressionIndex(dance), isNull);
+      });
+    });
+
     group('a single-file promenade around the major set to N2', () {
       // Hudson ruled 2026-11-24 that this is a promenade along the set, single
       // file, which carries every dancer on to the next neighbours. The
@@ -4086,8 +4132,25 @@ void main() {
       return weave['params']! as Map<String, Object?>;
     }
 
-    test('the bridge reads "form two-faced line" as an allemande ender, and '
-        'nothing else as one', () async {
+    test('a weave imported before the import wrote the ender has it only in '
+        'its note, which the bridge reads', () {
+      final dance = _shapedLike(
+        shape: core.FormationShape.becketCw,
+        figures: [
+          core_test.testFigure(
+            move: 'zig_zag',
+            note: 'L;R to N2; R; form two-faced line',
+          ),
+        ],
+      );
+      final record =
+          (bridgeCoreDance(dance).record['figures']! as List<Object?>).single!
+              as Map<String, Object?>;
+      expect((record['params']! as Map<String, Object?>)['ender'], 'allemande');
+    });
+
+    test('"form two-faced line" is an allemande ender, and nothing else is '
+        'one', () async {
       expect((await weaveParams(brooklyn()))['ender'], 'allemande');
       expect(
         (await weaveParams(brooklyn(twoFaced: false))).containsKey('ender'),

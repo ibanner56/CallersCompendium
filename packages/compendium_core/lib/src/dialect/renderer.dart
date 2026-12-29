@@ -4931,8 +4931,10 @@ class FigureRenderer {
     // ("rights"/"lefts") with the second the inverse of the first; the pair pass
     // is "in center", the other "on ends". `full`/`half` name the length inline;
     // `lessThanHalf`/`betweenHalfAndFull` instead append "- until someone meets
-    // [the second time]", or "- until <meetTarget> meet[ the second time]" when
-    // a partial hey names its `meetTarget` pair (issue #576). A non-`across`
+    // [in the second half]", or "- until <meetTarget> meet[ in the second
+    // half]" when a partial hey names its `meetTarget` pair (issue #576). A
+    // `half` or `full` hey that names one is danced whole and appends "- end
+    // facing <meetTarget>" (v42). A non-`across`
     // dir FOLLOWS the move, unlike ContraDB's prefix ("a half hey along", not
     // "an along half hey"), worded as [_displayDirection]. Ricochet flags
     // add " - <who> ricochet[ first time| second time], …". Because the base
@@ -4980,10 +4982,12 @@ class FigureRenderer {
       // issue #576: name WHICH pair you run until you meet, when a partial
       // length has a set `meetTarget`. Allow-listed against the taxonomy spec's
       // choices so a tolerantly-decoded/unknown token falls back to the generic
-      // "someone meets" wording rather than injecting arbitrary text. Mirrors
-      // ContraDB `stringParamHeyLength`: a named subject reads "until X meet[
-      // the second time]" (bare "meet"), the unspecified case "until someone
-      // meets[ the second time]".
+      // "someone meets" wording rather than injecting arbitrary text. As in
+      // ContraDB `stringParamHeyLength`, a named subject takes the bare "meet"
+      // and the unspecified case "someone meets". ContraDB ends the longer one
+      // "the second time", which is untrue of a pair the hey meets only once
+      // (next neighbors), so it reads "in the second half" for everyone: each
+      // pair of the hey meets once in each half.
       final meetTarget = params['meetTarget'];
       // Allow-list the target: prefer the taxonomy spec's explicit `choices`,
       // and — should a MoveDef ever omit them — fall back to the shared dancer
@@ -5003,7 +5007,12 @@ class FigureRenderer {
       final untilClause = length == 'lessThanHalf'
           ? 'until $untilSubject $untilVerb'
           : length == 'betweenHalfAndFull'
-          ? 'until $untilSubject $untilVerb the second time'
+          ? 'until $untilSubject $untilVerb in the second half'
+          // A half or full hey dances every pass, and the target is whom the
+          // dancers then face. It fills the same `until` slot, so a wording of
+          // the user's own that has the slot shows it.
+          : namedTarget.isNotEmpty && (length == 'half' || length == 'full')
+          ? 'end facing $namedTarget'
           : '';
       // Ricochets: who each flag names is [_heyRicochetSubjects]'s to say, so
       // a flag's label ([heyRicochetDancers]) names the same dancers.

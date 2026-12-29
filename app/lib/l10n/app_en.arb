@@ -16253,7 +16253,7 @@
   },
   "figureParamHeyUntilMeeting": "until meeting",
   "@figureParamHeyUntilMeeting": {
-    "description": "Label of a contra hey's meeting parameter: the dancers who, on meeting, end a partial hey (#3120). Lower case."
+    "description": "Label of a contra hey's meeting parameter: the dancers a partial hey runs until they meet, and whom a half or full hey ends facing (#3120, taxonomy v42). Lower case."
   },
   "figureParamHeyRicochetFirstTime": "{dancers} ricochet, 1st time",
   "@figureParamHeyRicochetFirstTime": {

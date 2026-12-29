@@ -4554,21 +4554,21 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
           ),
         )
         .toList();
-    // issue #576: hey's `meetTarget` is meaningful only for the two partial
-    // lengths — surface it in the editor ONLY when `length ∈ {lessThanHalf,
-    // betweenHalfAndFull}`, so the field never appears for half/full heys (and
-    // never for other moves, which lack the param). Filtering it out of the
-    // entries here keeps the "first 3 inline" disclosure byte-identical to today
-    // for non-partial heys.
+    // issue #576: a partial hey is run until its `meetTarget` meet, so that
+    // field is inline, right after `length`. A half or full hey takes one too
+    // (taxonomy v42: whom the dancers end facing), but few state it, so there
+    // it follows `shoulder`, behind "More options", and the first three fields
+    // inline stay the ones they were.
     if (def.id == 'hey') {
       final length =
           draft.params['length'] ?? def.params['length']?.defaultValue;
-      final showsMeetTarget =
-          length == 'lessThanHalf' || length == 'betweenHalfAndFull';
-      if (!showsMeetTarget) {
-        entries = entries
-            .where((e) => e.key != 'meetTarget')
-            .toList(growable: false);
+      if (length != 'lessThanHalf' && length != 'betweenHalfAndFull') {
+        final target = entries.firstWhere((e) => e.key == 'meetTarget');
+        entries.remove(target);
+        entries.insert(
+          entries.indexWhere((e) => e.key == 'shoulder') + 1,
+          target,
+        );
       }
     }
     // v30 (#989): a promenade's `where` gates two other params' relevance:

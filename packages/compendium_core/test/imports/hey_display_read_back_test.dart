@@ -37,13 +37,64 @@ void main() {
       expect(first.params, isNot(contains('meetTarget')));
       expect(first.note, isNull);
 
-      final second = only(
-        'role2s start a hey - rights in center, lefts on ends - until '
-        'partners meet the second time',
+      // The display's wording, and ContraDB's, which it was before v42.
+      for (final ending in ['in the second half', 'the second time']) {
+        final second = only(
+          'role2s start a hey - rights in center, lefts on ends - until '
+          'partners meet $ending',
+        );
+        expect(second.params['length'], 'betweenHalfAndFull', reason: ending);
+        expect(second.params['meetTarget'], 'partners', reason: ending);
+        expect(second.note, isNull, reason: ending);
+      }
+    });
+
+    test('every length reads back whom it names, with a ricochet or not', () {
+      final targets = contraTaxonomy
+          .moves['hey']!
+          .params['meetTarget']!
+          .choices!
+          .where((t) => t != ParamVocab.unspecified);
+      for (final dialect in Dialect.presets) {
+        for (final length in [
+          'lessThanHalf',
+          'half',
+          'betweenHalfAndFull',
+          'full',
+        ]) {
+          for (final target in targets) {
+            for (final ricochet in [false, true]) {
+              final figure = testFigure(
+                move: 'hey',
+                params: {
+                  'pass1': 'role2s',
+                  'length': length,
+                  'meetTarget': target,
+                  if (ricochet) 'rico1': true,
+                },
+              );
+              final text = renderer.renderSummary(figure, dialect);
+              final read = parseFreeTextFigureEntry(text, dialect: dialect);
+              final reason = '${dialect.name}: $text';
+              expect(read, hasLength(1), reason: reason);
+              expect(read.single.params['length'], length, reason: reason);
+              expect(read.single.params['meetTarget'], target, reason: reason);
+              expect(read.single.params['rico1'] == true, ricochet);
+              expect(read.single.note, isNull, reason: reason);
+            }
+          }
+        }
+      }
+    });
+
+    test('an end facing the hey cannot take stays a note', () {
+      final f = only(
+        'role2s start a half hey - rights in center, lefts on ends - end '
+        'facing everyone',
       );
-      expect(second.params['length'], 'betweenHalfAndFull');
-      expect(second.params['meetTarget'], 'partners');
-      expect(second.note, isNull);
+      expect(f.move, 'hey');
+      expect(f.params, isNot(contains('meetTarget')));
+      expect(f.note, '- end facing everyone');
     });
   });
 

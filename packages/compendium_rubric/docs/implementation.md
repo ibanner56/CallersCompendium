@@ -853,8 +853,8 @@ it is the first *(agent's call)*.
   is "backwards" (Caller's Box "go up the hall (backwards)", which an older
   import kept only as a note) gets `facing: backward`, unless it states a facing or
   is led by part of the set *(agent's call, 2026-11-24)*; and a swing whose note
-  is "face up" or "finish proper" (Caller's Box "Ones swing; face up") gets
-  `endFacing: up`, unless it states one *(agent's call, 2026-11-24)*. A
+  is "face up" or "finish proper" (Caller's Box "Ones swing; face up", which
+  only an older import left as a note alone) gets `endFacing: up`, unless it states one *(agent's call, 2026-11-24)*. A
   `roll_away` whose `halfSashay` is false gets `guideStaysPut: true`, the
   marker core's figure codec stores beside a stay put and a figure in memory
   never holds: the parser reads a bare `false` as the default a build before
@@ -960,7 +960,10 @@ it is the first *(agent's call)*.
 > those mentions only as a note. A note dancing *with* the next neighbours
 > ("[with N2]", imported as `with nextNeighbors`) is a reach like a param. A note
 > ending *facing* them ("face N2") places the progression on that figure itself,
-> since it must be done by then, and so does a walk forward to them ("Walk
+> since it must be done by then. So does a hey whose `meetTarget` is
+> `nextNeighbors`, which is how the import writes "Hey …; face N2" since
+> 2026-12-29 (its `meetTarget` is not the param mention above; agent's call),
+> and so does a walk forward to them ("Walk
 > forward to N2", imported as a `pass_through` noted `to n2`, however the walkers or annotations are
 > written) *(agent's call,
 > 2026-12-05, from Hudson's note on Mountains in Sunny Windows)*. A weave the

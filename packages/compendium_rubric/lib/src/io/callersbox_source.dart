@@ -495,8 +495,8 @@ int? diagonalTradeProgressionIndex(core.Dance dance) {
 /// Whether [figure] is a one-place-as-imported `zig_zag` whose note is a
 /// two-leg pass list, "L;R to S1; R;L to partner": the weave passes one
 /// couple and then the next, two places. The importer reads that list as
-/// `places: 2` only when it ends at a neighbour set (#2705); one ending at
-/// a partner stays a note. The bridge writes `places: 2` for it only on the
+/// `places: 2` (#2705), but until 2026-12-29 left one ending at a partner as a
+/// note, so this is for a dance imported before then. The bridge writes `places: 2` for it only on the
 /// reading that makes it the progression of a multiple-progression dance,
 /// and leaves the import's one place on every other reading. Reading the
 /// note here is the agent's call, for Weaving Together (Caller's Box
@@ -1243,7 +1243,9 @@ bool retryPlacesDifferently(BridgedDance attempt, BridgedDance fallback) =>
 /// half hey noted "face N2" as three passes stopping at the next neighbours
 /// (see [_heyStopsAtNextNeighbours]), and, on the reading that makes it the
 /// progression, it reads a weave noted with two legs of passes as weaving two
-/// places (see [_twoLegWeaveNote]). It also marks a roll away where the
+/// places (see [_twoLegWeaveNote]). The import writes those last three into
+/// params itself since 2026-12-29 (taxonomy v42), so the note readings are for
+/// dances imported before. It also marks a roll away where the
 /// guiding dancer stays put, which a figure in memory tells by its flag alone
 /// and a record by a marker (see [_staysPutMarker]).
 ///
@@ -1505,8 +1507,8 @@ BridgedDance bridgeCoreDance(
 }
 
 /// Whether [figure] is a half hey Caller's Box writes as "Hey 1/2 (…); face
-/// N2", which the import keeps as a half hey whose note ends with the clause
-/// `face N2`. Hudson ruled (2026-11-24) that this wording, and only this one,
+/// N2", which the import kept until 2026-12-29 as a half hey whose note ends
+/// with the clause `face N2`; it now writes the length and target. Hudson ruled (2026-11-24) that this wording, and only this one,
 /// is a less-than-half hey stopping at the next neighbours. A hey with a
 /// ricochet on either centre meeting, or with its last pass marked partial
 /// ("~", [_partialLastPassNote]), is left as the import read it (agent's
@@ -2007,11 +2009,23 @@ bool _namesNextNeighbors(core.Figure figure) =>
 /// [figure]'s own param values that can mention a neighbour set: every one
 /// but a weave's `destination` (taxonomy v41, #2705), which is where the
 /// weave ends, read by [_weavesTo] as the progression itself rather than as a
-/// figure danced with those neighbours. *(Agent's call, 2026-12-12.)*
+/// figure danced with those neighbours *(agent's call, 2026-12-12)*, and a
+/// hey's `meetTarget`, whom it ends facing ([_heyEndsFacing]).
 Iterable<Object?> _mentionValues(core.Figure figure) => [
   for (final MapEntry(key: key, value: value) in figure.params.entries)
-    if (!(figure.move == 'zig_zag' && key == 'destination')) value,
+    if (!(figure.move == 'zig_zag' && key == 'destination') &&
+        !(figure.move == 'hey' && key == 'meetTarget'))
+      value,
 ];
+
+/// Whether [figure], or a figure inside it, is a hey whose `meetTarget` is
+/// [neighbours]: the import's reading, since taxonomy v42, of "Hey …; face
+/// N2", which it kept as the note "face N2" before. A partial hey stops as it
+/// meets them and a half or full one ends facing them, so either is read as
+/// that note was. *(Agent's call, 2026-12-29.)*
+bool _heyEndsFacing(core.Figure figure, String neighbours) =>
+    (figure.move == 'hey' && figure.params['meetTarget'] == neighbours) ||
+    figure.subFigures.any((child) => _heyEndsFacing(child, neighbours));
 
 /// Whether [figure], or a figure inside it, is a one-place weave whose
 /// `destination` is [neighbours] (taxonomy v41, #2705): the import's reading
@@ -2142,7 +2156,9 @@ bool _namesNextNeighbourRole(core.Figure figure) =>
     ) ||
     figure.subFigures.any(_namesNextNeighbourRole);
 
-bool _noteFaces(core.Figure figure) => _noteSays(figure, _faceNextNeighbors);
+bool _noteFaces(core.Figure figure) =>
+    _noteSays(figure, _faceNextNeighbors) ||
+    _heyEndsFacing(figure, 'nextNeighbors');
 
 /// Whether [figure], or any figure inside it, is a walk forward to the next
 /// neighbours: "Walk forward to N2", which the import keeps as a
@@ -2270,7 +2286,9 @@ int? laterNeighborsProgressionIndex(
     // N2 is ([_weavesToNextNeighbours]). *(Agent's call, 2026-12-12.)*
     if (_weavesTo(figure, _laterNeighbours[n]!.key)) return later(index);
     final reaches = _noteSays(figure, withPattern, partial: partial);
-    final faces = _noteSays(figure, facePattern, partial: partial);
+    final faces =
+        _noteSays(figure, facePattern, partial: partial) ||
+        _heyEndsFacing(figure, _laterNeighbours[n]!.key);
     if (!reaches && !faces) continue;
     if (figures
         .skip(index + 1)
@@ -2552,8 +2570,9 @@ bool _hallBackwards(core.Figure figure) =>
 /// `endFacing` or `face`).
 ///
 /// Caller's Box writes a swing's ending as a note clause after the swing
-/// ("Ones swing; face up", "Ones swing; finish proper"), and the import keeps
-/// that clause as the swing's note rather than a parameter. Read here, it
+/// ("Ones swing; face up", "Ones swing; finish proper"). The import writes
+/// `endFacing` from it (`face up` since 2026-12-12, `finish proper` since
+/// 2026-12-29); before, the clause was only the swing's note. Read here, it
 /// finishes the swing facing up the hall, which on a side line is also what
 /// leaves the couple proper: facing up, the lark on the left stands in c0.
 ///

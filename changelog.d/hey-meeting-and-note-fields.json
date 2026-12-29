@@ -1,0 +1,29 @@
+{
+  "id": "hey-meeting-and-note-fields",
+  "user_visible": true,
+  "app": {
+    "added": [
+      "A half or full hey can say whom the dancers end facing. Set \"until meeting\" under More options, and the line reads \"half hey - end facing next neighbors\"."
+    ],
+    "changed": [
+      "A hey longer than half that names a meeting reads \"until ones meet in the second half\". It used to say \"the second time\", which was wrong for dancers who meet only once.",
+      "Changing a hey's length keeps the dancers it runs until meeting.",
+      "Imports from The Caller's Box fill in more of the figure: whom a hey ends facing, a half hey that stops a pass early to meet the next neighbors, a weave the line that ends in a two-faced line or reaches a partner, and the facing of a swing that finishes proper. Dances you already imported keep these as notes."
+    ]
+  },
+  "core": {
+    "added": [
+      "Taxonomy v42: `hey.meetTarget` applies at `half` and `full` too, as whom the dancers end facing."
+    ],
+    "changed": [
+      "`FigureRenderer` words a `betweenHalfAndFull` hey's target \"in the second half\" and a `half` or `full` one's \"end facing\"; the figure readers take both, and still \"the second time\".",
+      "`applyParamChange` keeps a hey's `meetTarget` when its length changes.",
+      "`parseFigureLines` with the Caller's Box front end fills `hey.meetTarget` (and `lessThanHalf` for a half hey of three passes ending `face N2`), `zig_zag.ender` for `form two-faced line`, `zig_zag.places` and `destination` for a path ending at a partner or shadow, and `swing.endFacing` for `finish proper`."
+    ]
+  },
+  "rubric": {
+    "changed": [
+      "A `half` or `full` hey's `meetTarget` places a progression as the note \"face N2\" did, and never stops the hey being danced."
+    ]
+  }
+}

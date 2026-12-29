@@ -1459,8 +1459,10 @@ maintainer's ruling, 2026-12-11, "weave the line is a zigzag"). `N0`–`N5` are
 read (`N5` since taxonomy v41, #2907); a later neighbour stays custom. Since taxonomy v41 (#2705) a bracket that
 is only the weave's path fills `slide`, `places` and `destination` and is not
 kept as a note: this line is two places, `slide: left`, to `secondShadows`,
-with the midpoint `to S1` dropped. A bracket that is not only a path (`L;R to
-S1; R;L to partner`, `R;L to N2; L`) keeps the first pair's slide and the
+with the midpoint `to S1` dropped. A leg may also end `to partner` or `to
+shadow` in words (`L;R to S1; R;L to partner` is two places, to `partners`; the
+maintainer, 2026-12-29, for partner, and the agent's call for shadow, the same
+form). A bracket that is not only a path (`R;L to N2; L`) keeps the first pair's slide and the
 bracket as the note, as every weave did before v41, and one whose second leg
 does not start where the first ended (`L;R to N2; L;R to N3`) is not read at
 all. `_weavePath` in `callersbox_figure_dialect.dart` has the grammar.
@@ -2074,6 +2076,25 @@ form short waves. The others can be notes".
   so a swing that used to carry `face up` or the like as a note now carries
   it as the param; Re-check reads only custom figures, so it leaves a swing
   stored that way as it is.
+- **A facing after a hey** (`Hey (WR;NL;MR;PL;WR;NL;MR;PL); face N3`) is the
+  hey's `meetTarget` when its bracket lists every pass, four for a half hey and
+  eight for a full one: the hey keeps its length and ends facing them (taxonomy
+  v42). A half hey that lists three passes and ends `face N2` is
+  `lessThanHalf`, until the next neighbors meet: it stops short of the fourth
+  pass. Both are the maintainer's (2026-12-29; the three-pass reading 2026-11-24,
+  for that wording only). `face next` is the next neighbors after every pass
+  *(agent's call)*. Any other count of passes, and three with a ricochet or a
+  pass marked `~`, keeps the length its words give and the clause as a note
+  (`_heyWithFacing`; *agent's call*).
+- **`form two-faced line` after a weave the line** is its `ender: allemande`,
+  the ender that leaves that line (the maintainer, 2026-12-29). `form two-faced
+  line with N2` sets the ender and stays a note too, for whom it names
+  (`_weaveIntoTwoFacedLine`).
+- **`finish proper` after a swing** sets `endFacing: up` and stays a note (the
+  maintainer, 2026-12-29): a couple facing up is proper. A facing the line
+  states wins (`_swingFinishingProper`; *agent's call*).
+- These three read a clause of the figure's own line, as it is imported. A
+  figure stored before keeps its note, as with `face up` above.
 - **Everything else is a note** on the figure before it, after any move
   (`_tcbHostTailNote`), as batch D's trailing clauses are, and held out of
   any fold that would move it, as they are.
