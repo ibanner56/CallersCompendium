@@ -103,7 +103,9 @@ void main() {
       }
     });
 
-    for (final role in ['role1s', 'role2s', 'ones', 'twos']) {
+    // One couple passing across is built
+    // (`test/ops/in_place_and_ring_values_test.dart`).
+    for (final role in ['role1s', 'role2s']) {
       test('$role passing on their own is deferred', () {
         final error = _error('pass_through', {'who': role});
         expect(error.deferred, isTrue);

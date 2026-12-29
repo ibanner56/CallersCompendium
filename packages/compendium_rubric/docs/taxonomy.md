@@ -1348,26 +1348,29 @@ To be defined later with worked examples.
 
 ### `petronella`
 
-- **summary:** All four dancers move **one place to the right** around the hands four (a
-  petronella turn / spin). Mechanically identical to **`circle` right, 1 place**.
+- **summary:** All four dancers move around the hands four (a petronella turn / spin), **one
+  place to the right** unless the figure says further or the other way. Mechanically identical to
+  **`circle`** the same way and as far.
 - **params** (meets CallersCompendium baseline `{balance, beats}`):
   - `balance` — flag, default `true`. A balance lead-in; **no end-state effect** (like `swing`'s
     `prefix:balance`).
   - `beats` — int, default 8 (baseline: 8 when `balance`, else 4).
-  - `twoPerson`, `who`, `places`, `direction` (taxonomy v41) — a pair turning about each other,
-    who turns, how many places and which way; each stored only while it differs from a plain
-    petronella (`false`, `everyone`, `1`, `right`). Only the plain petronella compiles: any
-    other value is refused as **deferred** (`dance_json.dart`) rather than danced as one place
-    to the right.
+  - `places`, `direction` (taxonomy v41) — how many places (default `1`) and which way (`right`,
+    the default, or `left`, the "reverse petronella"). Built 2026-12-29 at the maintainer's
+    request.
+  - `twoPerson`, `who` (taxonomy v41) — a pair turning about each other, and who turns; stored
+    only while they differ from a plain petronella (`false`, `everyone`). Any other value is
+    refused as **deferred** (`dance_json.dart`) rather than danced by the whole ring.
 - **preconditions:** none.
-- **effect:** identical to `circle` with `turn:right, places:1` — over the corner ring
+- **effect:** identical to `circle` with the same direction and places. A plain petronella is
+  `turn:right, places:1` — over the corner ring
   `O = [ (topRow,c0), (topRow,c4), (botRow,c4), (botRow,c0) ]`, `new[O[k]] = old[O[(k+1) mod 4]]`
   (each dancer advances one place, counter-clockwise-from-above). Role/number/couple-identity
   travel with each dancer. **Does not** form a wave.
   - Example — input `[[R1-A,0,0,0,L1-A],[L2-B,0,0,0,R2-B]]` → `[[L1-A,0,0,0,R2-B],[R1-A,0,0,0,L2-B]]`.
 - **normalization:** none.
 - **facing (output):** **Flexible** (resolved by the following figure) — inherited, not
-  restated: this figure is expressed as `circle(right, 1)`, so it gets the ring-rotation facing
+  restated: this figure is expressed as a `circle`, so it gets the ring-rotation facing
   contract from `circle` rather than duplicating it.
 - **interaction scope:** within the hands four.
 - **h4 contribution** (D7): 0.
@@ -1730,9 +1733,16 @@ To be defined later with worked examples.
 - **summary:** A step forward-and-back (balance) with the `who` dancers — a **positional
   no-op**. Distinct from the `balance` *prefix* on `swing` and the `balance` *flag* on
   `petronella`; this is the standalone figure.
-- **params** (meets CallersCompendium baseline `{who, hand, beats}`):
+- **params** (meets CallersCompendium baseline `{who, hand, formation, beats}`):
   - `who` — dancer set, default `neighbors`. Descriptive (whom you balance with); **no
     end-state effect**.
+  - `formation` — the shape balanced in (taxonomy v41: `ring`, `star`, `diamond`, `facingStar`,
+    `cloverleaf`, `longLines` or `custom`, whose words are not read), default `unspecified`.
+    **Descriptive** since 2026-12-29: a balance goes forward and back whatever the shape, so it is
+    kept and not checked against where the dancers stand *(agent's call; the matrix holds no
+    diamond, so checking would refuse every one)*. A figure danced from the shape afterwards is
+    danced from where the matrix has the dancers. A ring by everyone with no hand stated is
+    `balance_the_ring` below.
   - `hand` — handedness, default **`unspecified`** (Compendium v25/#870: most balances state no
     hand, and defaulting to a side would assert something the source never said). **Styling
     only** — no end-state effect.
@@ -1886,7 +1896,7 @@ To be defined later with worked examples.
 
 > Since taxonomy v39 `long_lines` is `compendium_core`'s alias of `forward_and_back` pinning
 > `formation: longLines`; the parser builds this figure for either name. A `forward_and_back` in
-> any other formation (`inARing`, `linesOfThree`, …) is deferred.
+> any other formation (`inARing`, `linesOfThree`, …) is the figure below.
 
 - **summary:** The long lines (the two side lines of the set — the `c0` and `c4` columns) go
   **forward and back** — a **positional no-op** for the standard (go-and-return) case.
@@ -1908,6 +1918,28 @@ To be defined later with worked examples.
   FigureSimulator.cs:1789 — its roll-away branch belongs to our separate `roll_away` figure);
   CallersCompendium taxonomy `long_lines` MoveDef (`goBack` default true; beats 8/4).
 
+### `forward_and_back`
+
+- **summary:** The dancers go forward and back in a shape other than long lines (couples facing,
+  lines of three or four, a ring, or the caller's own words) — a **positional no-op**. In long
+  lines it is `long_lines` above. Built 2026-12-29 at the maintainer's request.
+- **params** (core's `{formation, goBack, beats}`):
+  - `formation` — the shape; any value but `longLines`. **Descriptive**, as `balance.formation` is
+    *(agent's call)*. The words of a `custom` one, which often name who goes ("ones"), are not
+    read: whoever goes comes back.
+  - `goBack` — flag, default `true`. `false` is **deferred** at parse time: where the dancers would
+    stand depends on the shape.
+  - `beats` — int, default 8.
+- **preconditions:** none.
+- **effect:** **identity** — no change to position / role / number / facing.
+- **normalization:** `preservesWaveOffsets`. The shape is not one the matrix holds, so nothing says
+  which line an offset dancer belongs in; the next figure settles them if it needs to
+  *(agent's call; `long_lines`, whose lines are the side lines, settles first)*.
+- **interaction scope:** within the hands four.
+- **h4 contribution** (D7): 0.
+- **progression-eligible:** no.
+- **sources:** CallersCompendium taxonomy `forward_and_back` MoveDef; `long_lines` above.
+
 ### `pass_through`
 
 - **summary:** Facing dancers walk forward and **pass by** (given shoulder) to exchange places,
@@ -1924,8 +1956,10 @@ To be defined later with worked examples.
     hands four passes through across the set and faces back into it *(user-ruled, from Hudson's
     positions for Pass Thru Two)*. Any other pairing (neighbours, partners, shadows) is
     **descriptive**: kept on the figure and not checked *(agent's call, 2026-11-24, at the
-    taxonomy-v40 sync)*. A role or couple number (`role1s`, `role2s`, `ones`, `twos`), where only
-    some pass, is **deferred** at parse time.
+    taxonomy-v40 sync)*. **`ones` or `twos`** with
+    `where:across` is danced by that couple alone, below (built 2026-12-29 at the maintainer's
+    request); with any other `where`, and for a role (`role1s`, `role2s`) in any direction, it is
+    **deferred** at parse time.
   - `where` — direction, default `along`. `across` = across the set; `along` = up/down the set.
     Stated `unspecified` (v40 admits it), it is **deferred** at parse time rather than read as
     `along`.
@@ -1942,6 +1976,10 @@ To be defined later with worked examples.
   they hand their dancers over mid-ring.
 - **effect:**
   - `where:across` → **column swap** within each row: `(r,c0) ↔ (r,c4)` for all dancers.
+  - `where:across` by the `ones` or the `twos` → that couple trades places and the other couple
+    stays: `[[R1-A,0,0,0,L1-A],[L2-B,0,0,0,R2-B]]` → `[[L1-A,0,0,0,R1-A],[L2-B,0,0,0,R2-B]]`
+    ("Ones pass through across"). A couple not in one row, as in Becket, is refused
+    (`notAdjacent`); in a line of four the two trade ends or centres whoever stands between. And only the couple who pass can raise the facing warning *(agent's calls)*.
   - `dir:along` → **row swap** within each side column: `(r0,c) ↔ (r1,c)` for all dancers.
   - `leftDiagonal` / `rightDiagonal` → the couple on each grouping's west line trades lines with
     the couple on the east line of the grouping above / below, the couples the diagonal
@@ -2120,6 +2158,31 @@ To be defined later with worked examples.
 - **sources:** CallersCompendium taxonomy `stand_still` MoveDef (`{beats}`, no goodBeats,
   render `stand still`); no ContraDanceVerifier handler (it falls through as a no-op); user
   (implement as a pure no-op).
+
+### English country dance figures in place
+
+- **summary:** `ecd_set`, `ecd_turn_single`, `ecd_honor`, `ecd_clap` and `ecd_siding`, which leave
+  every dancer where they were. Contra records hold them because `compendium_core` reads such a
+  line with its English country dance vocabulary (`ecdTaxonomy`). Built 2026-12-29 at the
+  maintainer's request, as one operation (`EnglishInPlace`).
+- **params:** who dances it, with or to whom, the side, the style, and whether a set goes to both
+  sides are **not read**: nobody moves, so none of them can change the landing. Read, because they
+  would move or turn a dancer, and **deferred** at parse time:
+  - `ecd_set.where: forward` (a set moving toward the other dancer);
+  - `destination` other than `place`, and any `endFacing`, on `ecd_turn_single` and `ecd_siding`.
+    `originalPlaces` is deferred too, since it can mean where the dance started.
+
+  *(The deferrals are the agent's calls. The alternative, taking the ending facing, was left
+  because one Caller's Box dance states it.)*
+- **preconditions:** none.
+- **effect:** **identity** — no change to position / role / number / facing. A turn single is a
+  walked loop back to place and facing, not a `turn_alone`.
+- **normalization:** `preservesWaveOffsets`, as `stand_still`.
+- **interaction scope:** within the hands four (vacuously).
+- **h4 contribution** (D7): 0.
+- **progression-eligible:** no.
+- **sources:** CallersCompendium `ecdTaxonomy` MoveDefs and their glossary entries
+  (`ecd_figure_definitions.dart`).
 
 ### `mad_robin`
 

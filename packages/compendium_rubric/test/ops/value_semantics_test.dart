@@ -160,6 +160,8 @@ void main() {
 
   checkValueSemantics(const Petronella(), const Petronella(), {
     'balance': const Petronella(balance: false),
+    'places': const Petronella(places: 2),
+    'direction': const Petronella(direction: CircleDirection.left),
   });
 
   checkValueSemantics(const Promenade(), const Promenade(), {
@@ -178,6 +180,7 @@ void main() {
   checkValueSemantics(const Balance(), const Balance(), {
     'who': const Balance(who: WhoSet.partners),
     'hand': const Balance(hand: Hand.right),
+    'formation': const Balance(formation: 'diamond'),
   });
 
   checkValueSemantics(const BalanceTheRing(), const BalanceTheRing(), const {});
@@ -187,6 +190,18 @@ void main() {
   checkValueSemantics(const LongLines(), const LongLines(), {
     'goBack': const LongLines(goBack: false),
   });
+
+  checkValueSemantics(
+    const ForwardAndBack(formation: 'asCouples'),
+    const ForwardAndBack(formation: 'asCouples'),
+    {'formation': const ForwardAndBack(formation: 'inARing')},
+  );
+
+  checkValueSemantics(
+    const EnglishInPlace('ecd_set'),
+    const EnglishInPlace('ecd_set'),
+    {'name': const EnglishInPlace('ecd_clap')},
+  );
 
   checkValueSemantics(const TurnAlone(), const TurnAlone(), {
     'who': const TurnAlone(who: WhoSet.ones),

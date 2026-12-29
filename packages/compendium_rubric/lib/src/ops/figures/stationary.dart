@@ -12,11 +12,11 @@ part of '../operation.dart';
 /// `balance` — a step forward and back with the `who` dancers.
 ///
 /// The standalone figure, distinct from the `balance` *prefix* on `swing` and
-/// the `balance` *flag* on `petronella`. Both parameters are descriptive: `who`
-/// names whom you balance with and `hand` is styling, and neither has an
-/// end-state effect.
+/// the `balance` *flag* on `petronella`. Every parameter is descriptive: `who`
+/// names whom you balance with, `hand` is styling and `formation` is the shape
+/// you balance in, and none has an end-state effect.
 final class Balance extends Operation {
-  const Balance({this.who = WhoSet.neighbors, this.hand});
+  const Balance({this.who = WhoSet.neighbors, this.hand, this.formation});
 
   /// Whom you balance with. Descriptive; no end-state effect.
   final WhoSet who;
@@ -27,6 +27,15 @@ final class Balance extends Operation {
   /// most balances state no hand, and defaulting to a side would assert
   /// something the source never said.
   final Hand? hand;
+
+  /// The shape the dancers balance in (taxonomy v41: `star`, `diamond`,
+  /// `longLines`, `custom` and so on), when the source states one.
+  ///
+  /// Kept and not checked against where the dancers stand: a balance goes
+  /// forward and back, so it leaves them there whatever the shape is called
+  /// *(agent's call; refusing a shape the matrix does not hold would refuse
+  /// every diamond)*.
+  final String? formation;
 
   @override
   String get name => 'balance';
@@ -44,13 +53,17 @@ final class Balance extends Operation {
 
   @override
   bool operator ==(Object other) =>
-      other is Balance && other.who == who && other.hand == hand;
+      other is Balance &&
+      other.who == who &&
+      other.hand == hand &&
+      other.formation == formation;
 
   @override
-  int get hashCode => Object.hash(name, who, hand);
+  int get hashCode => Object.hash(name, who, hand, formation);
 
   @override
-  String toString() => 'balance(${who.key}, ${hand?.key ?? 'unspecified'})';
+  String toString() =>
+      'balance(${[who.key, hand?.key ?? 'unspecified', ?formation].join(', ')})';
 }
 
 /// `balance_the_ring` — all four join hands and balance in and out.
@@ -126,6 +139,82 @@ final class LongLines extends Operation {
 
   @override
   String toString() => 'long_lines(goBack: $goBack)';
+}
+
+/// `forward_and_back` in any formation but long lines (which is [LongLines]).
+///
+/// Everyone, or the dancers the formation names, goes forward and falls back
+/// to where they began, so nobody's place changes whatever the shape is. The
+/// shape is kept and not checked, as [Balance.formation] is. Going forward and
+/// staying there is deferred when the figure is read, since where the dancers
+/// would stand depends on the shape.
+///
+/// It leaves a wave's offsets alone: the shapes it is danced in (a line of
+/// four, couples facing, a ring) are formed by the figures around it, and
+/// nothing here says which side line an offset dancer belongs in. The next
+/// figure settles them if it needs to.
+final class ForwardAndBack extends Operation {
+  const ForwardAndBack({required this.formation});
+
+  /// The shape as the taxonomy names it (`linesOfFour`, `asCouples`, `inARing`,
+  /// `custom` and so on). Descriptive; no end-state effect.
+  final String formation;
+
+  @override
+  String get name => 'forward_and_back';
+
+  @override
+  bool get preservesWaveOffsets => true;
+
+  @override
+  Result<Formation, OpError> perform(Formation formation) => Ok(formation);
+
+  @override
+  bool operator ==(Object other) =>
+      other is ForwardAndBack && other.formation == formation;
+
+  @override
+  int get hashCode => Object.hash(name, formation);
+
+  @override
+  String toString() => 'forward_and_back($formation)';
+}
+
+/// The English country dance figures that end where they began: `ecd_set`,
+/// `ecd_turn_single`, `ecd_honor`, `ecd_clap` and `ecd_siding`.
+///
+/// A contra record can name them, since `compendium_core` reads such a line
+/// with its English country dance vocabulary (`docs/taxonomy.md`, "English
+/// country dance figures in place"). Each steps, circles, bows, claps, or goes
+/// forward and falls back, and leaves everyone in place facing as they were.
+/// Who dances one, with whom, on which side and in which style therefore
+/// changes nothing here, so none of it is carried. What would move or turn a
+/// dancer (a set forward, a stated destination or ending facing) is deferred
+/// when the figure is read.
+///
+/// All five leave a wave's offsets alone, as [StandStill] does.
+final class EnglishInPlace extends Operation {
+  const EnglishInPlace(this.name);
+
+  /// The core taxonomy's move id.
+  @override
+  final String name;
+
+  @override
+  bool get preservesWaveOffsets => true;
+
+  @override
+  Result<Formation, OpError> perform(Formation formation) => Ok(formation);
+
+  @override
+  bool operator ==(Object other) =>
+      other is EnglishInPlace && other.name == name;
+
+  @override
+  int get hashCode => Object.hash(EnglishInPlace, name);
+
+  @override
+  String toString() => '$name()';
 }
 
 /// `turn_alone` — each `who` dancer turns 180° in place.

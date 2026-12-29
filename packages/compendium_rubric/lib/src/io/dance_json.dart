@@ -1,7 +1,11 @@
 import 'dart:convert';
 
 import 'package:compendium_core/compendium_core.dart'
-    show contraTaxonomy, halfPlaceValue;
+    show
+        balanceFormations,
+        contraTaxonomy,
+        forwardAndBackFormations,
+        halfPlaceValue;
 import 'package:meta/meta.dart';
 
 import '../domain/formation_type.dart';
@@ -274,6 +278,11 @@ const Map<String, _FigureBuilder> _registry = {
   'dolphin_hey': _buildDolphinHey,
   'do_si_do': _buildDoSiDo,
   'down_the_hall': _buildDownTheHall,
+  'ecd_clap': _buildEnglishClap,
+  'ecd_honor': _buildEnglishHonor,
+  'ecd_set': _buildEnglishSet,
+  'ecd_siding': _buildEnglishSiding,
+  'ecd_turn_single': _buildEnglishTurnSingle,
   'facing_star': _buildFacingStar,
   'figure_8': _buildFigureEight,
   'form_a_long_wave': _buildFormALongWave,
@@ -370,32 +379,29 @@ Operation _buildStar(_Params p) {
 
 Operation _buildPetronella(_Params p) {
   // Taxonomy v41 gave the petronella the ECD petronella's shape: who turns,
-  // as a pair (`twoPerson`) or the ring, how many places and which way. Each
-  // is stored only while it differs from a plain petronella. [Petronella]
-  // dances the plain one, the whole ring one place to the right, so any
-  // other is deferred rather than compared at the wrong landing.
+  // as a pair (`twoPerson`) or the ring, how many places and which way. The
+  // whole ring is danced any distance either way; a pair turning about each
+  // other, or a petronella by part of the ring, is deferred rather than
+  // compared at the wrong landing.
   if (p.boolOr(['twoPerson'], false)) {
     p._fail('twoPerson', 'a two-person petronella is deferred', deferred: true);
   }
   if (p.optionalString(['who']) case final who? when who != 'everyone') {
     p._fail('who', 'a petronella by $who is deferred', deferred: true);
   }
-  if (p.intOr(['places'], 1) != 1) {
-    p._fail(
-      'places',
-      'a petronella of more than one place is deferred',
-      deferred: true,
-    );
+  final places = p.intOr(['places'], 1);
+  if (places < 1) {
+    p._fail('places', 'a petronella of $places places', deferred: true);
   }
-  if (p.optionalString(['direction']) case final direction?
-      when direction != 'right') {
-    p._fail(
-      'direction',
-      'a petronella to the $direction is deferred',
-      deferred: true,
-    );
-  }
-  return Petronella(balance: p.boolOr(['balance'], true));
+  return Petronella(
+    balance: p.boolOr(['balance'], true),
+    places: places,
+    direction: p.enumOr(
+      ['direction'],
+      CircleDirection.fromKey,
+      CircleDirection.right,
+    ),
+  );
 }
 
 Operation _buildSwing(_Params p) => Swing(
@@ -489,6 +495,53 @@ Operation _buildChain(_Params p) {
 
 Operation _buildStandStill(_Params p) =>
     StandStill(beats: p.intOr(['beats'], 8));
+
+Operation _buildEnglishClap(_Params p) => const EnglishInPlace('ecd_clap');
+
+Operation _buildEnglishHonor(_Params p) => const EnglishInPlace('ecd_honor');
+
+Operation _buildEnglishSet(_Params p) {
+  // A set forward closes the distance to the dancer set to, so it does not
+  // end where it began; one along or across the set does.
+  final where = p.optionalString(['where']);
+  if (where != null && where != 'along' && where != 'across') {
+    p._fail('where', 'a set moving $where is deferred', deferred: true);
+  }
+  return const EnglishInPlace('ecd_set');
+}
+
+Operation _buildEnglishSiding(_Params p) {
+  _deferMovingEnglishEnding(p, 'siding');
+  return const EnglishInPlace('ecd_siding');
+}
+
+Operation _buildEnglishTurnSingle(_Params p) {
+  _deferMovingEnglishEnding(p, 'a turn single');
+  return const EnglishInPlace('ecd_turn_single');
+}
+
+/// Defers a [figure] that states an ending other than the place and facing it
+/// began in. `place` is the stated ending that changes nothing;
+/// `originalPlaces` is deferred with the rest, because it can mean where the
+/// dance started.
+void _deferMovingEnglishEnding(_Params p, String figure) {
+  final destination = p.optionalString(['destination']);
+  if (destination != null && destination != 'place') {
+    p._fail(
+      'destination',
+      '$figure ending at $destination is deferred',
+      deferred: true,
+    );
+  }
+  final endFacing = p.optionalString(['endFacing']);
+  if (endFacing != null) {
+    p._fail(
+      'endFacing',
+      '$figure with a stated ending facing ($endFacing) is deferred',
+      deferred: true,
+    );
+  }
+}
 
 Operation _buildHey(_Params p) {
   final dir = p.enumOr(['where', 'dir'], Direction.fromKey, Direction.across);
@@ -818,8 +871,9 @@ Operation _buildBoxTheGnat(_Params p) => BoxTheGnat(
 ///   pass by never had one to read, and so is a `who` left unstated.
 /// - **A pass through** trades every pair facing along `where`. v40 also lets
 ///   it name who passes (`who`): a distance set reaches along the set, any
-///   other pairing is kept as a description ([PassThrough.who]), and a role
-///   or couple-number set, where only some pass, is deferred. A `where` stated `unspecified` is deferred (the rule
+///   other pairing is kept as a description ([PassThrough.who]), and the ones
+///   or the twos pass alone, across the set only. Any other way for them, and
+///   a role, are deferred. So is a `where` stated `unspecified` (the rule
 ///   `core_taxonomy_alignment_test.dart` enforces).
 Operation _buildPassThrough(_Params p) {
   final shoulder = p.enumOr(['shoulder'], Hand.fromKey, Hand.right);
@@ -862,23 +916,24 @@ Operation _buildPassThrough(_Params p) {
     );
   }
   final who = p.optionalEnum(['who'], WhoSet.fromWhoKey);
-  if (const {
-    WhoSet.role1s,
-    WhoSet.role2s,
-    WhoSet.ones,
-    WhoSet.twos,
-  }.contains(who)) {
-    p._fail(
-      'who',
-      'a pass through by ${who!.key} only is deferred',
-      deferred: true,
-    );
+  final dir = p.enumOr(['where', 'dir'], Direction.fromKey, Direction.along);
+  switch (who) {
+    case WhoSet.role1s || WhoSet.role2s:
+      p._fail(
+        'who',
+        'a pass through by ${who!.key} only is deferred',
+        deferred: true,
+      );
+    case WhoSet.ones || WhoSet.twos when dir != Direction.across:
+      p._fail(
+        whereKey,
+        'a pass through by ${who!.key} only is built across the set; '
+        '${dir.key} is deferred',
+        deferred: true,
+      );
+    default:
   }
-  return PassThrough(
-    dir: p.enumOr(['where', 'dir'], Direction.fromKey, Direction.along),
-    shoulder: shoulder,
-    who: who,
-  );
+  return PassThrough(dir: dir, shoulder: shoulder, who: who);
 }
 
 Operation _buildZigZag(_Params p) {
@@ -977,51 +1032,44 @@ Operation _buildSquareThrough(_Params p) => SquareThrough(
 
 // --- Stationary ------------------------------------------------------------
 
-/// `balance`. Any stated shape (core taxonomy v41, #2809: a ring, a star, a
-/// diamond, a facing star, a cloverleaf, long lines, a custom one) is a
-/// different shape on the floor from the pair facing that [Balance] models,
-/// so it is deferred rather than danced as a plain balance, as
-/// `forward_and_back` defers its other formations. A balance by everyone in
-/// a ring with nothing else stated is a `balance_the_ring` and reaches
-/// [_buildBalanceTheRing] instead; a ring that states a hand, or is danced
-/// by fewer than everyone, stays a `balance` and is deferred here.
+/// `balance`, in whatever shape is stated (core taxonomy v41, #2809). A
+/// balance by everyone in a ring with nothing else stated is a
+/// `balance_the_ring` and reaches [_buildBalanceTheRing] instead; a ring that
+/// states a hand, or is danced by fewer than everyone, stays a `balance`.
 Operation _buildBalance(_Params p) {
-  final formation = p.optionalString(['formation']) ?? 'unspecified';
-  if (formation != 'unspecified') {
-    p._fail(
-      'formation',
-      'balance is modelled with no stated shape only; '
-          'formation:$formation is deferred',
-      deferred: true,
-    );
-  }
   return Balance(
     who: p.enumOr(['who'], WhoSet.fromWhoKey, WhoSet.neighbors),
     // Most balances state no hand, and defaulting to a side would assert
     // something the source never said.
     hand: p.optionalEnum(['hand'], Hand.fromKey),
+    formation: _statedShape(p, balanceFormations),
   );
 }
 
 Operation _buildBalanceTheRing(_Params p) => const BalanceTheRing();
 
+/// The stated `formation`, or `null` when none is. One that is not in core's
+/// [shapes] is deferred, as any unknown value is ([_Params.enumOr]).
+String? _statedShape(_Params p, List<String> shapes) =>
+    p.optionalEnum(['formation'], (key) => shapes.contains(key) ? key : null);
+
 /// `forward_and_back` (taxonomy v39), of which `long_lines` is now the alias
 /// pinning `formation: longLines`.
 ///
-/// Only long lines is modelled. Every other formation (`inARing`,
-/// `linesOfThree`, …) is a different shape on the floor, so it is deferred
-/// rather than danced as long lines.
+/// Long lines is [LongLines]; in any other formation it is [ForwardAndBack],
+/// which nobody moves in as long as they go back.
 Operation _buildForwardAndBack(_Params p) {
-  final formation = p.optionalString(['formation']) ?? 'longLines';
-  if (formation != 'longLines') {
+  final formation = _statedShape(p, forwardAndBackFormations) ?? 'longLines';
+  final goBack = p.boolOr(['goBack'], true);
+  if (formation == 'longLines') return LongLines(goBack: goBack);
+  if (!goBack) {
     p._fail(
-      'formation',
-      'forward_and_back is modelled in long lines only; '
-          'formation:$formation is deferred',
+      'goBack',
+      'going forward in $formation without going back is deferred',
       deferred: true,
     );
   }
-  return LongLines(goBack: p.boolOr(['goBack'], true));
+  return ForwardAndBack(formation: formation);
 }
 
 Operation _buildShift(_Params p) => Shift(

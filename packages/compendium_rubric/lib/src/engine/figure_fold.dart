@@ -454,9 +454,9 @@ class FigureFold {
       // danced has nobody to pass: it crosses over and faces back in, ready
       // to come back into the set *(from Hudson's positions for Pass the
       // Pie, filled 2026-12-05; reading it this way is the agent's call)*.
-      if (_ringFacedOut &&
-          !figure.progression &&
-          figure.operation is PassThrough) {
+      // One the ones or the twos dance alone passes nobody else.
+      if (figure.operation case final PassThrough pass
+          when _ringFacedOut && !figure.progression && !pass.byOneCouple) {
         next = _endsCrossOver(state, next);
       }
       changedOver = figure.progression && !value.held;
@@ -476,7 +476,9 @@ class FigureFold {
       // a progression sent out is the agent's call: a couple out after a
       // change-over comes back in on the side §10.3.2 gives it, and any
       // figure crossing everyone cost dances.)*
-      if (!figure.progression && figure.operation is Circle) {
+      // A petronella is a circle of its places here too (agent's call).
+      if (!figure.progression &&
+          (figure.operation is Circle || figure.operation is Petronella)) {
         next = mirrorWaitingOut(state, next, sentOut: _sentOut) ?? next;
       }
       if (value.held) {

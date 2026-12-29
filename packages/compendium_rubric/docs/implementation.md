@@ -675,6 +675,7 @@ authority. Implementation notes:
   they are not a separate grid state and there is **no stored wave flag**.
 - `Operation.apply` **settles offsets before every figure** except those with
   `preservesWaveOffsets` — which is exactly `balance`, `stand_still`,
+  `forward_and_back` outside long lines, the English figures in place,
   `rory_o_more`, `shift` and a quarter or three-quarter `allemande`
   (fundamentals §8.5.7), and those whose `keepsWaveOffsetsIn` reads the set
   they are handed (an odd-quarter `star_promenade` keeps the centre line it
@@ -713,7 +714,7 @@ authority. Implementation notes:
 `io/dance_json.dart` is the single place raw maps exist. Past it, everything is
 typed.
 
-- **`_registry`** maps `move` string -> builder. **57 entries** (the 54 figures and
+- **`_registry`** maps `move` string -> builder. **62 entries** (the 59 figures and
   the three containers of §15). A move not in the
   table is an error, never a skip: silently dropping a figure would change the
   dance and then compare the result against the oracle anyway.
@@ -747,7 +748,7 @@ typed.
   `Taxonomy.effectiveParams` does upstream: a stated value that contradicts the
   pin is read as the target move with that value (core's `resolvedMoveId`
   routes it there), so a `long_lines` stating `formation: inARing` is a forward
-  and back in a ring, and deferred. Until the taxonomy-v40 sync the pins
+  and back in a ring. Until the taxonomy-v40 sync the pins
   overwrote the record instead; that was changed to match upstream (the sync
   session's call). `supportedMoves` lists aliases alongside the registry.
 - **Upstream defaults govern what an omitted parameter means** *(user-ruled)*.
@@ -1350,7 +1351,8 @@ The Carousel's half-hey substitution now asserts a `Mismatch` like Last Hey's.)*
   `analyze` clean; `format` clean** — on `main` at `dc972160b` (2026-12-23),
   against `compendium_core` taxonomy v41,
   with `promenade` across and single file along the set, and `shift`, built.
-- **54 figures registered**, plus the three containers (`modifier`,
+- **59 figures registered**, five of them the English country dance figures that
+  end in place, whose ids come from `ecdTaxonomy`, plus the three containers (`modifier`,
   `meanwhile`, and `sequence` when nested in one; `docs/taxonomy.md`,
   "Containers"), plus 8 upstream aliases resolved to them
   (`hand_cast` → `gate`, `long_lines` → `forward_and_back`, `meltdown_swing`,
@@ -1424,7 +1426,7 @@ The Carousel's half-hey substitution now asserts a `Mismatch` like Last Hey's.)*
   casters, or to a stated destination. Three
   taxonomy v39 values are
   refused earlier, at parse time, as a deferred `DanceParseError`: a
-  `forward_and_back` outside long lines, a `figure_8` marked `double`, and a
+  `forward_and_back` outside long lines that does not go back, a `figure_8` marked `double`, and a
   `circle` or `star` whose `places` is stated `unspecified`.
 - **`hey` diagonals:** a half hey on a diagonal dances as the diagonal
   `right_left_through` and a full one is a no-op (user-ruled 2026-12-05); a
@@ -1432,7 +1434,9 @@ The Carousel's half-hey substitution now asserts a `Mismatch` like Last Hey's.)*
 - `FormLongWaves.hand` **without** `whom` currently asserts nothing falsifiable.
   Deliberate and documented in its test; revisit if a record turns up that means
   something by it.
-- **No crash is open.** The last, *Penguin Quits!* (Caller's Box #2109), a
+- **No crash is open.** The last two, *Here's To You Mrs. Robinson* (Caller's Box
+  #541) and *You Can Get Your Own* (#19639), collided settling a wave whose
+  pairs share a row, until 2026-12-29 (`fundamentals.md` §8.5.4). Before them, *Penguin Quits!* (Caller's Box #2109), a
   Double dance, collided at `r0,c0` under the Swingline Stapler retry: not in
   the end the Stapler uses, but in the progression of the stapled line that
   `compile` worked out first and discarded. The stapled line is no longer

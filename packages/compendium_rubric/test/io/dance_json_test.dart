@@ -841,14 +841,16 @@ void main() {
     group('taxonomy v39 parameters this compiler does not model', () {
       // Each is a value an unknown-key-tolerant reader would otherwise drop or
       // read as the default, compiling a different dance than the record says.
-      test('a forward and back outside long lines is deferred', () {
+      test('going forward without going back, outside long lines, is '
+          'deferred', () {
         final error = _parseErr(
           _record(
-            '{"move": "forward_and_back", "params": {"formation": "inARing"}}',
+            '{"move": "forward_and_back", '
+            '"params": {"formation": "inARing", "goBack": false}}',
           ),
         );
 
-        expect(error.path, 'figures[0].params.formation');
+        expect(error.path, 'figures[0].params.goBack');
         expect(error.deferred, isTrue);
       });
 
@@ -890,13 +892,9 @@ void main() {
         expect(dance.figures.single.operation, const ContraCorners());
       });
 
-      // Contra v41: [Petronella] dances the whole ring one place right.
-      for (final (key, value) in [
-        ('twoPerson', 'true'),
-        ('who', '"ones"'),
-        ('places', '2'),
-        ('direction', '"left"'),
-      ]) {
+      // Contra v41: [Petronella] dances the whole ring, whatever the
+      // distance and direction (`test/ops/in_place_and_ring_values_test.dart`).
+      for (final (key, value) in [('twoPerson', 'true'), ('who', '"ones"')]) {
         test('a petronella with $key $value is deferred', () {
           final error = _parseErr(
             _record('{"move": "petronella", "params": {"$key": $value}}'),

@@ -1,5 +1,6 @@
 // Cross-checks this package's figure vocabulary and parameter defaults against
-// the taxonomy that owns them, `compendium_core`'s [contraTaxonomy].
+// the taxonomy that owns them, `compendium_core`'s [contraTaxonomy] (and its
+// [ecdTaxonomy] for the few English country dance figures built here).
 //
 // This package does not define the dance representation — it verifies
 // choreography expressed in compendium_core's schema. That makes the taxonomy
@@ -45,6 +46,11 @@ const _unverifiedWhenUnstated = {
   'pass_the_ocean': {'center', 'sides'},
 };
 
+/// The taxonomy that owns [move]: the English country dance one for an `ecd_`
+/// id, which contra's does not hold, and contra's otherwise.
+core.Taxonomy _taxonomyOf(String move) =>
+    move.startsWith('ecd_') ? core.ecdTaxonomy : core.contraTaxonomy;
+
 void main() {
   group('move vocabulary is owned upstream', () {
     test('every move this compiler builds exists in the core taxonomy', () {
@@ -53,7 +59,7 @@ void main() {
       // against that list instead.
       final unknown = [
         for (final move in supportedMoves)
-          if (core.contraTaxonomy.resolve(move) == null &&
+          if (_taxonomyOf(move).resolve(move) == null &&
               !core.containerMoves.contains(move))
             move,
       ];
@@ -94,7 +100,7 @@ void main() {
       // its figures (`test/ops/containers_test.dart`).
       if (core.containerMoves.contains(move)) continue;
       test('$move assumes the same values the taxonomy does', () {
-        final def = core.contraTaxonomy.resolve(move);
+        final def = _taxonomyOf(move).resolve(move);
         expect(def, isNotNull, reason: '$move is not in the core taxonomy');
 
         // Every default this package applies.
@@ -108,9 +114,9 @@ void main() {
         // to the taxonomy's.
         final effective =
             {
-              ...core.contraTaxonomy.effectiveParams(
-                core_test.testFigure(move: move),
-              ),
+              ..._taxonomyOf(
+                move,
+              ).effectiveParams(core_test.testFigure(move: move)),
             }..removeWhere(
               (key, _) => _unverifiedWhenUnstated[move]?.contains(key) ?? false,
             );
@@ -187,7 +193,8 @@ void main() {
       // only when it is absent; `resolvedMoveId` then routes the figure to the
       // target move. So an alias stating a contradicting value must build
       // exactly what the target builds from the same params -- for
-      // `long_lines` stating `formation: inARing`, a deferral, not long lines.
+      // `long_lines` stating `formation: inARing`, a forward and back in a
+      // ring, not long lines.
       // Each contradiction is a real value in the param's domain: a value
       // outside it would refuse for its own reason and prove nothing.
       var checked = 0;
@@ -248,25 +255,22 @@ void main() {
         }),
         isNot(equals(ring)),
       );
-      // Any other shape or subject is a balance in that shape, which is
-      // deferred, as forward and back's other formations are.
-      for (final (move, params) in const [
-        ('balance_the_ring', {'formation': 'diamond'}),
-        ('balance', {'who': 'everyone', 'formation': 'diamond'}),
-        ('balance', {'who': 'partners', 'formation': 'ring'}),
-        ('balance', {'who': 'everyone', 'formation': 'custom'}),
+      // Any other shape or subject is a balance in that shape.
+      for (final (move, params, balance) in const [
+        ('balance_the_ring', {'formation': 'diamond'}, 'diamond'),
+        ('balance', {'who': 'everyone', 'formation': 'diamond'}, 'diamond'),
+        ('balance', {'who': 'everyone', 'formation': 'custom'}, 'custom'),
       ]) {
-        final parsed = parseDance({
-          'title': 'shape probe',
-          'formation': {'shape': 'dupleImproper'},
-          'progression': 'single',
-          'figures': [
-            {'move': move, 'params': params},
-          ],
-        });
-        expect(parsed.valueOrNull, isNull, reason: '$move $params');
-        expect(parsed.errorOrNull?.deferred, isTrue, reason: '$move $params');
+        expect(
+          buildFigure(move, params),
+          Balance(who: WhoSet.everyone, formation: balance),
+          reason: '$move $params',
+        );
       }
+      expect(
+        buildFigure('balance', const {'who': 'partners', 'formation': 'ring'}),
+        const Balance(who: WhoSet.partners, formation: 'ring'),
+      );
       // A balance with no shape is still a balance.
       expect(
         buildFigure('balance', const {'who': 'everyone', 'hand': 'right'}),
@@ -380,7 +384,10 @@ void main() {
     });
 
     test('long_lines in another formation is not danced as long lines', () {
-      expect(buildFigure('long_lines', const {'formation': 'inARing'}), isNull);
+      expect(
+        buildFigure('long_lines', const {'formation': 'inARing'}),
+        const ForwardAndBack(formation: 'inARing'),
+      );
     });
 
     test('the v35 pull-by migration aliases preserve explicit values', () {

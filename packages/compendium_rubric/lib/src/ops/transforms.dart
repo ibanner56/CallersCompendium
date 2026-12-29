@@ -643,6 +643,10 @@ bool standsInShortWaves(Formation formation) {
 /// half's centre dancer steps into the other row on that half's side column,
 /// so the band stands as a couple on each side.
 ///
+/// **A wave whose pairs share a row** settles by facing instead of along its
+/// rows, which would put both dancers of a pair in one cell
+/// ([_settledRowHalves]).
+///
 /// Short-wave offsets return to their own side of the set (`c1 -> c0`,
 /// `c3 -> c4`), which §8.1's side-preservation rule already guarantees is where
 /// they came from. A centre long wave (§8.5.5) is different: `c2` is equidistant
@@ -699,6 +703,11 @@ Formation normalizeWaveOffsets(
       }
       continue;
     }
+    final settled = _settledRowHalves(formation, band);
+    if (settled != null) {
+      changes.addAll(settled);
+      continue;
+    }
     for (final row in [band.topRow, band.bottomRow]) {
       final ids = formation.dancersInRow(row);
       // A row holding four dancers is a line, whatever the other row holds: a
@@ -720,6 +729,88 @@ Formation normalizeWaveOffsets(
     }
   }
   return formation.withUpdates(changes);
+}
+
+/// Where the dancers of [band] settle when each of its rows holds one half of
+/// a wave across the set (`c0` and `c1`, or `c3` and `c4`), or `null` when the
+/// rows do not stand that way (`docs/fundamentals.md` §8.5.4).
+///
+/// One role sliding past each other while the other role turns alone leaves
+/// the set so: every dancer has changed whom they hold, but the slide and the
+/// turn alone each keep the rows. A half's two dancers share a side column, so
+/// settling them along their row would put both in one cell. A wave's dancers
+/// facing down stand in the top row and those facing up in the bottom row
+/// (§8.5.1), so a pair facing opposite ways along the set takes its rows from
+/// its facing. A pair that does not is a two-faced line's half, whose centre
+/// dancer steps into the other row, as in [twoFacedHalves].
+Map<DancerId, DancerState>? _settledRowHalves(Formation formation, Band band) {
+  const east = kColumnCount - 1;
+  final rows = <int, List<DancerId>>{
+    for (final row in [band.topRow, band.bottomRow])
+      row: formation.dancersInRow(row).toList(),
+  };
+  int? sideOf(List<DancerId> ids) {
+    final cols = {for (final id in ids) formation.stateOf(id).col};
+    if (ids.length != 2 || cols.length != 2) return null;
+    if (cols.containsAll(const {0, 1})) return 0;
+    if (cols.containsAll(const {east - 1, east})) return east;
+    return null;
+  }
+
+  final top = sideOf(rows[band.topRow]!);
+  final bottom = sideOf(rows[band.bottomRow]!);
+  if (top == null || bottom == null || top == bottom) return null;
+  final changes = <DancerId, DancerState>{};
+  for (final (row, side) in [(band.topRow, top), (band.bottomRow, bottom)]) {
+    final other = row == band.topRow ? band.bottomRow : band.topRow;
+    final ids = rows[row]!;
+    final isWavePair = {
+      for (final id in ids) formation.stateOf(id).facing,
+    }.containsAll(const [Facing.up, Facing.down]);
+    for (final id in ids) {
+      final state = formation.stateOf(id);
+      final settledRow = isWavePair
+          ? (state.facing == Facing.down ? band.topRow : band.bottomRow)
+          : (state.col == side ? row : other);
+      changes[id] = state.movedTo(Position(settledRow, side));
+    }
+  }
+  return changes;
+}
+
+/// [formation] with every wave whose pairs share a row ([_settledRowHalves])
+/// moved into the rows a short wave stands in (§8.5.1): each dancer keeps
+/// their column and facing and takes the row they face from.
+///
+/// Left in the shared rows, the pairs would be split between hands fours by
+/// the next change-over, where nothing can tell which row they belong in. A
+/// two-faced line ([twoFacedHalves]) is left alone. A hands four with a wave's
+/// pair on one side and a two-faced line's half on the other is no line the
+/// rows can hold, so it settles outright.
+Formation seatWaveRows(Formation formation) {
+  final changes = <DancerId, DancerState>{};
+  for (final band in handsFourBands(formation)) {
+    if (twoFacedHalves(formation, band) != null) continue;
+    final settled = _settledRowHalves(formation, band);
+    if (settled == null) continue;
+    final seated = {
+      for (final MapEntry(key: id, value: state) in settled.entries)
+        id: state.movedTo(
+          Position(state.position.row, formation.stateOf(id).col),
+        ),
+    };
+    final isWave =
+        [band.topRow, band.bottomRow].every(
+          (row) => seated.values.where((state) => state.row == row).length == 2,
+        ) &&
+        seated.entries.every((entry) {
+          final facing = entry.value.facing;
+          return facing ==
+              (entry.value.row == band.topRow ? Facing.down : Facing.up);
+        });
+    changes.addAll(isWave ? seated : settled);
+  }
+  return changes.isEmpty ? formation : formation.withUpdates(changes);
 }
 
 /// Whether a gate's two-faced line stands in any hands four of [formation]:
@@ -777,7 +868,7 @@ List<(int, int, int)>? twoFacedHalves(
   // The two dancers of a half stand side by side as a couple. A row whose
   // two face opposite ways along the set is a wave's pair instead, as a
   // shift beside a wave leaves it (`docs/taxonomy.md` `shift`), and settles
-  // as a wave does.
+  // as one ([_settledRowHalves]).
   for (final row in [band.topRow, band.bottomRow]) {
     final facings = {
       for (final id in formation.dancersInRow(row))
