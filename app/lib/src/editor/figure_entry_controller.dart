@@ -37,7 +37,7 @@ class FigureEntryController {
 
 /// What a new dance's Title hands on to ([FigureEntryController]): the first
 /// top-level figure still to fill (one with no move yet, or the `stand_still`
-/// placeholder a new dance starts with), as `(draft: it)`; `(draft: null)`
+/// placeholder, as starting figures may hold), as `(draft: it)`; `(draft: null)`
 /// when there are no figures, so the first is started; or null when every
 /// figure is already set, so there is nothing to type next.
 ({FigureDraft? draft})? figureToFill(List<FigureDraft> drafts) {

@@ -640,7 +640,7 @@ Declared as a `const String …Key` in `app/lib` or a `packages/*/lib` library; 
 | `figure_count_format_square` | `dpv:NonPersonalData` | app user | shareable |  |
 | `first_day_of_week` | `dpv:NonPersonalData` | app user | shareable |  |
 | `formation_color_overrides` | `dpv:NonPersonalData` | app user | shareable |  |
-| `free_text_entry` | `dpv:NonPersonalData` | app user | shareable |  |
+| `free_text_entry` | `dpv:NonPersonalData` | app user | shareable | No longer read or written by this version (the dance editor always has free-text entry). Kept classified and travelling so older-version peers and backups, which still use it, round-trip it unchanged. |
 | `history_order_ignore_undated` | `dpv:NonPersonalData` | app user | shareable |  |
 | `history_order_ignore_unperformed` | `dpv:NonPersonalData` | app user | shareable |  |
 | `horizontal_top_nav` | `dpv:NonPersonalData` | app user | shareable |  |

@@ -124,9 +124,7 @@ void main() {
     'customFiguresEmpty': 'names the + button',
     'performPlannedSplit':
         'figures, not running text; the line scales down on a phone',
-    'settingsDefaultsFreeTextEntrySubtitle': 'example of typed text',
-    'danceEditorFiguresHelpFreeText': 'example of typed text',
-    'danceEditorTypeFigureHelper': 'example of typed text',
+    'danceEditorFiguresHelp': 'example of typed text',
     'figureTextSheetHelp': 'example of typed text',
     'figureTextSheetHelpDropsLabels': 'example of typed text',
   };

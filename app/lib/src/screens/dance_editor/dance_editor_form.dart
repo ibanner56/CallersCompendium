@@ -78,7 +78,6 @@ class DanceEditorForm extends StatelessWidget {
     this.openPanelsInstantly = false,
     required this.taxonomy,
     required this.moveParamDefaults,
-    this.freeTextEntry = false,
     this.shorthandMappings,
     this.compoundShorthands,
     this.userFigureShorthands,
@@ -137,16 +136,9 @@ class DanceEditorForm extends StatelessWidget {
   final Taxonomy taxonomy;
   final Map<String, Map<String, Object?>> moveParamDefaults;
 
-  /// Whether the opt-in "Free-text entry" toggle is on (#419). Forwarded to the
-  /// figure list editor so adding a NEW figure opens a single free-text field
-  /// instead of a blank structured draft. Editing existing figures is
-  /// unaffected. Defaults to `false` (structured Add).
-  final bool freeTextEntry;
-
   /// User-defined shorthand → figure(s) mappings (#420) forwarded to the figure
   /// list editor so a free-text line matching a shorthand expands to the mapped
-  /// figures. `null` disables shorthand expansion. Only relevant when
-  /// [freeTextEntry] is on.
+  /// figures. `null` disables shorthand expansion.
   final ShorthandMappings? shorthandMappings;
 
   /// The user's compound shorthands (#709), consulted before the figure
@@ -192,19 +184,18 @@ class DanceEditorForm extends StatelessWidget {
   /// contract `onCreateSource` has carried for a cancelled dialog.
   final Future<String?> Function(String name) onCreateTag;
 
-  /// Offers a free-text line to the compound and own-figure shorthands (#709,
-  /// #1023), appending rows, or with [replacing] (#1847) putting them in place
-  /// of that row. Null while neither kind is usable. Returns how many rows it
-  /// inserted, 0 when the line is not for these shorthands.
-  int Function(String line)? _shorthandSubmit(
-    BuildContext context, {
-    FigureDraft? replacing,
-  }) {
+  /// Offers a line typed into a row's Move box to the compound and own-figure
+  /// shorthands (#709, #1023), putting their rows in place of that row (#1847).
+  /// Null while neither kind is usable. Returns how many rows it inserted, 0
+  /// when the line is not for these shorthands.
+  int Function(FigureDraft draft, String line)? _shorthandSubmit(
+    BuildContext context,
+  ) {
     if ((compoundShorthands == null && userFigureShorthands == null) ||
         !customFiguresShown(context)) {
       return null;
     }
-    return (line) {
+    return (replacing, line) {
       // A plain shorthand that is the whole line wins before any split.
       if (shorthandMappings?.resolve(line) != null) return 0;
       final draft = _shorthandDraft(line);
@@ -273,15 +264,13 @@ class DanceEditorForm extends StatelessWidget {
   /// all or nothing, so a clause that is neither one of these, a plain
   /// shorthand nor a figure the parser structures leaves the line to the
   /// ordinary path. Returns the rows inserted, 0 when nothing was.
-  int _insertShorthandClauses(String line, FigureDraft? replacing) {
+  int _insertShorthandClauses(String line, FigureDraft replacing) {
     final drafts = _shorthandClauseDrafts(
       line,
       timing: _barTimingForBars,
       startAfter: (rows) =>
           figureStartBeat(
-            replacing == null
-                ? controller.figureDrafts
-                : controller.figureDrafts.takeWhile((d) => d != replacing),
+            controller.figureDrafts.takeWhile((d) => d != replacing),
             structure: controller.figurePhraseStructure,
             replacing: replacing,
           ) +
@@ -343,11 +332,10 @@ class DanceEditorForm extends StatelessWidget {
   }
 
   /// Reads the text of the **Add figures from text** sheet (#2326): each
-  /// figure line becomes the rows typing it in the Move box with Free-text
-  /// entry on would insert, in the same order of tries ([_shorthandSubmit],
-  /// then [parseFreeTextFigureEntry]), whether or not Free-text entry is on. A
-  /// contra dance's line that only says which way the dancers face is part of the
-  /// figure above it instead ([_facingOf]).
+  /// figure line becomes the rows typing it in a Move box would insert,
+  /// in the same order of tries ([_shorthandSubmit], then
+  /// [parseFreeTextFigureEntry]). A contra dance's line that only says which way
+  /// the dancers face is part of the figure above it instead ([_facingOf]).
   /// Builds rows without placing them, so the sheet can preview them on every
   /// change and the dance changes only on **Add figures**. Each line is placed
   /// after the lines before it, or where its own marks put it ([TuneWalk]), so
@@ -739,20 +727,15 @@ class DanceEditorForm extends StatelessWidget {
           KeptSection(
             name: 'figures',
             child: Padding(
-              // Keyed so a child shown or hidden above it (the custom-number
-              // banner) moves this section rather than rebuilding it, which
-              // would lose a line waiting in the free-text composer.
+              // Keyed so a banner shown or hidden above it moves this section
+              // rather than rebuilding it.
               key: const ValueKey('figures-section'),
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // With free-text entry on, unmatched text is parsed rather than
-                  // kept whole as a custom figure (#1177), so the help says so.
                   Text(
-                    freeTextEntry
-                        ? l10n.danceEditorFiguresHelpFreeText
-                        : l10n.danceEditorFiguresHelp,
+                    l10n.danceEditorFiguresHelp,
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                   // An empty figure list here would otherwise read as "this dance
@@ -803,25 +786,15 @@ class DanceEditorForm extends StatelessWidget {
                         onAddLine: controller.addLine,
                         onMakeLine: controller.makeLine,
                         onSetUncounted: controller.setUncounted,
-                        freeTextEntry: freeTextEntry,
                         shorthandMappings: shorthandMappings,
                         canonicalizeDiscouragedTerms:
                             CanonicalDiscouragedTermsScope.of(context),
-                        onAddFreeText: controller.insertFreeTextFigures,
                         onAddFromText: () => _addFromText(context),
-                        freeTextComposerController: controller.freeTextComposer,
                         figureEntryController: controller.figureEntry,
                         pendingMoveTextController: controller.pendingMoveText,
                         onReplaceWithFreeText:
                             controller.replaceWithFreeTextFigures,
-                        onSubmitCompoundShorthand: _shorthandSubmit(context),
-                        onReplaceWithShorthand:
-                            _shorthandSubmit(context) == null
-                            ? null
-                            : (draft, line) => _shorthandSubmit(
-                                context,
-                                replacing: draft,
-                              )!(line),
+                        onReplaceWithShorthand: _shorthandSubmit(context),
                         isOwnShorthandToken: _shorthandSubmit(context) == null
                             ? null
                             : _isOwnShorthandToken,

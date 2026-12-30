@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'support/dance_editor_setup.dart';
 import 'support/l10n_harness.dart';
 import 'support/real_fonts.dart';
+import 'support/starting_figures.dart';
 import 'support/test_repositories.dart';
 
 void main() {
@@ -23,6 +24,8 @@ void main() {
     ) async {
       await loadBundledFonts(tester);
       final repos = openTestRepositories();
+      // With rows to lay out too; with none saved a new dance has no figures.
+      await saveStandStillStartingFigures(repos);
       await tester.binding.setSurfaceSize(const Size(360, 4800));
       addTearDown(() => tester.binding.setSurfaceSize(null));
       tester.view.devicePixelRatio = 1;

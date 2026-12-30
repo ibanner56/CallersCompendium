@@ -2,7 +2,6 @@
 // lines at once, each read as the Move box reads a typed line.
 import 'package:compendium_app/src/data/active_dialect_scope.dart';
 import 'package:compendium_app/src/data/repositories_scope.dart';
-import 'package:compendium_app/src/data/settings_keys.dart';
 import 'package:compendium_app/src/data/shorthand_mappings_controller.dart';
 import 'package:compendium_app/src/data/shorthand_mappings_scope.dart';
 import 'package:compendium_app/src/screens/dance_editor_screen.dart';
@@ -17,6 +16,7 @@ import 'support/announcements.dart';
 import 'support/figure_lines.dart';
 import 'support/l10n_harness.dart';
 import 'support/test_repositories.dart';
+import 'support/type_figure.dart';
 
 final _now = DateTime.utc(2026, 1, 1);
 
@@ -32,13 +32,11 @@ const _lines = [
 ];
 
 Future<CompendiumRepositories> _repos({
-  required bool freeText,
   DanceForm form = DanceForm.contra,
   String phraseStructure = '',
   List<Figure> figures = const [],
 }) async {
   final repos = openTestRepositories();
-  await repos.settings.set(kFreeTextEntryKey, freeText);
   await repos.dances.create(
     Dance(
       id: 'd1',
@@ -145,28 +143,17 @@ Future<List<Figure>> _saveAndRead(
   return figuresOf((await repos.dances.getById('d1'))!);
 }
 
-/// The figures typing [lines] one at a time into the Move box with Free-text
-/// entry on gives.
+/// The figures typing [lines] into the dance editor gives, each in a row of its
+/// own.
 Future<List<Figure>> _typedOneByOne(
   WidgetTester tester,
   List<String> lines, {
   DanceForm form = DanceForm.contra,
 }) async {
-  final repos = await _repos(freeText: true, form: form);
+  final repos = await _repos(form: form);
   await _pumpEditor(tester, repos);
-  await _openAddMenu(tester);
-  await tester.tap(find.byKey(const ValueKey('figure-add-figure')));
-  await tester.pumpAndSettle();
   for (final line in lines) {
-    await tester.enterText(
-      find.byKey(const ValueKey('figure-free-text-field')),
-      line,
-    );
-    await tester.ensureVisible(
-      find.byKey(const ValueKey('figure-free-text-submit')),
-    );
-    await tester.tap(find.byKey(const ValueKey('figure-free-text-submit')));
-    await tester.pumpAndSettle();
+    await typeNewFigure(tester, line);
   }
   final figures = await _saveAndRead(tester, repos);
   await tester.pumpWidget(const SizedBox());
@@ -177,10 +164,9 @@ Future<List<Figure>> _typedOneByOne(
 Future<List<Figure>> _pasted(
   WidgetTester tester,
   String text, {
-  required bool freeText,
   DanceForm form = DanceForm.contra,
 }) async {
-  final repos = await _repos(freeText: freeText, form: form);
+  final repos = await _repos(form: form);
   await _pumpEditor(tester, repos);
   await _openSheet(tester);
   await _enterSheetText(tester, text);
@@ -203,7 +189,7 @@ void main() {
     expect(typed.first.params['who'], 'neighbors');
     expect(typed.where((f) => f.isCustom), isEmpty);
 
-    final pasted = await _pasted(tester, _lines.join('\n'), freeText: true);
+    final pasted = await _pasted(tester, _lines.join('\n'));
     expect(pasted, typed);
   });
 
@@ -229,26 +215,16 @@ void main() {
       expect(figuresOf((await repos.dances.getById('d1'))!), isEmpty);
     }
 
-    testWidgets('typed in the Move box with Free-text entry on', (
-      tester,
-    ) async {
-      final repos = await _repos(freeText: true);
+    testWidgets('typed into a new row', (tester) async {
+      final repos = await _repos();
       await _pumpEditor(tester, repos);
-      await _openAddMenu(tester);
-      await tester.tap(find.byKey(const ValueKey('figure-add-figure')));
-      await tester.pumpAndSettle();
-      await tester.enterText(
-        find.byKey(const ValueKey('figure-free-text-field')),
-        'pass through',
-      );
-      await tester.tap(find.byKey(const ValueKey('figure-free-text-submit')));
-      await tester.pumpAndSettle();
+      await typeNewFigure(tester, 'pass through');
 
       await expectNeedsValuesAndSaveRefused(tester, repos);
     });
 
     testWidgets('added through Add figures from text', (tester) async {
-      final repos = await _repos(freeText: false);
+      final repos = await _repos();
       await _pumpEditor(tester, repos);
       await _openSheet(tester);
       await _enterSheetText(tester, 'pass through');
@@ -264,7 +240,6 @@ void main() {
       tester,
       'A1  partner swing; cast down (8 beats)\n'
       'A1  circle left 3 places (8 beats) ¶',
-      freeText: false,
     );
     expect(figures.map((f) => f.move), ['swing', 'cast', 'circle']);
     expect([for (final f in figures) f.params['beats']], [8, 0, 8]);
@@ -283,7 +258,7 @@ void main() {
     ];
 
     testWidgets('is part of the figure above it', (tester) async {
-      final repos = await _repos(freeText: false);
+      final repos = await _repos();
       await _pumpEditor(tester, repos);
       await _openSheet(tester);
       await _enterSheetText(tester, lines.join('\n'));
@@ -307,7 +282,7 @@ void main() {
 
     testWidgets('is text with no figure above it, where typed in the Move box '
         "it is English's face", (tester) async {
-      final pasted = await _pasted(tester, 'Face down', freeText: false);
+      final pasted = await _pasted(tester, 'Face down');
       expect(pasted.single.isCustom, isTrue);
       expect(pasted.single.params['text'], 'Face down');
       final typed = await _typedOneByOne(tester, ['Face down']);
@@ -317,7 +292,7 @@ void main() {
     // Each figure of [text], pasted: its move, its count, its words, and its
     // marks.
     Future<List<Object?>> pastedAs(WidgetTester tester, String text) async => [
-      for (final f in await _pasted(tester, text, freeText: false))
+      for (final f in await _pasted(tester, text))
         (
           f.move,
           f.beats,
@@ -478,7 +453,6 @@ void main() {
         tester,
         '(6) [All six] Circle left 1/2\n'
         '(2) Ones fall back || [Twos and threes] face neighbor',
-        freeText: false,
       );
       expect(figures.map((f) => f.move), ['circle', 'meanwhile']);
       expect(figures.last.subFigures.map((f) => f.move), [
@@ -493,7 +467,6 @@ void main() {
       final figures = await _pasted(
         tester,
         'Star through\nFace partner',
-        freeText: false,
         form: DanceForm.square,
       );
       expect(figures.map((f) => f.move), ['star_through', 'custom']);
@@ -503,22 +476,15 @@ void main() {
       final figures = await _pasted(
         tester,
         'Partners set\nFace down',
-        freeText: false,
         form: DanceForm.ecd,
       );
       expect(figures.map((f) => f.move), ['ecd_set', 'ecd_face']);
     });
   });
 
-  testWidgets('it works the same with Free-text entry off', (tester) async {
-    final typed = await _typedOneByOne(tester, _lines);
-    final pasted = await _pasted(tester, _lines.join('\n'), freeText: false);
-    expect(pasted, typed);
-  });
-
   testWidgets('a contra line with a leading A1..C2 label reads as the line '
       'without it', (tester) async {
-    final bare = await _pasted(tester, _lines.join('\n'), freeText: false);
+    final bare = await _pasted(tester, _lines.join('\n'));
     final labelled = await _pasted(
       tester,
       [
@@ -530,7 +496,6 @@ void main() {
         'B2) ${_lines[4]}',
         'B2 ${_lines[5]}',
       ].join('\r\n'),
-      freeText: false,
     );
     expect(labelled, bare);
   });
@@ -543,13 +508,11 @@ void main() {
     final bare = await _pasted(
       tester,
       lines.join('\n'),
-      freeText: false,
       form: DanceForm.square,
     );
     final labelled = await _pasted(
       tester,
       ['A1  ${lines[0]}', 'B1: ${lines[1]}'].join('\n'),
-      freeText: false,
       form: DanceForm.square,
     );
     expect(labelled, bare);
@@ -559,7 +522,7 @@ void main() {
   testWidgets('a square\'s sheet says a leading label is left out', (
     tester,
   ) async {
-    final repos = await _repos(freeText: false, form: DanceForm.square);
+    final repos = await _repos(form: DanceForm.square);
     await _pumpEditor(tester, repos);
     await _openSheet(tester);
     expect(
@@ -576,12 +539,7 @@ void main() {
   ) async {
     const line = 'A1 1-8 lead up';
     final typed = await _typedOneByOne(tester, [line], form: DanceForm.ecd);
-    final pasted = await _pasted(
-      tester,
-      line,
-      freeText: false,
-      form: DanceForm.ecd,
-    );
+    final pasted = await _pasted(tester, line, form: DanceForm.ecd);
     expect(pasted, typed);
     expect(pasted.single.isCustom, isFalse);
   });
@@ -589,7 +547,7 @@ void main() {
   testWidgets('the preview counts figures and marks unrecognized lines', (
     tester,
   ) async {
-    final repos = await _repos(freeText: false);
+    final repos = await _repos();
     await _pumpEditor(tester, repos);
     await _openSheet(tester);
     expect(find.text('No figures to add yet'), findsOneWidget);
@@ -634,7 +592,7 @@ void main() {
     final existing = [
       Figure(move: 'swing', params: const {'beats': 16}),
     ];
-    final repos = await _repos(freeText: false, figures: existing);
+    final repos = await _repos(figures: existing);
     await _pumpEditor(tester, repos);
     await _openSheet(tester);
     await _enterSheetText(tester, _lines.join('\n'));
@@ -655,7 +613,7 @@ void main() {
 
     testWidgets('a tap above the sheet asks first, and Keep editing keeps '
         'every line', (tester) async {
-      final repos = await _repos(freeText: false);
+      final repos = await _repos();
       await _pumpEditor(tester, repos);
       await _openSheet(tester);
       await _enterSheetText(tester, _lines.join('\n'));
@@ -673,7 +631,7 @@ void main() {
       final existing = [
         Figure(move: 'swing', params: const {'beats': 16}),
       ];
-      final repos = await _repos(freeText: false, figures: existing);
+      final repos = await _repos(figures: existing);
       await _pumpEditor(tester, repos);
       await _openSheet(tester);
       await _enterSheetText(tester, _lines.join('\n'));
@@ -687,7 +645,7 @@ void main() {
     });
 
     testWidgets('Escape asks first too', (tester) async {
-      final repos = await _repos(freeText: false);
+      final repos = await _repos();
       await _pumpEditor(tester, repos);
       await _openSheet(tester);
       await _enterSheetText(tester, _lines.join('\n'));
@@ -698,7 +656,7 @@ void main() {
     });
 
     testWidgets('a swipe down does not close it', (tester) async {
-      final repos = await _repos(freeText: false);
+      final repos = await _repos();
       await _pumpEditor(tester, repos);
       await _openSheet(tester);
       await _enterSheetText(tester, _lines.join('\n'));
@@ -714,7 +672,7 @@ void main() {
 
     testWidgets('without a drag handle, the title keeps its space below the '
         "sheet's top edge", (tester) async {
-      final repos = await _repos(freeText: false);
+      final repos = await _repos();
       await _pumpEditor(tester, repos);
       await _openSheet(tester);
       final sheetTop = tester.getTopLeft(find.byType(BottomSheet)).dy;
@@ -732,7 +690,7 @@ void main() {
     testWidgets('an empty sheet still closes on a tap above it', (
       tester,
     ) async {
-      final repos = await _repos(freeText: false);
+      final repos = await _repos();
       await _pumpEditor(tester, repos);
       await _openSheet(tester);
       await tester.tapAt(const Offset(600, 4));
@@ -745,7 +703,7 @@ void main() {
   testWidgets('headings, comments and diagrams are read as an export writes '
       'them (ADR-014)', (tester) async {
     final announcements = recordAnnouncements();
-    final repos = await _repos(freeText: false);
+    final repos = await _repos();
     await _pumpEditor(tester, repos);
     await _openSheet(tester);
     // "ns" is a shorthand of the user's own, and "robins" a word for a role
@@ -790,7 +748,7 @@ void main() {
 
   testWidgets("a step's own label and a step left out of the count are read as "
       'an export writes them (ADR-014 §5 and §6)', (tester) async {
-    final repos = await _repos(freeText: false);
+    final repos = await _repos();
     await _pumpEditor(tester, repos);
     await _openSheet(tester);
     await _enterSheetText(
@@ -829,7 +787,6 @@ void main() {
   ) async {
     // Bars of 3 beats in A, and of 2 in B.
     final repos = await _repos(
-      freeText: false,
       form: DanceForm.ecd,
       phraseStructure: 'A:2*4*3 + B:1*8*2',
     );
@@ -896,7 +853,6 @@ void main() {
       ),
     ]) {
       final repos = await _repos(
-        freeText: false,
         form: DanceForm.ecd,
         phraseStructure: structure,
       );
@@ -914,7 +870,7 @@ void main() {
 
   testWidgets('a contra line written with a label gives it to its first figure '
       'only', (tester) async {
-    final repos = await _repos(freeText: false);
+    final repos = await _repos();
     await _pumpEditor(tester, repos);
     await _openSheet(tester);
     // The second figure is past the end of B1. The label would take it back to
@@ -943,7 +899,7 @@ void main() {
       (DanceForm.ecd, [null, 'B1', 'B1', 'B1', null, null, null]),
       (DanceForm.contra, List.filled(7, null)),
     ]) {
-      final repos = await _repos(freeText: false, form: form);
+      final repos = await _repos(form: form);
       await _pumpEditor(tester, repos);
       await _openSheet(tester);
       await _enterSheetText(tester, text);
@@ -963,7 +919,7 @@ void main() {
 
   testWidgets('text with a heading and no figure can be added', (tester) async {
     final announcements = recordAnnouncements();
-    final repos = await _repos(freeText: false);
+    final repos = await _repos();
     await _pumpEditor(tester, repos);
     await _openSheet(tester);
     await _enterSheetText(tester, '— Part 2 —');
@@ -980,7 +936,7 @@ void main() {
     final existing = [
       Figure(move: 'swing', params: const {'beats': 16}),
     ];
-    final repos = await _repos(freeText: false, figures: existing);
+    final repos = await _repos(figures: existing);
     await _pumpEditor(tester, repos);
     await _openSheet(tester);
     await _enterSheetText(tester, _lines.join('\n'));
@@ -996,7 +952,6 @@ void main() {
       'count is announced', (tester) async {
     final announcements = recordAnnouncements();
     final repos = await _repos(
-      freeText: false,
       figures: [
         Figure(move: 'swing', params: const {'beats': 16}),
       ],
@@ -1030,7 +985,7 @@ void main() {
       String text,
       String message,
     ) async {
-      final repos = await _repos(freeText: false);
+      final repos = await _repos();
       await _pumpEditor(tester, repos);
       await _openSheet(tester);
       await _enterSheetText(tester, text);

@@ -2,9 +2,8 @@ import '../model/enums.dart';
 import '../model/figure.dart';
 import 'taxonomy_registry.dart';
 
-/// Contra's stand still, the placeholder figure a new dance's rows and a new
-/// meanwhile's sides start as in every form. A square dance takes it as its
-/// placeholder (Hudson, 23 November 2026: "a fine placeholder figure for
+/// Contra's stand still, the placeholder figure a new meanwhile's sides start
+/// as in every form. A square dance takes it as its placeholder (Hudson, 23 November 2026: "a fine placeholder figure for
 /// squares").
 const String standStillMove = 'stand_still';
 

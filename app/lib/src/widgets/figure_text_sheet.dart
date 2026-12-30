@@ -64,11 +64,11 @@ class FigureTextReading {
 
 /// The dance editor's **Add figures from text** sheet (#2326): a multi-line
 /// text box where each non-empty line is read as one figure line, as typing it
-/// in the Move box with Free-text entry on would read it, but for a contra
-/// dance's line that only says which way the dancers face, which is part of the
-/// figure above it. A live preview says how many figures each line gives and marks the lines kept as unrecognized
-/// figures. **Add figures** closes the sheet with the rows to insert; Cancel
-/// closes it with nothing.
+/// in the Move box would read it, but for a contra dance's line
+/// that only says which way the dancers face, which is part of the figure above
+/// it. A live preview says how many figures each line gives and marks the lines
+/// kept as unrecognized figures. **Add figures** closes the sheet with the rows
+/// to insert; Cancel closes it with nothing.
 ///
 /// Typed text is never lost (#2219): while the box holds text, Back, Escape
 /// and a tap outside ask before discarding it ([DiscardChangesGuard]), and an

@@ -267,6 +267,12 @@ first choice: **Enter** picks **Add figure**, and the arrow keys reach **Add
 figures from text…**, **Add meanwhile**, **Add modifier**, **Add sequence**,
 **Add heading**, **Add comment** and **Add diagram**.
 
+**A figure's Move box.** As you type, the **down** and **up** arrow keys move
+through the suggestions. The one you are on is marked, and a screen reader says
+it; **Enter** chooses it. **Esc** closes the list, and pressed again closes the
+figure. Until you press an arrow key, **Enter** takes what you typed; see
+[How the Move box chooses](./authoring.md#how-the-move-box-chooses).
+
 **Drop-down fields.** Tab to a drop-down field (in an editor, a dialog, the
 **Collection**'s search or **Settings**) and press **Enter** to open its list, the **up** and
 **down** arrow keys to move through it, **Enter** to choose, and **Esc** to

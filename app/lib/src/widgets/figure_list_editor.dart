@@ -16,7 +16,6 @@ import '../data/capitalize_figures_scope.dart';
 import '../data/decimal_turns_scope.dart';
 import '../editor/figure_draft.dart';
 import '../editor/figure_entry_controller.dart';
-import '../editor/free_text_composer_controller.dart';
 import '../editor/pending_move_text_controller.dart';
 import '../editor/user_figure_draft.dart';
 import '../glossary/custom_figures.dart';
@@ -40,21 +39,14 @@ import '../theme/app_shapes.dart';
 import '../theme/app_typography.dart';
 import '../theme/state_fills.dart';
 
-/// Move id of the placeholder "stand still" figure that seeds new dances while
-/// Free-text entry is off (see `defaultNewDanceFigureTemplate`). Activating
+/// Move id of the "stand still" figure, a placeholder in the starting figures
+/// some callers saved and in dances begun from them. Activating
 /// such a figure opens its editor with the Move field cleared so the caller
 /// can type over the placeholder immediately, without first deleting the
 /// "stand still" text. Only the editing field is blanked — the stored draft
 /// keeps its move/params until a real move is chosen, so nothing is lost if
 /// the editor is collapsed as-is.
 const String _standStillMove = standStillMove;
-
-/// Replaces each run of line breaks, with the spaces around it, by one space.
-final TextInputFormatter _lineBreaksToSpaces = FilteringTextInputFormatter(
-  RegExp(r'[ \t]*[\r\n]+[ \t]*'),
-  allow: false,
-  replacementString: ' ',
-);
 
 /// Editable, keyboard-first figure list for the dance editor (`docs/design/
 /// ux.md` §3, roadmap 3.3b + 3.3c). Adopts a collapse-to-sentence accordion:
@@ -88,14 +80,10 @@ class FigureListEditor extends StatefulWidget {
     this.meterOf,
     this.barTimingOf,
     this.moveParamDefaults,
-    this.freeTextEntry = false,
-    this.onAddFreeText,
     this.onAddFromText,
-    this.freeTextComposerController,
     this.figureEntryController,
     this.pendingMoveTextController,
     this.onReplaceWithFreeText,
-    this.onSubmitCompoundShorthand,
     this.onReplaceWithShorthand,
     this.isOwnShorthandToken,
     this.shorthandMappings,
@@ -189,6 +177,8 @@ class FigureListEditor extends StatefulWidget {
 
   /// Called after any in-place edit to a draft (parent re-renders + revalidates).
   final VoidCallback onChanged;
+
+  /// Appends a blank draft, whose Move box the list then opens.
   final VoidCallback onAdd;
   final ValueChanged<FigureDraft> onDelete;
 
@@ -207,35 +197,10 @@ class FigureListEditor extends StatefulWidget {
   /// container editors whose parent owns the ordering controls.
   final void Function(int oldIndex, int newIndex)? onReorder;
 
-  /// When true (issue #419, opt-in "Free-text entry"), the Add flow opens a
-  /// single free-text field instead of appending a blank structured draft: the
-  /// typed line is routed through the shared core parser
-  /// ([parseFreeTextFigureEntry]) and its result is inserted as editable row(s)
-  /// via [onAddFreeText]. The callback returns the number of figures accepted
-  /// so filtered or capped input is not reported as inserted. An EXISTING
-  /// figure still opens in the structured editor, but when
-  /// [onReplaceWithFreeText] is also provided, Enter on text in its Move box
-  /// that matches no move runs the same parser and replaces the row (#1177,
-  /// decision D2) instead of making a stated custom figure.
-  /// Takes effect only when [onAddFreeText] is also provided; otherwise the Add
-  /// flow falls back to the structured [onAdd].
-  final bool freeTextEntry;
-
-  /// Inserts the figure(s) parsed from one free-text line at the end of the
-  /// list. Only used when [freeTextEntry] is true. A single typed line may yield
-  /// more than one figure when it is a `;`-compound.
-  final int Function(List<Figure> figures)? onAddFreeText;
-
   /// Opens the **Add figures from text** sheet (#2326) and resolves to the
   /// number of rows it added at the end of the list (0 when it was closed
-  /// without adding). Offered in the Add menu whether or not [freeTextEntry]
-  /// is on. Null (the default) offers no such entry.
+  /// without adding). Null (the default) offers no such entry in the Add menu.
   final Future<int> Function()? onAddFromText;
-
-  /// Told whether the free-text composer holds a line not yet added, and able
-  /// to add it, so the screen can count that line as unsaved and add it on
-  /// Save. Null (the default) leaves the composer to itself.
-  final FreeTextComposerController? freeTextComposerController;
 
   /// Asked by the screen to open a figure's Move box, or start a new figure,
   /// as the caller moves on from the dance's Title. Null (the default) leaves
@@ -250,44 +215,44 @@ class FigureListEditor extends StatefulWidget {
   final PendingMoveTextController? pendingMoveTextController;
 
   /// Replaces the row [draft] with the figure(s) parsed from a line typed into
-  /// its Move box (#1177), in its place. Only used when free-text entry is
-  /// active (see [freeTextEntry]). Returns the number of figures accepted; 0
-  /// leaves the row as it was, and the line becomes a stated custom figure as
-  /// it does with free-text entry off. Null keeps that behaviour always.
+  /// its Move box, in its place. Providing it gives the list free-text entry
+  /// (issue #419): Enter on Move-box text that names no option, or is a
+  /// shorthand ([MoveAutocomplete.onCustomSubmitted]), routes the line through the shared core parser ([parseFreeTextFigureEntry]) to here (#1177,
+  /// decision D2) instead of making a stated custom figure. That is how a line
+  /// is typed into the blank row Add appends ([onAdd]), as into any other row.
+  /// A single typed line may yield more than one figure when it is a
+  /// `;`-compound. Returns the number of figures accepted; 0 leaves the row as
+  /// it was, and the line becomes a stated custom figure as it does in a list
+  /// without free-text entry. Null (the default) keeps that behaviour always.
   final int Function(FigureDraft draft, List<Figure> figures)?
   onReplaceWithFreeText;
 
-  /// Offered each free-text line before it is parsed (#709): inserts a row for
-  /// one of the user's own figures, a compound or (#1023) a new figure, when
-  /// the line is a shorthand for one that can be used (with or without a
-  /// leading or trailing beat count, #1861), or a `;` list with one as a
-  /// clause (#1866), and returns how many rows it inserted. A line it declines
-  /// (0) is parsed as usual. Null (the default) offers none.
-  final int Function(String line)? onSubmitCompoundShorthand;
-
-  /// [onSubmitCompoundShorthand] for a line typed into the Move box of the
-  /// existing row [draft] (#1847): on a match it puts that shorthand's row in
-  /// the row's place, so the old row is replaced as a parsed line replaces it,
-  /// and returns how many rows replaced it. A line it declines (0) is parsed and replaces the
-  /// row as before (#1177). Only used when free-text entry is
-  /// active; null offers none.
+  /// Offered each line typed into the Move box of the row [draft] before it is
+  /// parsed (#709, #1847): when the line is a shorthand for one of the user's
+  /// own figures, a compound or (#1023) a new figure, that can be used (with or
+  /// without a leading or trailing beat count, #1861), or a `;` list with one
+  /// as a clause (#1866), it puts that shorthand's rows in the row's place, so
+  /// the old row is replaced as a parsed line replaces it, and returns how many
+  /// rows replaced it. A line it declines (0) is parsed and replaces the row as
+  /// usual (#1177). Only used with free-text entry ([onReplaceWithFreeText]);
+  /// null offers none.
   final int Function(FigureDraft draft, String line)? onReplaceWithShorthand;
 
   /// Whether [token] is a shorthand for one of the user's own figures, a
   /// compound or a new figure, that the Move box should take as a shorthand
-  /// on Enter even though it is part of a move's name (see
-  /// [MoveAutocomplete.submitsAsText]); [shorthandMappings] answers for the
+  /// on Enter (see [MoveAutocomplete.submitsAsText]); [shorthandMappings] answers for the
   /// plain ones. Null: none.
   final bool Function(String token)? isOwnShorthandToken;
 
   /// User-defined shorthand → figure(s) mappings (issue #420) consulted
   /// during free-text entry before the parser (after
-  /// [onSubmitCompoundShorthand], whose caller lets a figure shorthand with
+  /// [onReplaceWithShorthand], whose caller lets a figure shorthand with
   /// the same token win): a typed line matching a shorthand token (whole
   /// line, or one `;` clause, case-insensitive, with an optional leading or
   /// trailing beat count split off; see [parseFreeTextFigureEntry]) expands to
   /// the mapped figures instead of being parsed. `null` (the default) disables shorthand expansion, preserving the
-  /// pure #419 parse behavior. Only relevant when [freeTextEntry] is enabled.
+  /// pure #419 parse behavior. Only relevant with free-text entry
+  /// ([onReplaceWithFreeText]).
   final ShorthandMappings? shorthandMappings;
 
   /// Resolves the GLOBAL walkthrough-snippet library default for a figure draft
@@ -429,8 +394,7 @@ class FigureListEditor extends StatefulWidget {
   State<FigureListEditor> createState() => _FigureListEditorState();
 }
 
-class _FigureListEditorState extends State<FigureListEditor>
-    with AutomaticKeepAliveClientMixin<FigureListEditor> {
+class _FigureListEditorState extends State<FigureListEditor> {
   /// The id of the draft currently "cut" (awaiting a paste destination), or
   /// `null` when no cut is in progress.
   String? _cutDraftId;
@@ -473,27 +437,6 @@ class _FigureListEditorState extends State<FigureListEditor>
     debugLabel: 'figure-add-menu-first',
   );
 
-  /// Whether the opt-in free-text entry composer is currently open (issue
-  /// #419). Only ever set when [_freeTextEnabled]; the Add flow opens it, and
-  /// a blank submit, Escape or Finish adding closes it.
-  bool _freeTextComposing = false;
-  final TextEditingController _freeTextController = TextEditingController();
-
-  /// The visible "Added N figures" line under the composer (#1825); null until
-  /// a line is accepted, and cleared again by the next keystroke or when the
-  /// composer closes. Screen readers hear the announcement from [_announce]
-  /// instead (it names the Escape key, which touch users lack), so the visible
-  /// copy is excluded from semantics.
-  String? _freeTextConfirmation;
-  final FocusNode _freeTextFocusNode = FocusNode(
-    debugLabel: 'figure-free-text',
-  );
-
-  /// Free-text entry is active only when the caller opted in AND wired an
-  /// insertion callback; otherwise the Add flow keeps its structured behaviour.
-  bool get _freeTextEnabled =>
-      widget.freeTextEntry && widget.onAddFreeText != null;
-
   Dialect get _dialect => widget.dialect ?? Dialect.larksRobins;
   AppLocalizations get _l10n => AppLocalizations.of(context);
 
@@ -508,32 +451,12 @@ class _FigureListEditorState extends State<FigureListEditor>
   @override
   void initState() {
     super.initState();
-    _freeTextController.addListener(_reportPendingLine);
-    // A fresh editor has no line; this clears a flag left by one it replaced.
-    _reportPendingLine();
-    widget.freeTextComposerController?.attach(
-      _submitPendingLine,
-      restore: _restorePendingLine,
-    );
     widget.figureEntryController?.attach(_startFigureEntry);
-    _initialized = true;
   }
-
-  /// Set at the end of [initState], before which [_restorePendingLine] may
-  /// not call setState.
-  bool _initialized = false;
 
   @override
   void didUpdateWidget(FigureListEditor old) {
     super.didUpdateWidget(old);
-    if (old.freeTextComposerController != widget.freeTextComposerController) {
-      old.freeTextComposerController?.detach(_submitPendingLine);
-      _reportPendingLine();
-      widget.freeTextComposerController?.attach(
-        _submitPendingLine,
-        restore: _restorePendingLine,
-      );
-    }
     if (old.figureEntryController != widget.figureEntryController) {
       old.figureEntryController?.detach(_startFigureEntry);
       widget.figureEntryController?.attach(_startFigureEntry);
@@ -566,14 +489,6 @@ class _FigureListEditorState extends State<FigureListEditor>
       _rowFocusNodes.remove(k)?.dispose();
     }
 
-    // Close the free-text composer if free-text entry was turned off (or its
-    // insertion callback removed) while it was open. Route through
-    // [_dismissFreeText] so focus is restored to the Add button rather than
-    // stranded on the TextField that is about to be removed from the tree.
-    if (_freeTextComposing && (!_freeTextEnabled || !widget.allowAdding)) {
-      _dismissFreeText(focusAddButton: widget.allowAdding);
-    }
-
     _openPendingContainerDraft(rebuild: false);
   }
 
@@ -584,11 +499,8 @@ class _FigureListEditorState extends State<FigureListEditor>
     }
     _addButtonFocusNode.dispose();
     _addMenuFirstItemFocusNode.dispose();
-    widget.freeTextComposerController?.detach(_submitPendingLine);
     widget.figureEntryController?.detach(_startFigureEntry);
     _ownPendingMoveText?.dispose();
-    _freeTextController.dispose();
-    _freeTextFocusNode.dispose();
     super.dispose();
   }
 
@@ -778,17 +690,6 @@ class _FigureListEditorState extends State<FigureListEditor>
     if (!widget.allowAdding) return;
     // The new row opens in place of the open one.
     _pendingMoveText.settle();
-    if (_freeTextEnabled) {
-      // Free-text entry (opt-in): open a single free-text field instead of
-      // appending a blank structured draft. The typed line is parsed and
-      // inserted on submit (see [_submitFreeText]).
-      setState(() => _freeTextComposing = true);
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _freeTextFocusNode.requestFocus();
-      });
-      _announce(_l10n.danceEditorTypeFigureAnnouncement);
-      return;
-    }
     _openLastAfterAdd = true;
     widget.onAdd();
   }
@@ -954,156 +855,37 @@ class _FigureListEditorState extends State<FigureListEditor>
     );
   }
 
-  /// Parses the free-text field's current line through the shared core parser
-  /// and inserts the resulting row(s). Keeps the composer open (cleared and
-  /// refocused) for rapid entry of the next figure; a blank submit closes it.
-  /// This is the keyboard's Enter, the Add button, and a Save with a line
-  /// still in the box ([_submitPendingLine]).
-  void _submitFreeText() {
-    final acceptedCount = _insertFreeTextLine();
-    if (acceptedCount == null) return;
-    if (acceptedCount == 0) {
-      // Nothing to insert (blank, or scrubbed to empty) — close the composer.
-      _dismissFreeText();
-      return;
-    }
-    _freeTextAccepted(acceptedCount);
-  }
-
-  /// Finish adding: adds a line still in the box, as Enter would, then closes
-  /// the composer. It never discards typed text; a line that could not be
-  /// added stays in the box.
-  void _finishFreeText() {
-    final acceptedCount = _insertFreeTextLine();
-    if (acceptedCount == null) return;
-    _dismissFreeText();
-    if (acceptedCount > 0) {
-      _announce(_l10n.danceEditorFreeTextFinishedAnnouncement(acceptedCount));
-    }
-  }
-
-  /// Inserts the row(s) for the composer's line and returns how many were
-  /// inserted: 0 when the line yields nothing to insert (blank, or scrubbed to
-  /// empty), null when the host declined the rows, leaving the line as it is.
-  int? _insertFreeTextLine() {
-    final onAddFreeText = widget.onAddFreeText;
-    if (onAddFreeText == null) return null;
-    // A compound shorthand inserts a placeholder row, which is not a [Figure]
-    // the parser could return, so it is offered the line first.
-    final shorthandRows =
-        widget.onSubmitCompoundShorthand?.call(_freeTextController.text) ?? 0;
-    if (shorthandRows > 0) return shorthandRows;
-    final timing = widget.barTimingOf?.call();
-    final figures = parseFreeTextFigureEntry(
-      _freeTextController.text,
-      taxonomy: BorrowedFiguresScope.entryTaxonomyReadOf(
-        context,
-        widget.taxonomy,
-      ),
-      // A line the dance's own figures leave unrecognized is read with its
-      // lending forms' grammars (ADR-010 §4.4).
-      danceForm: BorrowedFiguresScope.danceFormReadOf(context),
-      shorthands: widget.shorthandMappings,
-      dialect: _dialect,
-      formationShape: widget.formationShape,
-      formationDetail: widget.formationDetailOf?.call(),
-      meter: widget.meterOf?.call(),
-      timing: timing,
-      startBeat: timing == null
-          ? 0
-          : figureStartBeat(widget.drafts, structure: widget.phraseStructure),
-    );
-    if (figures.isEmpty) return 0;
-    final acceptedCount = onAddFreeText(figures);
-    return acceptedCount > 0 ? acceptedCount : null;
-  }
-
-  /// [FreeTextComposerController.submitPendingLine]: Enter on the composer's
-  /// line, for a Save made with the line still in the box. Returns whether no
-  /// line is left pending.
-  bool _submitPendingLine() {
-    if (!_freeTextComposing) return true;
-    _submitFreeText();
-    return _freeTextController.text.trim().isEmpty;
-  }
-
-  bool get _hasPendingLine =>
-      _freeTextComposing && _freeTextController.text.trim().isNotEmpty;
-
-  /// [FreeTextComposerController.restorePendingLine]: opens the composer with
-  /// [line] in it, still to be added, as it was when its draft was written
-  /// (#3120, F30). Without free-text entry, or adding, there is no box to put
-  /// it in, and it is left out.
-  void _restorePendingLine(String line) {
-    if (!_freeTextEnabled || !widget.allowAdding) return;
-    void open() {
-      _freeTextComposing = true;
-      _freeTextConfirmation = null;
-      _freeTextController.value = TextEditingValue(
-        text: line,
-        selection: TextSelection.collapsed(offset: line.length),
-      );
-    }
-
-    if (_initialized) {
-      setState(open);
-    } else {
-      open();
-    }
-  }
-
-  /// A lazy list around the editor (the dance editor's form) would otherwise
-  /// dispose it, and the line with it, once it scrolls out of view while the
-  /// box is not focused.
-  @override
-  bool get wantKeepAlive => _hasPendingLine;
-
-  /// Tells [FigureListEditor.freeTextComposerController] whether a line is
-  /// waiting in the composer, and keeps the editor alive while one is.
-  void _reportPendingLine() {
-    widget.freeTextComposerController?.updatePendingLine(
-      _hasPendingLine,
-      text: _freeTextController.text,
-    );
-    updateKeepAlive();
-  }
-
-  /// Clears the composer after [acceptedCount] rows were inserted, announces
-  /// and shows the count ([_freeTextConfirmation]), and keeps the composer
-  /// focused for the next line.
-  void _freeTextAccepted(int acceptedCount) {
-    _freeTextController.clear();
-    final message = _l10n.danceEditorFreeTextFiguresAddedAnnouncement(
-      acceptedCount,
-    );
-    setState(
-      () => _freeTextConfirmation = _l10n
-          .danceEditorFreeTextFiguresAddedConfirmation(acceptedCount),
-    );
-    _announce(message);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _freeTextFocusNode.requestFocus();
-    });
-  }
-
   /// Replaces [draft] with the figure(s) parsed from [line], typed into its
-  /// Move box and matching no move (#1177). Returns false when nothing was
+  /// Move box and naming no move (#1177). Returns false when nothing was
   /// replaced, so the caller makes the line a stated custom figure instead.
-  bool _replaceWithFreeText(FigureDraft draft, String line) {
+  bool _replaceWithFreeText(
+    FigureDraft draft,
+    String line, {
+    required bool left,
+  }) {
     final onReplace = widget.onReplaceWithFreeText;
-    if (!_freeTextEnabled || onReplace == null) return false;
+    if (onReplace == null) return false;
     final index = widget.drafts.indexOf(draft);
     if (index == -1) return false;
     // A shorthand for a compound or one of the user's figures is offered the
-    // line first, as in the composer, since it is not a [Figure] the parser
-    // returns.
+    // line first, since it is not a [Figure] the parser returns.
     final shorthandRows = widget.onReplaceWithShorthand?.call(draft, line) ?? 0;
     if (shorthandRows > 0) {
-      _afterRowReplaced(draft, index, shorthandRows);
+      _afterRowReplaced(draft, index, shorthandRows, left: left);
       return true;
     }
+    final figures = _readLine(index, line);
+    if (figures.isEmpty) return false;
+    final acceptedCount = onReplace(draft, figures);
+    if (acceptedCount <= 0) return false;
+    _afterRowReplaced(draft, index, acceptedCount, left: left);
+    return true;
+  }
+
+  /// The figure(s) [line] reads as, typed into the row at [index].
+  List<Figure> _readLine(int index, String line) {
     final timing = widget.barTimingOf?.call();
-    final figures = parseFreeTextFigureEntry(
+    return parseFreeTextFigureEntry(
       line,
       taxonomy: BorrowedFiguresScope.entryTaxonomyReadOf(
         context,
@@ -1123,30 +905,55 @@ class _FigureListEditorState extends State<FigureListEditor>
           : figureStartBeat(
               widget.drafts.take(index),
               structure: widget.phraseStructure,
-              replacing: draft,
+              replacing: widget.drafts[index],
             ),
     );
-    if (figures.isEmpty) return false;
-    final acceptedCount = onReplace(draft, figures);
-    if (acceptedCount <= 0) return false;
-    _afterRowReplaced(draft, index, acceptedCount);
-    return true;
+  }
+
+  /// Whether all of [line], typed into [draft]'s Move box, reads as figures
+  /// ([MoveAutocomplete.readsAsLine]).
+  bool _readsAsLine(FigureDraft draft, String line) {
+    final index = widget.drafts.indexOf(draft);
+    if (index == -1) return false;
+    bool isRead(Figure figure) =>
+        figure.note == null &&
+        (figure.isContainer
+            ? figure.subFigures.every(isRead)
+            : !figure.isCustom);
+    final figures = _readLine(index, line);
+    return figures.isNotEmpty && figures.every(isRead);
   }
 
   /// Whether a Move box's [text] is one of the user's shorthands, of any
-  /// kind, which Enter takes as typed rather than as the first move whose
-  /// name contains it (AUTH-8).
+  /// kind (AUTH-8).
   bool _isShorthandToken(String text) =>
       widget.shorthandMappings?.resolve(text) != null ||
       (widget.isOwnShorthandToken?.call(text) ?? false);
 
   /// Settles the editor after [draft], at [index], was replaced by
-  /// [acceptedCount] rows.
-  void _afterRowReplaced(FigureDraft draft, int index, int acceptedCount) {
-    // The replaced row is gone; its replacements arrive collapsed, as rows
-    // from the composer do, with focus on the first of them.
-    if (_openDraftId == draft.id) setState(() => _openDraftId = null);
-    _announce(_l10n.danceEditorFreeTextRowReplacedAnnouncement(acceptedCount));
+  /// [acceptedCount] rows. They arrive collapsed, with focus on the first of
+  /// them, when Enter submitted the row's text. When leaving the box did
+  /// ([left]), the first, which has the replaced row's id, stays open as the row
+  /// was: a mouse button pressed in the row leaves the box, and what it is on (the
+  /// row's header, **Add note**) should still be there when the button comes up. A
+  /// first figure whose editor is of another kind, as a group's or one of the
+  /// user's own figures', keeps only the header.
+  void _afterRowReplaced(
+    FigureDraft draft,
+    int index,
+    int acceptedCount, {
+    required bool left,
+  }) {
+    if (!left && _openDraftId == draft.id) {
+      setState(() => _openDraftId = null);
+    }
+    // Nothing was replaced when the row was still empty, as a new one is.
+    final wasEmpty = draft.move == null && !draft.isCompoundPlaceholder;
+    _announce(
+      wasEmpty
+          ? _l10n.danceEditorFreeTextFinishedAnnouncement(acceptedCount)
+          : _l10n.danceEditorFreeTextRowReplacedAnnouncement(acceptedCount),
+    );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || index >= widget.drafts.length) return;
       // A row replaced because its Move box lost focus (AUTH-1) leaves focus
@@ -1155,24 +962,6 @@ class _FigureListEditorState extends State<FigureListEditor>
       final focused = FocusManager.instance.primaryFocus;
       if (focused != null && focused is! FocusScopeNode) return;
       _rowFocusNode(widget.drafts[index].id).requestFocus();
-    });
-  }
-
-  /// Closes the free-text composer and returns focus to Add or the last row.
-  void _dismissFreeText({bool focusAddButton = true}) {
-    setState(() {
-      _freeTextComposing = false;
-      _freeTextConfirmation = null;
-    });
-    // After the flag is down, so the listener reports no pending line.
-    _freeTextController.clear();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      if (focusAddButton) {
-        _addButtonFocusNode.requestFocus();
-      } else if (widget.drafts.isNotEmpty) {
-        _rowFocusNode(widget.drafts.last.id).requestFocus();
-      }
     });
   }
 
@@ -1267,7 +1056,6 @@ class _FigureListEditorState extends State<FigureListEditor>
 
   @override
   Widget build(BuildContext context) {
-    super.build(context); // AutomaticKeepAliveClientMixin
     return PendingMoveTextScope(
       controller: _pendingMoveText,
       child: Builder(builder: _buildList),
@@ -1287,8 +1075,7 @@ class _FigureListEditorState extends State<FigureListEditor>
 
     if (drafts.isEmpty) {
       // Teaching empty state: placeholder text paired with a primary action
-      // that behaves exactly like Add (and keeps the `figure-add` key). In
-      // free-text mode the composer replaces the button once it is open.
+      // that behaves exactly like Add (and keeps the `figure-add` key).
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1300,13 +1087,10 @@ class _FigureListEditorState extends State<FigureListEditor>
             ),
           ),
           const SizedBox(height: 4),
-          if (_freeTextComposing && widget.allowAdding)
-            _buildFreeTextComposer(context)
-          else
-            Align(
-              alignment: Alignment.centerLeft,
-              child: _buildAddAffordance(context, empty: true),
-            ),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: _buildAddAffordance(context, empty: true),
+          ),
         ],
       );
     }
@@ -1458,13 +1242,15 @@ class _FigureListEditorState extends State<FigureListEditor>
         compoundOptions: widget.compoundOptions,
         resolveCompound: widget.resolveCompound,
         userFigureOptions: widget.userFigureOptions,
-        onSubmitUnmatchedText:
-            _freeTextEnabled && widget.onReplaceWithFreeText != null
-            ? (line) => _replaceWithFreeText(draft, line)
+        onSubmitUnmatchedText: widget.onReplaceWithFreeText != null
+            ? (line, {required left}) =>
+                  _replaceWithFreeText(draft, line, left: left)
             : null,
-        isShorthandToken:
-            _freeTextEnabled && widget.onReplaceWithFreeText != null
+        isShorthandToken: widget.onReplaceWithFreeText != null
             ? _isShorthandToken
+            : null,
+        readsAsLine: widget.onReplaceWithFreeText != null
+            ? (line) => _readsAsLine(draft, line)
             : null,
         onChanged: widget.onChanged,
         onActivate: () => _toggleDraft(draft.id),
@@ -1627,27 +1413,24 @@ class _FigureListEditorState extends State<FigureListEditor>
             ],
           ),
         const SizedBox(height: 8),
-        if (_freeTextComposing && widget.allowAdding)
-          _buildFreeTextComposer(context)
-        else
-          // A Wrap, so the add button's label wraps, and the paste button
-          // moves below it, rather than overflowing a narrow screen with
-          // large text (pre-release audit finding B-12).
-          Wrap(
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              _buildAddAffordance(context, empty: false),
-              if (_cutDraftId != null)
-                Padding(
-                  padding: const EdgeInsets.only(left: AppSpacing.xs),
-                  child: _PasteButton(
-                    key: const ValueKey('paste-end'),
-                    semanticsLabel: l10n.danceEditorPasteAtEndOfFigureList,
-                    onPaste: () => _paste(drafts.length),
-                  ),
+        // A Wrap, so the add button's label wraps, and the paste button
+        // moves below it, rather than overflowing a narrow screen with
+        // large text (pre-release audit finding B-12).
+        Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            _buildAddAffordance(context, empty: false),
+            if (_cutDraftId != null)
+              Padding(
+                padding: const EdgeInsets.only(left: AppSpacing.xs),
+                child: _PasteButton(
+                  key: const ValueKey('paste-end'),
+                  semanticsLabel: l10n.danceEditorPasteAtEndOfFigureList,
+                  onPaste: () => _paste(drafts.length),
                 ),
-            ],
-          ),
+              ),
+          ],
+        ),
         if (widget.showPhraseStructure && placedCount > 0)
           _BeatSummary(
             totalBeats: totalBeats,
@@ -1664,143 +1447,6 @@ class _FigureListEditorState extends State<FigureListEditor>
             keyPrefix: widget.keyPrefix,
           ),
       ],
-    );
-  }
-
-  // --- Free-text composer (issue #419) --------------------------------------
-  /// The single-line free-text entry field shown in place of the Add button
-  /// while composing. Enter submits (parse + insert), Escape cancels; Finish
-  /// adding adds any line still in the box and then closes it, so the button
-  /// never discards typed text. Kept deliberately simple: one line at a time,
-  /// matching the ruling (no multi-line paste).
-  Widget _buildFreeTextComposer(BuildContext context) {
-    final theme = Theme.of(context);
-    final l10n = AppLocalizations.of(context);
-    final confirmation = _freeTextConfirmation;
-    // The box is its own semantics boundary: without it the surrounding section
-    // help, empty-state text and beat total/warnings merge into the field's
-    // label (#1825).
-    return Semantics(
-      container: true,
-      explicitChildNodes: true,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxs),
-        child: Focus(
-          // A key-handler wrapper only (Escape to cancel); it must not become a
-          // tab stop of its own around the field.
-          canRequestFocus: false,
-          skipTraversal: true,
-          onKeyEvent: (node, event) {
-            if (event is KeyDownEvent &&
-                event.logicalKey == LogicalKeyboardKey.escape) {
-              _dismissFreeText();
-              return KeyEventResult.handled;
-            }
-            return KeyEventResult.ignored;
-          },
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              TextField(
-                key: _key('free-text-field'),
-                controller: _freeTextController,
-                focusNode: _freeTextFocusNode,
-                textInputAction: TextInputAction.done,
-                onChanged: (_) {
-                  if (_freeTextConfirmation != null) {
-                    setState(() => _freeTextConfirmation = null);
-                  }
-                },
-                onSubmitted: (_) => _submitFreeText(),
-                // One figure line, but not a `maxLines: 1` field: Flutter puts
-                // its single-line formatter ahead of ours and that deletes a
-                // pasted line break, gluing `swing⏎partner` into `swingpartner`.
-                // A few lines with a text keyboard still submits on the action
-                // key; [_lineBreaksToSpaces] turns any line break into a space,
-                // keeping a paste one line (#419 rules out splitting it).
-                keyboardType: TextInputType.text,
-                minLines: 1,
-                maxLines: 4,
-                inputFormatters: [_lineBreaksToSpaces],
-                maxLength: maxFreeTextEntryLength,
-                maxLengthEnforcement: MaxLengthEnforcement.enforced,
-                // A figure line is short; the cap is a defensive bound, not a
-                // budget to show off — suppress the character counter.
-                buildCounter:
-                    (
-                      _, {
-                      required int currentLength,
-                      required bool isFocused,
-                      int? maxLength,
-                    }) => null,
-                decoration: InputDecoration(
-                  isDense: true,
-                  border: const OutlineInputBorder(),
-                  labelText: l10n.danceEditorTypeFigureLabel,
-                  // A widget, not `helperText`: that one is a single ellipsised
-                  // line unless capped, and any cap cuts a long translation.
-                  helper: Text(
-                    l10n.danceEditorTypeFigureHelper,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ),
-              ),
-              // Add and Finish adding sit beneath the field, not beside it:
-              // beside it they left the field too narrow for its help at phone
-              // width, where the help was cut off mid-word (#1830).
-              Padding(
-                padding: const EdgeInsets.only(top: AppSpacing.xxs),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    FilledButton(
-                      key: _key('free-text-submit'),
-                      onPressed: _submitFreeText,
-                      child: Text(l10n.commonAdd),
-                    ),
-                    const SizedBox(width: 4),
-                    TextButton(
-                      key: _key('free-text-done'),
-                      onPressed: _finishFreeText,
-                      child: Text(
-                        l10n.danceEditorFreeTextFinish,
-                        style: TextStyle(color: theme.colorScheme.primary),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              if (confirmation != null)
-                Padding(
-                  key: _key('free-text-confirmation'),
-                  padding: const EdgeInsets.only(top: AppSpacing.xxs),
-                  // Spoken by [_announce]; a second, live-region copy would be
-                  // read twice.
-                  child: ExcludeSemantics(
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.check_circle_outline,
-                          size: 16,
-                          color: theme.colorScheme.primary,
-                        ),
-                        const SizedBox(width: 6),
-                        Expanded(
-                          child: Text(
-                            confirmation,
-                            style: theme.textTheme.bodySmall,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }
@@ -1913,6 +1559,7 @@ class _FigureDraftCard extends StatefulWidget {
     required this.rowFocusNode,
     this.onSubmitUnmatchedText,
     this.isShorthandToken,
+    this.readsAsLine,
     required this.onChanged,
     required this.onActivate,
     required this.onClose,
@@ -1997,15 +1644,18 @@ class _FigureDraftCard extends StatefulWidget {
   /// Focus node for the collapsed summary row (keyboard focus + focus ring).
   final FocusNode rowFocusNode;
 
-  /// Offered text entered in the Move box that matches no move, before it
+  /// Offered text entered in the Move box that takes no option, before it
   /// becomes a stated custom figure; true means it replaced this row (#1177).
   /// See [FigureListEditor.onReplaceWithFreeText].
-  final bool Function(String line)? onSubmitUnmatchedText;
+  final bool Function(String line, {required bool left})? onSubmitUnmatchedText;
 
   /// Whether Move-box text is a shorthand, sent to [onSubmitUnmatchedText]
-  /// on Enter unless a move is named by it exactly. Null while free-text
-  /// entry is off: shorthands only work with it on.
+  /// on Enter. Null in a list that reads no lines: shorthands only work with it.
   final bool Function(String text)? isShorthandToken;
+
+  /// Whether all of the Move-box text reads as a line
+  /// ([MoveAutocomplete.readsAsLine]). Null in a list that reads no lines.
+  final bool Function(String line)? readsAsLine;
 
   final VoidCallback onChanged;
 
@@ -2312,11 +1962,14 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
     }
   }
 
-  /// Enter on Move-box text that matches no move: with free-text entry on, the
+  /// Enter on Move-box text that takes no option: with free-text entry, the
   /// line is parsed and replaces this row (#1177); otherwise, or when the
   /// replacement is declined, it becomes a stated custom figure.
-  void _submitUnmatched(String text) {
-    if (widget.onSubmitUnmatchedText?.call(text) ?? false) return;
+  ///
+  /// With [left], leaving the box entered it: see
+  /// [_FigureListEditorState._afterRowReplaced].
+  void _submitUnmatched(String text, {bool left = false}) {
+    if (widget.onSubmitUnmatchedText?.call(text, left: left) ?? false) return;
     _createCustom(text);
   }
 
@@ -2334,7 +1987,7 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
     // A user-authored custom figure carries no assumed subject (#460).
     widget.draft.assumedSubject = false;
     // Authoring a custom by hand is a stated choice, not a parser gap (#419).
-    // With free-text entry on, the line reaches here only when the list
+    // With free-text entry, the line reaches here only when the list
     // declined to replace the row with the parsed figures (#1177).
     widget.draft.customOrigin = CustomOrigin.userEntered;
     widget.draft.wordingOverride = null;
@@ -3358,9 +3011,17 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
             ).glossaryCustomMarker,
             onSelected: _onMoveOptionSelected,
             onCustomSubmitted: widget.allowCustom ? _submitUnmatched : null,
+            onCustomLeft: widget.allowCustom
+                ? (text) => _submitUnmatched(text, left: true)
+                : null,
             submitsAsText: widget.allowCustom ? widget.isShorthandToken : null,
+            readsAsLine: widget.allowCustom ? widget.readsAsLine : null,
             onCleared: _clearMove,
             commitOnBlur: true,
+            // A box that opens empty has nothing to put back, so leaving it, or
+            // Save, enters what was typed rather than losing it.
+            enterOnBlur:
+                widget.onSubmitUnmatchedText != null && moveText.isEmpty,
           ),
           if (def != null) ...[
             const SizedBox(height: 12),
@@ -3551,9 +3212,13 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
                 compoundMarkerLabel: l10n.glossaryCustomMarker,
                 onSelected: _onMoveOptionSelected,
                 onCustomSubmitted: widget.allowCustom ? _submitUnmatched : null,
+                onCustomLeft: widget.allowCustom
+                    ? (text) => _submitUnmatched(text, left: true)
+                    : null,
                 submitsAsText: widget.allowCustom
                     ? widget.isShorthandToken
                     : null,
+                readsAsLine: widget.allowCustom ? widget.readsAsLine : null,
                 onCleared: _clearMove,
                 commitOnBlur: true,
               ),
@@ -3672,9 +3337,13 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
                 compoundMarkerLabel: l10n.glossaryCustomMarker,
                 onSelected: _onMoveOptionSelected,
                 onCustomSubmitted: widget.allowCustom ? _submitUnmatched : null,
+                onCustomLeft: widget.allowCustom
+                    ? (text) => _submitUnmatched(text, left: true)
+                    : null,
                 submitsAsText: widget.allowCustom
                     ? widget.isShorthandToken
                     : null,
+                readsAsLine: widget.allowCustom ? widget.readsAsLine : null,
                 onCleared: _clearMove,
                 commitOnBlur: true,
               ),

@@ -24,6 +24,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'support/l10n_harness.dart';
 import 'support/screen_size.dart';
+import 'support/starting_figures.dart';
 import 'support/test_repositories.dart';
 
 /// Settings ▸ Defaults and the user's own new figures (#1023, maintainer
@@ -154,6 +155,9 @@ void main() {
     return repos;
   }
 
+  /// A starting figure to type over: with none saved the list is empty.
+  final standStill = standStills(1);
+
   Future<void> typeFirstMove(WidgetTester tester, String text) async {
     await tester.ensureVisible(find.byKey(const ValueKey('figure-0-summary')));
     await tester.tap(find.byKey(const ValueKey('figure-0-summary')));
@@ -169,7 +173,7 @@ void main() {
 
   testWidgets('a starting figure can be one of your figures for the default '
       'form, and is stored as a use of it', (tester) async {
-    final repos = await pump(tester);
+    final repos = await pump(tester, startingFigures: standStill);
     await typeFirstMove(tester, 'zoo');
     expect(find.byKey(zoomOption), findsOneWidget);
     await tester.tap(find.byKey(zoomOption));
@@ -202,7 +206,7 @@ void main() {
   });
 
   testWidgets('a figure for another form is not offered', (tester) async {
-    await pump(tester);
+    await pump(tester, startingFigures: standStill);
     await typeFirstMove(tester, 'jig');
     expect(
       find.byKey(const ValueKey('figure-0-move-option-userFigure:jig-id')),
@@ -212,7 +216,7 @@ void main() {
 
   testWidgets('with English dance the default form, its figures are offered '
       'instead', (tester) async {
-    await pump(tester, form: DanceForm.ecd);
+    await pump(tester, form: DanceForm.ecd, startingFigures: standStill);
     await typeFirstMove(tester, 'jig');
     expect(
       find.byKey(const ValueKey('figure-0-move-option-userFigure:jig-id')),
@@ -223,7 +227,7 @@ void main() {
   testWidgets('your figures are not offered while Custom Figures is off', (
     tester,
   ) async {
-    await pump(tester, customFigures: false);
+    await pump(tester, customFigures: false, startingFigures: standStill);
     await typeFirstMove(tester, 'zoo');
     expect(find.byKey(zoomOption), findsNothing);
     expect(

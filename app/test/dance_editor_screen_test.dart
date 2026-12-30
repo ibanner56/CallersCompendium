@@ -4,6 +4,7 @@ import 'package:compendium_core/compendium_core.dart';
 import 'package:compendium_core/testing.dart';
 import 'package:drift/drift.dart' as drift;
 import 'package:drift/native.dart';
+import 'package:flutter/gestures.dart' show PointerDeviceKind, kSecondaryButton;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -22,15 +23,19 @@ import 'package:compendium_app/src/screens/dance_editor/dance_editor_form.dart';
 import 'package:compendium_app/src/screens/dance_editor/name_picker.dart';
 import 'package:compendium_app/src/screens/dance_list_screen.dart';
 import 'package:compendium_app/src/theme/app_theme.dart';
+import 'package:compendium_app/src/theme/color_schemes.dart';
 import 'package:compendium_app/src/widgets/figure_list_editor.dart';
 import 'package:compendium_app/src/widgets/lingo_text_editing_controller.dart';
 import 'package:compendium_app/src/widgets/section_header.dart';
 
 import 'support/dropdown.dart';
+import 'support/starting_figures.dart';
 import 'support/test_repositories.dart';
 import 'support/new_dance_draft.dart';
+import 'support/real_fonts.dart';
 import 'support/dance_editor_setup.dart';
 import 'support/l10n_harness.dart';
+import 'support/type_figure.dart';
 import 'figures_support.dart';
 
 final _now = DateTime.utc(2026, 1, 1);
@@ -575,10 +580,6 @@ void main() {
     final settings = _SnippetSettings(repos.db);
     final snippets = WalkthroughSnippetLibraryController(settings);
     addTearDown(snippets.dispose);
-    await repos.settings.set(
-      kDefaultDanceFiguresTemplateKey,
-      encodeFigures([]),
-    );
     await _pumpEditor(tester, repos, snippetController: snippets);
     await tester.enterText(
       find.byKey(const ValueKey('title-field')),
@@ -2240,12 +2241,6 @@ void main() {
     tester,
   ) async {
     final repos = openTestRepositories();
-    // Start from a blank figure list so figure-add yields figure 0 (this test
-    // predates the DD.2 stand_still × 8 default template).
-    await repos.settings.set(
-      kDefaultDanceFiguresTemplateKey,
-      encodeFigures([]),
-    );
     await _pumpEditor(tester, repos);
 
     await tester.enterText(find.byKey(const ValueKey('title-field')), 'Swung');
@@ -2283,10 +2278,6 @@ void main() {
   testWidgets('a pass entered without who and where does not save until they '
       'are chosen (taxonomy v40)', (tester) async {
     final repos = openTestRepositories();
-    await repos.settings.set(
-      kDefaultDanceFiguresTemplateKey,
-      encodeFigures([]),
-    );
     await _pumpEditor(tester, repos);
 
     await tester.enterText(find.byKey(const ValueKey('title-field')), 'Pass');
@@ -2355,12 +2346,6 @@ void main() {
 
   testWidgets('a custom figure persists on save', (tester) async {
     final repos = openTestRepositories();
-    // Start from a blank figure list so figure-add yields figure 0 (this test
-    // predates the DD.2 stand_still × 8 default template).
-    await repos.settings.set(
-      kDefaultDanceFiguresTemplateKey,
-      encodeFigures([]),
-    );
     await _pumpEditor(tester, repos);
 
     await tester.enterText(find.byKey(const ValueKey('title-field')), 'Custom');
@@ -5505,6 +5490,7 @@ void main() {
         Progression.triple.name,
       );
       await repos.settings.set(kDefaultDancePhraseStructureKey, '6*8*2');
+      await saveStandStillStartingFigures(repos);
 
       // A previously-autosaved draft for a NEW dance, with its own metadata.
       const draft = EditorSnapshot(
@@ -5543,8 +5529,8 @@ void main() {
       expect(saved.formation.shape, FormationShape.becketCw);
       expect(saved.progression, Progression.double);
       expect(saved.phraseStructure.raw, '2*8*4');
-      // The restored draft's (empty) figure list overrides the DD.2 template
-      // seed rather than being appended to it.
+      // The restored draft's (empty) figure list overrides the saved starting
+      // figures rather than being appended to them.
       expect(figuresOf(saved), isEmpty);
     });
 
@@ -5593,27 +5579,6 @@ void main() {
         expect(saved.tagIds, ['t-live']);
       },
     );
-
-    testWidgets('new dance with no template seeds the default stand_still x8', (
-      tester,
-    ) async {
-      final repos = openTestRepositories();
-      await _pumpEditor(tester, repos);
-
-      await tester.enterText(
-        find.byKey(const ValueKey('title-field')),
-        'Seeded Dance',
-      );
-      await tester.tap(find.byKey(const ValueKey('save-dance')));
-      await tester.pumpAndSettle();
-
-      final saved = (await repos.dances.listAll()).single;
-      expect(figuresOf(saved), hasLength(8));
-      for (final figure in figuresOf(saved)) {
-        expect(figure.move, 'stand_still');
-        expect(figure.params['beats'], 8);
-      }
-    });
 
     testWidgets('new dance seeds figures from a saved template', (
       tester,
@@ -5703,272 +5668,6 @@ void main() {
       final saved = await repos.dances.getById('d1');
       expect(figuresOf(saved!), hasLength(1));
       expect(figuresOf(saved).single.move, 'swing');
-    });
-  });
-
-  // #1825: the free-text box is its own semantics boundary with its own label,
-  // the section help fits the active mode, and "Added N figures" is visible.
-  group('free-text box semantics and confirmation (#1825)', () {
-    const fieldKey = ValueKey('figure-free-text-field');
-
-    Future<CompendiumRepositories> reposWith({
-      required bool freeText,
-      bool seeded = false,
-    }) async {
-      final repos = openTestRepositories();
-      await repos.settings.set(kFreeTextEntryKey, freeText);
-      if (seeded) {
-        await repos.dances.create(
-          _dance(
-            id: 'd1',
-            figures: [
-              Figure(move: 'stand_still', params: const {'beats': 8}),
-              for (var i = 0; i < 5; i++)
-                Figure(move: 'swing', params: const {'beats': 16}),
-            ],
-          ),
-        );
-      }
-      return repos;
-    }
-
-    Future<void> openComposer(WidgetTester tester) async {
-      await tester.ensureVisible(find.byKey(const ValueKey('figure-add')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('figure-add')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('figure-add-figure')));
-      await tester.pumpAndSettle();
-    }
-
-    Future<void> typeAndSubmit(WidgetTester tester, String line) async {
-      await tester.enterText(find.byKey(fieldKey), line);
-      await tester.tap(find.byKey(const ValueKey('figure-free-text-submit')));
-      await tester.pumpAndSettle();
-    }
-
-    testWidgets('the box is labelled "Type a figure" and nothing else (empty '
-        'list)', (tester) async {
-      final handle = tester.ensureSemantics();
-      final repos = await reposWith(freeText: true);
-      await _pumpEditor(tester, repos);
-      await openComposer(tester);
-
-      final data = tester.getSemantics(find.byKey(fieldKey)).getSemanticsData();
-      expect(data.label, 'Type a figure');
-      handle.dispose();
-    });
-
-    testWidgets('the box label excludes the beat total and over-by warning', (
-      tester,
-    ) async {
-      final handle = tester.ensureSemantics();
-      final repos = await reposWith(freeText: true, seeded: true);
-      await _pumpEditor(tester, repos, danceId: 'd1');
-      // The seeded dance is over its beat budget, so the total row shows.
-      expect(find.textContaining('Over by'), findsWidgets);
-      await openComposer(tester);
-
-      final label = tester
-          .getSemantics(find.byKey(fieldKey))
-          .getSemanticsData()
-          .label;
-      expect(label, 'Type a figure');
-      expect(label, isNot(contains('Over by')));
-      expect(label, isNot(contains('Total')));
-      expect(label, isNot(contains('Warnings')));
-      handle.dispose();
-    });
-
-    testWidgets('section help describes typed lines in free-text mode and '
-        'moves in structured mode', (tester) async {
-      final freeText = await reposWith(freeText: true);
-      await _pumpEditor(tester, freeText);
-      expect(find.textContaining('typing a whole line'), findsOneWidget);
-      expect(find.textContaining('Type a move'), findsNothing);
-
-      await tester.pumpWidget(const SizedBox());
-      final structured = await reposWith(freeText: false);
-      await _pumpEditor(tester, structured);
-      expect(find.textContaining('Type a move'), findsOneWidget);
-      expect(find.textContaining('typing a whole line'), findsNothing);
-    });
-
-    testWidgets('adding figures shows a visible confirmation that clears on '
-        'the next keystroke', (tester) async {
-      final repos = await reposWith(freeText: true);
-      await _pumpEditor(tester, repos);
-      await openComposer(tester);
-
-      await typeAndSubmit(tester, 'neighbors balance & swing');
-      expect(
-        find.text(
-          "Added 1 figure. Type another, or choose Finish adding when you're "
-          'done.',
-        ),
-        findsOneWidget,
-      );
-      // Touch users have no Escape key; the visible line must not name it.
-      expect(find.textContaining('Escape'), findsNothing);
-
-      await tester.enterText(find.byKey(fieldKey), 'c');
-      await tester.pumpAndSettle();
-      expect(find.textContaining('Added 1 figure'), findsNothing);
-    });
-
-    testWidgets('Save adds a line still in the box, as Enter would (AUTH-1)', (
-      tester,
-    ) async {
-      final repos = await reposWith(freeText: true, seeded: true);
-      await _pumpEditor(tester, repos, danceId: 'd1');
-      await openComposer(tester);
-
-      await tester.enterText(find.byKey(fieldKey), 'neighbors balance & swing');
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('save-dance')));
-      await tester.pumpAndSettle();
-
-      final saved = figuresOf((await repos.dances.getById('d1'))!);
-      expect(saved, hasLength(7));
-      expect(saved.last.move, 'swing');
-      expect(saved.last.params['who'], 'neighbors');
-    });
-
-    testWidgets('Back with a line still in the box asks before discarding it '
-        '(AUTH-1)', (tester) async {
-      final repos = await reposWith(freeText: true, seeded: true);
-      await _pumpEditor(tester, repos, danceId: 'd1');
-      await openComposer(tester);
-
-      await tester.enterText(find.byKey(fieldKey), 'neighbors balance & swing');
-      await tester.pumpAndSettle();
-      await tester.pageBack();
-      await tester.pumpAndSettle();
-
-      expect(find.text('Discard changes?'), findsOneWidget);
-      expect(find.byKey(fieldKey), findsOneWidget);
-    });
-
-    testWidgets('a line in the box survives the figure list scrolling out of '
-        'the form', (tester) async {
-      final repos = await reposWith(freeText: true, seeded: true);
-      // A phone-sized window, so the form's lazy list would drop the figure
-      // list once it is scrolled well past it.
-      await _pumpEditor(
-        tester,
-        repos,
-        danceId: 'd1',
-        surfaceSize: const Size(600, 400),
-      );
-      final form = find
-          .descendant(
-            of: find.byType(ListView).first,
-            matching: find.byType(Scrollable),
-          )
-          .first;
-      await tester.scrollUntilVisible(
-        find.byKey(const ValueKey('figure-add')),
-        200,
-        scrollable: form,
-      );
-      await openComposer(tester);
-      await tester.enterText(find.byKey(fieldKey), 'neighbors balance & swing');
-      await tester.pumpAndSettle();
-      // Unfocused, the field no longer keeps its list child alive.
-      FocusManager.instance.primaryFocus?.unfocus();
-      await tester.pumpAndSettle();
-
-      await tester.drag(form, const Offset(0, -20000));
-      await tester.pumpAndSettle();
-      expect(find.byKey(fieldKey, skipOffstage: false), findsOneWidget);
-
-      await tester.tap(find.byKey(const ValueKey('save-dance')));
-      await tester.pumpAndSettle();
-      final saved = figuresOf((await repos.dances.getById('d1'))!);
-      expect(saved, hasLength(7));
-      expect(saved.last.move, 'swing');
-    });
-
-    testWidgets('a line in the box survives the custom-number banner '
-        'appearing above the figures', (tester) async {
-      final repos = await reposWith(freeText: true, seeded: true);
-      // ignore: unused_result
-      await repos.customFieldDefs.upsert(
-        CustomFieldDef(
-          id: 'f-num',
-          key: 'number',
-          label: 'Number',
-          type: CustomFieldType.number,
-        ),
-      );
-      await _pumpEditor(tester, repos, danceId: 'd1');
-      await openComposer(tester);
-      await tester.enterText(find.byKey(fieldKey), 'neighbors balance & swing');
-      await tester.pumpAndSettle();
-
-      // An invalid number shows the banner as the form's first child, which
-      // shifts every child below it.
-      await _expandMoreDetails(tester);
-      await tester.enterText(
-        find.byKey(const ValueKey('custom-f-num')),
-        '1e400',
-      );
-      await tester.pump(const Duration(milliseconds: 600));
-      await tester.pumpAndSettle();
-      // The banner is above the fields, which stay where they were; it may be
-      // scrolled out of view.
-      expect(
-        find.byKey(
-          const ValueKey('custom-field-validation-error'),
-          skipOffstage: false,
-        ),
-        findsOneWidget,
-      );
-      // The banner arriving does not take the focus from the field being
-      // typed in (#2231: the form's sections are kept, not rebuilt, when
-      // the list's items shift).
-      expect(
-        tester
-            .widget<EditableText>(
-              find.descendant(
-                of: find.byKey(const ValueKey('custom-f-num')),
-                matching: find.byType(EditableText),
-              ),
-            )
-            .focusNode
-            .hasFocus,
-        isTrue,
-      );
-      expect(
-        tester
-            .widget<TextField>(find.byKey(fieldKey, skipOffstage: false))
-            .controller!
-            .text,
-        'neighbors balance & swing',
-      );
-
-      await tester.enterText(find.byKey(const ValueKey('custom-f-num')), '5');
-      await tester.pump(const Duration(milliseconds: 600));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('save-dance')));
-      await tester.pumpAndSettle();
-      final saved = figuresOf((await repos.dances.getById('d1'))!);
-      expect(saved, hasLength(7));
-      expect(saved.last.move, 'swing');
-    });
-
-    testWidgets('the visible confirmation reports the count and goes away '
-        'with the box', (tester) async {
-      final repos = await reposWith(freeText: true);
-      await _pumpEditor(tester, repos);
-      await openComposer(tester);
-
-      await typeAndSubmit(tester, 'circle left 3/4; turn alone');
-      expect(find.textContaining('Added 2 figures'), findsOneWidget);
-
-      await tester.tap(find.byKey(const ValueKey('figure-free-text-done')));
-      await tester.pumpAndSettle();
-      expect(find.textContaining('Added 2 figures'), findsNothing);
     });
   });
 
@@ -6184,15 +5883,10 @@ void main() {
   });
 
   // Decision D2 on #1177 (Isaac, orchestration session, 2026-10-16): with
-  // Free-text entry on, a new dance starts empty and Enter on unmatched text
-  // in an existing row's Move box runs the free-text parser.
+  // free-text entry, which is always on now, a new dance starts empty and
+  // Enter on unmatched text in an existing row's Move box runs the free-text
+  // parser.
   group('free-text entry on existing rows and new dances (#1177)', () {
-    Future<CompendiumRepositories> freeTextRepos({bool on = true}) async {
-      final repos = openTestRepositories();
-      await repos.settings.set(kFreeTextEntryKey, on);
-      return repos;
-    }
-
     Future<void> submitInMoveBox(
       WidgetTester tester,
       int index,
@@ -6234,12 +5928,8 @@ void main() {
     testWidgets('a new dance with no saved template starts with no figures', (
       tester,
     ) async {
-      final repos = await freeTextRepos();
+      final repos = openTestRepositories();
       await _pumpEditor(tester, repos);
-
-      // The help line describes typed lines, not a whole-text custom.
-      expect(find.textContaining('typing a whole line'), findsOneWidget);
-      expect(find.textContaining('with its default values'), findsNothing);
 
       await tester.enterText(
         find.byKey(const ValueKey('title-field')),
@@ -6252,7 +5942,7 @@ void main() {
     testWidgets('a saved starting template still seeds a new dance', (
       tester,
     ) async {
-      final repos = await freeTextRepos();
+      final repos = openTestRepositories();
       await repos.settings.set(
         kDefaultDanceFiguresTemplateKey,
         encodeFigures([
@@ -6271,7 +5961,7 @@ void main() {
 
     testWidgets('Enter on a typed line in an existing row replaces the row '
         'with the parsed figure', (tester) async {
-      final repos = await freeTextRepos();
+      final repos = openTestRepositories();
       await seedDance(repos);
       await _pumpEditor(tester, repos, danceId: 'd1');
 
@@ -6286,7 +5976,7 @@ void main() {
 
     testWidgets('a line that parses to several figures replaces the row with '
         'all of them, in place', (tester) async {
-      final repos = await freeTextRepos();
+      final repos = openTestRepositories();
       await seedDance(repos);
       await _pumpEditor(tester, repos, danceId: 'd1');
 
@@ -6304,7 +5994,7 @@ void main() {
     testWidgets('an unrecognized line becomes a flagged parser-gap custom', (
       tester,
     ) async {
-      final repos = await freeTextRepos();
+      final repos = openTestRepositories();
       await seedDance(repos);
       await _pumpEditor(tester, repos, danceId: 'd1');
 
@@ -6317,37 +6007,747 @@ void main() {
       expect(saved[0].customOrigin, CustomOrigin.importGap);
     });
 
-    testWidgets('with free text off, unmatched text in an existing row still '
-        'makes a stated custom', (tester) async {
-      final repos = await freeTextRepos(on: false);
+    testWidgets('Add figure opens an empty row whose Move box offers moves, '
+        'and the arrow keys and Enter choose one', (tester) async {
+      final repos = openTestRepositories();
       await seedDance(repos);
       await _pumpEditor(tester, repos, danceId: 'd1');
 
-      await submitInMoveBox(tester, 1, 'circle left 3/4; turn alone');
-
-      final saved = await saveAndRead(tester, repos);
-      expect(saved, hasLength(3));
-      expect(saved[1].isCustom, isTrue);
-      expect(saved[1].params['text'], 'circle left 3/4; turn alone');
-      expect(saved[1].customOrigin, CustomOrigin.userEntered);
-    });
-
-    testWidgets('with free text off, a new dance keeps the stand-still '
-        'template', (tester) async {
-      final repos = await freeTextRepos(on: false);
-      await _pumpEditor(tester, repos);
+      final box = await addEmptyFigure(tester);
+      expect(box, findsOneWidget);
+      expect(find.byKey(const ValueKey('figure-3-move-input')), findsOneWidget);
+      await tester.enterText(box, 'sw');
+      await tester.pumpAndSettle();
       expect(
-        find.textContaining("text the app can't read becomes"),
+        find.byKey(const ValueKey('figure-3-move-option-swing')),
         findsOneWidget,
       );
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pumpAndSettle();
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+
+      final saved = await saveAndRead(tester, repos);
+      expect(saved, hasLength(4));
+      expect(saved.last.move, 'swing');
+    });
+
+    testWidgets('Enter on a whole line in a new row reads it into figures', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      await seedDance(repos);
+      await _pumpEditor(tester, repos, danceId: 'd1');
+
+      await typeNewFigure(tester, 'neighbors balance & swing; long lines');
+
+      final saved = await saveAndRead(tester, repos);
+      expect(saved, hasLength(5));
+      expect([for (final f in saved.skip(3)) f.move], ['swing', 'long_lines']);
+      expect(saved[3].params['who'], 'neighbors');
+      expect(saved[3].params['prefix'], 'balance');
+    });
+
+    /// Pumps the editor at the size the Move box reads to use its sheet.
+    Future<void> pumpOnPhone(
+      WidgetTester tester,
+      CompendiumRepositories repos, {
+      String? danceId,
+    }) async {
+      const size = Size(390, 844);
+      tester.view.physicalSize = size * tester.view.devicePixelRatio;
+      addTearDown(tester.view.resetPhysicalSize);
+      await _pumpEditor(tester, repos, danceId: danceId, surfaceSize: size);
+    }
+
+    /// Chooses Add figure and returns the field of the sheet it opens.
+    Future<Finder> addFigureOnPhone(WidgetTester tester) async {
+      final add = find.byKey(const ValueKey('figure-add'));
+      await tester.scrollUntilVisible(
+        add,
+        200,
+        scrollable: find
+            .descendant(
+              of: find.byType(ListView).first,
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      // Clear of the Save button floating over the bottom of the form.
+      await Scrollable.ensureVisible(tester.element(add), alignment: 0.5);
+      await tester.pumpAndSettle();
+      await tester.tap(add);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('figure-add-figure')));
+      await tester.pumpAndSettle();
+      expect(find.byType(BottomSheet), findsOneWidget);
+      return find.descendant(
+        of: find.byType(BottomSheet),
+        matching: find.byType(EditableText),
+      );
+    }
+
+    testWidgets(
+      'on a phone, a new row opens the sheet to type in, and Enter on '
+      'a whole line reads it and closes the sheet',
+      (tester) async {
+        final repos = openTestRepositories();
+        await pumpOnPhone(tester, repos);
+        await tester.enterText(
+          find.byKey(const ValueKey('title-field')),
+          'Typed Dance',
+        );
+
+        for (final line in ['neighbors balance & swing; long lines', 'sw']) {
+          final field = await addFigureOnPhone(tester);
+          expect(tester.widget<EditableText>(field).focusNode.hasFocus, isTrue);
+          await tester.enterText(field, line);
+          await tester.pumpAndSettle();
+          if (line == 'sw') {
+            await tester.tap(
+              find.descendant(
+                of: find.byType(BottomSheet),
+                matching: find.text('swing'),
+              ),
+            );
+          } else {
+            await tester.testTextInput.receiveAction(TextInputAction.done);
+          }
+          await tester.pumpAndSettle();
+          expect(find.byType(BottomSheet), findsNothing);
+        }
+
+        final saved = await saveAndRead(tester, repos);
+        expect(
+          [for (final f in saved) f.move],
+          ['swing', 'long_lines', 'swing'],
+        );
+      },
+    );
+
+    testWidgets('in a narrow window, the down arrow and Enter choose a '
+        'suggestion', (tester) async {
+      final repos = openTestRepositories();
+      await seedDance(repos);
+      await pumpOnPhone(tester, repos, danceId: 'd1');
+      await tester.enterText(await addFigureOnPhone(tester), 'sw');
+      await tester.pumpAndSettle();
+      for (final key in [
+        LogicalKeyboardKey.arrowDown,
+        LogicalKeyboardKey.arrowDown,
+        LogicalKeyboardKey.enter,
+      ]) {
+        await tester.sendKeyEvent(key);
+        await tester.pumpAndSettle();
+      }
+      expect(find.byType(BottomSheet), findsNothing);
+      expect((await saveAndRead(tester, repos)).last.move, 'swat_the_flea');
+    });
+
+    testWidgets('Esc closes the figure once a click chose a suggestion', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      await seedDance(repos);
+      await _pumpEditor(tester, repos, danceId: 'd1');
+      await tester.enterText(await addEmptyFigure(tester), 'sw');
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey('figure-3-move-option-swing')),
+        kind: PointerDeviceKind.mouse,
+      );
+      await tester.pumpAndSettle();
+      expect(tester.widget<TextField>(openMoveBox).focusNode!.hasFocus, isTrue);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(openMoveBox, findsNothing);
+    });
+
+    testWidgets(
+      'Esc closes the box\'s own menu, then the suggestions, then the '
+      'figure',
+      (tester) async {
+        final repos = openTestRepositories();
+        await seedDance(repos);
+        await _pumpEditor(tester, repos, danceId: 'd1');
+        await tester.enterText(await addEmptyFigure(tester), 'petro');
+        await tester.pumpAndSettle();
+        final menu = find.byType(AdaptiveTextSelectionToolbar);
+        final option = find.byKey(
+          const ValueKey('figure-3-move-option-petronella'),
+        );
+        await tester.tap(
+          openMoveBox,
+          kind: PointerDeviceKind.mouse,
+          buttons: kSecondaryButton,
+        );
+        await tester.pumpAndSettle();
+        expect(menu, findsOne);
+
+        Future<void> esc() async {
+          await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+          await tester.pumpAndSettle();
+        }
+
+        await esc();
+        expect(menu, findsNothing);
+        expect(option, findsOne);
+        await esc();
+        expect(option, findsNothing);
+        expect(openMoveBox, findsOne);
+        await esc();
+        expect(openMoveBox, findsNothing);
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.linux),
+    );
+
+    testWidgets('the arrow keys do not scroll the page the Move box is on', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      await seedDance(repos);
+      await _pumpEditor(
+        tester,
+        repos,
+        danceId: 'd1',
+        surfaceSize: const Size(1000, 600),
+      );
+      await tester.scrollUntilVisible(
+        find.byKey(const ValueKey('figure-add')),
+        200,
+        scrollable: find
+            .descendant(
+              of: find.byType(ListView).first,
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      final box = await addEmptyFigure(tester);
+      await tester.enterText(box, 'a');
+      await tester.pumpAndSettle();
+      final top = tester.getTopLeft(box);
+      for (var i = 0; i < 8; i++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+        await tester.pumpAndSettle();
+        expect(tester.getTopLeft(box), top);
+      }
+    });
+
+    // Enter used to take the first suggestion for any text that part of a
+    // move's name or keywords contains, which read none of these lines.
+    group('Enter on a line that part of a move contains', () {
+      Future<List<(String, Map<String, Object?>)>> enterAll(
+        WidgetTester tester,
+        DanceForm form,
+        List<String> lines,
+      ) async {
+        final repos = openTestRepositories();
+        await repos.dances.create(
+          Dance(
+            id: 'd1',
+            title: 'Lines',
+            form: form,
+            formation: const Formation(FormationShape.dupleImproper),
+            createdAt: DateTime.utc(2026),
+            updatedAt: DateTime.utc(2026),
+          ),
+        );
+        await _pumpEditor(tester, repos, danceId: 'd1');
+        for (final line in lines) {
+          await typeNewFigure(tester, line);
+          await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+          await tester.pumpAndSettle();
+        }
+        return [
+          for (final f in await saveAndRead(tester, repos)) (f.move, f.params),
+        ];
+      }
+
+      testWidgets('reads the line in a contra dance', (tester) async {
+        final figures = await enterAll(tester, DanceForm.contra, [
+          'N swing',
+          'cast off',
+          'mirror gate',
+          'arm left',
+        ]);
+        expect(figures.map((f) => f.$1), [
+          'swing',
+          'cast',
+          'gate',
+          'ecd_arm_turn',
+        ]);
+        expect(figures[0].$2['who'], 'neighbors');
+        expect(figures[1].$2['direction'], 'down');
+        expect(figures[1].$2['places'], 1);
+        expect(figures[2].$2['direction'], 'mirror');
+        expect(figures[3].$2['hand'], 'left');
+      });
+
+      testWidgets('reads the line in an English dance', (tester) async {
+        final figures = await enterAll(tester, DanceForm.ecd, [
+          'face partner',
+          'down a double',
+          'half figure 8',
+        ]);
+        expect(figures.map((f) => f.$1), [
+          'ecd_face',
+          'ecd_forward_and_back',
+          'ecd_figure_eight',
+        ]);
+        expect(figures[0].$2['endFacingWhom'], 'partners');
+        expect(figures[1].$2['where'], 'down');
+        expect(figures[2].$2['fraction'], 'half');
+      });
+
+      testWidgets('takes a move by its other name, though the text reads as '
+          'another with a note', (tester) async {
+        final figures = await enterAll(tester, DanceForm.contra, [
+          'pass through to an ocean wave',
+        ]);
+        expect(figures.single.$1, 'pass_the_ocean');
+      });
+
+      // ADR-015: text the app does not recognize is seen to be that, rather
+      // than turned into the nearest figure.
+      testWidgets(
+        'keeps what it cannot read, rather than a figure with that in '
+        'its name',
+        (tester) async {
+          const lines = ['sw', 'flea', 'left'];
+          final figures = await enterAll(tester, DanceForm.contra, lines);
+          expect(figures.map((f) => f.$1), everyElement(customMove));
+          expect(figures.map((f) => f.$2['text']), lines);
+        },
+      );
+
+      testWidgets('one Undo takes the line back', (tester) async {
+        final repos = openTestRepositories();
+        await _pumpEditor(tester, repos);
+        await typeNewFigure(tester, 'N swing');
+        final summary = find.byKey(const ValueKey('figure-0-summary'));
+        expect(
+          find.descendant(
+            of: summary,
+            matching: find.textContaining('neighbor swing'),
+          ),
+          findsOneWidget,
+        );
+
+        await tester.tap(find.byKey(const ValueKey('undo-button')));
+        await tester.pumpAndSettle();
+        expect(
+          find.descendant(
+            of: summary,
+            matching: find.text('(empty — choose a move)'),
+          ),
+          findsOneWidget,
+        );
+      });
+
+      testWidgets('takes a suggestion the arrow keys moved to', (tester) async {
+        final repos = openTestRepositories();
+        await repos.dances.create(
+          Dance(
+            id: 'd1',
+            title: 'Lines',
+            form: DanceForm.ecd,
+            formation: const Formation(FormationShape.dupleMinor),
+            createdAt: DateTime.utc(2026),
+            updatedAt: DateTime.utc(2026),
+          ),
+        );
+        await _pumpEditor(tester, repos, danceId: 'd1');
+        await typeNewFigure(tester, 'ring');
+        await tester.enterText(await addEmptyFigure(tester), 'ring');
+        await tester.pumpAndSettle();
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+        await tester.pumpAndSettle();
+        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await tester.pumpAndSettle();
+
+        final saved = await saveAndRead(tester, repos);
+        expect(
+          [for (final f in saved) f.move],
+          ['ecd_circle', 'ecd_balance_ring'],
+        );
+      });
+
+      testWidgets('has room for a long line in the phone\'s sheet, above the '
+          'keyboard at large text', (tester) async {
+        await loadBundledFonts(tester);
+        const size = Size(360, 640);
+        tester.view
+          ..devicePixelRatio = 1
+          ..physicalSize = size;
+        addTearDown(tester.view.reset);
+        await _pumpEditor(
+          tester,
+          openTestRepositories(),
+          theme: AppTheme.fromScheme(AppColorSchemes.light),
+          surfaceSize: size,
+          textScaler: const TextScaler.linear(2),
+        );
+        final field = await addFigureOnPhone(tester);
+        tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+        await tester.enterText(
+          field,
+          'neighbors balance and swing, then ladies chain across to your '
+          'partner and courtesy turn',
+        );
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        expect(find.byType(BottomSheet), findsOneWidget);
+      });
+    });
+
+    testWidgets('a line break pasted into a Move box becomes a space, not '
+        'nothing (#1824)', (tester) async {
+      final repos = openTestRepositories();
+      await seedDance(repos);
+      await _pumpEditor(tester, repos, danceId: 'd1');
+
+      final box = await addEmptyFigure(tester);
+      await tester.enterText(box, 'neighbors balance\n& swing');
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<TextField>(box).controller!.text,
+        'neighbors balance & swing',
+      );
+      // Enter is still Enter in it, not a new line.
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+
+      final saved = await saveAndRead(tester, repos);
+      expect(saved, hasLength(4));
+      expect(saved.last.move, 'swing');
+      expect(saved.last.params['prefix'], 'balance');
+    });
+
+    // AUTH-1-move-blur = (a) puts back text left in a Move box unless it is
+    // exactly a name. A figure still empty has nothing to put back, so a line
+    // left in it is entered instead (the maintainer, 30 December 2026).
+    group('a line typed in an empty figure and not entered', () {
+      const line = 'neighbors balance & swing';
+
+      Future<CompendiumRepositories> typed(
+        WidgetTester tester, [
+        String text = line,
+      ]) async {
+        final repos = openTestRepositories();
+        await seedDance(repos);
+        await _pumpEditor(tester, repos, danceId: 'd1');
+        await tester.enterText(await addEmptyFigure(tester), text);
+        await tester.pumpAndSettle();
+        return repos;
+      }
+
+      void expectLineAdded(List<Figure> saved) {
+        expect(saved, hasLength(4));
+        expect(saved.last.move, 'swing');
+        expect(saved.last.params['who'], 'neighbors');
+        expect(saved.last.params['prefix'], 'balance');
+      }
+
+      testWidgets('is added by Save', (tester) async {
+        final repos = await typed(tester);
+        expectLineAdded(await saveAndRead(tester, repos));
+      });
+
+      testWidgets('is added by opening another figure', (tester) async {
+        final repos = await typed(tester);
+        await tester.tap(find.byKey(const ValueKey('figure-0-summary')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey('figure-0-move-input')), findsOne);
+        expectLineAdded(await saveAndRead(tester, repos));
+      });
+
+      testWidgets('is added by moving to another field', (tester) async {
+        final repos = await typed(tester);
+        await tester.showKeyboard(find.byKey(const ValueKey('title-field')));
+        await tester.pumpAndSettle();
+        // As when what was typed is a move's name.
+        expect(tester.widget<TextField>(openMoveBox).controller!.text, 'swing');
+        expectLineAdded(await saveAndRead(tester, repos));
+      });
+
+      testWidgets('is added by Ctrl-Enter, which opens the next empty figure', (
+        tester,
+      ) async {
+        final repos = await typed(tester);
+        Future<void> ctrlEnter() async {
+          await tester.sendKeyDownEvent(LogicalKeyboardKey.control);
+          await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+          await tester.sendKeyUpEvent(LogicalKeyboardKey.control);
+          await tester.pumpAndSettle();
+        }
+
+        await ctrlEnter();
+        final next = find.byKey(const ValueKey('figure-4-move-input'));
+        expect(tester.widget<TextField>(next).controller!.text, isEmpty);
+        expect(tester.widget<TextField>(next).focusNode!.hasFocus, isTrue);
+        await tester.enterText(next, 'circle left 3/4');
+        await ctrlEnter();
+        expect(find.byKey(const ValueKey('figure-5-move-input')), findsOne);
+
+        final saved = await saveAndRead(tester, repos);
+        expect([for (final f in saved.skip(3)) f.move], ['swing', 'circle']);
+      });
+
+      testWidgets('is kept as an unrecognized figure when it cannot be read', (
+        tester,
+      ) async {
+        final repos = await typed(tester, 'wiggle the thingummy');
+        final saved = await saveAndRead(tester, repos);
+        expect(saved, hasLength(4));
+        expect(saved.last.isCustom, isTrue);
+        expect(saved.last.params['text'], 'wiggle the thingummy');
+        expect(saved.last.customOrigin, CustomOrigin.importGap);
+      });
+
+      testWidgets('is kept so too when it is part of a move\'s name', (
+        tester,
+      ) async {
+        final repos = await typed(tester, 'petro');
+        final saved = await saveAndRead(tester, repos);
+        expect(saved, hasLength(4));
+        expect(saved.last.isCustom, isTrue);
+        expect(saved.last.params['text'], 'petro');
+      });
+
+      testWidgets('takes a move named by it in full', (tester) async {
+        final repos = await typed(tester, 'ocean wave');
+        final saved = await saveAndRead(tester, repos);
+        expect(saved.last.move, 'pass_the_ocean');
+      });
+
+      // Its Move box opens empty too.
+      testWidgets('in a stand still is added too, and Back asks first', (
+        tester,
+      ) async {
+        final repos = openTestRepositories();
+        await seedDance(repos);
+        await _pumpEditor(tester, repos, danceId: 'd1');
+        await _openFigure(tester, 1);
+        await tester.enterText(openMoveBox, line);
+        await tester.pumpAndSettle();
+
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+        expect(find.text('Discard changes?'), findsOneWidget);
+        await tester.tap(find.text('Keep editing'));
+        await tester.pumpAndSettle();
+
+        final saved = await saveAndRead(tester, repos);
+        expect(
+          [for (final f in saved) f.move],
+          ['stand_still', 'swing', 'swing'],
+        );
+      });
+
+      // Opening the menu takes focus from the box.
+      for (final kind in [PointerDeviceKind.touch, PointerDeviceKind.mouse]) {
+        testWidgets('is added by the figure\'s own menu, which opens '
+            '(${kind.name})', (tester) async {
+          await typed(tester);
+          await tester.tap(
+            find.byKey(const ValueKey('figure-3-menu')),
+            kind: kind,
+          );
+          await tester.pumpAndSettle();
+          expect(
+            find.descendant(
+              of: find.byKey(const ValueKey('figure-3-summary')),
+              matching: find.textContaining('balance & swing'),
+            ),
+            findsOneWidget,
+          );
+          await tester.tap(find.byKey(const ValueKey('figure-3-duplicate')));
+          await tester.pumpAndSettle();
+          expect(find.byKey(const ValueKey('figure-4-summary')), findsOne);
+        });
+      }
+
+      // Pressing the button leaves the box, which enters the line; the click
+      // comes when it is released.
+      testWidgets('is added by a click on the figure\'s row, which closes it', (
+        tester,
+      ) async {
+        final repos = await typed(tester);
+        final click = await tester.startGesture(
+          tester.getCenter(find.byKey(const ValueKey('figure-3-summary'))),
+          kind: PointerDeviceKind.mouse,
+        );
+        await tester.pumpAndSettle();
+        await click.up();
+        await tester.pumpAndSettle();
+        expect(openMoveBox, findsNothing);
+        expectLineAdded(await saveAndRead(tester, repos));
+      });
+
+      testWidgets('is added by a press outside it, which leaves the figure '
+          'open', (tester) async {
+        final repos = await typed(tester);
+        await tester.tap(
+          find.text('Figures').first,
+          kind: PointerDeviceKind.mouse,
+          warnIfMissed: false,
+        );
+        await tester.pumpAndSettle();
+        expect(tester.widget<TextField>(openMoveBox).controller!.text, 'swing');
+        expectLineAdded(await saveAndRead(tester, repos));
+      });
+
+      testWidgets('is not left in the box of the stand still it starts with', (
+        tester,
+      ) async {
+        final repos = await typed(tester, 'stand still; $line');
+        await tester.showKeyboard(find.byKey(const ValueKey('title-field')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey('figure-4-summary')), findsOne);
+        expect(tester.widget<TextField>(openMoveBox).controller!.text, isEmpty);
+
+        await tester.tap(find.byKey(const ValueKey('undo-button')));
+        await tester.pumpAndSettle();
+        await _openFigure(tester, 3);
+        await tester.enterText(openMoveBox, 'stand still; $line');
+        await tester.pumpAndSettle();
+        final saved = await saveAndRead(tester, repos);
+        expect(
+          [for (final f in saved.skip(3)) f.move],
+          ['stand_still', 'swing'],
+        );
+      });
+
+      testWidgets('is still there when Esc closes the suggestions, and added '
+          'when it closes the figure', (tester) async {
+        final repos = await typed(tester, 'petro');
+        final option = find.byKey(
+          const ValueKey('figure-3-move-option-petronella'),
+        );
+        expect(option, findsOneWidget);
+
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pumpAndSettle();
+        expect(option, findsNothing);
+        expect(tester.widget<TextField>(openMoveBox).controller!.text, 'petro');
+
+        // Typing on shows them again, for Esc to close again.
+        await tester.enterText(openMoveBox, 'petronel');
+        await tester.pumpAndSettle();
+        expect(option, findsOneWidget);
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pumpAndSettle();
+        expect(option, findsNothing);
+        expect(openMoveBox, findsOneWidget);
+
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pumpAndSettle();
+        expect(openMoveBox, findsNothing);
+        final saved = await saveAndRead(tester, repos);
+        expect(saved.last.params['text'], 'petronel');
+      });
+
+      testWidgets('is brought back by Redo after Undo', (tester) async {
+        final repos = await typed(tester);
+        await tester.tap(find.byKey(const ValueKey('undo-button')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('redo-button')));
+        await tester.pumpAndSettle();
+        expectLineAdded(await saveAndRead(tester, repos));
+      });
+
+      testWidgets('is added by closing the phone\'s sheet', (tester) async {
+        final repos = openTestRepositories();
+        await seedDance(repos);
+        await pumpOnPhone(tester, repos, danceId: 'd1');
+        await tester.enterText(await addFigureOnPhone(tester), line);
+        await tester.pumpAndSettle();
+        await tester.tapAt(const Offset(195, 20));
+        await tester.pumpAndSettle();
+        expect(find.byType(BottomSheet), findsNothing);
+
+        expectLineAdded(await saveAndRead(tester, repos));
+      });
+
+      testWidgets('in a figure that has a move is put back', (tester) async {
+        final repos = openTestRepositories();
+        await seedDance(repos);
+        await _pumpEditor(tester, repos, danceId: 'd1');
+        await _openFigure(tester, 2);
+        await tester.enterText(openMoveBox, line);
+        await tester.pumpAndSettle();
+        final saved = await saveAndRead(tester, repos);
+        expect(saved, hasLength(3));
+        expect(saved.last.params['prefix'], isNot('balance'));
+      });
+
+      // On a computer, switching windows takes focus from the box and gives it
+      // back: the line is still being typed.
+      testWidgets('is still in the box after switching windows', (
+        tester,
+      ) async {
+        FocusManager.instance.listenToApplicationLifecycleChangesIfSupported();
+        await typed(tester);
+        final box = tester.widget<TextField>(openMoveBox);
+        expect(box.focusNode!.hasFocus, isTrue);
+
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.inactive,
+        );
+        await tester.pumpAndSettle();
+        expect(box.focusNode!.hasFocus, isFalse);
+        expect(tester.widget<TextField>(openMoveBox).controller!.text, line);
+
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        );
+        await tester.pumpAndSettle();
+        expect(box.focusNode!.hasFocus, isTrue);
+        expect(tester.widget<TextField>(openMoveBox).controller!.text, line);
+      }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
+    });
+
+    // The added row is what counts as unsaved, whatever is typed in it.
+    testWidgets('Back from a new row asks before discarding it and the line '
+        'typed in it', (tester) async {
+      final repos = openTestRepositories();
+      await seedDance(repos);
+      await _pumpEditor(tester, repos, danceId: 'd1');
+
+      await tester.enterText(
+        await addEmptyFigure(tester),
+        'neighbors balance & swing',
+      );
+      await tester.pumpAndSettle();
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      expect(find.text('Discard changes?'), findsOneWidget);
+    });
+
+    // Earlier versions stored a "Free-text entry" switch, off by default; one
+    // left off, or synced from a device still on such a version, does nothing.
+    testWidgets('a stored "off" Free-text entry switch changes nothing', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      await repos.settings.set(kFreeTextEntryKey, false);
+      await _pumpEditor(tester, repos);
+      expect(find.textContaining('or type a whole line'), findsOneWidget);
+      expect(find.byKey(const ValueKey('figure-0-summary')), findsNothing);
+
+      // A line is read in a new row, and in a row already in the list.
+      await typeNewFigure(tester, 'neighbors balance & swing');
+      await typeNewFigure(tester, 'long lines');
+      await submitInMoveBox(tester, 0, 'circle left 3/4; turn alone');
 
       await tester.enterText(
         find.byKey(const ValueKey('title-field')),
-        'Seeded',
+        'Typed Dance',
       );
       final saved = await saveAndRead(tester, repos);
-      expect(saved, hasLength(8));
-      expect(saved.every((f) => f.move == 'stand_still'), isTrue);
+      expect(saved.map((f) => f.move), ['circle', 'turn_alone', 'long_lines']);
     });
   });
 
@@ -6356,11 +6756,6 @@ void main() {
       tester,
     ) async {
       final repos = openTestRepositories();
-      // Blank starting template so figure-add yields figure 0.
-      await repos.settings.set(
-        kDefaultDanceFiguresTemplateKey,
-        encodeFigures([]),
-      );
       // Configure a per-move default: circle goes right (default is left).
       await repos.settings.set(
         kDefaultMoveParamOverridesKey,

@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'support/dance_editor_setup.dart';
 import 'support/l10n_harness.dart';
+import 'support/starting_figures.dart';
 import 'support/test_repositories.dart';
 
 final _now = DateTime.utc(2026, 1, 1);
@@ -219,6 +220,8 @@ void main() {
       tester,
     ) async {
       final repos = openTestRepositories();
+      // Enough rows for the form to scroll Title out of the list.
+      await saveStandStillStartingFigures(repos);
       await _pump(tester, repos, size: const Size(390, 844));
       await scrollToEnd(tester);
 

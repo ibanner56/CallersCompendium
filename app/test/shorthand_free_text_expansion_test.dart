@@ -13,6 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'support/l10n_harness.dart';
 import 'support/test_repositories.dart';
+import 'support/type_figure.dart';
 
 Figure _swing() =>
     Figure(move: 'swing', params: {'who': 'neighbors', 'beats': 16});
@@ -79,7 +80,6 @@ void main() {
     tester,
   ) async {
     final repos = openTestRepositories();
-    await repos.settings.set(kFreeTextEntryKey, true);
     await repos.settings.set(kDefaultDanceFiguresTemplateKey, '[]');
 
     final shorthands = ShorthandMappingsController(repos.settings);
@@ -88,19 +88,9 @@ void main() {
 
     await _pumpDefaultsWithShorthands(tester, repos, shorthands);
 
-    await tester.tap(find.byKey(const ValueKey('figure-add')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('figure-add-figure')));
-    await tester.pumpAndSettle();
-
     // Typing the shorthand token (any casing) expands to the mapped figure,
     // NOT a custom figure from the free-text parser.
-    await tester.enterText(
-      find.byKey(const ValueKey('figure-free-text-field')),
-      'NS',
-    );
-    await tester.tap(find.byKey(const ValueKey('figure-free-text-submit')));
-    await tester.pumpAndSettle();
+    await typeNewFigure(tester, 'NS');
 
     final stored = danceFiguresTemplateFromStored(
       await repos.settings.get(kDefaultDanceFiguresTemplateKey),
@@ -114,7 +104,6 @@ void main() {
     'a non-matching line still falls through to the free-text parser',
     (tester) async {
       final repos = openTestRepositories();
-      await repos.settings.set(kFreeTextEntryKey, true);
       await repos.settings.set(kDefaultDanceFiguresTemplateKey, '[]');
 
       final shorthands = ShorthandMappingsController(repos.settings);
@@ -125,20 +114,7 @@ void main() {
 
       await _pumpDefaultsWithShorthands(tester, repos, shorthands);
 
-      await tester.tap(find.byKey(const ValueKey('figure-add')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('figure-add-figure')));
-      await tester.pumpAndSettle();
-      await tester.enterText(
-        find.byKey(const ValueKey('figure-free-text-field')),
-        'Neighbor swing',
-      );
-      // The buttons sit beneath the field, which can be below the fold here.
-      await tester.ensureVisible(
-        find.byKey(const ValueKey('figure-free-text-submit')),
-      );
-      await tester.tap(find.byKey(const ValueKey('figure-free-text-submit')));
-      await tester.pumpAndSettle();
+      await typeNewFigure(tester, 'Neighbor swing');
 
       final stored = danceFiguresTemplateFromStored(
         await repos.settings.get(kDefaultDanceFiguresTemplateKey),

@@ -25,9 +25,8 @@ There are three ways in:
 
 - **New dance**, from your [collection](./glossary.md#collection) — starts a new
   dance with your
-  [starting figures](#start-new-dances-the-way-you-work): eight stand stills of
-  eight beats unless you change them, or none while
-  [Free-text entry](#free-text-entry) is on. The screen is titled **New dance**.
+  [starting figures](#start-new-dances-the-way-you-work), or with none if you
+  haven't saved any. The screen is titled **New dance**.
 - **Edit**, from a dance's detail view — opens that dance. The screen is titled
   **Edit dance**.
 - **Import and edit**, on a row in the [import review](./imports.md) list — brings
@@ -55,7 +54,7 @@ up to as you go.
 
 ### Type and press Enter
 
-You put a figure in by typing its name. Choose **Add figure** (or **Add first figure** on
+You put a figure in by typing it. Choose **Add figure** (or **Add first figure** on
 an empty dance). The button opens a small menu, which also adds a
 [group](#group-figures), several figures from text, and
 [a heading, a comment or a diagram](#headings-comments-and-diagrams).<!-- keyboard --> From the
@@ -63,11 +62,13 @@ keyboard, press Space or Enter on the button and focus
 lands on **Add figure**. Press Enter to choose it, use the up and down arrow keys
 to reach the other choices, and press Escape to close the menu.<!-- /keyboard -->
 
-**Add figure** adds a row with its **Move** box focused. As you type, the app
-offers matching [moves](./glossary.md#move); press Enter to accept one and it is
-added with that move's default settings. Typing `sw` and pressing Enter, for
-example, gives you a swing. (With [Free-text entry](#free-text-entry) on, the
-box takes a whole line instead; see that section.)
+**Add figure** adds an empty figure with its **Move** box focused. As you type, the app
+offers matching [moves](./glossary.md#move). Choose one, and it is added with that
+move's default settings.<!-- keyboard --> From the keyboard, press the down arrow
+until the one you want is marked, then Enter: typing `sw` and pressing **↓** and
+Enter gives you a swing.<!-- /keyboard --> You can also type a whole line there,
+such as `neighbor balance & swing`, and press Enter; see
+[Free-text entry](#free-text-entry).
 
 The moves offered are those of the dance's **Type**:
 
@@ -134,8 +135,9 @@ beat total visible below the list.*
 ![The dance editor showing figure entry in progress, recognized figure rows, and the running beat total](images/dance-editor-figure-entry.png)
 
 To go on to the next figure, choose **Add figure** again.<!-- keyboard --> On a computer you can
-press **Ctrl-Enter** (**Cmd-Enter** on a Mac) instead: from the last figure, it
-adds a new one.<!-- /keyboard -->
+press **Ctrl-Enter** (**Cmd-Enter** on a Mac) in an open figure instead: from the
+last one, it adds a new one. So you can type a whole dance line after line, with
+Ctrl-Enter after each.<!-- /keyboard -->
 
 Anything you add that the app can't recognize is still kept: it becomes an
 [unrecognized figure](#unrecognized-figure) holding your text. Nothing you add
@@ -143,23 +145,43 @@ is thrown away because the app didn't understand it.
 
 #### How the Move box chooses
 
-Pressing Enter in a figure's **Move** box chooses, in this order:
+Pressing Enter in a figure's **Move** box takes what you typed. The app never picks
+a suggestion for you from part of a name: `N swing` is a swing with your neighbor,
+not a meltdown swing, and `gnat` alone is an unrecognized figure until you choose
+**box the gnat** from the suggestions.<!-- keyboard --> To choose one from the
+keyboard, press the up or down arrow until it is marked, then Enter.<!-- /keyboard -->
 
-1. the move (or [your own figure](#your-own-figures)) whose name is exactly what
-   you typed, so `star` is a star and not a star through
-2. with **Free-text entry** on, your [shorthand](#figure-shorthands) with that
-   token, so a short token such as `rl` is not taken for the first move whose
-   name contains it
-3. the first suggestion offered
+Your text is taken as the first of these that fits:
+
+1. your [shorthand](#figure-shorthands) with that token
+2. the move, or [your own figure](#your-own-figures), whose name is exactly what you
+   typed, so `star` is a star and not a star through
+3. your own figure that has it as one of its other names
+4. the figure or figures it reads as, when the app can read all of it as a
+   [whole line](#free-text-entry)
+5. another dance type's figure with exactly that name, or a move that is also known
+   by it, so `ocean wave` is a pass the ocean
+6. an unrecognized figure holding your text, or as much of the line as the app can
+   read
+
+In a figure of a [group](#group-figures) lines aren't read, and neither are
+shorthands, so any text that isn't a name is kept as an unrecognized figure.
 
 If you leave a figure's **Move** box without pressing Enter (by moving to another
 box, saving, or closing the figure or opening another one), what you typed is
-used only when it is exactly a move's name, one of your own figures' names, or,
-with **Free-text entry** on, one of your shorthands. Anything else, such as part
-of a name, goes back to the move the figure had: leaving the box never picks a
-suggestion for you or makes an unrecognized figure. On a phone the same goes for
-closing the list of moves without choosing one. Going back with such a name or
-shorthand still in the box asks before discarding it.
+used only when it is exactly a move's name, one of your own figures' names, or
+one of your shorthands. Anything else, such as part of a name, goes back to the
+move the figure had.
+
+A figure that is still empty, or a stand still, keeps whatever you typed in it:
+leaving the box, or pressing **Save**, does what Enter would. A figure left empty
+isn't saved. A figure of a [group](#group-figures), or of a shorthand, keeps
+what you typed only when you press Enter.
+
+On a phone the same goes for closing the list of moves without choosing one.
+Going back while the box holds something that leaving it would use asks before
+discarding it.<!-- keyboard --> Switching to another window on a computer isn't
+leaving the box: what you typed is still there when you come back.<!-- /keyboard -->
 
 ### Adjust a figure
 
@@ -411,8 +433,8 @@ contra dance), **Warnings** names the type most of them are from and says
 how many are of that type. They are kept and shown as they are. A figure of
 another type that the dance's own type has nothing like, whose row names its
 type, isn't counted, nor a contra figure in an English dance that saving
-turns into its English twin, nor a **stand still** row, such as those a new
-dance starts with. A square dance you have just changed from contra, or
+turns into its English twin, nor a **stand still** row, which holds a place in
+a dance of any type. A square dance you have just changed from contra, or
 one imported before squares could borrow figures, can show this warning
 for the contra swings, circles and promenades it holds.
 
@@ -886,9 +908,8 @@ the distinction, so they do not need this extra confirmation.
 
 The draft is written about half a second after you stop typing, and at once
 when you switch away from the app on a phone or tablet, or close it on a
-computer. It holds your changes and a line typed in the **Type a figure** box
-but not yet added; restoring the draft puts that line back in the box, not
-added. Drafts stay on your device:
+computer. It holds your changes, but not text still in a figure's **Move** box
+that you haven't pressed Enter on. Drafts stay on your device:
 the app never uploads or shares them or puts them in an export, though your
 [device's own backup](./backup-portability.md#your-devices-own-backup) can copy
 them with the rest of the app's data.
@@ -946,7 +967,8 @@ right away (if you turned on **Confirm before delete** in
 ## Faster ways to enter figures
 
 Once you are comfortable with the editor, these save typing: paste or photograph a
-whole dance, type whole figure lines, and teach the app your own shortcuts.
+whole dance, let the app read more from each line you type, and teach it your own
+shortcuts.
 
 ### Add several figures at once
 
@@ -960,10 +982,9 @@ A1 (8) Neighbor balance & swing
 A2 (8) Ladies chain
 ```
 
-Each line is read as the Move box reads a line you type with
-[Free-text entry](#free-text-entry) on, with your
-[shorthands](#figure-shorthands) and your dialect, whether Free-text entry is
-on or not. Blank lines are skipped, and so is a line that is only a phrase
+Each line is read as the **Move** box reads a whole line (see
+[Free-text entry](#free-text-entry)), with your
+[shorthands](#figure-shorthands) and your dialect. Blank lines are skipped, and so is a line that is only a phrase
 label, such as an `A1` heading.
 [Headings, comments and diagrams](./sharing.md#headings-comments-and-diagrams-in-text)
 written as this app's text exports write them come in as what they are, and so
@@ -1077,31 +1098,15 @@ a card, instead of picking one move at a time. Type `neighbor balance & swing`
 and you get one figure, a swing with a balance; type `16 circle left 3/4` and you
 get a sixteen-beat circle left three-quarters.
 
-To turn it on, open
-[Settings ▸ Dialect ▸ Dance details & shorthands](./settings.md#dance-details--shorthands)
-and turn on **Free-text entry**. It is off by default.
+Type the line into a figure's **Move** box, whether you have just added the figure
+or it is [already in the dance](#change-a-figure-by-typing-over-it), and press
+Enter:
 
-With it on:
-
-- **Add figure** opens **Type a figure**: one box that takes a whole line and
-  offers no move suggestions. Press Enter and the line is added. (`sw` typed
-  there on its own is an unrecognized figure, not a swing.)
-- The box stays open after each line so you can keep going: type, Enter, type,
-  Enter. When you have entered all your figures, choose **Finish adding**: it
-  adds a line still in the box, as Enter would, and then closes the box. Press
-  Enter on a blank box to close it too.<!-- keyboard --> Escape closes the box without adding
-  what is in it.<!-- /keyboard -->
-- A line you have typed but not added is not lost if you move on. **Save** adds
-  it first, as Enter would, and leaving the editor with a line in the box asks
-  **Discard changes?**. If the app closes first, the line is kept in the
-  [draft](#your-work-is-kept-while-you-type): restoring the draft puts it back
-  in the box, still not added.
-- A line under the box tells you how many figures the line added and invites
-  you to type another (a screen reader announces the count too). It goes away
-  when you start typing.
-- A new dance starts with no figures, so there are no placeholders to delete
-  first, unless you have saved your own
-  [starting figures](#start-new-dances-the-way-you-work).
+- Text that is exactly a move's name is taken as that move. Any other text is read
+  as a line.
+  [How the Move box chooses](#how-the-move-box-chooses) has the details.
+- The figure becomes what the line reads as. A line can read as several figures,
+  which all go in that figure's place. (A screen reader announces how many.)
 - Your [figure shorthands](#figure-shorthands) work.
 
 A line that states no count starts with the figure's usual beats, and they
@@ -1381,16 +1386,14 @@ they are when you pick a new move: the note and the step go on the first of the
 new figures (after any note you typed with the line), and the progression mark
 on the last. Typing a move's name and choosing it works as usual.
 
-With **Free-text entry** off, a line typed into an existing figure's **Move** box
-is kept as an unrecognized figure holding your text.
+Inside a [group](#group-figures), text typed into a figure's **Move** box that
+isn't a move's name is kept as an unrecognized figure holding your text.
 
 ### Figure shorthands
 
 If you type the same run of figures over and over, teach it to the app once as
 a [shorthand](./glossary.md#shorthand): a short token, such as `pbs`, that adds
-the figures it stands for. Shorthands work only while
-[Free-text entry](#free-text-entry) is on, and the **Figure shorthands** row is
-grayed out until you turn it on.
+the figures it stands for.
 
 1. Open **Settings ▸ Dialect ▸ Dance details & shorthands ▸ Figure shorthands**.
 2. Choose **New shorthand**.
@@ -1398,19 +1401,21 @@ grayed out until you turn it on.
    will type. It is matched without regard to capitals, so `NBS` and `nbs` are
    the same shorthand. It can be up to 64 characters long.
 4. Under **Expands to**, add the figure or figures it inserts, in order, up to
-   64 figures. You build them exactly the way you build a normal figure, with
-   the same options and the same checks.
+   64 figures. You build them as you build a figure in a dance, with
+   the same options and the same checks, except that a whole figure line typed
+   here is not read: it is kept as an unrecognized figure.
 5. Save the shorthand.
 
-Now type the token as a line, in the free-text box or in an existing figure's
-**Move** box, and press Enter: the figures it stands for are added, or replace
-that figure in the same place in the dance.
+Now type the token on its own in a figure's **Move** box, a new figure's or one
+already in the dance, and press Enter: the figures it stands for take that
+figure's place.
 
 Each shorthand has to be unique, and the app tells you if you reuse a token that
 is already taken. Shorthands are matched before the app tries to read a line as
 a figure, so a shorthand named for something the app already understands, such
-as `swing`, replaces that reading every time you type it. The editor warns you
-when your shorthand is such a word, but still lets you save it.
+as `swing`, replaces that reading when you type it. (Typing `swing` over a figure
+that is a swing already changes nothing.) The editor warns you when your shorthand
+is such a word, but still lets you save it.
 
 The app keeps up to 500 of these shorthands; once you have that many, **New
 shorthand** tells you so, and you can add another after deleting one. Deleting a
@@ -1809,8 +1814,7 @@ as:
   (`A:2*8*2 + B:1*8*2`, for English dances) go in the field; the rows don't
   show for a default that has them, and are dimmed if you type them.
 - **Starting figures** — the figures a new dance starts with. It defaults to
-  eight stand stills of eight beats each, or to no figures while **Free-text
-  entry** is on; clear it for a completely blank dance.
+  none, so a new dance is blank until you add its figures.
 - **Meanwhile defaults** and **Modifier defaults** — the figures a new
   [meanwhile](#meanwhile-figures) or [modifier](#modifier-figures) group starts
   with.

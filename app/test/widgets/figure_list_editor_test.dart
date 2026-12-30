@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:compendium_app/src/theme/app_theme_extension.dart';
 import 'package:compendium_app/src/data/aggressive_beats_update_scope.dart';
 import 'package:compendium_app/src/editor/figure_draft.dart';
-import 'package:compendium_app/src/editor/free_text_composer_controller.dart';
 import 'package:compendium_app/src/search/facet_labels.dart';
 import 'package:compendium_app/src/widgets/dashed_border.dart';
 import 'package:compendium_app/src/widgets/figure_list_editor.dart';
@@ -13,11 +12,13 @@ import 'package:compendium_app/src/widgets/lingo_text_editing_controller.dart';
 import 'package:compendium_core/compendium_core.dart';
 import 'package:compendium_core/testing.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../support/announcements.dart';
+import '../support/figure_lines.dart';
 import '../support/l10n_harness.dart';
+import '../support/type_figure.dart';
 
 // A taxonomy where the custom move's beats default is 16, not the standard 8.
 // The divergent value means any hardcoded ?? 8 or
@@ -61,7 +62,6 @@ class _Host extends StatefulWidget {
     this.wireAddMeanwhile = false,
     this.wireAddModifier = false,
     this.meanwhileAdder,
-    this.freeTextAdder,
     this.freeTextReplacer,
     this.allowAdding = true,
     this.allowDuplicating = true,
@@ -87,7 +87,6 @@ class _Host extends StatefulWidget {
   final bool wireAddMeanwhile;
   final bool wireAddModifier;
   final Future<String?> Function(List<FigureDraft> drafts)? meanwhileAdder;
-  final int Function(List<Figure> figures)? freeTextAdder;
   final int Function(FigureDraft draft, List<Figure> figures)? freeTextReplacer;
   final bool allowAdding;
   final bool allowDuplicating;
@@ -145,7 +144,6 @@ class _HostState extends State<_Host> {
               moveParamDefaults: widget.moveParamDefaults,
               mixer: widget.mixer,
               formationShape: widget.formationShape,
-              freeTextEntry: widget.freeTextEntry,
               dialect: widget.dialect,
               showWordingOverride: widget.showWordingOverride,
               requireStatedParams: widget.requireStatedParams,
@@ -175,19 +173,6 @@ class _HostState extends State<_Host> {
                       );
                       setState(() => widget.drafts.add(draft));
                       return Future.value(draft.id);
-                    }
-                  : null,
-              onAddFreeText: widget.freeTextEntry
-                  ? (figures) {
-                      if (widget.freeTextAdder != null) {
-                        return widget.freeTextAdder!(figures);
-                      }
-                      setState(
-                        () => widget.drafts.addAll(
-                          figures.map(FigureDraft.fromFigure),
-                        ),
-                      );
-                      return figures.length;
                     }
                   : null,
               onReplaceWithFreeText: widget.freeTextEntry
@@ -276,7 +261,6 @@ Future<void> _pump(
   bool wireAddMeanwhile = false,
   bool wireAddModifier = false,
   Future<String?> Function(List<FigureDraft> drafts)? meanwhileAdder,
-  int Function(List<Figure> figures)? freeTextAdder,
   int Function(FigureDraft draft, List<Figure> figures)? freeTextReplacer,
   bool allowAdding = true,
   bool allowDuplicating = true,
@@ -311,7 +295,6 @@ Future<void> _pump(
       wireAddMeanwhile: wireAddMeanwhile,
       wireAddModifier: wireAddModifier,
       meanwhileAdder: meanwhileAdder,
-      freeTextAdder: freeTextAdder,
       freeTextReplacer: freeTextReplacer,
       allowAdding: allowAdding,
       allowDuplicating: allowDuplicating,
@@ -740,6 +723,21 @@ void main() {
     expect(drafts, hasLength(1));
   });
 
+  testWidgets('an empty figure row added is announced by its number among the '
+      'figures, not the rows', (tester) async {
+    final announcements = recordAnnouncements();
+    final drafts = [
+      FigureDraft.fromFigure(headingLine('Part 1')),
+      FigureDraft.fromFigure(leadStep()),
+      FigureDraft.fromFigure(commentLine('Everyone is home.')),
+    ];
+    await _pump(tester, drafts);
+    await tester.tap(find.byKey(const ValueKey('figure-add')));
+    await tester.pumpAndSettle();
+    expect(drafts, hasLength(4));
+    expect(announcements.last, 'Added figure 2. Choose a move.');
+  });
+
   testWidgets('Add menu inserts an empty meanwhile container', (tester) async {
     final drafts = <FigureDraft>[];
     await _pump(tester, drafts, wireAddMeanwhile: true);
@@ -782,7 +780,8 @@ void main() {
     }
 
     testWidgets(
-      'Enter on the first item reaches the free-text box from an empty dance',
+      'Enter on the first item reaches a new row\'s Move box from an empty '
+      'dance',
       (tester) async {
         final drafts = <FigureDraft>[];
         await _pump(
@@ -796,7 +795,8 @@ void main() {
         await tester.sendKeyEvent(LogicalKeyboardKey.enter);
         await tester.pumpAndSettle();
 
-        final field = find.byKey(const ValueKey('figure-free-text-field'));
+        expect(drafts, hasLength(1));
+        final field = find.byKey(const ValueKey('figure-0-move-input'));
         expect(field, findsOneWidget);
         final editable = tester.state<EditableTextState>(
           find.descendant(of: field, matching: find.byType(EditableText)),
@@ -4998,8 +4998,6 @@ void main() {
   });
 
   group('a typed bar range where phrases differ in beats per bar (#2303)', () {
-    const fieldKey = ValueKey('figure-free-text-field');
-    const submitKey = ValueKey('figure-free-text-submit');
     // A1 and A2 are 4 bars of 3 beats (0-24), B is 8 bars of 2 (24-40).
     final structure = PhraseStructure.parse('A:2*4*3 + B:1*8*2');
     final timing = BarTiming.byPhrase(structure);
@@ -5020,16 +5018,12 @@ void main() {
         taxonomy: shippedTaxonomies.forForm(DanceForm.ecd),
         phrase: structure,
         barTiming: timing,
-        freeTextAdder: (figures) {
+        freeTextReplacer: (_, figures) {
           typed.addAll(figures);
           return figures.length;
         },
       );
-      await tester.tap(find.byKey(const ValueKey('figure-add')));
-      await tester.pumpAndSettle();
-      await tester.enterText(find.byKey(fieldKey), line);
-      await tester.tap(find.byKey(submitKey));
-      await tester.pumpAndSettle();
+      await typeNewFigure(tester, line);
       return typed;
     }
 
@@ -5086,28 +5080,37 @@ void main() {
   });
 
   group('free-text entry (#419)', () {
-    const fieldKey = ValueKey('figure-free-text-field');
-    const submitKey = ValueKey('figure-free-text-submit');
-    const doneKey = ValueKey('figure-free-text-done');
     const addKey = ValueKey('figure-add');
 
-    testWidgets('Add opens a free-text field instead of a blank draft when '
-        'enabled', (tester) async {
-      final drafts = <FigureDraft>[
-        FigureDraft.fromFigure(
-          Figure(move: 'swing', params: const {'beats': 8}),
-        ),
-      ];
+    testWidgets(
+      'Add appends an empty row, opens it, and puts the cursor in its '
+      'Move box',
+      (tester) async {
+        final drafts = <FigureDraft>[
+          FigureDraft.fromFigure(
+            Figure(move: 'swing', params: const {'beats': 8}),
+          ),
+        ];
+        await _pump(tester, drafts, freeTextEntry: true);
+
+        await tester.tap(find.byKey(addKey));
+        await tester.pumpAndSettle();
+
+        expect(drafts, hasLength(2));
+        expect(drafts.last.move, isNull);
+        final box = find.byKey(const ValueKey('figure-1-move-input'));
+        expect(tester.widget<TextField>(box).focusNode!.hasFocus, isTrue);
+      },
+    );
+
+    testWidgets('a move\'s name in a new row takes the move', (tester) async {
+      final drafts = <FigureDraft>[];
       await _pump(tester, drafts, freeTextEntry: true);
 
-      // The composer is not shown until Add is pressed.
-      expect(find.byKey(fieldKey), findsNothing);
-      await tester.tap(find.byKey(addKey));
-      await tester.pumpAndSettle();
+      await typeNewFigure(tester, 'swing');
 
-      // A free-text field appeared and NO blank structured draft was appended.
-      expect(find.byKey(fieldKey), findsOneWidget);
-      expect(drafts, hasLength(1));
+      expect(drafts.single.move, 'swing');
+      expect(drafts.single.customOrigin, CustomOrigin.userEntered);
     });
 
     testWidgets('a recognised line inserts a structured figure', (
@@ -5116,11 +5119,7 @@ void main() {
       final drafts = <FigureDraft>[];
       await _pump(tester, drafts, freeTextEntry: true);
 
-      await tester.tap(find.byKey(addKey));
-      await tester.pumpAndSettle();
-      await tester.enterText(find.byKey(fieldKey), 'neighbors balance & swing');
-      await tester.tap(find.byKey(submitKey));
-      await tester.pumpAndSettle();
+      await typeNewFigure(tester, 'neighbors balance & swing');
 
       expect(drafts, hasLength(1));
       final figure = drafts.single.toFigure()!;
@@ -5130,52 +5129,6 @@ void main() {
       // No inline beats → no explicit beats key (taxonomy default derives).
       expect(figure.params.containsKey('beats'), isFalse);
       expect(drafts.single.customOrigin, CustomOrigin.userEntered);
-    });
-
-    testWidgets('a pasted line break becomes a space, not nothing (#1824)', (
-      tester,
-    ) async {
-      final drafts = <FigureDraft>[];
-      await _pump(tester, drafts, freeTextEntry: true);
-
-      await tester.tap(find.byKey(addKey));
-      await tester.pumpAndSettle();
-      await tester.enterText(
-        find.byKey(fieldKey),
-        'neighbor balance & swing\r\npartner swing',
-      );
-      expect(
-        tester.widget<TextField>(find.byKey(fieldKey)).controller?.text,
-        'neighbor balance & swing partner swing',
-      );
-      // The field still submits on the keyboard's action; Enter is not a
-      // newline in it.
-      await tester.testTextInput.receiveAction(TextInputAction.done);
-      await tester.pumpAndSettle();
-      expect(drafts, hasLength(1));
-      expect(
-        drafts.single.toFigure()!.params['text'],
-        'neighbor balance & swing partner swing',
-      );
-    });
-
-    testWidgets('keeps input when the callback accepts no figures', (
-      tester,
-    ) async {
-      final drafts = <FigureDraft>[];
-      await _pump(tester, drafts, freeTextEntry: true, freeTextAdder: (_) => 0);
-
-      await tester.tap(find.byKey(addKey));
-      await tester.pumpAndSettle();
-      await tester.enterText(find.byKey(fieldKey), 'meanwhile-only shorthand');
-      await tester.tap(find.byKey(submitKey));
-      await tester.pumpAndSettle();
-
-      expect(drafts, isEmpty);
-      expect(
-        tester.widget<TextField>(find.byKey(fieldKey)).controller?.text,
-        'meanwhile-only shorthand',
-      );
     });
 
     testWidgets('role words from the active dialect parse (Follows chain)', (
@@ -5189,11 +5142,7 @@ void main() {
         dialect: Dialect.leadsFollows,
       );
 
-      await tester.tap(find.byKey(addKey));
-      await tester.pumpAndSettle();
-      await tester.enterText(find.byKey(fieldKey), 'Follows chain');
-      await tester.tap(find.byKey(submitKey));
-      await tester.pumpAndSettle();
+      await typeNewFigure(tester, 'Follows chain');
 
       expect(drafts, hasLength(1));
       final figure = drafts.single.toFigure()!;
@@ -5202,21 +5151,17 @@ void main() {
     });
 
     testWidgets('a `;`-compound line inserts multiple rows', (tester) async {
+      final announcements = recordAnnouncements();
       final drafts = <FigureDraft>[];
       await _pump(tester, drafts, freeTextEntry: true);
 
-      await tester.tap(find.byKey(addKey));
-      await tester.pumpAndSettle();
-      await tester.enterText(
-        find.byKey(fieldKey),
-        'circle left 3/4; turn alone',
-      );
-      await tester.tap(find.byKey(submitKey));
-      await tester.pumpAndSettle();
+      await typeNewFigure(tester, 'circle left 3/4; turn alone');
 
       expect(drafts, hasLength(2));
       expect(drafts[0].toFigure()!.move, 'circle');
       expect(drafts[1].toFigure()!.move, 'turn_alone');
+      // The empty row they took the place of was no figure.
+      expect(announcements.last, 'Added 2 figures.');
     });
 
     testWidgets('an unrecognised line inserts an importGap custom with the '
@@ -5224,14 +5169,7 @@ void main() {
       final drafts = <FigureDraft>[];
       await _pump(tester, drafts, freeTextEntry: true);
 
-      await tester.tap(find.byKey(addKey));
-      await tester.pumpAndSettle();
-      await tester.enterText(
-        find.byKey(fieldKey),
-        'do a barrel roll into the sunset',
-      );
-      await tester.tap(find.byKey(submitKey));
-      await tester.pumpAndSettle();
+      await typeNewFigure(tester, 'do a barrel roll into the sunset');
 
       expect(drafts, hasLength(1));
       final figure = drafts.single.toFigure()!;
@@ -5245,142 +5183,15 @@ void main() {
       final drafts = <FigureDraft>[];
       await _pump(tester, drafts, freeTextEntry: true);
 
-      await tester.tap(find.byKey(addKey));
-      await tester.pumpAndSettle();
-      await tester.enterText(find.byKey(fieldKey), 'neighbor swing (12)');
-      await tester.tap(find.byKey(submitKey));
-      await tester.pumpAndSettle();
+      await typeNewFigure(tester, 'neighbor swing (12)');
 
       expect(drafts.single.toFigure()!.params['beats'], 12);
     });
 
-    testWidgets('the composer stays open for rapid entry and Done closes it', (
-      tester,
-    ) async {
-      final drafts = <FigureDraft>[];
-      await _pump(tester, drafts, freeTextEntry: true);
-
-      await tester.tap(find.byKey(addKey));
-      await tester.pumpAndSettle();
-      await tester.enterText(find.byKey(fieldKey), 'neighbor swing');
-      await tester.tap(find.byKey(submitKey));
-      await tester.pumpAndSettle();
-
-      // Still composing after a successful insert.
-      expect(find.byKey(fieldKey), findsOneWidget);
-      expect(drafts, hasLength(1));
-
-      await tester.tap(find.byKey(doneKey));
-      await tester.pumpAndSettle();
-      expect(find.byKey(fieldKey), findsNothing);
-      expect(drafts, hasLength(1));
-    });
-
-    testWidgets('Finish adding adds a line still in the box, then closes it '
-        '(AUTH-1)', (tester) async {
-      final drafts = <FigureDraft>[];
-      await _pump(tester, drafts, freeTextEntry: true);
-
-      await tester.tap(find.byKey(addKey));
-      await tester.pumpAndSettle();
-      expect(
-        tester
-            .widget<Text>(
-              find.descendant(
-                of: find.byKey(doneKey),
-                matching: find.byType(Text),
-              ),
-            )
-            .data,
-        'Finish adding',
-      );
-      await tester.enterText(find.byKey(fieldKey), 'neighbor swing');
-      await tester.tap(find.byKey(doneKey));
-      await tester.pumpAndSettle();
-
-      expect(find.byKey(fieldKey), findsNothing);
-      expect(drafts, hasLength(1));
-      expect(drafts.single.toFigure()!.move, 'swing');
-    });
-
-    testWidgets('a replacement editor clears the pending flag the one it '
-        'replaced left behind', (tester) async {
-      final composer = FreeTextComposerController();
-      addTearDown(composer.dispose);
-      final drafts = <FigureDraft>[];
-      Widget host(Key key) => MaterialApp(
-        localizationsDelegates: testLocalizationsDelegates,
-        supportedLocales: testSupportedLocales,
-        home: Scaffold(
-          body: SingleChildScrollView(
-            child: FigureListEditor(
-              key: key,
-              drafts: drafts,
-              taxonomy: contraTaxonomy,
-              phraseStructure: PhraseStructure.standard,
-              onChanged: () {},
-              onAdd: () {},
-              onDelete: (_) {},
-              freeTextEntry: true,
-              onAddFreeText: (figures) => figures.length,
-              freeTextComposerController: composer,
-            ),
-          ),
-        ),
-      );
-
-      await tester.pumpWidget(host(const ValueKey('first')));
-      await tester.tap(find.byKey(addKey));
-      await tester.pumpAndSettle();
-      await tester.enterText(find.byKey(fieldKey), 'neighbor swing');
-      await tester.pumpAndSettle();
-      expect(composer.hasPendingLine, isTrue);
-
-      // A new key: the replacement attaches before the first is disposed,
-      // and the first's detach no longer clears the flag.
-      await tester.pumpWidget(host(const ValueKey('second')));
-      await tester.pumpAndSettle();
-      expect(find.byKey(fieldKey), findsNothing);
-      expect(composer.hasPendingLine, isFalse);
-    });
-
-    testWidgets('a blank submit closes the composer without inserting', (
-      tester,
-    ) async {
-      final drafts = <FigureDraft>[];
-      await _pump(tester, drafts, freeTextEntry: true);
-
-      await tester.tap(find.byKey(addKey));
-      await tester.pumpAndSettle();
-      await tester.enterText(find.byKey(fieldKey), '   ');
-      await tester.tap(find.byKey(submitKey));
-      await tester.pumpAndSettle();
-
-      expect(find.byKey(fieldKey), findsNothing);
-      expect(drafts, isEmpty);
-    });
-
-    testWidgets('editing an existing figure still opens the structured '
-        'editor', (tester) async {
-      final drafts = <FigureDraft>[
-        FigureDraft.fromFigure(
-          Figure(move: 'swing', params: const {'beats': 8}),
-        ),
-      ];
-      await _pump(tester, drafts, freeTextEntry: true);
-
-      // Opening an existing row never shows the composer; it opens the
-      // structured move input, whose Enter on unmatched text runs the parser
-      // (below).
-      await _openFigure(tester, 0);
-      expect(find.byKey(const ValueKey('figure-0-move-input')), findsOneWidget);
-      expect(find.byKey(fieldKey), findsNothing);
-    });
-
     // Decision D2 on #1177 (Isaac, orchestration session, 2026-10-16) revisits
     // the #419 ruling that a line typed into an existing row is a stated
-    // custom: with free text on, Enter on unmatched Move-box text runs the
-    // parser and replaces the row.
+    // custom: in a list with free-text entry, Enter on unmatched Move-box text
+    // runs the parser and replaces the row.
     Future<void> submitInMoveBox(
       WidgetTester tester,
       int index,
@@ -5410,6 +5221,7 @@ void main() {
 
     testWidgets('Enter on unmatched text in an existing row replaces it with '
         'the parsed figures, in place, collapsed (#1177)', (tester) async {
+      final announcements = recordAnnouncements();
       final drafts = threeRows();
       final kept = drafts[2];
       await _pump(tester, drafts, freeTextEntry: true);
@@ -5423,8 +5235,8 @@ void main() {
         'swing',
       ]);
       expect(drafts[3], same(kept));
-      // The replacements arrive collapsed, as composer rows do, with focus on
-      // the first of them.
+      expect(announcements.last, 'Figure replaced with 2 figures.');
+      // The replacements arrive collapsed, with focus on the first of them.
       expect(find.byKey(const ValueKey('figure-1-move-input')), findsNothing);
       expect(
         tester.binding.focusManager.primaryFocus?.debugLabel,
@@ -5463,8 +5275,8 @@ void main() {
       expect(drafts[0].customOrigin, CustomOrigin.userEntered);
     });
 
-    testWidgets('with free text off, unmatched text is still a stated custom '
-        '(#419)', (tester) async {
+    testWidgets('in a list without free-text entry, unmatched text is a stated '
+        'custom (#419)', (tester) async {
       final drafts = threeRows();
       await _pump(tester, drafts);
 
@@ -5485,44 +5297,6 @@ void main() {
 
       expect(drafts, hasLength(3));
       expect(drafts[0].move, 'circle');
-    });
-
-    testWidgets('Add appends a blank structured draft when disabled', (
-      tester,
-    ) async {
-      final drafts = <FigureDraft>[];
-      await _pump(tester, drafts);
-
-      await tester.tap(find.byKey(addKey));
-      await tester.pumpAndSettle();
-
-      expect(find.byKey(fieldKey), findsNothing);
-      expect(drafts, hasLength(1));
-    });
-
-    testWidgets('turning free-text entry off while composing closes the '
-        'composer and restores focus to Add', (tester) async {
-      final drafts = <FigureDraft>[];
-      await _pump(tester, drafts, freeTextEntry: true);
-
-      await tester.tap(find.byKey(addKey));
-      await tester.pumpAndSettle();
-      await tester.enterText(find.byKey(fieldKey), 'neighbor swing');
-      await tester.pump();
-      expect(find.byKey(fieldKey), findsOneWidget);
-
-      // Toggle free-text entry OFF (its insertion callback is also removed)
-      // while the composer is open — this drives didUpdateWidget's close path.
-      await _pump(tester, drafts, freeTextEntry: false);
-
-      // The composer is gone, nothing was inserted, and focus was moved back
-      // to the Add button rather than stranded on the removed TextField.
-      expect(find.byKey(fieldKey), findsNothing);
-      expect(drafts, isEmpty);
-      expect(
-        tester.binding.focusManager.primaryFocus?.debugLabel,
-        'figure-add',
-      );
     });
 
     testWidgets('a structured draft carrying a stray importGap origin does '
@@ -5987,34 +5761,6 @@ void main() {
       await tester.pumpAndSettle();
       expect(draft.params['who'], 'trailBuddies');
     });
-  });
-
-  // #1830: at phone width the Add/Done buttons beside the free-text field left
-  // it so narrow that the help below it was cut off with an ellipsis.
-  testWidgets('free-text box shows its whole help at phone width', (
-    tester,
-  ) async {
-    await _pump(
-      tester,
-      <FigureDraft>[],
-      freeTextEntry: true,
-      surfaceSize: const Size(360, 800),
-    );
-    await tester.tap(find.byKey(const ValueKey('figure-add')));
-    await tester.pumpAndSettle();
-
-    final help = find.textContaining('Enter adds it');
-    expect(help, findsOneWidget);
-    final paragraph = tester.renderObject<RenderParagraph>(help);
-    expect(paragraph.didExceedMaxLines, isFalse);
-    // And the field keeps the width of the box: the buttons sit beneath it.
-    final field = tester.getRect(
-      find.byKey(const ValueKey('figure-free-text-field')),
-    );
-    final add = tester.getRect(
-      find.byKey(const ValueKey('figure-free-text-submit')),
-    );
-    expect(add.top, greaterThanOrEqualTo(field.bottom));
   });
 
   // October behaviour audit, AUTH-2, maintainer decision

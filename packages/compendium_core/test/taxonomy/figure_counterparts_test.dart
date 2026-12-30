@@ -173,7 +173,7 @@ void main() {
         counterparts.isBorrowed(standStillMove, DanceForm.square),
         isFalse,
       );
-      // Every form's new dance starts with stand still rows.
+      // A stand still is a placeholder in every form.
       expect(counterparts.isBorrowed(standStillMove, DanceForm.ecd), isFalse);
       expect(
         counterparts.isLabelledBorrowing(standStillMove, DanceForm.ecd),

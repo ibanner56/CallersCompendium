@@ -38,7 +38,6 @@ import '../glossary/compound_editor_screen.dart';
 import '../dance_editor/phrase_groups_editor.dart';
 import 'default_import_tags_editor.dart';
 import 'program_templates_screen.dart';
-import 'settings_keys.dart';
 import '../../widgets/app_dropdown_field.dart';
 
 /// The Defaults settings section: owns all Display/Program/Dance-authoring
@@ -183,15 +182,11 @@ class _DefaultsSectionState extends State<DefaultsSection> {
   bool _defaultDancePhraseUserSet = false;
 
   /// Default starting-figures template for NEW dances (ROADMAP DD.2). Held as a
-  /// live [FigureDraft] list driving the embedded [FigureListEditor]. Pre-seeded
-  /// synchronously with the default `stand_still × 8` so the first frame shows a
-  /// sensible template; [_ensureDefaultsLoaded] replaces it with the saved
-  /// template (or, when none is saved and Free-text entry is on, no figures —
-  /// #1177) unless the user has already edited it (guard below).
-  final List<FigureDraft> _defaultDanceFigureDrafts = [
-    for (final figure in defaultNewDanceFigureTemplate())
-      FigureDraft.fromFigure(figure),
-  ];
+  /// live [FigureDraft] list driving the embedded [FigureListEditor]. Empty,
+  /// what a new dance starts with when no template is saved (#1177), until
+  /// [_ensureDefaultsLoaded] puts the saved template in, unless the user has
+  /// already edited it (guard below).
+  final List<FigureDraft> _defaultDanceFigureDrafts = [];
   bool _defaultDanceFiguresUserSet = false;
 
   /// Default ordinary side figures for a newly inserted meanwhile container
@@ -221,19 +216,12 @@ class _DefaultsSectionState extends State<DefaultsSection> {
   final List<String> _moveDefaultsShown = [];
   bool _defaultMoveParamOverridesUserSet = false;
 
-  /// The opt-in "Free-text entry" dance-authoring toggle (issue #419). Defaults
-  /// to `false` (off) until the read resolves and on any read failure, so the
-  /// feature is strictly opt-in. This value is used only by the starting-figures
-  /// editor, which remains in Defaults.
-  bool _freeTextEntry = false;
-
   /// Lazily loads the persisted Display defaults the first time the Defaults
   /// section is built. Mirrors [_ensureAutoSizeLoaded]: a late read must not
   /// clobber a selection the user made before it resolved (per-setting guards).
   void _ensureDefaultsLoaded(BuildContext context) {
     if (_defaultsRequested) return;
     _defaultsRequested = true;
-    final repos = RepositoriesScope.of(context);
     unawaited(
       Future.wait([
         _loadSetting<SortDefaultSetting<CollectionSort>>(
@@ -327,20 +315,10 @@ class _DefaultsSectionState extends State<DefaultsSection> {
           },
         ),
         // The three figure templates keep their pre-seeded defaults on a
-        // failed read. An unset starting template shows what a new dance
-        // gets, which depends on Free-text entry (#1177), so both are read.
-        _guardedRead<(Object?, Object?), List<Figure>>(
-          read: () async {
-            final settings = repos.settings;
-            return (
-              await settings.get(kDefaultDanceFiguresTemplateKey),
-              await settings.get(kFreeTextEntryKey),
-            );
-          },
-          decode: (stored) => danceFiguresTemplateFromStored(
-            stored.$1,
-            freeTextEntry: stored.$2 == true,
-          ),
+        // failed read.
+        _loadSetting<List<Figure>>(
+          key: kDefaultDanceFiguresTemplateKey,
+          decode: danceFiguresTemplateFromStored,
           userSet: () => _defaultDanceFiguresUserSet,
           apply: (figures) => setState(() {
             _defaultDanceFigureDrafts
@@ -398,12 +376,6 @@ class _DefaultsSectionState extends State<DefaultsSection> {
               }
             }
           }),
-        ),
-        _loadSetting<bool>(
-          key: kFreeTextEntryKey,
-          decode: (stored) => stored is bool ? stored : false,
-          apply: (value) => setState(() => _freeTextEntry = value),
-          fallback: false,
         ),
       ]),
     );
@@ -907,7 +879,6 @@ class _DefaultsSectionState extends State<DefaultsSection> {
       onDefaultDanceProgressionChanged: _onDefaultDanceProgressionChanged,
       dancePhraseController: _defaultDancePhrase,
       onDefaultDancePhraseChanged: _onDefaultDancePhraseChanged,
-      freeTextEntry: _freeTextEntry,
       danceFigureTemplateDrafts: _defaultDanceFigureDrafts,
       onDanceFigureTemplateChanged: () {
         setState(() {});
@@ -924,17 +895,6 @@ class _DefaultsSectionState extends State<DefaultsSection> {
         setState(() => _defaultDanceFigureDrafts.add(draft));
         _persistDanceFiguresTemplate();
         return Future.value(draft.id);
-      },
-      onDanceFigureTemplateAddFreeText: (figures) {
-        if (figures.isEmpty) return 0;
-        setState(
-          () => _defaultDanceFigureDrafts.addAll([
-            for (final figure in figures)
-              FigureDraft.fromFreeTextFigure(figure, contraTaxonomy),
-          ]),
-        );
-        _persistDanceFiguresTemplate();
-        return figures.length;
       },
       onDanceFigureTemplateReplaceWithFreeText: (draft, figures) =>
           _replaceWithFreeText(
@@ -974,24 +934,6 @@ class _DefaultsSectionState extends State<DefaultsSection> {
         setState(() => _defaultMeanwhileSideDrafts.add(FigureDraft()));
         _persistMeanwhileSideDefaults();
       },
-      onMeanwhileSideAddFreeText: (figures) {
-        final ordinaryFigures = figures
-            .where((figure) => !figure.isContainer)
-            .toList();
-        if (ordinaryFigures.isEmpty) return 0;
-        final remaining =
-            kMaxMeanwhileSides - _defaultMeanwhileSideDrafts.length;
-        if (remaining <= 0) return 0;
-        final accepted = ordinaryFigures.take(remaining).toList();
-        setState(
-          () => _defaultMeanwhileSideDrafts.addAll([
-            for (final figure in accepted)
-              FigureDraft.fromFreeTextFigure(figure, contraTaxonomy),
-          ]),
-        );
-        _persistMeanwhileSideDefaults();
-        return accepted.length;
-      },
       onMeanwhileSideReplaceWithFreeText: (draft, figures) =>
           _replaceWithFreeText(
             _defaultMeanwhileSideDrafts,
@@ -1029,23 +971,6 @@ class _DefaultsSectionState extends State<DefaultsSection> {
         if (_defaultModifierDrafts.length >= kMaxModifierFigures) return;
         setState(() => _defaultModifierDrafts.add(FigureDraft()));
         _persistModifierDefaults();
-      },
-      onModifierAddFreeText: (figures) {
-        final ordinaryFigures = figures
-            .where((figure) => !figure.isContainer)
-            .toList();
-        if (ordinaryFigures.isEmpty) return 0;
-        final remaining = kMaxModifierFigures - _defaultModifierDrafts.length;
-        if (remaining <= 0) return 0;
-        final accepted = ordinaryFigures.take(remaining).toList();
-        setState(
-          () => _defaultModifierDrafts.addAll([
-            for (final figure in accepted)
-              FigureDraft.fromFreeTextFigure(figure, contraTaxonomy),
-          ]),
-        );
-        _persistModifierDefaults();
-        return accepted.length;
       },
       onModifierReplaceWithFreeText: (draft, figures) => _replaceWithFreeText(
         _defaultModifierDrafts,
@@ -1515,12 +1440,10 @@ class _DefaultsView extends StatelessWidget {
     required this.onDefaultDanceProgressionChanged,
     required this.dancePhraseController,
     required this.onDefaultDancePhraseChanged,
-    required this.freeTextEntry,
     required this.danceFigureTemplateDrafts,
     required this.onDanceFigureTemplateChanged,
     required this.onDanceFigureTemplateAdd,
     required this.onDanceFigureTemplateAddMeanwhile,
-    required this.onDanceFigureTemplateAddFreeText,
     required this.onDanceFigureTemplateReplaceWithFreeText,
     required this.onDanceFigureTemplateDelete,
     required this.onDanceFigureTemplateDuplicate,
@@ -1530,7 +1453,6 @@ class _DefaultsView extends StatelessWidget {
     required this.meanwhileSideDrafts,
     required this.onMeanwhileSideChanged,
     required this.onMeanwhileSideAdd,
-    required this.onMeanwhileSideAddFreeText,
     required this.onMeanwhileSideReplaceWithFreeText,
     required this.onMeanwhileSideDelete,
     required this.onMeanwhileSideDuplicate,
@@ -1538,7 +1460,6 @@ class _DefaultsView extends StatelessWidget {
     required this.modifierDrafts,
     required this.onModifierChanged,
     required this.onModifierAdd,
-    required this.onModifierAddFreeText,
     required this.onModifierReplaceWithFreeText,
     required this.onModifierDelete,
     required this.onModifierDuplicate,
@@ -1578,12 +1499,6 @@ class _DefaultsView extends StatelessWidget {
   final TextEditingController dancePhraseController;
   final ValueChanged<String> onDefaultDancePhraseChanged;
 
-  /// The opt-in "Free-text entry" toggle state + its change handler (#419).
-  /// Forwarded to the embedded template [FigureListEditor] so the toggle also
-  /// governs the Settings starting-figures editor, keeping the toggle's effect
-  /// consistent with the dance editor it sits above.
-  final bool freeTextEntry;
-
   /// The live draft list backing the starting-figures template editor (ROADMAP
   /// DD.2), plus callbacks mirroring the dance editor's [FigureListEditor]
   /// wiring. Owned by [_DefaultsSectionState]; mutated in the callbacks.
@@ -1601,12 +1516,8 @@ class _DefaultsView extends StatelessWidget {
   final VoidCallback onDanceFigureTemplateAdd;
   final Future<String?> Function() onDanceFigureTemplateAddMeanwhile;
 
-  /// Inserts the figure(s) parsed from one free-text line into the template
-  /// (#419); only used when [freeTextEntry] is on.
-  final int Function(List<Figure>) onDanceFigureTemplateAddFreeText;
-
   /// Replaces a template row with the figure(s) parsed from a line typed into
-  /// its Move box (#1177); only used when [freeTextEntry] is on.
+  /// its Move box (#1177).
   final int Function(FigureDraft, List<Figure>)
   onDanceFigureTemplateReplaceWithFreeText;
   final ValueChanged<FigureDraft> onDanceFigureTemplateDelete;
@@ -1620,7 +1531,6 @@ class _DefaultsView extends StatelessWidget {
   final List<FigureDraft> meanwhileSideDrafts;
   final VoidCallback onMeanwhileSideChanged;
   final VoidCallback onMeanwhileSideAdd;
-  final int Function(List<Figure>) onMeanwhileSideAddFreeText;
   final int Function(FigureDraft, List<Figure>)
   onMeanwhileSideReplaceWithFreeText;
   final ValueChanged<FigureDraft> onMeanwhileSideDelete;
@@ -1629,7 +1539,6 @@ class _DefaultsView extends StatelessWidget {
   final List<FigureDraft> modifierDrafts;
   final VoidCallback onModifierChanged;
   final VoidCallback onModifierAdd;
-  final int Function(List<Figure>) onModifierAddFreeText;
   final int Function(FigureDraft, List<Figure>) onModifierReplaceWithFreeText;
   final ValueChanged<FigureDraft> onModifierDelete;
   final ValueChanged<FigureDraft> onModifierDuplicate;
@@ -1980,14 +1889,12 @@ class _DefaultsView extends StatelessWidget {
                 taxonomy: contraTaxonomy,
                 phraseStructure: PhraseStructure.standard,
                 dialect: ActiveDialectScope.contraOf(context),
-                freeTextEntry: freeTextEntry,
                 shorthandMappings: ShorthandMappingsScope.maybeOf(
                   context,
                 )?.store,
                 userFigureOptions: userFigureOptions,
                 onChanged: onDanceFigureTemplateChanged,
                 onAdd: onDanceFigureTemplateAdd,
-                onAddFreeText: onDanceFigureTemplateAddFreeText,
                 onReplaceWithFreeText: onDanceFigureTemplateReplaceWithFreeText,
                 onDelete: onDanceFigureTemplateDelete,
                 onDuplicate: onDanceFigureTemplateDuplicate,
@@ -2026,14 +1933,12 @@ class _DefaultsView extends StatelessWidget {
                 taxonomy: contraTaxonomy,
                 phraseStructure: PhraseStructure.standard,
                 dialect: ActiveDialectScope.contraOf(context),
-                freeTextEntry: freeTextEntry,
                 shorthandMappings: ShorthandMappingsScope.maybeOf(
                   context,
                 )?.store,
                 userFigureOptions: userFigureOptions,
                 onChanged: onMeanwhileSideChanged,
                 onAdd: onMeanwhileSideAdd,
-                onAddFreeText: onMeanwhileSideAddFreeText,
                 onReplaceWithFreeText: onMeanwhileSideReplaceWithFreeText,
                 onDelete: onMeanwhileSideDelete,
                 onDuplicate: onMeanwhileSideDuplicate,
@@ -2075,14 +1980,12 @@ class _DefaultsView extends StatelessWidget {
                 taxonomy: contraTaxonomy,
                 phraseStructure: PhraseStructure.standard,
                 dialect: ActiveDialectScope.contraOf(context),
-                freeTextEntry: freeTextEntry,
                 shorthandMappings: ShorthandMappingsScope.maybeOf(
                   context,
                 )?.store,
                 userFigureOptions: userFigureOptions,
                 onChanged: onModifierChanged,
                 onAdd: onModifierAdd,
-                onAddFreeText: onModifierAddFreeText,
                 onReplaceWithFreeText: onModifierReplaceWithFreeText,
                 onDelete: onModifierDelete,
                 onDuplicate: onModifierDuplicate,

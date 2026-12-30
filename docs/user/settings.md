@@ -742,11 +742,8 @@ customizing them.
   terms in canonical wording in read-only dance details, shorthands, notes,
   Perform mode and exports. Saved text and entry fields are unchanged, and so
   are a dance's titles and Barnes reference.
-- **Free-text entry** (off) — adding a figure lets you type a whole line, such
-  as "neighbor balance & swing", instead of building it field by field. See
-  [Free-text entry](./authoring.md#free-text-entry).
-- **Figure shorthands** — short tokens that insert one or more figures during
-  free-text entry. Grayed out until **Free-text entry** is on. See
+- **Figure shorthands** — short tokens that insert one or more figures when you
+  type them in a figure's **Move** box. See
   [Figure shorthands](./authoring.md#figure-shorthands).
 - **Walkthrough snippets** — your saved per-figure walkthrough wording.
   Review and edit the defaults reused by matching figures here. The first
@@ -869,9 +866,7 @@ these per dance; [Write & edit dances](./authoring.md) covers them in context.
   the field below them. English phrase names (`A:2*8*2 + B:1*8*2`) go in the
   field; the rows are hidden for a default that has them, and dimmed while you
   type them.
-- **Starting figures** — the figures a new dance begins with: eight stand stills
-  of eight beats, or none while **Free-text entry** is on. Clear it for a blank
-  dance.
+- **Starting figures** (none) — the figures a new dance begins with.
 - **Meanwhile defaults** and **Modifier defaults** (two stand stills of 8
   beats) — the figures used when you choose **Add meanwhile** or **Add
   modifier** while writing a dance. Clear the list to start with two blank
