@@ -292,6 +292,7 @@ section { padding: 84px 0; }
 .ios-note + .ios-note { margin-top: 18px; }
 .ios-note h3 { margin: 0; }
 .ios-note p { flex: 1 1 420px; }
+.ios-note .btn { text-align: center; }
 
 /* ---------- Guide links ---------- */
 .guide-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); }
