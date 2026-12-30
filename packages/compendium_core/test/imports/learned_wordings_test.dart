@@ -2439,10 +2439,10 @@ void main() {
     );
     LearnedWordings taughtEnglish(Map<String, List<Figure>> lessons) =>
         _taught(lessons, taxonomy: shippedTaxonomies.forForm(DanceForm.ecd));
-    Figure ecdFigure(String move, int beats) => Figure(
-      move: move,
+    Figure turnSingle(int beats) => testFigure(
+      move: 'ecd_turn_single',
       params: {
-        ...ecdTaxonomy.effectiveParams(Figure(move: move)),
+        ...ecdTaxonomy.effectiveParams(Figure(move: 'ecd_turn_single')),
         'beats': beats,
       },
     );
@@ -2494,8 +2494,8 @@ void main() {
 
     test('of bars is that of all the figures of a line', () {
       final learned = taughtEnglish({
-        'zork': [ecdFigure('ecd_turn_single', 4)],
-        '5-8 blorp': [ecdFigure('ecd_turn_single', 8)],
+        'zork': [turnSingle(4)],
+        '5-8 blorp': [turnSingle(8)],
       });
       ResolvedLine inTwos(String line) => read(learned, line, beatsPerBar: 2);
       // Too long for the bars, and just as long.
@@ -2507,10 +2507,7 @@ void main() {
 
     test('of bars is not shared in the usual way for other shares', () {
       final learned = taughtEnglish({
-        '1-8 partners blorp': [
-          swing('partners', 4),
-          ecdFigure('ecd_turn_single', 12),
-        ],
+        '1-8 partners blorp': [swing('partners', 4), turnSingle(12)],
       });
       List<int> beats(int beatsPerBar) => [
         for (final figure in read(
@@ -2536,7 +2533,7 @@ void main() {
     test('of more bars than a line can have leaves it as saved', () {
       final learned = taughtEnglish({
         '1-16 flim 17-24 flam': [swing('partners', 48), swing('partners', 24)],
-        '17-24 zork': [ecdFigure('ecd_turn_single', 24)],
+        '17-24 zork': [turnSingle(24)],
       });
       final saved = read(learned, '1-16 flim 17-24 flam').figures;
       expect([for (final figure in saved) figure.beats], [48, 24]);
@@ -2546,7 +2543,7 @@ void main() {
 
     test('of bars is what a line that the app reads itself lasts too', () {
       final learned = taughtEnglish({
-        '1-4 circle left': [ecdFigure('ecd_turn_single', 8)],
+        '1-4 circle left': [turnSingle(8)],
       });
       final figure = read(learned, '1-4 circle left').figures.single;
       expect(figure.move, 'ecd_turn_single');
