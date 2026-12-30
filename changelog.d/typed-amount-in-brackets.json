@@ -1,0 +1,16 @@
+{
+  "id": "typed-amount-in-brackets",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "Free-text entry uses a turn amount typed in brackets. `partner do si do (1 1/2)` is now a do si do once and a half, where it was once around with \"1 1/2\" as its note. **Add figures from text** and the Dance Organiser import do the same.",
+      "Free-text entry reads an amount at the start of a contra line, as in `1 1/2 allemande left neighbor`. The 1 was taken for a count, which made it half a turn in 1 beat. A line that starts with an amount its figure can't take, such as `1 1/2 poussette` in an English dance, now stays as you typed it.",
+      "Free-text entry reads a turn amount in words after an older role word, as in `ravens allemande left once and a half`."
+    ]
+  },
+  "core": {
+    "fixed": [
+      "`parseFreeTextFigureEntry` reads an amount in brackets as its figure's, a leading `1 1/2` as an amount and not a count of 1, and a spoken amount after a role word of the dialect or glossary."
+    ]
+  }
+}

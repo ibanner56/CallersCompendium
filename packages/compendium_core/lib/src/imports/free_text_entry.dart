@@ -65,9 +65,10 @@ const String _beatsUnit = '(?:\\s*beats?)';
 /// count (there is no space after the leading digits in those). A bracketed
 /// count needs no space (`(16)swing`), as the trailing form needs none.
 /// A count in bars (`4 bars circle left`) is not a beat count: see
-/// [_leadingBars].
+/// [_leadingBars]. Nor is the 1 of an amount (`1 1/2 allemande left`, `1 ½ …`,
+/// `1 & 1/2 …`, `1 and a half …`).
 final RegExp _leadingBeats = RegExp(
-  '^(?:(\\d+)(?:\\s+beats?)?\\s+(?!bars?\\b)'
+  '^(?:(?!1\\s+(?:(?:(?:and|&)\\s+)?(?:\\d/\\d|[½¼¾])|(?:and|&)\\s+(?:a\\s|three[\\s-])))(\\d+)(?:\\s+beats?)?\\s+(?!bars?\\b)'
   '|[(\\[](\\d+)$_beatsUnit?[)\\]]\\s*)(\\S.*)\$',
   caseSensitive: false,
 );
@@ -339,12 +340,14 @@ Figure _withUnreadCount(Figure figure, String token) => figure.copyWith(
 /// On top of that grammar, which follows how source sites write calls, free
 /// text reads what a caller types (#1826, `typed_figure_names.dart`): spoken
 /// turn amounts (`once and a half`) are rewritten to numerals before the
-/// parse, and a line no parse reads is looked up as a move's name
+/// parse, an amount added in brackets (`do si do (1 1/2)`) is the figure's
+/// ([_readBracketedAmounts]), and a line no parse reads is looked up as a move's name
 /// (`hey`, `mad robin.`, `give & take`, an alias, the [dialect]'s own name),
 /// alone or after a dancer (`ones arch and dive`; #1857).
 /// That lookup is not a fast path: it runs after the parser, under the same
-/// length bound, and its figure is validated against the taxonomy. Imports
-/// and the re-parse upgrade use neither.
+/// length bound, and its figure is validated against the taxonomy. The Dance
+/// Organiser import reads its lines here; other imports and the re-parse
+/// upgrade use none of these.
 ///
 /// When a [dialect] is supplied, the line is parsed RAW first and the
 /// dialect-canonicalised line is tried only if the raw parse reads no move: the
@@ -924,6 +927,162 @@ List<Figure> _parseLine(
   bool clause = false,
   int? ringDancers,
 }) {
+  List<Figure> read(String text) => _parseLineAsWritten(
+    text,
+    taxonomy,
+    dialect,
+    clause: clause,
+    ringDancers: ringDancers,
+  );
+  // A square dance reads contra's figures only through the contra lender
+  // ([_ownFormOnly]), which comes here with contra's taxonomy.
+  return taxonomy?.form == DanceForm.square
+      ? read(trimmed)
+      : _readBracketedAmounts(trimmed, read);
+}
+
+/// Most bracketed amounts of one line that are tried, each with a reading of
+/// the line, or two where the line has a part that isn't read. More than a line
+/// of figures holds.
+const int _maxBracketedAmounts = 6;
+
+/// The longest line whose bracketed amounts are tried, which bounds what those
+/// readings cost. Longer than a line of figures is.
+const int _maxBracketedAmountsLine = 150;
+
+/// [line] as [read] reads it, with each amount in brackets (`do si do (1 1/2)`)
+/// read without them where that states a value the figure otherwise lacks. The
+/// grammar keeps what brackets hold as a note, or nowhere on a side of a
+/// meanwhile, so the figure would be danced its usual amount.
+///
+/// An amount is taken only where it leaves its note and joins one figure, and
+/// nothing else changes. So it never replaces a stated one (`allemande left
+/// 1 1/2 (3/4)`), turns into a count or loses a word of the line. Nor is one of
+/// two that a figure has in brackets (`circle left (half) (twice)`). The
+/// alternative, always reading it, would make text of a line whose figure takes
+/// no amount (`swing (1/2)`), which reads with the note today.
+List<Figure> _readBracketedAmounts(
+  String line,
+  List<Figure> Function(String) read,
+) {
+  var figures = read(line);
+  if (line.length > _maxBracketedAmountsLine) return figures;
+  var text = line;
+  var from = 0;
+  for (var tried = 0; tried < _maxBracketedAmounts; tried++) {
+    final amount = bracketedAmount.allMatches(text, from).firstOrNull;
+    if (amount == null) break;
+    final before = text.substring(0, amount.start).trimRight();
+    final after = text.substring(amount.end).trimLeft();
+    String joined(String? middle) =>
+        [before, ?middle, after].where((part) => part.isNotEmpty).join(' ');
+    final stated = amount.group(1)!.trim();
+    final readStated = read(joined(stated));
+    // A line that the brackets keep from being read (`hey || circle left,
+    // [1 1/2]`) is compared without the amount instead. (Where the amount alone
+    // doesn't help either, that would be a reading for nothing.)
+    final added =
+        _figuresAddedTo(
+              figures,
+              readStated,
+              amount: _noteWords(amount.group(0)),
+            ) ==
+            1 ||
+        _anyCustom(figures) &&
+            !_nothingRead(readStated) &&
+            _figuresAddedTo(read(joined(null)), readStated) == 1;
+    if (added) {
+      text = joined(stated);
+      figures = readStated;
+      from = before.length;
+    } else {
+      from = amount.end;
+    }
+  }
+  return figures;
+}
+
+/// How many figures of [before] have more values in [after], or null when the
+/// two differ in anything else or one gains a count. An amount can be more than
+/// one value: `figure 8 1 1/2` has its `amount` and says that it is no usual
+/// fraction. None is a count: `(2 1/4) partner do si do` without its brackets
+/// would be a quarter turn in 2 beats. Null too when the note of a figure with
+/// more values still has an amount. A note of [before] may hold [amount] as well.
+int? _figuresAddedTo(
+  List<Figure> before,
+  List<Figure> after, {
+  String? amount,
+}) {
+  if (before.length != after.length) return null;
+  var changed = 0;
+  for (final (i, was) in before.indexed) {
+    final now = after[i];
+    final note = _noteWords(now.note);
+    if (note != _noteWords(was.note) &&
+        (amount == null || note != _noteWords(was.note, without: amount))) {
+      return null;
+    }
+    // [now] with other params and [was]'s note.
+    Figure like(Map<String, Object?> params) => Figure(
+      move: now.move,
+      params: params,
+      note: was.note,
+      progression: now.progression,
+      customOrigin: now.customOrigin,
+      assumedSubject: now.assumedSubject,
+    );
+    if (was.isContainer && now.isContainer) {
+      final inside = _figuresAddedTo(
+        was.subFigures,
+        now.subFigures,
+        amount: amount,
+      );
+      if (inside == null ||
+          like({...now.params, 'figures': was.params['figures']}) != was) {
+        return null;
+      }
+      changed += inside;
+      continue;
+    }
+    final more = now.params.keys.toSet().difference(was.params.keys.toSet());
+    final without = {...now.params}
+      ..removeWhere((key, _) => more.contains(key));
+    if (more.contains('beats') || like(without) != was) return null;
+    if (more.isEmpty) continue;
+    if (_amountInNote.hasMatch(note)) return null;
+    changed++;
+  }
+  return changed;
+}
+
+/// The words of [note], whatever separates them, with its spoken amounts in
+/// numerals: taking an amount off a note also takes the brackets of the words
+/// left (`(1 1/2) (smile)`). The words [without] are left out.
+String _noteWords(String? note, {String? without}) {
+  final words = rewriteTypedSpellings(
+    note ?? '',
+  ).split(_noteSeparators).where((word) => word != '').join(' ');
+  return without == null
+      ? words
+      : ' $words '.replaceFirst(' $without ', ' ').trim();
+}
+
+final RegExp _noteSeparators = RegExp(r'[\s()\[\],;]+');
+
+/// An amount among the [_noteWords] of a note, `3 places` included.
+final RegExp _amountInNote = RegExp(
+  r'\d/\d|[½¼¾]|\d\.\d|\b(?:\dx|half(?:way)?|full|once|twice|places?|times?)\b',
+  caseSensitive: false,
+);
+
+/// [_parseLine] with brackets read as the grammar reads them.
+List<Figure> _parseLineAsWritten(
+  String trimmed,
+  Taxonomy? taxonomy,
+  Dialect? dialect, {
+  bool clause = false,
+  int? ringDancers,
+}) {
   final split = _splitInlineBeats(trimmed);
   final counted = _parseCountedClauses(trimmed, taxonomy, dialect, ringDancers);
   if (counted != null) {
@@ -1168,19 +1327,16 @@ List<Figure> _parseSplit(
             ? typedFigureFrontEnds
             : figureFanOutFrontEnds,
       );
-  // A container counts as a miss when nothing inside it was read
-  // (`leads swing while follows chain` as typed is two unread halves).
-  bool missed(Iterable<Figure> fs) =>
-      fs.every((f) => f.isCustom || (f.isContainer && missed(f.subFigures)));
   // Spoken turn amounts first (`once and a half` → `1 1/2`): the grammar would
   // read `once` and keep `and a half` as a note, so this cannot wait for a
-  // miss. Only a reading that accounts for the whole line is taken, so the
-  // rewrite never changes a line the grammar already read, or the user's
-  // words after it. (An amount spelled out in an aside is kept in figures.)
+  // miss. Only a reading that accounts for the whole line is taken, here and
+  // with its role words read below, so the rewrite never changes a line the
+  // grammar already read, or the user's words after it. (An amount spelled out
+  // in an aside is kept in figures.)
   final rewritten = rewriteTypedSpellings(split.text);
   if (!identical(rewritten, split.text)) {
     final read = attempt(rewritten, keepAsides: false);
-    if (!missed(read) && !_anyNote(read)) return attempt(rewritten);
+    if (!_nothingRead(read) && !_anyNote(read)) return attempt(rewritten);
   }
   final raw = attempt(split.text);
   if (raw.isEmpty) return raw;
@@ -1194,11 +1350,18 @@ List<Figure> _parseSplit(
   // splits into two unread halves) — a retry is taken only if it reads the
   // whole line (#2121). So a line read as typed keeps that reading unless the
   // role words account for all of it.
-  final rawMissed = missed(raw);
+  final rawMissed = _nothingRead(raw);
   // An aside the readers read past is a note, and no word of the line unread.
   bool readsWhole(String text) =>
       _readsWholeLine(attempt(text, keepAsides: false));
   if (!rawMissed && readsWhole(split.text)) return raw;
+  if (!identical(rewritten, split.text)) {
+    final retry = canonicalizeGlossaryText(
+      rewritten,
+      dialect ?? Dialect.canonical,
+    );
+    if (readsWhole(retry)) return attempt(retry);
+  }
   final tried = {split.text};
   final readTexts = <String>[];
   for (final retry in [
@@ -1208,7 +1371,7 @@ List<Figure> _parseSplit(
     if (!tried.add(retry)) continue;
     readTexts.add(retry);
     final retried = attempt(retry);
-    if (missed(retried)) continue;
+    if (_nothingRead(retried)) continue;
     if (rawMissed || readsWhole(retry)) return retried;
   }
   if (!rawMissed) return raw;
@@ -1719,6 +1882,13 @@ Figure? _displayedHeyForThree(
 /// inside one, is custom or carries a note.
 bool _readsWholeLine(Iterable<Figure> figures) =>
     !_anyNote(figures) && !_anyCustom(figures);
+
+/// Whether none of [figures] was read. A container counts as unread when nothing
+/// inside it was (`leads swing while follows chain` as typed is two unread
+/// halves).
+bool _nothingRead(Iterable<Figure> figures) => figures.every(
+  (f) => f.isCustom || (f.isContainer && _nothingRead(f.subFigures)),
+);
 
 /// Whether any of [figures], or any figure inside one, is custom.
 bool _anyCustom(Iterable<Figure> figures) => figures.any(

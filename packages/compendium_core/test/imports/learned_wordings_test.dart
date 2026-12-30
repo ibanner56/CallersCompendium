@@ -1930,15 +1930,19 @@ void main() {
       expect(read.learned?.kind, LearnedReadingKind.parts);
       expect(read.figures.first.note, 'slow');
       for (final part in [
-        'circle left (half)',
-        'partner do si do (1 1/2)',
-        'neighbor allemande left (3/4)',
+        'partner promenade (half)',
+        'partner swing (1/2)',
+        'neighbor allemande left once (1 1/2)',
         'petronella, new neighbor',
         'pass through to new neighbor',
       ]) {
         expect(_builtIn(part).single.note, isNotNull, reason: part);
         expect(swg.read('$part (8) P swg (8)').learned, isNull, reason: part);
       }
+      // An amount that the figure takes is not left over.
+      final circled = swg.read('circle left (3/4) (8) P swg (8)');
+      expect(circled.learned?.kind, LearnedReadingKind.parts);
+      expect(circled.figures.first.params['places'], 3);
     });
 
     test("is left to the app's own reader without a lesson in it", () {

@@ -1731,6 +1731,30 @@ merge is lossless:
   range on a line an English dance lends is read as its bars.) A line with more
   than eight asides becomes text, which bounds the re-reading *(agent's call; no
   line of the corpus has more than five besides its count)*.
+- **An amount in brackets, typed.** Free-text entry reads the amount of `do si do
+  (1 1/2)` as the figure's (`_readBracketedAmounts`), where the readers keep it as a
+  note, or drop it on a side of a meanwhile. It does so only when that gives one
+  figure an amount that it lacks and changes nothing else, so `swing (1/2)` and
+  `allemande left once (1 1/2)` keep the note *(agent's call; the alternative,
+  always reading the amount, would make text of the first)*. `balance while first
+  corners gypsy (1 1/2)` still loses it: with the amount, the balance would be
+  everyone's and not the neighbors'. A figure with two amounts in brackets, as in
+  `circle left (half) (twice)`, gets neither. It tries lines of up to 150
+  characters, or clauses in a line with a shorthand, and six amounts in each. In a
+  square dance only a line that comes to the contra or the English reader is read
+  so, since a side of a meanwhile that the square reader took would cost the other
+  side its reading. Contra's reader comes first there, so an amount can make a
+  line its figure instead of an English one, as it does without brackets. The editor's **Add figures from text**
+  and the Dance Organiser import read their lines as typed entry does; no other
+  import is changed. A whole number in brackets is a
+  count, and one of 3 or more with a fraction stays a note: the English reader takes
+  the 4 of `circle left 4 1/2` for hands.
+- **An amount that starts a typed line** (`1 1/2 allemande left neighbor`) is not
+  a count of 1 before a half. A figure that takes no amount there is text: `1 1/2
+  hey, ladies start right shoulder` and an English `1 1/2 poussette` were read as
+  half of one in 1 beat. A `;` line with such a clause is text whole, as it is
+  with any other clause that isn't read
+  *(agent's call; rejected: keeping a reading known to be wrong)*.
 
 #### Mirror figures (#2829, taxonomy v41)
 

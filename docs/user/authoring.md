@@ -1177,9 +1177,10 @@ dancer's place, keeps the line as an unrecognized figure.
 `half hey, ladies start by the right`, `1/4 hey, partner start right shoulder`,
 `allemande left 1 1/2 with neighbor`, `hey for four`, `half hey`, `full hey`,
 `turn as a couple`, and turn amounts in words (`allemande right once and a
-half`). `hey for four` (or `hey for 4`) is a full hey, 16 beats, unless you give
-it a count of 8, as in `(8) hey for four`, which makes it a half hey. `hey for
-3` is the hey for three, as `hey for three` is.
+half`) or in brackets (`do si do (1 1/2)`). `hey for four` (or `hey for 4`) is a
+full hey, 16 beats, unless you give it a count of 8, as in `(8) hey for four`,
+which makes it a half hey. `hey for 3` is the hey for three, as `hey for three`
+is.
 
 **Older role words** such as `ravens` are read by what they mean (`ravens chain`
 is the same as `robins chain`), unless your own role terms use that word, in
