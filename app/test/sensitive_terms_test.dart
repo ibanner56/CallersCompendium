@@ -10,7 +10,8 @@ import 'support/test_repositories.dart';
 /// user-content source is collected, and — crucially — collection is
 /// fail-closed so a read error can never silently leave content un-redacted.
 void main() {
-  test('collects the words of a diagram, whole and by row', () async {
+  test('collects the words of a diagram, whole and by row, and a step\'s own '
+      'wording and label', () async {
     final repos = openTestRepositories();
     await repos.dances.create(
       Dance(
@@ -25,9 +26,12 @@ void main() {
               drawingParam: '  Marigold   x\n  x   Peregrine  ',
             },
           ),
-          testFigure(
-            move: 'swing',
-          ).withStepMarks(uncounted: false, phraseLabel: "Tamarind's tag"),
+          testFigure(move: 'swing')
+              .copyWith(
+                wordingOverride: 'Swing like Clementine',
+                walkthroughOverride: 'Ask Barnaby to show it',
+              )
+              .withStepMarks(uncounted: false, phraseLabel: "Tamarind's tag"),
         ],
         createdAt: DateTime.utc(2026),
         updatedAt: DateTime.utc(2026),
@@ -36,6 +40,8 @@ void main() {
     final terms = await collectSensitiveTerms(repos);
     expect(terms, contains('Where Marigold stands'));
     expect(terms, contains("Tamarind's tag"));
+    expect(terms, contains('Swing like Clementine'));
+    expect(terms, contains('Ask Barnaby to show it'));
     expect(terms, contains('Marigold   x\n  x   Peregrine'));
     // As a failed statement echoes it, with the line break escaped.
     expect(terms, contains('Marigold   x'));

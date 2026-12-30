@@ -49,12 +49,16 @@ import 'package:compendium_app/src/screens/settings/settings_keys.dart'
 import 'package:compendium_core/compendium_core.dart'
     show
         CollectionPanelState,
+        DanceForm,
         EgressClass,
         MatrixColumnConfig,
         PerformSwapDefaults,
         SavedSearch,
         SavedSearchSpec,
         SuggestionSettings,
+        TaughtLesson,
+        WordingLesson,
+        parseFreeTextFigureEntry,
         settingsClassifications,
         settingsPrefixClassifications,
         shareableTextNormalisationScopeKey;
@@ -744,6 +748,81 @@ void main() {
           }
         },
       );
+    });
+
+    group('lessons (ADR-015)', () {
+      final good = TaughtLesson(
+        lesson: WordingLesson(
+          id: 'a',
+          text: 'nbr sw',
+          figures: parseFreeTextFigureEntry('neighbor swing'),
+        ),
+        form: DanceForm.contra,
+        taughtAt: DateTime.utc(2026, 12, 30),
+      ).toJson();
+
+      test('a value the codec wrote is accepted, and so is one that a newer '
+          'build may have written', () {
+        for (final value in [
+          good,
+          {
+            ...good,
+            'figures': [
+              {'schemaVersion': 1, 'move': 'figure_of_2031'},
+            ],
+          },
+          {...good, 'v': 2},
+          {...good, 'extra': true},
+          {...good, 'form': 'polka'},
+        ]) {
+          expect(
+            validateBackupSettingValue('wording_lesson:a', value),
+            isTrue,
+            reason: '$value',
+          );
+        }
+      });
+
+      test('anything the codec cannot read is rejected, not passed '
+          'through', () {
+        for (final (key, value) in <(String, Object?)>[
+          ('wording_lesson:', good),
+          ('wording_lesson:  ', good),
+          ('wording_lesson:a', null),
+          ('wording_lesson:a', 'x'),
+          ('wording_lesson:a', <String, Object?>{}),
+          ('wording_lesson:a', {...good, 'v': 0}),
+          ('wording_lesson:a', {...good, 'figures': <Object?>[]}),
+          // A container that is malformed itself.
+          (
+            'wording_lesson:a',
+            {
+              ...good,
+              'figures': [
+                {
+                  'move': 'meanwhile',
+                  'note': 3,
+                  'params': {
+                    'beats': 8,
+                    'figures': [
+                      {'move': 'swing'},
+                      {'move': 'hey'},
+                    ],
+                  },
+                },
+              ],
+            },
+          ),
+          // Readable until the store normalizes it, then no line at all.
+          ('wording_lesson:a', {...good, 'text': '\u200B'}),
+        ]) {
+          expect(
+            validateBackupSettingValue(key, value),
+            isFalse,
+            reason: '$key $value',
+          );
+        }
+      });
     });
 
     test('unknown / forward-compatible keys pass through (null verdict)', () {

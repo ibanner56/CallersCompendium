@@ -3,9 +3,11 @@ import 'package:compendium_core/compendium_core.dart'
         EventRuleOrder,
         MatrixColumnConfig,
         SavedSearch,
+        TaughtLesson,
         isValidStoredPerformSwapDefaults,
         isValidStoredSuggestionSettings,
         savedSearchKeyPrefix,
+        wordingLessonKeyPrefix,
         shareableTextNormalisationScopeKey;
 
 import '../update/update_config.dart'
@@ -381,6 +383,17 @@ _backupSettingPrefixValidators = {
     key.substring(savedSearchKeyPrefix.length),
     value,
   ).isOk,
+  // One lesson per key (ADR-015), read the same way. One that a newer build may
+  // have written is accepted unread: this device can hold it from a peer, and
+  // refusing it would delete it here and, by sync, there. The repository lists
+  // it as unreadable.
+  wordingLessonKeyPrefix: (key, value) {
+    final read = TaughtLesson.decodeAsStored(
+      key.substring(wordingLessonKeyPrefix.length),
+      value,
+    );
+    return read.isOk || read.mayBeNewer;
+  },
 };
 bool _isNonNegativeInt(Object? v) => v is int && v >= 0;
 bool _isUndoPromptSeconds(Object? v) =>

@@ -184,6 +184,69 @@ void main() {
     },
   );
 
+  test('what the caller taught the app round-trips through backup, and a '
+      'restore replaces what this device was taught', () async {
+    List<Figure> figures(String line) => parseFreeTextFigureEntry(line);
+    final source = openTestRepositories();
+    final taught = await source.wordingLessons.teach(
+      text: 'nbr sw',
+      figures: figures('neighbor swing'),
+      form: DanceForm.contra,
+      exactOnly: true,
+    );
+    final json = await BackupService(source).exportToJson();
+
+    final target = openTestRepositories();
+    await target.wordingLessons.teach(
+      text: 'stale',
+      figures: figures('half hey'),
+      form: DanceForm.contra,
+    );
+    final outcome = await BackupService(target).restoreFromJson(json);
+    expect(outcome.hasErrors, isFalse);
+
+    final restored = (await target.wordingLessons.list()).single.taught!;
+    expect(restored.id, taught.id);
+    expect(restored.toJson(), taught.toJson());
+  });
+
+  test('a restore keeps a lesson from a newer version, and goes on past a '
+      'malformed one', () async {
+    // A peer synced both here.
+    const newer = {'v': 2, 'line': 'nbr sw'};
+    const malformed = {
+      'v': 1,
+      'text': 'nbr sw',
+      'form': 'contra',
+      'taughtAt': '2026-12-30T09:15:00.000Z',
+      'figures': [
+        {
+          'move': 'meanwhile',
+          'note': 3,
+          'params': {
+            'beats': 8,
+            'figures': [
+              {'move': 'swing'},
+              {'move': 'hey'},
+            ],
+          },
+        },
+      ],
+    };
+    final repos = openTestRepositories();
+    await repos.settings.set('wording_lesson:newer', newer);
+    await repos.settings.set('wording_lesson:malformed', malformed);
+    await repos.settings.set(kSortIgnoreArticlesKey, true);
+    final json = await BackupService(repos).exportToJson();
+    await repos.settings.set(kSortIgnoreArticlesKey, false);
+
+    final outcome = await BackupService(repos).restoreFromJson(json);
+    expect(outcome.settingsFailed, isFalse);
+    expect(outcome.warnings.single, contains('wording_lesson:malformed'));
+    expect(await repos.settings.get('wording_lesson:newer'), newer);
+    expect(await repos.settings.get(kSortIgnoreArticlesKey), isTrue);
+  });
+
   test(
     'restore replaces content and re-applies dialects, themes, settings',
     () async {

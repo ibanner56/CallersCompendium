@@ -786,6 +786,25 @@ final Map<String, DataClassification> settingsPrefixClassifications = {
         'purged. Held back from peers until every device advertises '
         'savedSearches.v1.',
   ),
+  // One lesson per key (ADR-015 §6): a line the caller typed and the figures
+  // they said it means, behind the wordingLessons.v1 sync capability.
+  'wording_lesson:': const DataClassification(
+    term: DpvTerm.nonPersonal,
+    subject: DataSubject.appUser,
+    egress: EgressClass.shareable,
+    note:
+        'One lesson per key (wording_lesson:<id>): a line of a dance as the '
+        'caller wrote it, the figures they said it means, whether it is only '
+        'for that line, the dance form and when it was taught. The line, and a '
+        'note or a wording in its figures, are free text the user typed, so '
+        'they can contain a name: the subject is the app user, whose '
+        'configuration it is, and it is classified as saved_search: is (the '
+        'maintainer\'s decision, ADR-015 §8, question 8). It follows them to '
+        'their other devices and into their backups, never into a file they '
+        'share with others, which holds no settings. A deletion is a tombstone '
+        'that keeps the value until the record is purged. Held back from peers '
+        'until every device advertises wordingLessons.v1.',
+  ),
 };
 
 /// Resolves a settings-table [key] to its classification: an exact

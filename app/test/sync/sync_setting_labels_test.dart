@@ -260,5 +260,29 @@ void main() {
         l10n.syncSavedSearchLabel,
       );
     });
+
+    test('a lesson is labelled as one, and told apart by its line', () {
+      expect(
+        syncSettingLabel(l10n, 'wording_lesson:abc'),
+        l10n.syncWordingLessonLabel,
+      );
+      final value = <String, Object?>{'v': 1, 'text': 'nbr sw'};
+      expect(
+        syncSettingValueText(l10n, value, key: 'wording_lesson:abc'),
+        'nbr sw',
+      );
+      // Under another key it is just a collection, and so is one with no line.
+      expect(
+        syncSettingValueText(l10n, value, key: 'custom_dialects'),
+        '2 items',
+      );
+      expect(
+        syncSettingValueText(l10n, {
+          ...value,
+          'text': ' ',
+        }, key: 'wording_lesson:abc'),
+        '2 items',
+      );
+    });
   });
 }

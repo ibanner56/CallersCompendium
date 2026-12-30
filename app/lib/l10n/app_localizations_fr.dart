@@ -12884,6 +12884,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get syncSavedSearchLabel => 'Recherche enregistrée';
 
   @override
+  String get syncWordingLessonLabel => 'Ligne expliquée';
+
+  @override
   String get shorthandsCompoundIntro =>
       'Taper l’une de ces abréviations seule sur une ligne pendant que vous modifiez une danse ajoute l’une de vos propres figures, avec les valeurs choisies ici.';
 

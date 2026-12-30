@@ -12842,6 +12842,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get syncSavedSearchLabel => 'Gespeicherte Suche';
 
   @override
+  String get syncWordingLessonLabel => 'Erklärte Zeile';
+
+  @override
   String get shorthandsCompoundIntro =>
       'Das Eintippen einer dieser Abkürzungen als ganze Zeile beim Bearbeiten eines Tanzes fügt eine deiner eigenen Figuren mit den hier gewählten Werten ein.';
 

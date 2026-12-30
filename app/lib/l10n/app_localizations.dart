@@ -18037,6 +18037,12 @@ abstract class AppLocalizations {
   /// **'Saved search'**
   String get syncSavedSearchLabel;
 
+  /// The name of a line the user explained to the app (ADR-015: a line of a dance and the figures the user said it means, which the app learns from), a setting a device syncs under its own key, in sync notices and the sync conflict view.
+  ///
+  /// In en, this message translates to:
+  /// **'Explained line'**
+  String get syncWordingLessonLabel;
+
   /// Explains the compound shorthands section.
   ///
   /// In en, this message translates to:

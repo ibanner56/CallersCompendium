@@ -12733,6 +12733,9 @@ class AppLocalizationsDa extends AppLocalizations {
   String get syncSavedSearchLabel => 'Gemt søgning';
 
   @override
+  String get syncWordingLessonLabel => 'Forklaret linje';
+
+  @override
   String get shorthandsCompoundIntro =>
       'Skriver du en af disse kortformer som en hel linje, mens du redigerer en dans, tilføjes en af dine egne figurer med de værdier, der er valgt her.';
 

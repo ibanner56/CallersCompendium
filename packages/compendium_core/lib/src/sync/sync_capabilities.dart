@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import '../imports/taught_lesson.dart' show wordingLessonKeyPrefix;
 import '../search/saved_search.dart' show savedSearchKeyPrefix;
 import 'sync_record_kind.dart';
 
@@ -77,6 +78,12 @@ abstract final class SyncCapabilities {
   /// it would keep the key without using it; it waits so a peer never holds
   /// a setting it cannot show or edit. Nothing else of the feature is stored.
   static const String weekendsAndSeriesV1 = 'weekendsAndSeries.v1';
+
+  /// The lines the caller has explained to the app (ADR-015), one settings
+  /// value each under `wording_lesson:`. An older build keeps such a value
+  /// whole but learns nothing from it, so they wait for every device to
+  /// understand them.
+  static const String wordingLessonsV1 = 'wordingLessons.v1';
 }
 
 /// What this build understands and what it holds back until every attached
@@ -176,6 +183,12 @@ final class SyncCapabilityPolicy {
   ///
   /// [SyncCapabilities.weekendsAndSeriesV1] (#2349) gates the Weekends and
   /// series toggle, and this build advertises it.
+  ///
+  /// [SyncCapabilities.wordingLessonsV1] (#3389) gates the caller's lessons
+  /// (every `wording_lesson:` key). This build does not advertise it: nothing
+  /// in it can teach one yet, and the change that adds the prompt advertises
+  /// it (sync-spec §6.15). The sync server must already accept the
+  /// prefix by then.
   static const SyncCapabilityPolicy build = SyncCapabilityPolicy(
     advertised: {
       SyncCapabilities.glossaryV1,
@@ -210,6 +223,7 @@ final class SyncCapabilityPolicy {
     gatedSettingKeyPrefixes: {
       'program_template:': SyncCapabilities.programTemplatesV1,
       savedSearchKeyPrefix: SyncCapabilities.savedSearchesV1,
+      wordingLessonKeyPrefix: SyncCapabilities.wordingLessonsV1,
     },
     gatedGlossaryEntryKinds: {
       'term': SyncCapabilities.glossaryV2,

@@ -12683,6 +12683,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get syncSavedSearchLabel => 'Saved search';
 
   @override
+  String get syncWordingLessonLabel => 'Explained line';
+
+  @override
   String get shorthandsCompoundIntro =>
       'Typing one of these as a whole line while you edit a dance adds one of your own figures, with the values chosen here.';
 

@@ -16934,6 +16934,10 @@
   "@syncSavedSearchLabel": {
     "description": "The name of a saved search (#2325), a setting a device syncs under its own key, in sync notices and the sync conflict view."
   },
+  "syncWordingLessonLabel": "Explained line",
+  "@syncWordingLessonLabel": {
+    "description": "The name of a line the user explained to the app (ADR-015: a line of a dance and the figures the user said it means, which the app learns from), a setting a device syncs under its own key, in sync notices and the sync conflict view."
+  },
   "shorthandsCompoundIntro": "Typing one of these as a whole line while you edit a dance adds one of your own figures, with the values chosen here.",
   "@shorthandsCompoundIntro": {
     "description": "Explains the compound shorthands section."

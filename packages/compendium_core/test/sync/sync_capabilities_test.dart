@@ -76,11 +76,14 @@ void main() {
 
   group('the shipped policy (SyncCapabilityPolicy.build)', () {
     const build = SyncCapabilityPolicy.build;
+    // Gated already, though the feature is not whole yet (#3389).
+    const notAdvertised = {SyncCapabilities.wordingLessonsV1};
+    // The closed ones among those this build advertises.
     Map<String, Set<String>> closedBeside(
       List<String> peers,
       Map<String, Set<String>?> records,
     ) => closedSyncCapabilities(
-      gated: build.gatedCapabilities,
+      gated: build.gatedCapabilities.difference(notAdvertised),
       advertised: build.advertised,
       deviceId: 'me',
       devices: ['me', ...peers],
@@ -101,9 +104,9 @@ void main() {
         SyncCapabilities.eventRulesV1,
         SyncCapabilities.weekendsAndSeriesV1,
       });
-      // Every gated capability is advertised: the whole of each feature,
+      // Every other gated capability is advertised: the whole of each feature,
       // saved searches included now saving and using them is in, is in this build.
-      expect(build.gatedCapabilities, build.advertised);
+      expect(build.gatedCapabilities, {...build.advertised, ...notAdvertised});
     });
 
     test('rollout: with no record from any peer, every peer holds each '
@@ -372,6 +375,45 @@ void main() {
       final c = classifySettingsKey('${savedSearchKeyPrefix}abc');
       expect(c?.egress, EgressClass.shareable);
       expect(c?.subject, DataSubject.appUser);
+    });
+
+    test('gates every wording_lesson: key on wordingLessons.v1, which it does '
+        'not advertise', () {
+      for (final key in ['wording_lesson:abc', 'wording_lesson:x:y']) {
+        expect(
+          build.capabilityFor(SyncRecordKind.setting, key),
+          SyncCapabilities.wordingLessonsV1,
+          reason: key,
+        );
+      }
+      for (final key in ['wording_lesson', 'wording_lessons:abc']) {
+        expect(
+          build.capabilityFor(SyncRecordKind.setting, key),
+          isNull,
+          reason: key,
+        );
+      }
+      // The change that adds the prompt advertises it. Until then it is
+      // closed whatever the other devices do, which are not to blame for it.
+      expect(
+        closedSyncCapabilities(
+          gated: notAdvertised,
+          advertised: build.advertised,
+          deviceId: 'me',
+          devices: ['me', 'a'],
+          recordsByDevice: {'a': notAdvertised},
+        ),
+        {SyncCapabilities.wordingLessonsV1: isEmpty},
+      );
+    });
+
+    test('a lesson is classified as a saved search is', () {
+      final lesson = classifySettingsKey('${wordingLessonKeyPrefix}abc')!;
+      final search = classifySettingsKey('${savedSearchKeyPrefix}abc')!;
+      expect(
+        (lesson.term, lesson.subject, lesson.egress),
+        (search.term, search.subject, search.egress),
+      );
     });
 
     test('with every peer advertising what the build does, every '
