@@ -166,6 +166,8 @@ final Map<String, bool Function(Object?)> _backupSettingValidators = {
     kSortIgnoreArticlesKey,
     kColourDanceThemeKey,
     kVenueEntityModeKey,
+    // No reader in this version (free-text entry is always on); kept so a
+    // backup from an older version, which reads it, round-trips it.
     kFreeTextEntryKey,
     kAggressiveBeatsUpdateKey,
     kReduceMotionKey,

@@ -6,7 +6,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:compendium_app/src/data/active_dialect_scope.dart';
 import 'package:compendium_app/src/data/display_defaults.dart';
 import 'package:compendium_app/src/data/repositories_scope.dart';
-import 'package:compendium_app/src/data/settings_keys.dart';
 import 'package:compendium_app/src/data/shorthand_mappings_controller.dart';
 import 'package:compendium_app/src/data/shorthand_mappings_scope.dart';
 import 'package:compendium_app/src/data/show_custom_figures_scope.dart';
@@ -54,7 +53,6 @@ void main() {
       final controller = ShorthandMappingsController(repos.settings);
       addTearDown(controller.dispose);
       await tester.runAsync(() async {
-        await repos.settings.set(kFreeTextEntryKey, true);
         await repos.settings.set(kDefaultDanceFiguresTemplateKey, '[]');
       });
       final dialect = ValueNotifier<Dialect>(Dialect.larksRobins);

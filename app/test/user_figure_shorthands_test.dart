@@ -1,13 +1,13 @@
 import 'dart:async';
 
 import 'package:compendium_core/compendium_core.dart';
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:compendium_app/src/data/active_dialect_scope.dart';
 import 'package:compendium_app/src/data/display_defaults.dart';
 import 'package:compendium_app/src/data/repositories_scope.dart';
-import 'package:compendium_app/src/data/settings_keys.dart';
 import 'package:compendium_app/src/data/shorthand_mappings_controller.dart';
 import 'package:compendium_app/src/data/shorthand_mappings_scope.dart';
 import 'package:compendium_app/src/data/show_custom_figures_scope.dart';
@@ -20,6 +20,7 @@ import 'package:compendium_app/src/screens/shorthand_mappings_screen.dart';
 import 'figures_support.dart';
 import 'support/l10n_harness.dart';
 import 'support/test_repositories.dart';
+import 'support/type_figure.dart';
 
 /// Shorthands for the user's own new figures (#1023): typing one inserts a
 /// use of the figure with the values it was saved with.
@@ -212,7 +213,6 @@ void main() {
       final controller = ShorthandMappingsController(repos.settings);
       addTearDown(controller.dispose);
       await tester.runAsync(() async {
-        await repos.settings.set(kFreeTextEntryKey, true);
         await repos.settings.set(kDefaultDanceFiguresTemplateKey, '[]');
         if (storeFigure) await repos.userGlossary.upsert(figure ?? zoom());
         for (final s in shorthands) {
@@ -268,19 +268,7 @@ void main() {
     }
 
     Future<void> typeLine(WidgetTester tester, String line) async {
-      await tester.tap(find.byKey(const ValueKey('figure-add')));
-      await tester.pumpAndSettle();
-      final figureItem = find.byKey(const ValueKey('figure-add-figure'));
-      if (figureItem.evaluate().isNotEmpty) {
-        await tester.tap(figureItem);
-        await tester.pumpAndSettle();
-      }
-      await tester.enterText(
-        find.byKey(const ValueKey('figure-free-text-field')),
-        line,
-      );
-      await tester.tap(find.byKey(const ValueKey('figure-free-text-submit')));
-      await tester.pumpAndSettle();
+      await typeNewFigure(tester, line);
     }
 
     Future<List<Figure>> saved(
@@ -298,12 +286,7 @@ void main() {
     Future<void> typeInExistingRow(WidgetTester tester, String line) async {
       await typeLine(tester, 'neighbors swing');
       for (final seed in ['partners swing', 'turn alone']) {
-        await tester.enterText(
-          find.byKey(const ValueKey('figure-free-text-field')),
-          seed,
-        );
-        await tester.tap(find.byKey(const ValueKey('figure-free-text-submit')));
-        await tester.pumpAndSettle();
+        await typeNewFigure(tester, seed);
       }
       await tester.tap(find.byKey(const ValueKey('figure-1-summary')));
       await tester.pumpAndSettle();
@@ -315,6 +298,31 @@ void main() {
       await tester.testTextInput.receiveAction(TextInputAction.done);
       await tester.pumpAndSettle();
     }
+
+    // The row stays open, as a plain move's does, or the release opens it again.
+    testWidgets(
+      'typed in a row that holds one, and left by a click on the row, '
+      'is entered and the row closes',
+      (tester) async {
+        await pump(tester, shorthands: [shorthand()]);
+        await typeLine(tester, 'zm');
+        final row = find.byKey(const ValueKey('figure-0-summary'));
+        final box = find.byKey(const ValueKey('figure-0-move-input'));
+        await tester.tap(row);
+        await tester.pumpAndSettle();
+        await tester.enterText(box, 'zm');
+        await tester.pumpAndSettle();
+        final gesture = await tester.startGesture(
+          tester.getCenter(row),
+          kind: PointerDeviceKind.mouse,
+        );
+        await tester.pumpAndSettle();
+        expect(tester.widget<TextField>(box).controller!.text, isNot('zm'));
+        await gesture.up();
+        await tester.pumpAndSettle();
+        expect(box, findsNothing);
+      },
+    );
 
     testWidgets('inserts a use of the figure with its values and beats', (
       tester,

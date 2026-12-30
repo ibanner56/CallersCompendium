@@ -247,7 +247,7 @@ short:
 Your figures also work in these places:
 
 - **Shorthands**: give a figure a [shorthand](./authoring.md#figure-shorthands)
-  with set values, and type it with **Free-text entry**.
+  with set values, and type it in a figure's **Move** box.
 - **Defaults**: **Settings ▸ Defaults ▸ Dance-authoring defaults ▸ Custom
   Figures defaults** lists each figure you can use. Choose one to change the
   values and beats it starts with. Your new figures are also offered in

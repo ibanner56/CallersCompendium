@@ -1,9 +1,14 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_breakpoints.dart';
 import '../theme/app_motion.dart';
 
 import '../theme/app_spacing.dart';
+import '../theme/app_theme_extension.dart';
+import 'focus_ring_layer.dart' show FocusRingLayer;
 
 /// Builds a single option row (e.g. a [ListTile]) for [option]. [onSelected]
 /// is pre-bound to that option — the tile just calls it on tap — so callers
@@ -73,6 +78,8 @@ class ResponsiveAutocomplete<T extends Object> extends StatefulWidget {
     this.sheetSemanticLabel,
     this.selectFirstOnSheetSubmit = false,
     this.onSheetDismissed,
+    this.movedToOption,
+    this.optionsKey,
     this.overlayConstraints = const BoxConstraints(
       maxHeight: 240,
       maxWidth: 320,
@@ -156,6 +163,16 @@ class ResponsiveAutocomplete<T extends Object> extends StatefulWidget {
   /// Back. That text is otherwise dropped, as the field under the sheet keeps
   /// its own. Ignored on the wide layout, whose field keeps what was typed.
   final ValueChanged<String>? onSheetDismissed;
+
+  /// Whether the arrow keys are on one of the wide layout's options, which is
+  /// then marked, scrolled to and announced. Null, the default, marks none. In the
+  /// narrow layout's sheet, whose options take focus, one that is not null has the
+  /// down arrow move from the field to them.
+  final ValueListenable<bool>? movedToOption;
+
+  /// Given to the wide layout's options, so that its [GlobalKey.currentContext]
+  /// is null while they do not show: Flutter tells nobody when it hides them.
+  final GlobalKey? optionsKey;
 
   /// Size constraints for the wide layout's floating options popover. Ignored
   /// on the narrow layout (the sheet sizes itself via
@@ -322,6 +339,7 @@ class _ResponsiveAutocompleteState<T extends Object>
                 scrollController: scrollController,
                 semanticLabel: l10n,
                 selectFirstOnSubmit: widget.selectFirstOnSheetSubmit,
+                arrowsReachOptions: widget.movedToOption != null,
                 onTextChanged: (text) => sheetText = text,
                 onSubmitted: () => submitted = true,
               );
@@ -411,6 +429,7 @@ class _ResponsiveAutocompleteState<T extends Object>
           return Align(
             alignment: AlignmentDirectional.topStart,
             child: Material(
+              key: widget.optionsKey,
               elevation: 4,
               // On the menu tier and shaped like the app's popup menus, so
               // High contrast outlines the option list as it does every other
@@ -429,20 +448,45 @@ class _ResponsiveAutocompleteState<T extends Object>
                 // default, and its notifications go no further than here.
                 child: NotificationListener<ScrollNotification>(
                   onNotification: (_) => true,
-                  child: ListView(
-                    keyboardDismissBehavior:
-                        ScrollViewKeyboardDismissBehavior.manual,
-                    padding: EdgeInsets.zero,
-                    shrinkWrap: true,
-                    children: [
-                      for (final option in options)
-                        widget.optionTileBuilder(
-                          context,
-                          option,
-                          () => onSelected(option),
-                        ),
-                    ],
-                  ),
+                  child: switch (widget.movedToOption) {
+                    null => ListView(
+                      keyboardDismissBehavior:
+                          ScrollViewKeyboardDismissBehavior.manual,
+                      padding: EdgeInsets.zero,
+                      shrinkWrap: true,
+                      children: [
+                        for (final option in options)
+                          widget.optionTileBuilder(
+                            context,
+                            option,
+                            () => onSelected(option),
+                          ),
+                      ],
+                    ),
+                    // Not a [ListView], which builds only what is near the part
+                    // shown: the keys can go straight to an option it has not
+                    // built, which could not mark itself or scroll into view.
+                    final movedToOption => SingleChildScrollView(
+                      keyboardDismissBehavior:
+                          ScrollViewKeyboardDismissBehavior.manual,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          for (final (index, option) in options.indexed)
+                            _KeyboardOption(
+                              index: index,
+                              movedToOption: movedToOption,
+                              label: widget.displayStringForOption(option),
+                              child: widget.optionTileBuilder(
+                                context,
+                                option,
+                                () => onSelected(option),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  },
                 ),
               ),
             ),
@@ -504,6 +548,7 @@ class _AutocompleteSheetContent<T extends Object> extends StatefulWidget {
     required this.optionTileBuilder,
     required this.scrollController,
     required this.selectFirstOnSubmit,
+    required this.arrowsReachOptions,
     required this.onTextChanged,
     required this.onSubmitted,
     this.semanticLabel,
@@ -517,6 +562,7 @@ class _AutocompleteSheetContent<T extends Object> extends StatefulWidget {
   final AutocompleteOptionTileBuilder<T> optionTileBuilder;
   final ScrollController scrollController;
   final bool selectFirstOnSubmit;
+  final bool arrowsReachOptions;
 
   /// Told the sheet field's text whenever it changes.
   final ValueChanged<String> onTextChanged;
@@ -560,6 +606,19 @@ class _AutocompleteSheetContentState<T extends Object>
     super.dispose();
   }
 
+  /// Moves from the field to the first option, from which the arrow keys go on by
+  /// themselves.
+  KeyEventResult _onFieldKey(FocusNode node, KeyEvent event) {
+    const down = SingleActivator(LogicalKeyboardKey.arrowDown);
+    if (!widget.arrowsReachOptions ||
+        _options.isEmpty ||
+        !down.accepts(event, HardwareKeyboard.instance)) {
+      return KeyEventResult.ignored;
+    }
+    _focusNode.nextFocus();
+    return KeyEventResult.handled;
+  }
+
   void _recompute() {
     widget.onTextChanged(_controller.text);
     setState(() {
@@ -600,20 +659,25 @@ class _AutocompleteSheetContentState<T extends Object>
             AppSpacing.md,
             AppSpacing.xs,
           ),
-          child: _SheetField(
-            controller: _controller,
-            focusNode: _focusNode,
-            autofocus: widget.autofocus,
-            fieldViewBuilder: widget.fieldViewBuilder,
-            onChanged: _recompute,
-            onSubmit: () {
-              widget.onSubmitted();
-              if (widget.selectFirstOnSubmit && options.isNotEmpty) {
-                Navigator.of(context).pop(options.first);
-              } else {
-                Navigator.of(context).maybePop();
-              }
-            },
+          child: Focus(
+            canRequestFocus: false,
+            skipTraversal: true,
+            onKeyEvent: _onFieldKey,
+            child: _SheetField(
+              controller: _controller,
+              focusNode: _focusNode,
+              autofocus: widget.autofocus,
+              fieldViewBuilder: widget.fieldViewBuilder,
+              onChanged: _recompute,
+              onSubmit: () {
+                widget.onSubmitted();
+                if (widget.selectFirstOnSubmit && options.isNotEmpty) {
+                  Navigator.of(context).pop(options.first);
+                } else {
+                  Navigator.of(context).maybePop();
+                }
+              },
+            ),
           ),
         ),
         Expanded(
@@ -644,6 +708,92 @@ class _AutocompleteSheetContentState<T extends Object>
             label: widget.semanticLabel,
             child: content,
           );
+  }
+}
+
+/// An option of the wide layout, marked while the arrow keys are on it
+/// ([ResponsiveAutocomplete.movedToOption]). Focus stays in the field, so the
+/// [FocusRingLayer] draws no ring round the option, and a screen reader says
+/// nothing of it: this does both.
+class _KeyboardOption extends StatefulWidget {
+  const _KeyboardOption({
+    required this.index,
+    required this.movedToOption,
+    required this.label,
+    required this.child,
+  });
+
+  final int index;
+  final ValueListenable<bool> movedToOption;
+  final String label;
+  final Widget child;
+
+  @override
+  State<_KeyboardOption> createState() => _KeyboardOptionState();
+}
+
+class _KeyboardOptionState extends State<_KeyboardOption> {
+  bool _isOn = false;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.movedToOption.addListener(_update);
+  }
+
+  @override
+  void didUpdateWidget(_KeyboardOption oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.movedToOption != widget.movedToOption) {
+      oldWidget.movedToOption.removeListener(_update);
+      widget.movedToOption.addListener(_update);
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.movedToOption.removeListener(_update);
+    super.dispose();
+  }
+
+  void _update() => setState(() {});
+
+  void _reached() {
+    if (!mounted) return;
+    // Only the list of options: [Scrollable.ensureVisible] would scroll the page
+    // around the field too.
+    Scrollable.of(
+      context,
+    ).position.ensureVisible(context.findRenderObject()!, alignment: 0.5);
+    SemanticsService.sendAnnouncement(
+      View.of(context),
+      widget.label,
+      Directionality.of(context),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final wasOn = _isOn;
+    _isOn =
+        widget.movedToOption.value &&
+        AutocompleteHighlightedOption.of(context) == widget.index;
+    if (_isOn && !wasOn) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _reached());
+    }
+    final ext = AppThemeExtension.of(context);
+    return Ink(
+      color: _isOn ? Theme.of(context).focusColor : null,
+      child: DecoratedBox(
+        position: DecorationPosition.foreground,
+        decoration: BoxDecoration(
+          border: _isOn
+              ? Border.all(color: ext.focusRing, width: ext.focusRingWidth)
+              : null,
+        ),
+        child: widget.child,
+      ),
+    );
   }
 }
 

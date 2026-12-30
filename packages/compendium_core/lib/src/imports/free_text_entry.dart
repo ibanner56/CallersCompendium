@@ -292,8 +292,8 @@ Figure _withUnreadCount(Figure figure, String token) => figure.copyWith(
   note: figure.note == null ? token : '${figure.note}; $token',
 );
 
-/// Parses one free-text figure line typed in the editor's opt-in "Free-text
-/// entry" mode (issue #419) into structured/custom [Figure]s.
+/// Parses one free-text figure line typed in the dance editor (free-text entry,
+/// issue #419) into structured/custom [Figure]s.
 ///
 /// When a [shorthands] store is supplied it is consulted FIRST (issue #420):
 /// the whole trimmed line is matched against the user's shorthand tokens as an

@@ -3001,10 +3001,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get settingsDefaultsFreeTextEntryTitle => 'Vrije tekstinvoer';
 
   @override
-  String get settingsDefaultsFreeTextEntrySubtitle =>
-      'Als dit aanstaat, kun je een nieuwe figuur als één regel invoeren (bijv. “neighbor balance & swing”) in plaats van veld voor veld, en een regel die je in de beweging van een bestaande figuur typt vervangt die figuur wanneer je op Enter drukt. De regel wordt omgezet in figuren; tekst die de app niet kan lezen wordt bewaard als niet-herkende figuur die je later kunt corrigeren. Nieuwe dansen beginnen zonder figuren, tenzij je beginfiguren hebt opgeslagen.';
-
-  @override
   String get settingsDefaultsAggressiveBeatsUpdateTitle =>
       'Figuurtellen agressief herberekenen';
 
@@ -3066,7 +3062,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settingsDefaultsStartingFiguresSubtitle =>
-      'De figuren waarmee een nieuwe dans begint. Standaard acht keer stilstaan (elk 8 tellen), of geen zolang vrije tekstinvoer aanstaat; maak leeg voor een lege nieuwe dans. Aanpasbaar per dans.';
+      'De figuren waarmee een nieuwe dans begint. Standaard geen. Aanpasbaar per dans.';
 
   @override
   String get settingsDefaultsMoveDefaultsTitle =>
@@ -10519,11 +10515,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get danceEditorFiguresHelp =>
-      'Typ een beweging (bijv. “sw” → swing) en druk op Enter om die toe te voegen met standaardwaarden; tekst die de app niet kan lezen wordt een niet-herkende figuur.';
-
-  @override
-  String get danceEditorFiguresHelpFreeText =>
-      'Voeg een figuur toe door een hele regel te typen (bijv. “neighbor balance & swing”) en op Enter te drukken. Een regel die je in de beweging van een bestaande figuur typt, vervangt die figuur. Tekst die de app niet kan lezen wordt een niet-herkende figuur.';
+      'Typ een beweging en kies die uit de suggesties, of typ een hele regel (bijv. “neighbor balance & swing”) en druk op Enter. Een regel die je in de beweging van een bestaande figuur typt, vervangt die figuur. Tekst die de app niet kan lezen wordt een niet-herkende figuur.';
 
   @override
   String get danceEditorNotesSection => 'Notities';
@@ -11395,39 +11387,6 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
-  String get danceEditorTypeFigureAnnouncement =>
-      'Typ een figuur en druk op Enter om die toe te voegen.';
-
-  @override
-  String danceEditorFreeTextFiguresAddedAnnouncement(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          '$count figuren toegevoegd. Typ nog een figuur of druk op Escape om te voltooien.',
-      one:
-          '1 figuur toegevoegd. Typ nog een figuur of druk op Escape om te voltooien.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String danceEditorFreeTextFiguresAddedConfirmation(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          '$count figuren toegevoegd. Typ nog een figuur of kies Toevoegen afronden als je klaar bent.',
-      one:
-          '1 figuur toegevoegd. Typ nog een figuur of kies Toevoegen afronden als je klaar bent.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get danceEditorFreeTextFinish => 'Toevoegen afronden';
-
-  @override
   String danceEditorFreeTextFinishedAnnouncement(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -11659,13 +11618,6 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get danceEditorPasteAtEndOfFigureList =>
       'Plakken aan het einde van de figurenlijst';
-
-  @override
-  String get danceEditorTypeFigureLabel => 'Typ een figuur';
-
-  @override
-  String get danceEditorTypeFigureHelper =>
-      'bijv. “neighbor balance & swing” of “16 circle left 3/4”. Enter voegt het toe; tekst die de app niet kan lezen wordt bewaard als niet-herkende figuur.';
 
   @override
   String get danceEditorPasteHere => 'Hier plakken';
@@ -12856,7 +12808,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get shorthandsCompoundIntro =>
-      'Als vrije tekstinvoer aanstaat, voegt het typen van een van deze afkortingen als hele regel tijdens het bewerken van een dans een van je eigen figuren toe, met de waarden die hier zijn gekozen.';
+      'Het typen van een van deze afkortingen als hele regel tijdens het bewerken van een dans voegt een van je eigen figuren toe, met de waarden die hier zijn gekozen.';
 
   @override
   String get shorthandsCompoundNew =>

@@ -887,12 +887,6 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
     keywords: ['discouraged', 'gendered terms', 'convert'],
   ),
   SettingsSearchEntry(
-    'dialect.freeTextEntry',
-    SettingsSection.dialect,
-    (l) => l.settingsDefaultsFreeTextEntryTitle,
-    keywords: ['free text', 'typing figures'],
-  ),
-  SettingsSearchEntry(
     'dialect.figureShorthands',
     SettingsSection.dialect,
     (l) => l.settingsDefaultsFigureShorthandsTitle,

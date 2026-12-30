@@ -4265,8 +4265,8 @@ has to be judged in its own context.
 - **In the dance editor**, `parseFreeTextFigureEntry`
   (`imports/free_text_entry.dart`) wraps the same parser with counts, `;`
   clauses and the user's shorthands. It reads one line typed into the Move
-  box with Free-text entry on, and each line of the **Add figures from text**
-  sheet (#2326), whether or not that setting is on. The sheet splits its text
+  box, and each line of the **Add figures from text**
+  sheet (#2326). The sheet splits its text
   with `splitFigureTextLines` (`imports/figure_text_lines.dart`), which refuses
   text over `maxFigureTextLines` lines, `maxFigureTextLength` characters, or a
   line over `maxFreeTextEntryLength` (which the parser would read as nothing),

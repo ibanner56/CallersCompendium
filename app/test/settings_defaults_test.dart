@@ -33,11 +33,13 @@ import 'package:compendium_app/src/data/walkthrough_snippet_library_scope.dart';
 import 'package:compendium_app/src/screens/settings_screen.dart';
 import 'package:compendium_app/src/search/program_sort.dart';
 
+import 'support/starting_figures.dart';
 import 'support/test_repositories.dart';
 import 'support/fail_once_interceptor.dart';
 import 'support/l10n_harness.dart';
 import 'support/screen_size.dart';
 import 'support/text_scale.dart';
+import 'support/type_figure.dart';
 
 final _now = DateTime.utc(2026, 1, 1);
 
@@ -2052,9 +2054,7 @@ void main() {
     );
   });
 
-  testWidgets('Starting-figures editor renders with the default template', (
-    tester,
-  ) async {
+  testWidgets('Starting-figures editor starts with no figures', (tester) async {
     final repos = openTestRepositories();
     await _pumpDefaults(tester, repos);
     await tester.binding.setSurfaceSize(const Size(1200, 6400));
@@ -2062,11 +2062,8 @@ void main() {
 
     expect(find.text('Starting figures'), findsOneWidget);
     expect(find.byKey(const ValueKey('figure-add')), findsOneWidget);
-    // The pre-seeded default is eight stand_still figures.
-    for (var i = 0; i < 8; i++) {
-      expect(find.byKey(ValueKey('figure-$i-summary')), findsOneWidget);
-    }
-    expect(find.byKey(const ValueKey('figure-8-summary')), findsNothing);
+    // Unset, a new dance starts with no figures, so none are listed.
+    expect(find.byKey(const ValueKey('figure-0-summary')), findsNothing);
   });
 
   testWidgets(
@@ -2135,25 +2132,19 @@ void main() {
     );
   });
 
-  testWidgets('Meanwhile free-text composer closes when reaching six sides', (
+  testWidgets('a line typed into a new Meanwhile side fills no more than six', (
     tester,
   ) async {
     final repos = openTestRepositories();
-    await repos.settings.set(kFreeTextEntryKey, true);
     await _pumpDefaults(tester, repos);
     await tester.binding.setSurfaceSize(const Size(1200, 6400));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const ValueKey('meanwhile-side-add')));
-    await tester.pumpAndSettle();
-    await tester.enterText(
-      find.byKey(const ValueKey('meanwhile-side-free-text-field')),
-      'circle left 3/4; turn alone; circle left 3/4; turn alone',
+    await typeNewFigure(
+      tester,
+      'circle left 3/4; turn alone; circle left 3/4; turn alone; long lines',
+      keyPrefix: 'meanwhile-side',
     );
-    await tester.tap(
-      find.byKey(const ValueKey('meanwhile-side-free-text-submit')),
-    );
-    await tester.pumpAndSettle();
 
     expect(
       find.byKey(const ValueKey('meanwhile-side-5-summary')),
@@ -2165,7 +2156,7 @@ void main() {
     );
     expect(tester.binding.focusManager.primaryFocus?.context, isNotNull);
     expect(
-      find.byKey(const ValueKey('meanwhile-side-free-text-field')),
+      find.byKey(const ValueKey('meanwhile-side-6-summary')),
       findsNothing,
     );
     expect(find.byKey(const ValueKey('meanwhile-side-add')), findsNothing);
@@ -2173,6 +2164,7 @@ void main() {
 
   testWidgets('Starting figures can add a meanwhile template', (tester) async {
     final repos = openTestRepositories();
+    await saveStandStillStartingFigures(repos);
     await _pumpDefaults(tester, repos);
     await tester.binding.setSurfaceSize(const Size(1200, 6400));
     await tester.pumpAndSettle();
@@ -2193,6 +2185,7 @@ void main() {
 
   testWidgets('editing the template figure persists it', (tester) async {
     final repos = openTestRepositories();
+    await saveStandStillStartingFigures(repos);
     await _pumpDefaults(tester, repos);
     await tester.binding.setSurfaceSize(const Size(1200, 6400));
     await tester.pumpAndSettle();
@@ -2206,7 +2199,7 @@ void main() {
       await repos.settings.get(kDefaultDanceFiguresTemplateKey),
     );
     // The editor persists the full edited list: eight figures, the first with
-    // the edited beats (16) and the remaining seven at the default (8).
+    // the edited beats (16) and the remaining seven as saved (8).
     expect(stored, hasLength(8));
     expect(stored.first.move, 'stand_still');
     expect(stored.first.params['beats'], 16);
@@ -2220,11 +2213,12 @@ void main() {
     'deleting template figures persists the shortened/empty template',
     (tester) async {
       final repos = openTestRepositories();
+      await saveStandStillStartingFigures(repos);
       await _pumpDefaults(tester, repos);
       await tester.binding.setSurfaceSize(const Size(1200, 6400));
       await tester.pumpAndSettle();
 
-      // Delete one of the eight seeded figures: the shortened list persists.
+      // Delete one of the eight saved figures: the shortened list persists.
       await tester.tap(find.byKey(const ValueKey('figure-0-menu')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('figure-0-delete')));
@@ -2243,7 +2237,7 @@ void main() {
         await tester.pumpAndSettle();
       }
 
-      // An emptied template persists as an intentional '[]', not the default.
+      // An emptied template persists as '[]'.
       expect(await repos.settings.get(kDefaultDanceFiguresTemplateKey), '[]');
       expect(find.byKey(const ValueKey('figure-0-summary')), findsNothing);
     },
@@ -3006,11 +3000,10 @@ void main() {
   });
 
   group('Starting figures free-text entry (#419)', () {
-    testWidgets('when on, the template editor Add opens a free-text field', (
+    testWidgets('a line typed into a figure added to the template is read', (
       tester,
     ) async {
       final repos = openTestRepositories();
-      await repos.settings.set(kFreeTextEntryKey, true);
       // Start from an empty template so the Add button is unambiguous.
       await repos.settings.set(kDefaultDanceFiguresTemplateKey, '[]');
 
@@ -3018,23 +3011,8 @@ void main() {
       await tester.binding.setSurfaceSize(const Size(1200, 6400));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byKey(const ValueKey('figure-add')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('figure-add-figure')));
-      await tester.pumpAndSettle();
-
-      expect(
-        find.byKey(const ValueKey('figure-free-text-field')),
-        findsOneWidget,
-      );
-
       // Typing a recognised line inserts a structured figure into the template.
-      await tester.enterText(
-        find.byKey(const ValueKey('figure-free-text-field')),
-        'Neighbor swing',
-      );
-      await tester.tap(find.byKey(const ValueKey('figure-free-text-submit')));
-      await tester.pumpAndSettle();
+      await typeNewFigure(tester, 'Neighbor swing');
 
       final stored = danceFiguresTemplateFromStored(
         await repos.settings.get(kDefaultDanceFiguresTemplateKey),
@@ -3046,7 +3024,6 @@ void main() {
     testWidgets('with no template saved, the editor shows the empty start a '
         'new dance gets (#1177)', (tester) async {
       final repos = openTestRepositories();
-      await repos.settings.set(kFreeTextEntryKey, true);
 
       await _pumpDefaults(tester, repos);
       await tester.binding.setSurfaceSize(const Size(1200, 6400));
@@ -3063,7 +3040,6 @@ void main() {
     testWidgets('Enter on a line in a template row replaces the row with the '
         'parsed figures (#1177)', (tester) async {
       final repos = openTestRepositories();
-      await repos.settings.set(kFreeTextEntryKey, true);
       await repos.settings.set(
         kDefaultDanceFiguresTemplateKey,
         encodeFigures([
@@ -3097,7 +3073,6 @@ void main() {
       tester,
     ) async {
       final repos = openTestRepositories();
-      await repos.settings.set(kFreeTextEntryKey, true);
       await repos.settings.set(
         kDefaultDanceFiguresTemplateKey,
         encodeFigures([
@@ -3135,7 +3110,6 @@ void main() {
     testWidgets('a modifier-defaults row replaced at the cap keeps only the '
         'figures that fit (#1177)', (tester) async {
       final repos = openTestRepositories();
-      await repos.settings.set(kFreeTextEntryKey, true);
       await repos.settings.set(
         kDefaultModifierFiguresKey,
         encodeModifierFigures([
@@ -3171,23 +3145,13 @@ void main() {
     testWidgets('a line with no stated count persists its derived beats in the '
         'template (#1820)', (tester) async {
       final repos = openTestRepositories();
-      await repos.settings.set(kFreeTextEntryKey, true);
       await repos.settings.set(kDefaultDanceFiguresTemplateKey, '[]');
 
       await _pumpDefaults(tester, repos);
       await tester.binding.setSurfaceSize(const Size(1200, 6400));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byKey(const ValueKey('figure-add')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('figure-add-figure')));
-      await tester.pumpAndSettle();
-      await tester.enterText(
-        find.byKey(const ValueKey('figure-free-text-field')),
-        'neighbor balance & swing',
-      );
-      await tester.tap(find.byKey(const ValueKey('figure-free-text-submit')));
-      await tester.pumpAndSettle();
+      await typeNewFigure(tester, 'neighbor balance & swing');
 
       final stored = danceFiguresTemplateFromStored(
         await repos.settings.get(kDefaultDanceFiguresTemplateKey),
@@ -3195,26 +3159,45 @@ void main() {
       expect(stored.single.beats, 16);
     });
 
+    // There is no Save here: figures are stored as they change.
+    testWidgets('a line typed in an empty starting figure and not entered is '
+        'stored when the box is left', (tester) async {
+      final repos = openTestRepositories();
+      await repos.settings.set(kDefaultDanceFiguresTemplateKey, '[]');
+
+      await _pumpDefaults(tester, repos);
+      await tester.binding.setSurfaceSize(const Size(1200, 6400));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(
+        await addEmptyFigure(tester),
+        'neighbor balance & swing',
+      );
+      await tester.pumpAndSettle();
+      FocusManager.instance.primaryFocus!.unfocus();
+      await tester.pumpAndSettle();
+
+      final stored = danceFiguresTemplateFromStored(
+        await repos.settings.get(kDefaultDanceFiguresTemplateKey),
+      );
+      expect(stored.single.move, 'swing');
+      expect(stored.single.params['prefix'], 'balance');
+    });
+
     testWidgets('Meanwhile side defaults persist the derived beats of a line '
         'with no stated count (#1820)', (tester) async {
       final repos = openTestRepositories();
-      await repos.settings.set(kFreeTextEntryKey, true);
       await repos.settings.set(kDefaultMeanwhileSideFiguresKey, '[]');
 
       await _pumpDefaults(tester, repos);
       await tester.binding.setSurfaceSize(const Size(1200, 6400));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byKey(const ValueKey('meanwhile-side-add')));
-      await tester.pumpAndSettle();
-      await tester.enterText(
-        find.byKey(const ValueKey('meanwhile-side-free-text-field')),
+      await typeNewFigure(
+        tester,
         'neighbor balance & swing',
+        keyPrefix: 'meanwhile-side',
       );
-      await tester.tap(
-        find.byKey(const ValueKey('meanwhile-side-free-text-submit')),
-      );
-      await tester.pumpAndSettle();
 
       expect(
         meanwhileSideFiguresFromStored(
@@ -3227,23 +3210,17 @@ void main() {
     testWidgets('Modifier defaults persist the derived beats of a line with no '
         'stated count (#1820)', (tester) async {
       final repos = openTestRepositories();
-      await repos.settings.set(kFreeTextEntryKey, true);
       await repos.settings.set(kDefaultModifierFiguresKey, '[]');
 
       await _pumpDefaults(tester, repos);
       await tester.binding.setSurfaceSize(const Size(1200, 6400));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byKey(const ValueKey('modifier-default-add')));
-      await tester.pumpAndSettle();
-      await tester.enterText(
-        find.byKey(const ValueKey('modifier-default-free-text-field')),
+      await typeNewFigure(
+        tester,
         'neighbor balance & swing',
+        keyPrefix: 'modifier-default',
       );
-      await tester.tap(
-        find.byKey(const ValueKey('modifier-default-free-text-submit')),
-      );
-      await tester.pumpAndSettle();
 
       expect(
         modifierFiguresFromStored(
@@ -3253,32 +3230,21 @@ void main() {
       );
     });
 
-    testWidgets('Modifier defaults honor free-text entry and persist figures', (
+    testWidgets('a line typed into a new Modifier default is read and saved', (
       tester,
     ) async {
       final repos = openTestRepositories();
-      await repos.settings.set(kFreeTextEntryKey, true);
       await repos.settings.set(kDefaultModifierFiguresKey, '[]');
 
       await _pumpDefaults(tester, repos);
       await tester.binding.setSurfaceSize(const Size(1200, 6400));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byKey(const ValueKey('modifier-default-add')));
-      await tester.pumpAndSettle();
-      expect(
-        find.byKey(const ValueKey('modifier-default-free-text-field')),
-        findsOneWidget,
-      );
-
-      await tester.enterText(
-        find.byKey(const ValueKey('modifier-default-free-text-field')),
+      await typeNewFigure(
+        tester,
         'Neighbor swing',
+        keyPrefix: 'modifier-default',
       );
-      await tester.tap(
-        find.byKey(const ValueKey('modifier-default-free-text-submit')),
-      );
-      await tester.pumpAndSettle();
 
       expect(
         modifierFiguresFromStored(
@@ -3791,24 +3757,22 @@ void main() {
           (
             name: 'starting-figures template',
             key: kDefaultDanceFiguresTemplateKey,
-            stored: encodeFigures([
-              Figure(move: 'stand_still', params: const {'beats': 16}),
-            ]),
+            stored: encodeFigures(standStills(2)),
             edit: (tester) async {
-              await tester.tap(find.byKey(const ValueKey('figure-0-menu')));
-              await tester.pumpAndSettle();
-              await tester.tap(find.byKey(const ValueKey('figure-0-delete')));
-              await tester.pumpAndSettle();
+              await typeNewFigure(tester, 'neighbors swing');
             },
-            // Eight seeded figures minus the deleted one; the late read would
-            // have replaced them with the single stored figure.
+            // Only the typed figure; the late read would have replaced it with
+            // the two stored ones.
             expectEdited: (tester) {
               expect(
-                find.byKey(const ValueKey('figure-6-summary')),
+                find.descendant(
+                  of: find.byKey(const ValueKey('figure-0-summary')),
+                  matching: find.textContaining('swing', findRichText: true),
+                ),
                 findsOneWidget,
               );
               expect(
-                find.byKey(const ValueKey('figure-7-summary')),
+                find.byKey(const ValueKey('figure-1-summary')),
                 findsNothing,
               );
             },
@@ -3940,7 +3904,6 @@ void main() {
             kDefaultMeanwhileSideFiguresKey,
             kDefaultModifierFiguresKey,
             kDefaultMoveParamOverridesKey,
-            kFreeTextEntryKey,
             kDefaultStartingProgramKey,
           },
         ),
@@ -3991,9 +3954,10 @@ void main() {
             .initialValue,
         Progression.single,
       );
-      // The pre-seeded templates survive a failed read.
-      expect(find.byKey(const ValueKey('figure-7-summary')), findsOneWidget);
-      expect(find.byKey(const ValueKey('figure-8-summary')), findsNothing);
+      // The pre-seeded templates survive a failed read: no starting figures,
+      // two sides and two modifier figures.
+      expect(find.byKey(const ValueKey('figure-add')), findsOneWidget);
+      expect(find.byKey(const ValueKey('figure-0-summary')), findsNothing);
       expect(
         find.byKey(const ValueKey('meanwhile-side-1-summary')),
         findsOneWidget,

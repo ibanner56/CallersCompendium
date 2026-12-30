@@ -53,6 +53,7 @@ import 'support/fake_wakelock.dart';
 import 'support/full_app_harness.dart';
 import 'support/l10n_harness.dart';
 import 'support/real_fonts.dart';
+import 'support/starting_figures.dart';
 import 'support/test_repositories.dart';
 
 const _phone = Size(360, 780);
@@ -170,6 +171,8 @@ Future<AppData> _seed() async {
   // Event rules (Experimental) on, with rules to list, and templates to list
   // and edit.
   await repos.settings.set(kEventRulesEnabledKey, true);
+  // A new dance opens with rows to sweep; with none saved it has no figures.
+  await saveStandStillStartingFigures(repos);
   final facets = FacetSelections()..formations.add(FormationShape.becketCcw);
   final search = await repos.savedSearches.create(
     name: 'Becket dances from the long weekend list',
@@ -466,6 +469,19 @@ void main() {
   _screen('Dance editor', (tester) async {
     await _tapKey(tester, 'new-dance');
   }, landedOn: find.byType(DanceEditorScreen));
+
+  // The empty figure Add figure opens, which a new dance with no figures
+  // reaches from Title.
+  _screen('Dance editor, typing a figure', (tester) async {
+    final context = tester.element(find.byKey(const ValueKey('new-dance')));
+    await saveStandStillStartingFigures(
+      RepositoriesScope.of(context),
+      count: 0,
+    );
+    await _tapKey(tester, 'new-dance');
+    await tester.testTextInput.receiveAction(TextInputAction.next);
+    await tester.pumpAndSettle();
+  }, landedOn: find.byKey(const ValueKey('figure-0-move-input')));
 
   // The seeded dance with a long title, notes, a tag and a rating, so the
   // detail screen has content to wrap, not just a title.

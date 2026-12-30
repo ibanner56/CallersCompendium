@@ -2845,10 +2845,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsDefaultsFreeTextEntryTitle => 'フリーテキスト入力';
 
   @override
-  String get settingsDefaultsFreeTextEntrySubtitle =>
-      'オンにすると、新しいフィギュアを追加する際に、フィールドごとに組み立てる代わりに1行（例：「neighbor balance & swing」）で入力できます。既存のフィギュアのムーブに1行を入力してEnterキーを押すと、そのフィギュアが置き換えられます。入力した行はフィギュアに変換されます。アプリが読み取れなかった部分は認識できないフィギュアとして保持され、後で修正できます。開始フィギュアを保存していない場合、新しいダンスはフィギュアなしで始まります。';
-
-  @override
   String get settingsDefaultsAggressiveBeatsUpdateTitle => 'フィギュアの拍数を積極的に再計算';
 
   @override
@@ -2907,7 +2903,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsDefaultsStartingFiguresSubtitle =>
-      '新しいダンスの開始フィギュアです。既定では「stand still」8つ（各8拍）で、フリーテキスト入力がオンの間はなしです。空の新しいダンスにするにはクリアしてください。ダンスごとに編集できます。';
+      '新しいダンスの開始フィギュアです。既定ではなしです。ダンスごとに編集できます。';
 
   @override
   String get settingsDefaultsMoveDefaultsTitle => 'ムーブの既定値';
@@ -10024,11 +10020,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get danceEditorFiguresHelp =>
-      'ムーブを入力して（例：「sw」→ swing）Enterキーを押すと、既定値で追加されます。アプリが読み取れないテキストは認識できないフィギュアになります。';
-
-  @override
-  String get danceEditorFiguresHelpFreeText =>
-      '「neighbor balance & swing」のように1行全体を入力してEnterキーを押すとフィギュアを追加できます。既存のフィギュアのムーブに1行を入力すると、そのフィギュアが置き換えられます。アプリが読み取れなかったテキストは認識できないフィギュアになります。';
+      'ムーブを入力して候補から選ぶか、1行全体（例：「neighbor balance & swing」）を入力してEnterキーを押します。既存のフィギュアのムーブに1行を入力すると、そのフィギュアが置き換えられます。アプリが読み取れなかったテキストは認識できないフィギュアになります。';
 
   @override
   String get danceEditorNotesSection => 'ノート';
@@ -10869,32 +10861,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get danceEditorTypeFigureAnnouncement => 'フィギュアを入力し、Enterキーを押して追加します。';
-
-  @override
-  String danceEditorFreeTextFiguresAddedAnnouncement(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count件のフィギュアを追加しました。さらに入力するか、Escキーを押して終了してください。',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String danceEditorFreeTextFiguresAddedConfirmation(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count件のフィギュアを追加しました。さらに入力するか、終わったら「追加を終了」を選んでください。',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get danceEditorFreeTextFinish => '追加を終了';
-
-  @override
   String danceEditorFreeTextFinishedAnnouncement(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -11112,13 +11078,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get danceEditorPasteAtEndOfFigureList => 'フィギュアリストの末尾にペースト';
-
-  @override
-  String get danceEditorTypeFigureLabel => 'フィギュアを入力';
-
-  @override
-  String get danceEditorTypeFigureHelper =>
-      '例：「neighbor balance & swing」または「16 circle left 3/4」。Enterキーで追加します。アプリが読み取れないテキストは認識できないフィギュアとして保持されます。';
 
   @override
   String get danceEditorPasteHere => 'ここにペースト';
@@ -12277,7 +12236,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get shorthandsCompoundIntro =>
-      '「フリーテキスト入力」がオンのとき、ダンスの編集中にこれらのいずれかを1行全体として入力すると、ここで選んだ値で自分のフィギュアが追加されます。';
+      'ダンスの編集中にこれらのいずれかを1行全体として入力すると、ここで選んだ値で自分のフィギュアが追加されます。';
 
   @override
   String get shorthandsCompoundNew => '自分のフィギュア用の新しいショートハンド';

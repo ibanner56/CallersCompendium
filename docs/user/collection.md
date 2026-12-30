@@ -772,11 +772,11 @@ on macOS)<!-- /keyboard -->. It floats at the bottom of the list; while the Coll
 or holds only the sample dance with no search or filter set, it is a button on
 the page instead. This opens the editor, where the
 **title** is the only required field. You put figures in by typing: start
-typing a move and accept a match from the type-ahead, with a running beat count
-keeping you honest as you go. If a move is unusual and nothing matches, type it
-in as free text — it is still recorded as a figure. With **Free-text entry** on,
-you can type a whole line at once; see
-[Free-text entry](./authoring.md#free-text-entry).
+typing a move and accept a match from the type-ahead, or type a whole line such
+as "neighbor balance & swing", with a running beat count
+keeping you honest as you go. If a move is unusual and the app can't read it, it
+is still recorded as a figure, with what you typed. See
+[Type and press Enter](./authoring.md#type-and-press-enter).
 
 When you save, the new dance opens so you can review it without having to find
 it in the list. Where the list and detail pane are side by side, on a wide enough

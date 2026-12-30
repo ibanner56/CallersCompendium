@@ -424,11 +424,12 @@ with them.
    their own files, or published sources such as ContraDB and The Caller's Box?
    **Answer: the first three**, as the author recommended. (A published source's
    wording isn't the caller's.)
-3. **Free-text entry is off by default**, so few would meet the prompt. Turn it
-   on for everyone, for new installs only, or leave it off? **Answer:** none of
-   these was picked: "I have a separate session working on enabling free-text
-   entry for all installs". So the author doesn't count it as a stage of this
-   record.
+3. **Free-text entry was off by default** when this was asked, so few would have
+   met the prompt. Turn it on for everyone, for new installs only, or leave it
+   off? **Answer:** none of these was picked: "I have a separate session working
+   on enabling free-text entry for all installs". So the author doesn't count it
+   as a stage of this record. It has been on in every install since
+   [#3394](https://github.com/ibanner56/CallersCompendium/pull/3394).
 4. **The reasons after a dance is saved.** The text a figure came from isn't
    kept. Show the reasons only while the dance is being edited, or store the
    text with every figure, and so in sync, share files and the privacy registry?
@@ -461,8 +462,7 @@ with them.
 1. The learner, its tests and the measurements
    ([#3388](https://github.com/ibanner56/CallersCompendium/pull/3388)).
 2. Storage, sync, backup and the privacy classification.
-3. The prompt, after the change that turns free-text entry on for every install:
-   both change the dance editor.
+3. The prompt.
 4. Showing the reasons, and corrections.
 5. The review screen.
 6. Pasted text, imports, and "Re-check unrecognized figures" with lessons.

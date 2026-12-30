@@ -28,7 +28,7 @@ class FigureDraft {
     this.modifierFigures,
     this.sequenceFigures,
     this.compound,
-  }) : id = id ?? uuidV4(),
+  }) : _id = id ?? uuidV4(),
        params = params ?? <String, Object?>{};
 
   /// Seeds a draft from an existing figure, keeping its params/note/flags.
@@ -322,8 +322,13 @@ class FigureDraft {
   /// the last row, unless a row already has one. Its phrase label goes on the
   /// first, and each is left out of the count if it was. This is how a
   /// combination's row passes them on when it expands on Save.
+  ///
+  /// The first row also takes over its [id], so to the editor it is the same row
+  /// and what was just pressed in it, such as its ⋮ menu, is still there after
+  /// that press took focus from the Move box and so entered the line.
   static void carryRowExtras(FigureDraft replaced, List<FigureDraft> rows) {
     final first = rows.first;
+    first._id = replaced.id;
     final note = replaced.note.trim();
     if (note.isNotEmpty) {
       final own = first.note.trim();
@@ -351,8 +356,10 @@ class FigureDraft {
     }
   }
 
-  /// Stable identity for widget keys across reorders/rebuilds.
-  final String id;
+  /// Stable identity for widget keys across reorders/rebuilds. The first of the
+  /// rows a retyped row becomes takes its over ([carryRowExtras]).
+  String get id => _id;
+  String _id;
 
   /// Canonical move (or alias) id, or `null` until the user picks one.
   String? move;
@@ -381,8 +388,8 @@ class FigureDraft {
   /// an explicit, authoritative choice of subject.
   bool assumedSubject;
 
-  /// Whether this edit entered the figure's move: it was picked, or typed in
-  /// the free-text composer, rather than loaded with the dance. Such a figure
+  /// Whether this edit entered the figure's move: it was picked, or read from a
+  /// typed line, rather than loaded with the dance. Such a figure
   /// must state every [ParamSpec.requiredOnEntry] param before the dance saves
   /// (taxonomy v40: a pass by's or pass through's `who` and `where`); one
   /// loaded unstated saves as it is. Never stored on the figure; kept across
@@ -391,7 +398,7 @@ class FigureDraft {
 
   /// How this figure originated when it is a [customMove] custom (see
   /// [CustomOrigin]). Carried through the editor so a custom figure produced by
-  /// the opt-in free-text entry path (or an import) that the parser could not
+  /// the free-text entry path (or an import) that the parser could not
   /// map keeps its [CustomOrigin.importGap] flag across open/save and
   /// undo/autosave round-trips — which is what keeps it showing the #398
   /// parser-gap marker and eligible for the reparse-customs upgrade (#419/#417).

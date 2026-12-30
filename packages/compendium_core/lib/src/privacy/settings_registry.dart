@@ -193,7 +193,15 @@ final Map<String, DataClassification> settingsClassifications = {
         'user authored for their own use, classified by what the setting is '
         'for rather than by whatever words they choose to print.',
   ),
-  'free_text_entry': _preference,
+  'free_text_entry': const DataClassification(
+    term: DpvTerm.nonPersonal,
+    subject: DataSubject.appUser,
+    egress: EgressClass.shareable,
+    note:
+        'No longer read or written by this version (the dance editor always '
+        'has free-text entry). Kept classified and travelling so older-version '
+        'peers and backups, which still use it, round-trip it unchanged.',
+  ),
   'aggressive_beats_update': _preference,
   'canonical_figure_text': _preference,
   'canonical_discouraged_terms': _preference,

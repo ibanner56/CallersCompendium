@@ -4520,17 +4520,11 @@ abstract class AppLocalizations {
   /// **'Dance-authoring defaults'**
   String get settingsDefaultsAuthoringHeader;
 
-  /// Title of the opt-in setting that lets a new figure be typed as one line instead of built field by field (#419).
+  /// Names the synced setting behind a former Settings switch that turned free-text figure entry on, in sync-conflict and sync-notice lists. This version always has free-text entry and no longer shows the switch; devices on older versions still write the setting.
   ///
   /// In en, this message translates to:
   /// **'Free-text entry'**
   String get settingsDefaultsFreeTextEntryTitle;
-
-  /// Explanatory subtitle for the free-text-entry setting, describing what turning it on does.
-  ///
-  /// In en, this message translates to:
-  /// **'When on, adding a new figure lets you type it as one line (e.g. \"neighbor balance & swing\") instead of building it field by field, and typing a line into an existing figure\'s move and pressing Enter replaces that figure. The line is turned into figures; anything the app can\'t read is kept as an unrecognized figure you can fix later. New dances start with no figures unless you have saved starting figures.'**
-  String get settingsDefaultsFreeTextEntrySubtitle;
 
   /// Title of the opt-in setting that makes the figure editor always recompute a figure's beat count from its move/params, even overriding a manually entered value (issue #689).
   ///
@@ -4625,7 +4619,7 @@ abstract class AppLocalizations {
   /// Explanation for the starting-figures default.
   ///
   /// In en, this message translates to:
-  /// **'The figures a new dance starts with. Defaults to eight stand stills (8 beats each), or to none while free-text entry is on; clear it for a blank new dance. Editable per dance.'**
+  /// **'The figures a new dance starts with. Defaults to none. Editable per dance.'**
   String get settingsDefaultsStartingFiguresSubtitle;
 
   /// Sub-heading for per-move default parameter overrides.
@@ -14973,17 +14967,11 @@ abstract class AppLocalizations {
   /// **'Figures'**
   String get danceEditorFiguresSection;
 
-  /// Helper text above the figure list explaining type-ahead figure entry.
+  /// Helper text above the figure list: a figure's move field takes a move, found as it is typed, or a whole figure line, and a line typed into an existing figure's move field replaces that figure.
   ///
   /// In en, this message translates to:
-  /// **'Type a move (e.g. \"sw\" → swing) and press Enter to add it with its default values; text the app can\'t read becomes an unrecognized figure.'**
+  /// **'Type a move and choose it from the suggestions, or type a whole line (e.g. \"neighbor balance & swing\") and press Enter. A line typed into an existing figure\'s move replaces that figure. Any text the app can\'t read becomes an unrecognized figure.'**
   String get danceEditorFiguresHelp;
-
-  /// Helper text above the figure list while the Free-text entry setting is on: figures are typed as whole lines, and a line typed into an existing figure's move field replaces it.
-  ///
-  /// In en, this message translates to:
-  /// **'Add a figure by typing a whole line (e.g. \"neighbor balance & swing\") and pressing Enter. Typing a line into an existing figure\'s move replaces that figure. Any text the app can\'t read becomes an unrecognized figure.'**
-  String get danceEditorFiguresHelpFreeText;
 
   /// Section heading for the dance notes fields.
   ///
@@ -16361,7 +16349,7 @@ abstract class AppLocalizations {
   /// **'Enter a positive year'**
   String get danceEditorEnterPositiveYear;
 
-  /// Screen-reader announcement after adding a structured figure row.
+  /// Screen-reader announcement after adding an empty figure row, whose move field takes focus.
   ///
   /// In en, this message translates to:
   /// **'Added figure {count}. Choose a move.'**
@@ -16391,37 +16379,13 @@ abstract class AppLocalizations {
   /// **'Collapsed figure {position}.'**
   String danceEditorCollapsedFigureAnnouncement(int position);
 
-  /// Screen-reader announcement when free-text figure entry opens.
-  ///
-  /// In en, this message translates to:
-  /// **'Type a figure and press Enter to add it.'**
-  String get danceEditorTypeFigureAnnouncement;
-
-  /// Screen-reader announcement after adding figure(s) from free-text entry. Spoken only: the visible line under the box is danceEditorFreeTextFiguresAddedConfirmation, because this one names the Escape key.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{Added 1 figure. Type another, or press Escape to finish.} other{Added {count} figures. Type another, or press Escape to finish.}}'**
-  String danceEditorFreeTextFiguresAddedAnnouncement(int count);
-
-  /// Visible line under the free-text figure box after adding figure(s). "Finish adding" is the button under the box (danceEditorFreeTextFinish) that closes it; keep the wording in step with that button's label.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{Added 1 figure. Type another, or choose Finish adding when you\'re done.} other{Added {count} figures. Type another, or choose Finish adding when you\'re done.}}'**
-  String danceEditorFreeTextFiguresAddedConfirmation(int count);
-
-  /// Button under the free-text figure box. It means 'I have finished entering figures': it adds any line still in the box, as Enter would, and then closes the box. It must not read as finishing the one figure being typed (an earlier 'Done' label did, and callers lost the line they had typed).
-  ///
-  /// In en, this message translates to:
-  /// **'Finish adding'**
-  String get danceEditorFreeTextFinish;
-
-  /// Screen-reader announcement when Finish adding (danceEditorFreeTextFinish) adds the line still in the free-text figure box and closes the box.
+  /// Screen-reader announcement when figures were added: by a line typed into a new row's move field, or by the Add figures from text sheet.
   ///
   /// In en, this message translates to:
   /// **'{count, plural, =1{Added 1 figure.} other{Added {count} figures.}}'**
   String danceEditorFreeTextFinishedAnnouncement(int count);
 
-  /// Screen-reader announcement after a line typed into an existing figure's move field (with free-text entry on) replaced that figure with the figure(s) parsed from it.
+  /// Screen-reader announcement after a line typed into an existing figure's move field replaced that figure with the figure(s) parsed from it.
   ///
   /// In en, this message translates to:
   /// **'{count, plural, =1{Figure replaced.} other{Figure replaced with {count} figures.}}'**
@@ -16648,18 +16612,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Paste at end of figure list'**
   String get danceEditorPasteAtEndOfFigureList;
-
-  /// Text field label for free-text figure entry.
-  ///
-  /// In en, this message translates to:
-  /// **'Type a figure'**
-  String get danceEditorTypeFigureLabel;
-
-  /// Helper text for free-text figure entry.
-  ///
-  /// In en, this message translates to:
-  /// **'e.g. \"neighbor balance & swing\" or \"16 circle left 3/4\". Enter adds it; text the app can\'t read is kept as an unrecognized figure.'**
-  String get danceEditorTypeFigureHelper;
 
   /// Button label for a paste destination in the figure list.
   ///
@@ -18094,7 +18046,7 @@ abstract class AppLocalizations {
   /// Explains the compound shorthands section.
   ///
   /// In en, this message translates to:
-  /// **'With Free-text entry on, typing one of these as a whole line while you edit a dance adds one of your own figures, with the values chosen here.'**
+  /// **'Typing one of these as a whole line while you edit a dance adds one of your own figures, with the values chosen here.'**
   String get shorthandsCompoundIntro;
 
   /// Button that creates a compound shorthand.

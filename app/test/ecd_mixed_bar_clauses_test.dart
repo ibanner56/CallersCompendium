@@ -6,7 +6,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:compendium_app/src/data/active_dialect_scope.dart';
 import 'package:compendium_app/src/data/display_defaults.dart';
 import 'package:compendium_app/src/data/repositories_scope.dart';
-import 'package:compendium_app/src/data/settings_keys.dart';
 import 'package:compendium_app/src/data/shorthand_mappings_controller.dart';
 import 'package:compendium_app/src/data/shorthand_mappings_scope.dart';
 import 'package:compendium_app/src/data/show_custom_figures_scope.dart';
@@ -16,6 +15,7 @@ import 'package:compendium_app/src/screens/dance_editor_screen.dart';
 import 'figures_support.dart';
 import 'support/l10n_harness.dart';
 import 'support/test_repositories.dart';
+import 'support/type_figure.dart';
 
 /// A `;` line that mixes an own-figure shorthand with a bar range, typed in an
 /// English dance whose phrases differ in beats per bar (#2303).
@@ -107,7 +107,6 @@ void main() {
       final controller = ShorthandMappingsController(repos.settings);
       addTearDown(controller.dispose);
       await tester.runAsync(() async {
-        await repos.settings.set(kFreeTextEntryKey, true);
         await repos.settings.set(kDefaultDanceFiguresTemplateKey, '[]');
         if (storeFigure) await repos.userGlossary.upsert(figure ?? zoom());
         for (final s in shorthands) {
@@ -171,19 +170,7 @@ void main() {
     }
 
     Future<void> typeLine(WidgetTester tester, String line) async {
-      await tester.tap(find.byKey(const ValueKey('figure-add')));
-      await tester.pumpAndSettle();
-      final figureItem = find.byKey(const ValueKey('figure-add-figure'));
-      if (figureItem.evaluate().isNotEmpty) {
-        await tester.tap(figureItem);
-        await tester.pumpAndSettle();
-      }
-      await tester.enterText(
-        find.byKey(const ValueKey('figure-free-text-field')),
-        line,
-      );
-      await tester.tap(find.byKey(const ValueKey('figure-free-text-submit')));
-      await tester.pumpAndSettle();
+      await typeNewFigure(tester, line);
     }
 
     Future<List<Figure>> saved(

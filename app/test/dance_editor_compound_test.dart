@@ -15,6 +15,7 @@ import 'package:compendium_app/src/screens/dance_editor_screen.dart';
 
 import 'figures_support.dart';
 import 'support/l10n_harness.dart';
+import 'support/starting_figures.dart';
 import 'support/test_repositories.dart';
 
 /// Picking one of the user's own compound figures in the dance editor, and
@@ -311,7 +312,11 @@ void main() {
       await tester.binding.setSurfaceSize(const Size(1200, 3200));
       addTearDown(() => tester.binding.setSurfaceSize(null));
       final repos = openTestRepositories();
-      await tester.runAsync(() => repos.userGlossary.upsert(entry()));
+      await tester.runAsync(() async {
+        await repos.userGlossary.upsert(entry());
+        // One row to type over: with none saved a new dance has no figures.
+        await saveStandStillStartingFigures(repos, count: 1);
+      });
       final dialect = ValueNotifier<Dialect>(Dialect.larksRobins);
       final glossary = ValueNotifier<bool>(true);
       final custom = ValueNotifier<bool>(customFigures);

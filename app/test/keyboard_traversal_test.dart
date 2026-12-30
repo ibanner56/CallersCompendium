@@ -72,6 +72,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'support/fake_wakelock.dart';
 import 'support/full_app_harness.dart';
 import 'support/real_fonts.dart';
+import 'support/starting_figures.dart';
 
 /// A desktop window: the checklist's keyboard gate is a desktop gate.
 const _desktop = Size(1100, 800);
@@ -176,6 +177,8 @@ Future<AppData> _seed() async {
   // Event rules (Experimental) on, with six rules to list, and a template to
   // list and edit.
   await repos.settings.set(kEventRulesEnabledKey, true);
+  // A new dance opens with rows to walk; with none saved it has no figures.
+  await saveStandStillStartingFigures(repos);
   final facets = FacetSelections()..formations.add(FormationShape.becketCcw);
   final search = await repos.savedSearches.create(
     name: 'Becket',
