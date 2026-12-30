@@ -8005,15 +8005,16 @@ void main() {
         SyncCapabilities.glossaryV1,
         SyncCapabilities.glossaryV2,
         // Program templates (#2337), saved searches (#2325), suggestions
-        // (#2343), the Swap a dance defaults (#2346), event rules (#2340)
-        // and Weekends and series (#2349) are covered by their own rollout
-        // tests.
+        // (#2343), the Swap a dance defaults (#2346), event rules (#2340),
+        // Weekends and series (#2349) and lessons (#3389) are covered by their
+        // own rollout tests.
         SyncCapabilities.programTemplatesV1,
         SyncCapabilities.savedSearchesV1,
         SyncCapabilities.suggestionsV1,
         SyncCapabilities.performSwapV1,
         SyncCapabilities.eventRulesV1,
         SyncCapabilities.weekendsAndSeriesV1,
+        SyncCapabilities.wordingLessonsV1,
       });
       expect(SyncCapabilityPolicy.build.gatedRecordKinds, {
         SyncRecordKind.glossaryEntry: SyncCapabilities.glossaryV1,
@@ -9027,6 +9028,7 @@ void main() {
           SyncCapabilities.savedSearchesV1,
           SyncCapabilities.suggestionsV1,
           SyncCapabilities.weekendsAndSeriesV1,
+          SyncCapabilities.wordingLessonsV1,
         ],
       }, reason: 'this build advertises the capabilities');
 
@@ -9527,19 +9529,13 @@ void main() {
         );
       }
 
-      test('the shipped build publishes none, deleted ones included, and '
-          'raises no notice for them, even beside devices that advertise '
-          'the capability', () async {
+      test('the shipped build publishes them, deleted ones included, once '
+          'every other device advertises wordingLessons.v1', () async {
         final mine = lesson('a', 'nbr sw');
         final gone = tombstoneOf(lesson('b', 'ptnr sw'));
-        final peerCaps = capabilityOf('peer', {
-          ...SyncCapabilityPolicy.build.advertised,
-          SyncCapabilities.wordingLessonsV1,
-        });
-        final store = _FakeStore(
-          local: {
-            for (final c in [mine, gone, plain, peerCaps]) c.address: c,
-          },
+        final peerCaps = capabilityOf(
+          'peer',
+          SyncCapabilityPolicy.build.advertised,
         );
         final transport = transportFor(
           ['peer'],
@@ -9548,14 +9544,50 @@ void main() {
           },
         );
         final result = await coordinatorFor(
-          store,
+          _FakeStore(
+            local: {
+              for (final c in [mine, gone, plain, peerCaps]) c.address: c,
+            },
+          ),
+          transport,
+          capabilities: SyncCapabilityPolicy.build,
+        ).syncNow();
+
+        expect(result.status, SyncPassStatus.completed);
+        expect(awaiting(result), isEmpty);
+        expect(
+          uploaded(transport),
+          containsAll([mine.wireHash, gone.wireHash]),
+        );
+      });
+
+      test('the shipped build holds them back from a device on the build '
+          'before this one, and names that device', () async {
+        final mine = lesson('a', 'nbr sw');
+        final gone = tombstoneOf(lesson('b', 'ptnr sw'));
+        final older = capabilityOf(
+          'older',
+          {...SyncCapabilityPolicy.build.advertised}
+            ..remove(SyncCapabilities.wordingLessonsV1),
+        );
+        final transport = transportFor(
+          ['older'],
+          missing: {
+            for (final c in [mine, gone, plain]) c.wireHash,
+          },
+        );
+        final result = await coordinatorFor(
+          _FakeStore(
+            local: {
+              for (final c in [mine, gone, plain, older]) c.address: c,
+            },
+          ),
           transport,
           capabilities: SyncCapabilityPolicy.build,
         ).syncNow();
 
         expect(result.status, SyncPassStatus.completed);
         expect(publishedSettings(transport), contains('theme_mode'));
-        expect(uploaded(transport), contains(plain.wireHash));
         expect(
           publishedSettings(
             transport,
@@ -9564,7 +9596,8 @@ void main() {
         );
         expect(uploaded(transport), isNot(contains(mine.wireHash)));
         expect(uploaded(transport), isNot(contains(gone.wireHash)));
-        expect(awaiting(result), isEmpty);
+        expect(awaiting(result).map((r) => r.peerId), ['older']);
+        expect(awaiting(result).single.message, contains('wordingLessons.v1'));
       });
 
       test('end to end on the real store: two devices that each teach a line '

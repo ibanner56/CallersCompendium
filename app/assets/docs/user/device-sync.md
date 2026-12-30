@@ -47,6 +47,8 @@ Three things are worth knowing before you start:
 - Your own figures and terms, and your notes on built-in figures
   ([Glossary & Custom Figures](./custom-figures.md)).
 - Your saved searches, event rules and program templates.
+- The lines you have [taught the app to
+  read](./authoring.md#teach-the-app-your-own-wording).
 - Most of your settings, including your dialects, your theme and custom themes,
   your shorthands and walkthrough snippets.
 
@@ -310,7 +312,8 @@ figures and terms and your notes on built-in figures
 your shorthands for your own figures, your
 [saved searches](./collection.md#save-a-search-and-use-it-again), your
 [event rules](./programs.md#check-your-program-against-your-rules), your
-[program templates](./settings.md#program-defaults), the
+[program templates](./settings.md#program-defaults), the lines you have
+[taught the app to read](./authoring.md#teach-the-app-your-own-wording), the
 [Suggestions](./programs.md#let-the-app-suggest-the-next-dance) settings, your
 [Swap a dance](./perform.md#swap-a-dance) choices, and the
 [Weekends and series](./programs.md#check-a-weekend-or-series) switch.

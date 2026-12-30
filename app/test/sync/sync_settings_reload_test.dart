@@ -1,6 +1,7 @@
 import 'package:compendium_app/main.dart';
 import 'package:compendium_app/src/data/shorthand_mappings_controller.dart';
 import 'package:compendium_app/src/data/shorthand_mappings_scope.dart';
+import 'package:compendium_app/src/data/wording_lessons_scope.dart';
 import 'package:compendium_app/src/screens/app_shell.dart';
 import 'package:compendium_app/src/screens/settings/settings_keys.dart';
 import 'package:compendium_app/src/sync/sync_coordinator.dart';
@@ -64,12 +65,19 @@ void main() {
             // controller for the invalidation, write the peer's value, report
             // the kind applied.
             syncController.expectSyncAppliedInvalidation();
-            await repositories.settings.set(
-              kShorthandMappingsKey,
-              ShorthandMappings([
-                ShorthandMapping(token: 'bs', figures: [swing()]),
-              ]).toJson(),
-            );
+            await repositories.settings.transaction(() async {
+              await repositories.settings.set(
+                kShorthandMappingsKey,
+                ShorthandMappings([
+                  ShorthandMapping(token: 'bs', figures: [swing()]),
+                ]).toJson(),
+              );
+              await repositories.wordingLessons.teach(
+                text: 'role2s whirl',
+                figures: [swing()],
+                form: DanceForm.contra,
+              );
+            });
             if (throwsAfterApply) {
               throw SyncWorkerFailure(
                 'ClientException: Connection closed',
@@ -85,6 +93,11 @@ void main() {
         );
 
         await appData.repositories.settings.set(kSyncEnabledKey, true);
+        await appData.repositories.wordingLessons.teach(
+          text: 'role2s twirl',
+          figures: [swing()],
+          form: DanceForm.contra,
+        );
         await tester.pumpWidget(
           CompendiumApp(
             appData: appData,
@@ -102,6 +115,11 @@ void main() {
         syncController = SyncScope.of(context);
         final shorthands = ShorthandMappingsScope.controllerOf(context);
         expect(shorthands.mappings, isEmpty);
+        final lessons = WordingLessonsScope.maybeReadOf(context)!;
+        List<String> explained() => [
+          for (final taught in lessons.taught) taught.lesson.text,
+        ];
+        expect(explained(), ['role2s twirl'], reason: 'loaded at the start');
 
         applyInbound = true;
         final pass = syncController.syncNow();
@@ -116,6 +134,7 @@ void main() {
         expect(shorthands.mappings.map((m) => m.token), [
           'bs',
         ], reason: 'the live controller must see what the pass applied');
+        expect(explained(), ['role2s twirl', 'role2s whirl']);
 
         // The reload only reads; it must not look like a local edit and start
         // another pass, or two devices would bounce passes between them.

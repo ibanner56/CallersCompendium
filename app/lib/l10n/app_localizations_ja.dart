@@ -12232,7 +12232,109 @@ class AppLocalizationsJa extends AppLocalizations {
   String get syncSavedSearchLabel => '保存した検索';
 
   @override
-  String get syncWordingLessonLabel => '説明した行';
+  String get syncWordingLessonLabel => '学習したフィギュア';
+
+  @override
+  String get wordingLessonLine => 'フィギュアのテキスト';
+
+  @override
+  String get wordingLessonOnlyThisLine => 'この行と完全に一致する場合のみ';
+
+  @override
+  String get explainLineTitle => 'ルールを作成';
+
+  @override
+  String get explainLineHelp => 'この行が表すフィギュアを指定してください。';
+
+  @override
+  String get explainLineGuessHelp => '候補が入力されています。必要があれば修正して保存してください。';
+
+  @override
+  String explainLineLeftOpen(String options) {
+    return 'この行に書かれていない項目：$options。保存する前に確認してください。';
+  }
+
+  @override
+  String get explainLineNoteOption => 'ノート';
+
+  @override
+  String get explainLineErrorNoFigures => 'フィギュアを1つ以上追加してください。';
+
+  @override
+  String get explainLineErrorIncomplete =>
+      '必要な項目が入力されていないフィギュアがあります。すべてのフィギュアを完成させてから保存してください。';
+
+  @override
+  String get explainLineOnlyThisLineHelp => '似た表現の行は、このフィギュアとして認識されません。';
+
+  @override
+  String get explainLineLearnsLine => '保存すると、アプリはこの行を上のとおりに読みます。';
+
+  @override
+  String explainLineLearnsPattern(String words) {
+    return '保存すると、アプリはこの行を上のとおりに読み、似た行も同じように読みます。変えられる言葉：$words。';
+  }
+
+  @override
+  String explainLineWord(String words) {
+    return '「$words」';
+  }
+
+  @override
+  String get unreadLineNotice => 'この行は認識されませんでした。';
+
+  @override
+  String get unreadLineGuessNotice => 'この行に一致する可能性のあるフィギュアがあります。';
+
+  @override
+  String get unreadLineChoose => 'ルールを作成';
+
+  @override
+  String get unreadLineCheckGuess => '候補を確認';
+
+  @override
+  String get unreadLineSkip => 'テキストのまま残す';
+
+  @override
+  String explainLineRemembered(String line) {
+    return '保存しました。今後は「$line」が認識されます。';
+  }
+
+  @override
+  String get explainLineNotRemembered => 'フィギュアは追加されましたが、この行を今後のために保存できませんでした。';
+
+  @override
+  String explainLineLimitReached(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'フィギュアは追加されましたが、この行は保存できませんでした。学習したフィギュアの上限（$countString件）に達しています。';
+  }
+
+  @override
+  String get explainLineOwnFigures =>
+      '自分のフィギュアはここでは使えません。入力できるようにするには、設定でショートハンドを追加してください。';
+
+  @override
+  String explainLineCountDiffers(int count, int beats) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count拍',
+    );
+    return 'この行は$_temp0ですが、フィギュアの合計は$beats拍です。';
+  }
+
+  @override
+  String unreadLinesAlsoRead(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ほかの$count行も認識されました。',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get shorthandsCompoundIntro =>

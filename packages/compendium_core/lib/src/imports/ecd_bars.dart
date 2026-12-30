@@ -175,17 +175,35 @@ final RegExp _barRange = RegExp(
 }) {
   final range = splitEcdBarRange(line);
   if (range == null) return null;
-  final perBar = ecdBeatsPerBar(meter).beatsPerBar;
-  // With phrases that differ in beats per bar, the bars are counted from where
-  // the line sits, each as long as the phrase it falls in.
-  int beatsOf(int bars) =>
-      timing?.beatsForHalfBars(startBeat, bars * 2) ?? bars * perBar;
-  var beats = beatsOf(range.bars);
+  var beats = _beatsOfBars(range.bars, meter, timing, startBeat);
   // Ranges that run past the beats range keep the first one's count.
-  if (beats > _maxBeats) beats = beatsOf(range.firstBars);
+  if (beats > _maxBeats) {
+    beats = _beatsOfBars(range.firstBars, meter, timing, startBeat);
+  }
   if (beats > _maxBeats) return null;
   return (beats: beats, rest: range.rest, several: range.several);
 }
+
+/// The beats of all the bar ranges that [line] starts with, as [ecdBarCount]
+/// counts them, or null where it starts with none or they are over 64 beats:
+/// never those of only the first of several.
+int? ecdBarBeats(
+  String line, {
+  String? meter,
+  BarTiming? timing,
+  int startBeat = 0,
+}) {
+  final range = splitEcdBarRange(line);
+  if (range == null) return null;
+  final beats = _beatsOfBars(range.bars, meter, timing, startBeat);
+  return beats > _maxBeats ? null : beats;
+}
+
+/// The beats of [bars]. With phrases that differ in beats per bar, they are
+/// counted from where the line sits, each as long as the phrase it falls in.
+int _beatsOfBars(int bars, String? meter, BarTiming? timing, int startBeat) =>
+    timing?.beatsForHalfBars(startBeat, bars * 2) ??
+    bars * ecdBeatsPerBar(meter).beatsPerBar;
 
 /// Whether [rest], a line after its bar range, also states a count in beats:
 /// bracketed (`(8)`, `[8]`, a compound `(4,4)` or `(4+4)`) or with `beats`

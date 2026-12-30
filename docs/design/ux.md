@@ -271,7 +271,8 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   figure's Move box, a combination's included, where text that names nothing is
   put back; and a box that only chooses a move, as in search, still takes the
   first option.)* Any other text is read as a whole line and its figures replace
-  the row (free-text entry, #419, #1177). Escape closes the options, and the
+  the row (free-text entry, #419, #1177). A line the app can't read stays in the
+  row as text, and the row asks which figure it is (ADR-015 §5). Escape closes the options, and the
   figure when none are showing. Add figure adds an empty row with its Move box
   open, so a new figure and an old one are typed the same way. The maintainer
   asked for this on 29 December 2026. Before then free-text entry was a switch

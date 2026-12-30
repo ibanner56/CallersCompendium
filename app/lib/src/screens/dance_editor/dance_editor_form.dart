@@ -338,7 +338,8 @@ class DanceEditorForm extends StatelessWidget {
   /// Reads the text of the **Add figures from text** sheet (#2326): each
   /// figure line becomes the rows typing it in a Move box would insert,
   /// in the same order of tries ([_shorthandSubmit], then
-  /// [parseFreeTextFigureEntry]). A contra dance's line that only says which way
+  /// [parseFreeTextFigureEntry]), but without the lines the caller has explained
+  /// (ADR-015). A contra dance's line that only says which way
   /// the dancers face is part of the figure above it instead ([_facingOf]).
   /// Builds rows without placing them, so the sheet can preview them on every
   /// change and the dance changes only on **Add figures**. Each line is placed
@@ -802,6 +803,7 @@ class DanceEditorForm extends StatelessWidget {
                         pendingMoveTextController: controller.pendingMoveText,
                         onReplaceWithFreeText:
                             controller.replaceWithFreeTextFigures,
+                        onReplaceWithReadings: controller.replaceWithReadings,
                         onReplaceWithShorthand: _shorthandSubmit(context),
                         isOwnShorthandToken: _shorthandSubmit(context) == null
                             ? null

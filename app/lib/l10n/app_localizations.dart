@@ -18040,8 +18040,152 @@ abstract class AppLocalizations {
   /// The name of a line the user explained to the app (ADR-015: a line of a dance and the figures the user said it means, which the app learns from), a setting a device syncs under its own key, in sync notices and the sync conflict view.
   ///
   /// In en, this message translates to:
-  /// **'Explained line'**
+  /// **'Learned figure'**
   String get syncWordingLessonLabel;
+
+  /// Label before a line the user explained to the app (ADR-015), as they typed it, where two devices' versions of the lesson are compared.
+  ///
+  /// In en, this message translates to:
+  /// **'Figure text'**
+  String get wordingLessonLine;
+
+  /// The user's choice that a line they explained to the app (ADR-015) is not used to read other lines like it. A checkbox label, and the label of On or Off where two devices' versions of the lesson are compared.
+  ///
+  /// In en, this message translates to:
+  /// **'Match this exact line only'**
+  String get wordingLessonOnlyThisLine;
+
+  /// Title of the screen where the user says which dance figure or figures a line they typed means (ADR-015).
+  ///
+  /// In en, this message translates to:
+  /// **'Create a rule'**
+  String get explainLineTitle;
+
+  /// Instruction under the line the user typed, on the screen where they say what it means (ADR-015), when the app has no guess.
+  ///
+  /// In en, this message translates to:
+  /// **'Define the figure or figures that this line describes.'**
+  String get explainLineHelp;
+
+  /// Instruction under the line the user typed, on the screen where they say what it means (ADR-015), when the figures start as the app's guess.
+  ///
+  /// In en, this message translates to:
+  /// **'A suggested match is filled in. Make any corrections, then save.'**
+  String get explainLineGuessHelp;
+
+  /// Under the instruction on the screen where the user says what a line means (ADR-015), when the figures start as the app's guess. Names the options of the guessed figures that the line itself doesn't settle, separated by commas, as the figure editor labels them.
+  ///
+  /// In en, this message translates to:
+  /// **'Not stated in the line: {options}. Check these before saving.'**
+  String explainLineLeftOpen(String options);
+
+  /// The note of a figure, in the list of the options that explainLineLeftOpen names. In the middle of a sentence.
+  ///
+  /// In en, this message translates to:
+  /// **'note'**
+  String get explainLineNoteOption;
+
+  /// Error when the user saves what a line means (ADR-015) without any figure.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one figure.'**
+  String get explainLineErrorNoFigures;
+
+  /// Error when the user saves what a line means (ADR-015) and one of the figures lacks a value it needs, or a group lacks a figure.
+  ///
+  /// In en, this message translates to:
+  /// **'At least one figure is missing required details. Complete each figure, then save.'**
+  String get explainLineErrorIncomplete;
+
+  /// Under the Match this exact line only checkbox, on the screen where the user says what a line means (ADR-015).
+  ///
+  /// In en, this message translates to:
+  /// **'Lines with similar wording won\'t be matched to this figure.'**
+  String get explainLineOnlyThisLineHelp;
+
+  /// What the app will learn from what the user says a line means (ADR-015), when it applies to that line alone.
+  ///
+  /// In en, this message translates to:
+  /// **'Once you save, the app reads this line as shown above.'**
+  String get explainLineLearnsLine;
+
+  /// What the app will learn from what the user says a line means (ADR-015). {words} is a list of words of the line that other lines can have others for, such as “robins”, “half”, “right”.
+  ///
+  /// In en, this message translates to:
+  /// **'Once you save, the app reads this line as shown above, and others like it. These words can change: {words}.'**
+  String explainLineLearnsPattern(String words);
+
+  /// A word or words of a line the user typed, in quotation marks, in the list of words that can be different in similar lines (ADR-015). {words} is as the user typed it.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{words}\"'**
+  String explainLineWord(String words);
+
+  /// Shown under a figure row made from a line the user typed that the app could not read (ADR-015). Buttons to choose the figure and to skip follow.
+  ///
+  /// In en, this message translates to:
+  /// **'This line wasn\'t recognized.'**
+  String get unreadLineNotice;
+
+  /// Shown under a figure row made from a line the user typed that the app has a guess about, but no more (ADR-015). Buttons to check the guess and to skip follow.
+  ///
+  /// In en, this message translates to:
+  /// **'This line has a possible match.'**
+  String get unreadLineGuessNotice;
+
+  /// Button under a line the app could not read (ADR-015). Opens a screen where the user says which figure it means.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a rule'**
+  String get unreadLineChoose;
+
+  /// Button under a line the app has a guess about (ADR-015). Opens a screen with the guess filled in, where the user can correct and accept it.
+  ///
+  /// In en, this message translates to:
+  /// **'Review match'**
+  String get unreadLineCheckGuess;
+
+  /// Button under a line the app could not read (ADR-015). Leaves the line in the dance as plain text.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep as text'**
+  String get unreadLineSkip;
+
+  /// Confirmation after the user said what a line means and the app has stored it (ADR-015). {line} is the line as they typed it.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved. \"{line}\" will be recognized from now on.'**
+  String explainLineRemembered(String line);
+
+  /// Error after the user said what a line means: the answer is used where it was asked, but storing the line failed (ADR-015).
+  ///
+  /// In en, this message translates to:
+  /// **'The figure was added, but this line couldn\'t be saved for future use.'**
+  String get explainLineNotRemembered;
+
+  /// Error after the user said what a line means: the answer is used where it was asked, but the app holds the most lines it can (ADR-015). {count} is that number.
+  ///
+  /// In en, this message translates to:
+  /// **'The figure was added, but this line couldn\'t be saved: you\'ve reached the limit of {count} learned figures.'**
+  String explainLineLimitReached(int count);
+
+  /// On the screen where the user chooses the figures a line of text means, when they have made figures of their own (shorthandsCompoundTitle): why those are not offered, and what they can do.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own figures aren\'t available here. To type one by name, add a shorthand for it in Settings.'**
+  String get explainLineOwnFigures;
+
+  /// Under the figures the user chose for a line of text that gives a number of beats (count), when theirs add up to another (beats). Nothing is wrong yet: they may leave it so.
+  ///
+  /// In en, this message translates to:
+  /// **'The line says {count, plural, =1{1 beat} other{{count} beats}}, but the figures total {beats}.'**
+  String explainLineCountDiffers(int count, int beats);
+
+  /// Added to explainLineRemembered when what the caller said lets the app read other lines too that it could not before.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 other line was also recognized.} other{{count} other lines were also recognized.}}'**
+  String unreadLinesAlsoRead(int count);
 
   /// Explains the compound shorthands section.
   ///

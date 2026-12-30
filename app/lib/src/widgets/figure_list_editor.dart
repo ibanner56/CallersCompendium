@@ -9,6 +9,8 @@ import 'dart:math' as math;
 
 import '../../l10n/app_localizations.dart';
 import '../data/user_figures_scope.dart';
+import '../diagnostics/error_log.dart';
+import '../data/wording_lessons_scope.dart';
 import '../data/aggressive_beats_update_scope.dart';
 import '../data/reduce_motion_scope.dart';
 import '../data/tune_count_labels.dart';
@@ -16,9 +18,12 @@ import '../data/capitalize_figures_scope.dart';
 import '../data/decimal_turns_scope.dart';
 import '../editor/figure_draft.dart';
 import '../editor/figure_entry_controller.dart';
+import '../editor/line_reading.dart';
 import '../editor/pending_move_text_controller.dart';
 import '../editor/user_figure_draft.dart';
 import '../glossary/custom_figures.dart';
+import '../screens/explain_line_screen.dart'
+    show ExplainLineScreen, ExplainedLine;
 import '../search/facet_labels.dart';
 import 'bar_timing.dart';
 import 'emphasis_text.dart';
@@ -33,6 +38,7 @@ import 'borrowed_figures_scope.dart';
 import 'move_autocomplete.dart';
 import 'synced_text_limit.dart';
 import 'figure_table.dart' show figureTableLineStyles;
+import 'unread_line_notice.dart';
 import 'user_figure_use_editor.dart';
 import '../theme/app_motion.dart';
 import '../theme/app_shapes.dart';
@@ -84,6 +90,7 @@ class FigureListEditor extends StatefulWidget {
     this.figureEntryController,
     this.pendingMoveTextController,
     this.onReplaceWithFreeText,
+    this.onReplaceWithReadings,
     this.onReplaceWithShorthand,
     this.isOwnShorthandToken,
     this.shorthandMappings,
@@ -113,6 +120,7 @@ class FigureListEditor extends StatefulWidget {
     this.allowModifierSelection = true,
     this.allowNestedContainerSelection = true,
     this.allowCustom = true,
+    this.allowProgression = true,
     this.compoundOptions,
     this.resolveCompound,
     this.userFigureOptions,
@@ -226,6 +234,14 @@ class FigureListEditor extends StatefulWidget {
   /// without free-text entry. Null (the default) keeps that behaviour always.
   final int Function(FigureDraft draft, List<Figure> figures)?
   onReplaceWithFreeText;
+
+  /// [onReplaceWithFreeText] for a list whose rows know the line they were read
+  /// from ([FigureDraft.readFrom]), and ask about one the app could not read
+  /// (ADR-015): replaces each row with the figures of its reading, as one edit,
+  /// and returns the number of figures accepted, or 0 to leave every row as it
+  /// was. Used in place of [onReplaceWithFreeText]; null, no row asks.
+  final int Function(Map<FigureDraft, LineReading> readings)?
+  onReplaceWithReadings;
 
   /// Offered each line typed into the Move box of the row [draft] before it is
   /// parsed (#709, #1847): when the line is a shorthand for one of the user's
@@ -363,6 +379,11 @@ class FigureListEditor extends StatefulWidget {
   /// whose slots it can fill.
   final bool allowCustom;
 
+  /// Whether a figure can be marked as where the dance progresses. A line that
+  /// is explained turns it off (ADR-015): that says where a figure stands in its
+  /// dance, not what it is.
+  final bool allowProgression;
+
   /// The user's own compound figures a top-level row's move picker offers
   /// (#709); picking one turns the row into a [FigureDraft.compound]
   /// placeholder. Null or empty offers none. Only the dance editor sets it, and
@@ -393,6 +414,18 @@ class FigureListEditor extends StatefulWidget {
   @override
   State<FigureListEditor> createState() => _FigureListEditorState();
 }
+
+/// How a line that waits to be explained reads now, from [lessons]: the
+/// reading, if the caller's lessons give one by now, and the app's guess at the
+/// figures, if it has one.
+typedef _WaitingLine = ({
+  LearnedWordings lessons,
+
+  /// What the beats of the line's bars depend on.
+  (BarTiming?, String?, int) bars,
+  LearnedReading? learned,
+  LearnedReading? guess,
+});
 
 class _FigureListEditorState extends State<FigureListEditor> {
   /// The id of the draft currently "cut" (awaiting a paste destination), or
@@ -436,6 +469,9 @@ class _FigureListEditorState extends State<FigureListEditor> {
   final FocusNode _addMenuFirstItemFocusNode = FocusNode(
     debugLabel: 'figure-add-menu-first',
   );
+
+  /// What was last worked out for each line that waits to be explained.
+  final _waitingLines = Expando<_WaitingLine>();
 
   Dialect get _dialect => widget.dialect ?? Dialect.larksRobins;
   AppLocalizations get _l10n => AppLocalizations.of(context);
@@ -855,6 +891,227 @@ class _FigureListEditorState extends State<FigureListEditor> {
     );
   }
 
+  /// The line that [draft] asks about ([UnreadLineNotice]): one it holds as
+  /// text, since the app could not read it, and that the caller has neither
+  /// changed nor chosen to leave.
+  LineReading? _unreadLineOf(FigureDraft draft) {
+    final reading = draft.readFrom;
+    return reading != null &&
+            draft.move == customMove &&
+            draft.customOrigin == CustomOrigin.importGap &&
+            !reading.isLeftAsText &&
+            BorrowedFiguresScope.danceFormReadOf(context) != null &&
+            WordingLessonsScope.maybeReadOf(context) != null &&
+            hasLessonWords(reading.line)
+        ? reading
+        : null;
+  }
+
+  /// How [reading]'s line, which waits to be explained, reads by now.
+  _WaitingLine _waitingLine(LineReading reading) {
+    final lessons = WordingLessonsScope.maybeReadOf(
+      context,
+    )!.wordingsFor(BorrowedFiguresScope.danceFormReadOf(context)!);
+    final last = _waitingLines[reading];
+    final index = _indexOf(reading);
+    final timing = widget.barTimingOf?.call();
+    final bars = (
+      timing,
+      widget.meterOf?.call(),
+      timing == null || index == -1 ? 0 : _startBeatOf(index),
+    );
+    if (last != null && identical(last.lessons, lessons) && last.bars == bars) {
+      return last;
+    }
+    final learned = index == -1
+        ? null
+        : _readLine(index, reading.shownIn(_dialect)).learned;
+    return _waitingLines[reading] = (
+      lessons: lessons,
+      bars: bars,
+      learned: learned,
+      // A suggestion knows nothing of a shorthand that the line has for one of
+      // its figures.
+      guess:
+          learned ??
+          (splitTopLevel(
+                reading.shownIn(_dialect),
+                ';',
+              ).any(_isShorthandWithCount)
+              ? null
+              : lessons.candidates(reading.line).firstOrNull),
+    );
+  }
+
+  /// The place of the row that asks about [reading], or -1. Found by the line,
+  /// since undoing an edit or changing the dialect puts other drafts in the
+  /// list.
+  int _indexOf(LineReading reading) =>
+      widget.drafts.indexWhere((draft) => identical(draft.readFrom, reading));
+
+  /// [announcement] of the rows from [index] on, and what the first is asked,
+  /// when it is a line the app could not read.
+  String _withUnread(String announcement, int index) => switch (_unreadLineOf(
+    widget.drafts[index],
+  )) {
+    null => announcement,
+    final reading =>
+      '$announcement ${UnreadLineNotice.message(_l10n, hasGuess: _waitingLine(reading).guess != null)}',
+  };
+
+  /// The beats that the app takes the unread [line] at [index] to state in a way
+  /// that only its own reader knows, in the bars that the dance has now, or null.
+  int? _countOf(int index, String line) => countInReading(
+    line,
+    _builtInReading(index, line, splitCounts: false),
+    bars: _barsOf(index, line),
+  )?.beats;
+
+  /// The beats of the bars that [line] starts with at [index], or null.
+  int? _barsOf(int index, String line) {
+    if (BorrowedFiguresScope.danceFormReadOf(context) != DanceForm.ecd) {
+      return null;
+    }
+    final timing = widget.barTimingOf?.call();
+    return ecdBarBeats(
+      line,
+      meter: widget.meterOf?.call(),
+      timing: timing,
+      startBeat: timing == null ? 0 : _startBeatOf(index),
+    );
+  }
+
+  /// The beat at which the row at [index] starts.
+  int _startBeatOf(int index) => figureStartBeat(
+    widget.drafts.take(index),
+    structure: widget.phraseStructure,
+    replacing: widget.drafts[index],
+  );
+
+  /// Asks which figure the line of [reading] is, puts the answer in its place,
+  /// and keeps it as a lesson (ADR-015). The other lines that wait and can be
+  /// read now are then read too.
+  Future<void> _explainLine(LineReading reading) async {
+    final borrowed = BorrowedFiguresScope.maybeOf(context);
+    final lessons = WordingLessonsScope.maybeReadOf(context);
+    if (borrowed == null || lessons == null) return;
+    final form = borrowed.danceForm;
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = _l10n;
+    final line = reading.shownIn(_dialect);
+    final guess = _waitingLine(reading).guess;
+    final timing = context
+        .getInheritedWidgetOfExactType<BarTimingScope>()
+        ?.timing;
+    final index = _indexOf(reading);
+    final count = index == -1 ? null : _countOf(index, line);
+    final startBeat = timing == null || index == -1 ? 0 : _startBeatOf(index);
+    final taught = lessons.lessonsFor(form);
+    final answer = await Navigator.of(context).push<ExplainedLine>(
+      MaterialPageRoute(
+        builder: (_) => ExplainLineScreen(
+          line: line,
+          form: form,
+          dialect: _dialect,
+          wordingDialect: borrowed.wordingDialect,
+          mixer: widget.mixer,
+          formationShape: widget.formationShape,
+          moveParamDefaults: widget.moveParamDefaults,
+          guess: guess?.figures ?? const [],
+          guessTaught: guess?.taught ?? const {},
+          leftOpen: guess?.unstated ?? const [],
+          exactOnly:
+              guess?.kind == LearnedReadingKind.exact &&
+              taught.any(
+                (lesson) =>
+                    lesson.exactOnly && guess!.lessonIds.contains(lesson.id),
+              ),
+          count: count,
+          timing: timing,
+          startBeat: startBeat,
+          lessons: taught,
+        ),
+      ),
+    );
+    if (answer == null) return;
+    // Not one that could be read before, which the caller may have undone.
+    final others = {
+      if (mounted)
+        for (final draft in widget.drafts)
+          if (_unreadLineOf(draft) case final other?
+              when other != reading && _waitingLine(other).learned == null)
+            other,
+    };
+    var placed = 0;
+    if (mounted) {
+      final index = _indexOf(reading);
+      placed = index == -1
+          ? 0
+          : widget.onReplaceWithReadings?.call({
+                  widget.drafts[index]: LineReading(
+                    typed: reading.typed,
+                    line: reading.line,
+                    figures: answer.figures,
+                    taught: {for (final (i, _) in answer.figures.indexed) i},
+                  ),
+                }) ??
+                0;
+      if (placed > 0) {
+        _afterRowReplaced(widget.drafts[index], index, placed, left: false);
+      }
+    }
+    String message;
+    try {
+      await lessons.teach(
+        text: reading.line,
+        figures: answer.figures,
+        form: form,
+        exactOnly: answer.exactOnly,
+      );
+      final read = mounted ? _readWaitingLines(others) : 0;
+      message = [
+        l10n.explainLineRemembered(shortenedLine(line)),
+        if (read > 0) l10n.unreadLinesAlsoRead(read),
+      ].join(' ');
+    } on WordingLessonLimitReached {
+      // diagnostics: silent — an expected refusal, shown in the message below
+      message = placed > 0
+          ? l10n.explainLineLimitReached(wordingLessonMaxCount)
+          : l10n.eventRuleSaveFailed;
+    } on Object catch (error, stack) {
+      logCaughtError(error, stack, source: 'figure_list_editor.explainLine');
+      message = placed > 0
+          ? l10n.explainLineNotRemembered
+          : l10n.eventRuleSaveFailed;
+    }
+    messenger.showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  /// Puts the figures of those [lines] that the caller's lessons read by now in
+  /// the place of their rows, and returns how many lines that is. It is an edit
+  /// of its own, so that undoing it leaves the answer that led to it.
+  int _readWaitingLines(Set<LineReading> lines) {
+    final readings = {
+      for (final draft in widget.drafts)
+        if (_unreadLineOf(draft) case final reading?
+            when lines.contains(reading))
+          if (_waitingLine(reading).learned case final learned?)
+            draft: LineReading(
+              typed: reading.typed,
+              line: reading.line,
+              figures: learned.figures,
+              taught: learned.taught,
+            ),
+    };
+    final placed = widget.onReplaceWithReadings?.call(readings) ?? 0;
+    return placed > 0 ? readings.length : 0;
+  }
+
+  void _skipUnread(FigureDraft draft, LineReading reading) {
+    setState(() => reading.isLeftAsText = true);
+    _rowFocusNode(draft.id).requestFocus();
+  }
+
   /// Replaces [draft] with the figure(s) parsed from [line], typed into its
   /// Move box and naming no move (#1177). Returns false when nothing was
   /// replaced, so the caller makes the line a stated custom figure instead.
@@ -867,23 +1124,47 @@ class _FigureListEditorState extends State<FigureListEditor> {
     if (onReplace == null) return false;
     final index = widget.drafts.indexOf(draft);
     if (index == -1) return false;
+    final read = _readLine(index, line);
     // A shorthand for a compound or one of the user's figures is offered the
-    // line first, since it is not a [Figure] the parser returns.
-    final shorthandRows = widget.onReplaceWithShorthand?.call(draft, line) ?? 0;
+    // line first, since it is not a [Figure] the parser returns. But the caller
+    // has said what all of a line means that has a lesson of its own, so there
+    // only a shorthand for the whole line comes before it.
+    final isExplained =
+        read.learned?.kind == LearnedReadingKind.exact &&
+        !_isOwnShorthand(line);
+    final shorthandRows = isExplained
+        ? 0
+        : widget.onReplaceWithShorthand?.call(draft, line) ?? 0;
     if (shorthandRows > 0) {
       _afterRowReplaced(draft, index, shorthandRows, left: left);
       return true;
     }
-    final figures = _readLine(index, line);
+    final figures = read.figures;
     if (figures.isEmpty) return false;
-    final acceptedCount = onReplace(draft, figures);
+    final onReplaceWithReadings = widget.onReplaceWithReadings;
+    final acceptedCount = onReplaceWithReadings == null
+        ? onReplace(draft, figures)
+        : onReplaceWithReadings({
+            draft: LineReading(
+              typed: line.trim(),
+              line: canonicalizeText(line.trim(), _dialect),
+              figures: figures,
+              taught: read.learned?.taught ?? const {},
+            ),
+          });
     if (acceptedCount <= 0) return false;
     _afterRowReplaced(draft, index, acceptedCount, left: left);
     return true;
   }
 
-  /// The figure(s) [line] reads as, typed into the row at [index].
-  List<Figure> _readLine(int index, String line) {
+  /// What the app itself reads [line] as at [index]. A line the dance's own
+  /// figures leave unrecognized is read with its lending forms' grammars
+  /// (ADR-010 §4.4).
+  List<Figure> _builtInReading(
+    int index,
+    String line, {
+    required bool splitCounts,
+  }) {
     final timing = widget.barTimingOf?.call();
     return parseFreeTextFigureEntry(
       line,
@@ -891,28 +1172,59 @@ class _FigureListEditorState extends State<FigureListEditor> {
         context,
         widget.taxonomy,
       ),
-      // A line the dance's own figures leave unrecognized is read with its
-      // lending forms' grammars (ADR-010 §4.4).
       danceForm: BorrowedFiguresScope.danceFormReadOf(context),
       shorthands: widget.shorthandMappings,
-      // The reader would take a figure's words for the app's own.
-      splitCounts: !anyCountedFigure(
-        line,
-        (words) => widget.isOwnShorthandToken?.call(words) ?? false,
-      ),
+      splitCounts: splitCounts,
       dialect: _dialect,
       formationShape: widget.formationShape,
       formationDetail: widget.formationDetailOf?.call(),
       meter: widget.meterOf?.call(),
       timing: timing,
-      startBeat: timing == null
-          ? 0
-          : figureStartBeat(
-              widget.drafts.take(index),
-              structure: widget.phraseStructure,
-              replacing: widget.drafts[index],
-            ),
+      startBeat: timing == null ? 0 : _startBeatOf(index),
     );
+  }
+
+  /// What [line] reads as, typed into the row at [index]: as the app reads it,
+  /// and as the lines that the caller has explained say (ADR-015).
+  ResolvedLine _readLine(int index, String line) {
+    final form = BorrowedFiguresScope.danceFormReadOf(context);
+    // The reader would take the words of such a shorthand for the app's own.
+    final splitCounts = !anyCountedFigure(
+      line,
+      (words) => widget.isOwnShorthandToken?.call(words) ?? false,
+    );
+    final inParts =
+        splitCounts && !splitTopLevel(line, ';').any(_isOwnShorthand);
+    List<Figure> builtIn(String line) =>
+        _builtInReading(index, line, splitCounts: splitCounts);
+    final lessons = WordingLessonsScope.maybeReadOf(context);
+    return form == null || lessons == null
+        ? (figures: builtIn(line), learned: null)
+        : lessons
+              .wordingsFor(form)
+              .resolve(
+                line,
+                builtIn: builtIn,
+                barsOf: (line) => _barsOf(index, line),
+                shorthands: widget.shorthandMappings,
+                dialect: _dialect,
+                splitCounts: splitCounts,
+                inParts: inParts,
+              );
+  }
+
+  /// Whether [text] is one of the user's shorthands of any kind, with a count or
+  /// without.
+  bool _isShorthandWithCount(String text) =>
+      _isShorthandToken(text) ||
+      _isShorthandToken(splitShorthandCount(text)?.text ?? text);
+
+  /// Whether [line] is a shorthand for a compound or one of the user's figures,
+  /// with a count or without.
+  bool _isOwnShorthand(String line) {
+    final isToken = widget.isOwnShorthandToken;
+    return isToken != null &&
+        (isToken(line) || isToken(splitShorthandCount(line)?.text ?? line));
   }
 
   /// Whether all of [line], typed into [draft]'s Move box, reads as figures
@@ -925,7 +1237,7 @@ class _FigureListEditorState extends State<FigureListEditor> {
         (figure.isContainer
             ? figure.subFigures.every(isRead)
             : !figure.isCustom);
-    final figures = _readLine(index, line);
+    final figures = _readLine(index, line).figures;
     return figures.isNotEmpty && figures.every(isRead);
   }
 
@@ -955,9 +1267,12 @@ class _FigureListEditorState extends State<FigureListEditor> {
     // Nothing was replaced when the row was still empty, as a new one is.
     final wasEmpty = draft.move == null && !draft.isCompoundPlaceholder;
     _announce(
-      wasEmpty
-          ? _l10n.danceEditorFreeTextFinishedAnnouncement(acceptedCount)
-          : _l10n.danceEditorFreeTextRowReplacedAnnouncement(acceptedCount),
+      _withUnread(
+        wasEmpty
+            ? _l10n.danceEditorFreeTextFinishedAnnouncement(acceptedCount)
+            : _l10n.danceEditorFreeTextRowReplacedAnnouncement(acceptedCount),
+        index,
+      ),
     );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || index >= widget.drafts.length) return;
@@ -1061,6 +1376,8 @@ class _FigureListEditorState extends State<FigureListEditor> {
 
   @override
   Widget build(BuildContext context) {
+    // A row that asks about its line shows what the lessons make of it.
+    WordingLessonsScope.maybeOf(context);
     return PendingMoveTextScope(
       controller: _pendingMoveText,
       child: Builder(builder: _buildList),
@@ -1220,6 +1537,7 @@ class _FigureListEditorState extends State<FigureListEditor> {
     _FigureDraftCard buildCard(int i, {required bool draggable}) {
       final draft = drafts[i];
       final isCutCard = draft.id == _cutDraftId;
+      final unread = _unreadLineOf(draft);
       return _FigureDraftCard(
         key: _key('card-${draft.id}'),
         index: i,
@@ -1241,9 +1559,18 @@ class _FigureListEditorState extends State<FigureListEditor> {
         isOpen: _openDraftId == draft.id,
         phraseStructure: widget.phraseStructure,
         rowFocusNode: _rowFocusNode(draft.id),
+        notice: unread == null
+            ? null
+            : UnreadLineNotice(
+                key: _key('unread-${draft.id}'),
+                hasGuess: _waitingLine(unread).guess != null,
+                onChoose: () => _explainLine(unread),
+                onSkip: () => _skipUnread(draft, unread),
+              ),
         allowModifierSelection: widget.allowModifierSelection,
         allowNestedContainerSelection: widget.allowNestedContainerSelection,
         allowCustom: widget.allowCustom,
+        allowProgression: widget.allowProgression,
         compoundOptions: widget.compoundOptions,
         resolveCompound: widget.resolveCompound,
         userFigureOptions: widget.userFigureOptions,
@@ -1562,6 +1889,7 @@ class _FigureDraftCard extends StatefulWidget {
     required this.draggable,
     required this.isOpen,
     required this.rowFocusNode,
+    this.notice,
     this.onSubmitUnmatchedText,
     this.isShorthandToken,
     this.readsAsLine,
@@ -1582,6 +1910,7 @@ class _FigureDraftCard extends StatefulWidget {
     this.allowModifierSelection = true,
     this.allowNestedContainerSelection = true,
     this.allowCustom = true,
+    this.allowProgression = true,
     this.compoundOptions,
     this.resolveCompound,
     this.userFigureOptions,
@@ -1649,6 +1978,9 @@ class _FigureDraftCard extends StatefulWidget {
   /// Focus node for the collapsed summary row (keyboard focus + focus ring).
   final FocusNode rowFocusNode;
 
+  /// Shown under the summary row, open or not.
+  final Widget? notice;
+
   /// Offered text entered in the Move box that takes no option, before it
   /// becomes a stated custom figure; true means it replaced this row (#1177).
   /// See [FigureListEditor.onReplaceWithFreeText].
@@ -1702,6 +2034,9 @@ class _FigureDraftCard extends StatefulWidget {
 
   /// See [FigureListEditor.allowCustom].
   final bool allowCustom;
+
+  /// See [FigureListEditor.allowProgression].
+  final bool allowProgression;
 
   /// See [FigureListEditor.compoundOptions].
   final List<UserGlossaryEntry>? compoundOptions;
@@ -2160,6 +2495,7 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Builder(builder: _buildSummary),
+                ?widget.notice,
                 if (widget.isOpen) Builder(builder: _buildEditor),
               ],
             ),
@@ -2221,7 +2557,7 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
     // with the row closed.
     final needsValues =
         widget.requireStatedParams &&
-        _draftNeedsValues(draft, widget.taxonomy, orChildren: true);
+        draftNeedsValues(draft, widget.taxonomy, orChildren: true);
     final compound = draft.compound;
     final resolve = widget.resolveCompound;
     // A placeholder that cannot expand is saved as its name alone (#709).
@@ -2909,7 +3245,7 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
             }),
           ),
         // Progression is a figure's: a heading, a comment or a diagram has none.
-        if (!draft.isLine)
+        if (!draft.isLine && widget.allowProgression)
           MenuItemButton(
             key: _key('toggle-progression'),
             focusNode: firstEnabled(_toggleProgression),
@@ -3878,6 +4214,8 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
                                             )
                                           : null,
                                       allowNestedContainerSelection: false,
+                                      allowCustom: widget.allowCustom,
+                                      allowProgression: widget.allowProgression,
                                       allowAdding: false,
                                       allowDuplicating: false,
                                       showPhraseStructure: false,
@@ -3910,6 +4248,7 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
                                 requireStatedParams: widget.requireStatedParams,
                                 userFigureOptions: widget.userFigureOptions,
                                 onChanged: _onSideChanged,
+                                allowCustom: widget.allowCustom,
                                 includeModifier:
                                     widget.allowModifierSelection &&
                                     kind != modifierMove &&
@@ -4344,8 +4683,7 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
     // A figure states what it must before the dance saves (taxonomy v40,
     // v41: [unstatedParamsBlockingSave]); say so on the figure itself.
     final missingNotice =
-        !widget.requireStatedParams ||
-            !_draftNeedsValues(draft, widget.taxonomy)
+        !widget.requireStatedParams || !draftNeedsValues(draft, widget.taxonomy)
         ? null
         : Padding(
             padding: const EdgeInsets.only(top: AppSpacing.xxs),
@@ -4398,6 +4736,7 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
   }
 
   Widget _buildProgressionToggle(BuildContext context) {
+    if (!widget.allowProgression) return const SizedBox.shrink();
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
     final draft = widget.draft;
@@ -4721,11 +5060,15 @@ class _MeanwhileSideEditor extends StatefulWidget {
     this.includeModifier = false,
     this.includeSequence = false,
     this.userFigureOptions,
+    this.allowCustom = true,
     required this.onChanged,
     this.onMoveUp,
     this.onMoveDown,
     required this.onRemove,
   });
+
+  /// See [FigureListEditor.allowCustom].
+  final bool allowCustom;
 
   /// Stem for this side's widget keys (e.g. `figure-2-side-0`).
   final String keyPrefix;
@@ -5024,6 +5367,7 @@ class _MeanwhileSideEditorState extends State<_MeanwhileSideEditor> {
               autofocus: false,
               includeModifier: widget.includeModifier,
               includeSequence: widget.includeSequence,
+              includeCustomMove: widget.allowCustom,
               sequenceOptionLabel: l10n.danceEditorSequenceOptionLabel,
               compoundOptions: _userEntryPickerOptions(
                 widget.userFigureOptions,
@@ -5037,7 +5381,7 @@ class _MeanwhileSideEditorState extends State<_MeanwhileSideEditor> {
                 MoveOptionKind.userFigure => _selectUserFigure(option.id),
                 _ => _selectMove(option.id),
               },
-              onCustomSubmitted: _createCustom,
+              onCustomSubmitted: widget.allowCustom ? _createCustom : null,
               onCleared: _clearMove,
               commitOnBlur: true,
             ),
@@ -5302,7 +5646,7 @@ class _MeanwhileSideEditorState extends State<_MeanwhileSideEditor> {
     );
     // As on a top-level figure's card (taxonomy v40).
     if (!widget.requireStatedParams ||
-        !_draftNeedsValues(draft, widget.taxonomy)) {
+        !draftNeedsValues(draft, widget.taxonomy)) {
       return fields;
     }
     return Column(
@@ -6289,23 +6633,6 @@ List<MoveOption> _userEntryPickerOptions(
       ],
     ),
 ];
-
-/// Whether [draft] leaves a param it must state before saving unstated
-/// ([unstatedParamsBlockingSave]); with [orChildren], whether any figure of a
-/// group it is does.
-bool _draftNeedsValues(
-  FigureDraft draft,
-  Taxonomy taxonomy, {
-  bool orChildren = false,
-}) {
-  if (unstatedParamsBlockingSave(draft, taxonomy).isNotEmpty) return true;
-  if (!orChildren) return false;
-  return [
-    ...?draft.meanwhileSides,
-    ...?draft.modifierFigures,
-    ...?draft.sequenceFigures,
-  ].any((child) => _draftNeedsValues(child, taxonomy, orChildren: true));
-}
 
 /// The params a figure of [moveId] starts with when it is picked: the
 /// taxonomy's entry params ([Taxonomy.entryParams]). Where the editor does

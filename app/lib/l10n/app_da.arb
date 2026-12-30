@@ -11878,9 +11878,105 @@
   "@syncSavedSearchLabel": {
     "x-sourceSha256": "b0e17e59d9f6e5bc3e78c1a3e9b9d40c3238a69046c0726a97282e9e03a14703"
   },
-  "syncWordingLessonLabel": "Forklaret linje",
+  "syncWordingLessonLabel": "Lært figur",
   "@syncWordingLessonLabel": {
-    "x-sourceSha256": "ce449c64609be4a305f639adfb795d97dcae6d8ac72a1ee99630a83e136dcba1"
+    "x-sourceSha256": "1303ba3400c348d5aef805310eed30fe428d08f48d28d57faf610113f730d736"
+  },
+  "wordingLessonLine": "Figurtekst",
+  "@wordingLessonLine": {
+    "x-sourceSha256": "77b4a98a86d76c38a8763d16b5d57a18ead0dedf332ba94e438eef551e974c73"
+  },
+  "wordingLessonOnlyThisLine": "Kun ved præcis denne linje",
+  "@wordingLessonOnlyThisLine": {
+    "x-sourceSha256": "67b89fa2b39a5b738a5eba8bb213a5d146c71198b7307c3c97f789240fd2b711"
+  },
+  "explainLineTitle": "Opret en regel",
+  "@explainLineTitle": {
+    "x-sourceSha256": "cd41d8c0603750e5afae9071da45142f5e67942058711fa23592f565bb7df7a6"
+  },
+  "explainLineHelp": "Angiv den eller de figurer, som linjen beskriver.",
+  "@explainLineHelp": {
+    "x-sourceSha256": "64c028608543885fd56ce5a2c1ac9bf355f5325db4ff1119ce61a04ed9b8e498"
+  },
+  "explainLineGuessHelp": "Et foreslået match er udfyldt. Ret det, der skal rettes, og gem.",
+  "@explainLineGuessHelp": {
+    "x-sourceSha256": "a7241a3ae922267d9554a7220a410d97ed2da2f2dd14ef556e52f90fe5ffdc29"
+  },
+  "explainLineLeftOpen": "Fremgår ikke af linjen: {options}. Tjek dette, før du gemmer.",
+  "@explainLineLeftOpen": {
+    "x-sourceSha256": "740140f989ad9a8f26165df7fc7451284a4af40e021abdc8388234830588b0b2"
+  },
+  "explainLineNoteOption": "note",
+  "@explainLineNoteOption": {
+    "x-sourceSha256": "edb465624291e4053c6c5ea4b7eb320dec773e10a57d26b95dcf0564f8e310f8"
+  },
+  "explainLineErrorNoFigures": "Tilføj mindst én figur.",
+  "@explainLineErrorNoFigures": {
+    "x-sourceSha256": "077dee789ee7f11036fcd87132392a01ed1e1e808a55b857280846be61e40d8c"
+  },
+  "explainLineErrorIncomplete": "Mindst én figur mangler nødvendige oplysninger. Gør alle figurer færdige, og gem.",
+  "@explainLineErrorIncomplete": {
+    "x-sourceSha256": "ef2146276d8eba2b03623eb759b0a99adbff7cce1eb6a0c66cf5c4d32f85c12e"
+  },
+  "explainLineOnlyThisLineHelp": "Linjer med lignende ordlyd bliver ikke knyttet til figuren.",
+  "@explainLineOnlyThisLineHelp": {
+    "x-sourceSha256": "30f7e9955298740ff0165974d304de24a7e270363c76a02d1f6d38ea66681dee"
+  },
+  "explainLineLearnsLine": "Når du gemmer, læser appen linjen som vist ovenfor.",
+  "@explainLineLearnsLine": {
+    "x-sourceSha256": "fbc46f79049531740fd2e413cd662f0bbcdfe0b6615dc9d462f96bcf8d2bfd36"
+  },
+  "explainLineLearnsPattern": "Når du gemmer, læser appen linjen som vist ovenfor, og andre, der ligner. Disse ord kan være anderledes: {words}.",
+  "@explainLineLearnsPattern": {
+    "x-sourceSha256": "c2459dfea24041c47c91c6d1df4898b489ad65284769c7c2121dd9eb409a084f"
+  },
+  "explainLineWord": "„{words}“",
+  "@explainLineWord": {
+    "x-sourceSha256": "567f7c2abdea66aa4c1621d453d52a7ce692b2d63c944d79a57b8f6d1841410f"
+  },
+  "unreadLineNotice": "Linjen blev ikke genkendt.",
+  "@unreadLineNotice": {
+    "x-sourceSha256": "886de31287ae8ca6d95b45ceda0e465d7b19c753101a47c589640070f154f0c3"
+  },
+  "unreadLineGuessNotice": "Der er et muligt match til linjen.",
+  "@unreadLineGuessNotice": {
+    "x-sourceSha256": "0fb55c3419599c685f601b4e8449f9d0752dcf0e21155b63c0b2655f880c3060"
+  },
+  "unreadLineChoose": "Opret en regel",
+  "@unreadLineChoose": {
+    "x-sourceSha256": "cd41d8c0603750e5afae9071da45142f5e67942058711fa23592f565bb7df7a6"
+  },
+  "unreadLineCheckGuess": "Gennemgå match",
+  "@unreadLineCheckGuess": {
+    "x-sourceSha256": "b5fae2fa9765bf407b6371b229201dbc89da7cb132edbf71f94ab1f565270562"
+  },
+  "unreadLineSkip": "Behold som tekst",
+  "@unreadLineSkip": {
+    "x-sourceSha256": "c3836497df839bb5e0ca78bf6af6cce94be3b3d77157dbaf5bb70b76dc2595fe"
+  },
+  "explainLineRemembered": "Gemt. „{line}“ genkendes fra nu af.",
+  "@explainLineRemembered": {
+    "x-sourceSha256": "4c1ece4c7db0c5d432f73f84dff874edc894e20dd2fb8c6aac1b59a5c18dd2d0"
+  },
+  "explainLineNotRemembered": "Figuren blev tilføjet, men linjen kunne ikke gemmes til senere brug.",
+  "@explainLineNotRemembered": {
+    "x-sourceSha256": "261e73b71a56934daa15a234248055aef664eff9bd559d9f7c920236961f421e"
+  },
+  "explainLineLimitReached": "Figuren blev tilføjet, men linjen kunne ikke gemmes: Du har nået grænsen på {count} lærte figurer.",
+  "@explainLineLimitReached": {
+    "x-sourceSha256": "d04a35ed3f07d40dec86eb17206b6e946c5884444d4b19f071bcece144599481"
+  },
+  "explainLineOwnFigures": "Dine egne figurer er ikke tilgængelige her. Tilføj en kortform i Indstillinger for at kunne skrive en af dem.",
+  "@explainLineOwnFigures": {
+    "x-sourceSha256": "a9487a8912844a31345846de3055489b5311669f6ee0c198ce4e170fbefb948d"
+  },
+  "explainLineCountDiffers": "Linjen siger {count, plural, =1{1 taktslag} other{{count} taktslag}}, men figurerne giver {beats} i alt.",
+  "@explainLineCountDiffers": {
+    "x-sourceSha256": "317f4a76d6309f3b09d1b69dbe19f575b550aeb582c9d751ae963799a3d3058b"
+  },
+  "unreadLinesAlsoRead": "{count, plural, =1{1 anden linje blev også genkendt.} other{{count} andre linjer blev også genkendt.}}",
+  "@unreadLinesAlsoRead": {
+    "x-sourceSha256": "16ecb1ca3d2a83e0b17ccaa7dba03b85681f84d8f73b3ae3c254b5a60ee956b8"
   },
   "shorthandsCompoundIntro": "Skriver du en af disse kortformer som en hel linje, mens du redigerer en dans, tilføjes en af dine egne figurer med de værdier, der er valgt her.",
   "@shorthandsCompoundIntro": {

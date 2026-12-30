@@ -848,6 +848,8 @@ void main() {
       expect(any('hey, (8) ps (8)', 'hey,'), isTrue);
       expect(any('ps (8) and hey (8)', 'swing'), isFalse);
       expect(any('ps; hey (8)', 'hey'), isFalse);
+      expect(any('ps; star left (8) hey (8)', 'hey'), isTrue);
+      expect(any('ps (8) ns (8); hey', 'ns'), isTrue);
     });
 
     test('has a balance in the move it belongs to, with both counts', () {

@@ -1,3 +1,4 @@
+import 'package:compendium_app/src/editor/draft_text.dart';
 import 'package:compendium_app/src/editor/figure_draft.dart';
 import 'package:compendium_core/compendium_core.dart';
 import 'package:compendium_core/testing.dart';
@@ -1204,6 +1205,82 @@ void main() {
         FigureBarsRescale.notExact,
       );
       expect([for (final r in rows) r.beats], [3, 8]);
+    });
+  });
+
+  test('a sequence that a caller explained keeps its span and a step without a '
+      'count', () {
+    // 12 is also what the steps have by default, as no typed count does.
+    final figure = Figure.sequence(
+      figures: [
+        testFigure(move: 'circle', params: const {'beats': 8}),
+        testFigure(move: 'balance'),
+      ],
+      beats: 12,
+    );
+    FigureDraft draft({required bool isTaught}) =>
+        FigureDraft.fromFreeTextFigure(
+          figure,
+          contraTaxonomy,
+          isTaught: isTaught,
+        );
+    expect(draft(isTaught: false).sequenceFigures!.last.beats, 4);
+    final taught = draft(isTaught: true);
+    expect(taught.beats, 12);
+    expect(taught.sequenceFigures!.last.params, isNot(contains('beats')));
+  });
+
+  group('a figure inside a group inside a group', () {
+    List<FigureDraft> drafts(Figure figure) => [
+      FigureDraft.fromFigure(
+        Figure.meanwhile(
+          figures: [
+            Figure(move: 'swing', params: const {'who': 'partners'}),
+            Figure.sequence(figures: [figure, figure], beats: 8),
+          ],
+          beats: 8,
+        ),
+      ),
+    ];
+
+    test('needs its values, once it is entered', () {
+      final rows = drafts(
+        Figure(move: 'pass_by', params: const {'where': 'unspecified'}),
+      );
+      final group = rows.single;
+      bool needs({bool orChildren = false}) =>
+          draftNeedsValues(group, contraTaxonomy, orChildren: orChildren);
+      expect(needs(orChildren: true), isFalse);
+      markEnteredNew(rows);
+      expect(needs(orChildren: true), isTrue);
+      expect(needs(), isFalse);
+    });
+
+    test('has its text in the words of a dialect, but for an own figure', () {
+      final rows = drafts(
+        testFigure(
+          move: customMove,
+          params: const {'text': 'role1s zork'},
+          note: 'role1s',
+        ),
+      );
+      convertDraftText(rows, (text) => text.replaceAll('role1s', 'larks'));
+      final step = rows.single.containerChildren!.last.containerChildren!.first;
+      expect((step.params['text'], step.note), ('larks zork', 'larks'));
+
+      final own = [
+        FigureDraft.fromFigure(
+          userFigureUseFigure(
+            id: 'zoom-id',
+            args: const {},
+            text: 'role1s zoom',
+            note: 'role1s',
+          ),
+        ),
+      ];
+      convertDraftText(own, (text) => text.replaceAll('role1s', 'larks'));
+      expect(own.single.params['text'], 'role1s zoom');
+      expect(own.single.note, 'larks');
     });
   });
 }

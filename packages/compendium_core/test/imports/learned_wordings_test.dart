@@ -31,10 +31,11 @@ Figure _picked(String move, [Map<String, Object?> values = const {}]) {
 LearnedWordings _taught(
   Map<String, List<Figure>> lessons, {
   bool exactOnly = false,
+  Taxonomy? taxonomy,
 }) => LearnedWordings([
   for (final MapEntry(:key, :value) in lessons.entries)
     _lesson(key, value, exactOnly: exactOnly),
-], taxonomy: contraTaxonomy);
+], taxonomy: taxonomy ?? contraTaxonomy);
 
 WordingLesson _lesson(
   String text,
@@ -1865,6 +1866,75 @@ void main() {
       expect(read(fazer, 'neighbors swing (8), fazer (8)').last, ('star', 8));
     });
 
+    test('is read so by its semicolons too', () {
+      for (final (line, moves) in [
+        ('circle left 3/4; neighbor zwirl', ['circle', 'swing']),
+        ('neighbor zwirl; circle left 3/4;', ['swing', 'circle']),
+        // The app keeps the second as a note.
+        ('balance the ring; neighbor zwirl', ['balance_the_ring', 'swing']),
+        (
+          'neighbor zwirl (8) circle left 3/4 (8); partner zwirl',
+          ['swing', 'circle', 'swing'],
+        ),
+      ]) {
+        final read = _taught({
+          'partner zwirl': [_swing('partners')],
+        }).read(line);
+        expect(read.learned?.kind, LearnedReadingKind.parts, reason: line);
+        expect([for (final f in read.figures) f.move], moves, reason: line);
+        expect(read.figures.map((f) => f.note).nonNulls, isEmpty);
+      }
+      // Not when one of them is not read, or does not say with whom.
+      _taught({
+          'partner zwirl': [_swing('partners')],
+          'zork': [_swing('partners')],
+        })
+        ..leaves('partner zwirl; robins do the thing')
+        ..leaves('circle left 3/4; zork')
+        // Nor when a count between two figures can be either's.
+        ..leaves('neighbor zwirl (8) circle left 3/4; partner zwirl');
+    });
+
+    test('is only read whole for a caller who asks that', () {
+      ResolvedLine whole(LearnedWordings learned, String line) => learned
+          .resolve(line, builtIn: parseFreeTextFigureEntry, inParts: false);
+      for (final line in [
+        'balance the wave (4) neighbors swing (12)',
+        'balance the wave; neighbors swing',
+      ]) {
+        expect(learned.read(line).learned, isNotNull, reason: line);
+        expect(whole(learned, line).learned, isNull, reason: line);
+      }
+      expect(whole(learned, 'balance the wave').learned, isNotNull);
+      final abbreviated = _taught({
+        'nbr swing': [_swing('neighbors')],
+      });
+      const line = 'nbr do si do; circle left';
+      expect(abbreviated.read(line).learned, isNotNull);
+      expect(whole(abbreviated, line).learned, isNull);
+    });
+
+    test('is not divided at its counts for a caller who wants it whole', () {
+      ResolvedLine whole(String line) => learned.resolve(
+        line,
+        builtIn: (line) => parseFreeTextFigureEntry(line, splitCounts: false),
+        splitCounts: false,
+      );
+      for (final line in [
+        'balance the wave (4) neighbors swing (12)',
+        'circle left (8); balance the wave (4) neighbors swing (12)',
+      ]) {
+        expect(learned.read(line).learned, isNotNull, reason: line);
+        expect(whole(line).learned, isNull, reason: line);
+        expect(whole(line).figures.single.isCustom, isTrue, reason: line);
+      }
+      // A `;` still divides it.
+      expect(
+        whole('balance the wave; neighbors swing').learned?.kind,
+        LearnedReadingKind.parts,
+      );
+    });
+
     test('or to the one after it, when the line starts with a count', () {
       expect(read(learned, '(2) balance the wave (12) neighbors swing'), [
         ('balance', 2),
@@ -2237,6 +2307,403 @@ void main() {
     });
   });
 
+  group("a shorthand of the caller's", () {
+    final shorthands = ShorthandMappings([
+      ShorthandMapping(token: 'zork', figures: _builtIn('petronella')),
+      ShorthandMapping(token: 'blit (4)', figures: _builtIn('star left')),
+      ShorthandMapping(
+        token: 'women frob; men frob',
+        figures: _builtIn('ladies chain'),
+      ),
+    ]);
+    final learned = _taught({
+      'zork': [_swing('partners')],
+      'blit': [_swing('partners')],
+      'blit (4)': [_swing('neighbors')],
+      'neighbors frob': [_swing('neighbors')],
+    });
+    List<String> read(String line, {bool isTheirs = true}) => [
+      for (final figure
+          in learned
+              .resolve(
+                line,
+                shorthands: isTheirs ? shorthands : null,
+                builtIn: (line) => parseFreeTextFigureEntry(
+                  line,
+                  danceForm: DanceForm.contra,
+                  shorthands: shorthands,
+                ),
+              )
+              .figures)
+        figure.move,
+    ];
+
+    test('comes before what they said a line means', () {
+      for (final line in ['zork', ' Zork ', 'zork (8)', '(8) zork']) {
+        expect(read(line), ['petronella'], reason: line);
+        expect(read(line, isTheirs: false), ['swing'], reason: line);
+      }
+      expect(read('blit (4)'), ['star']);
+      // Not another line that has the word in it.
+      expect(read('blit'), ['swing']);
+      // Nor is it read in parts.
+      expect(read('women frob; men frob'), ['chain']);
+      expect(read('women frob; men frob', isTheirs: false), ['swing', 'swing']);
+    });
+
+    test('does so as one figure of a line too', () {
+      for (final line in [
+        'zork; neighbors frob',
+        'zork (8) neighbors frob (8)',
+      ]) {
+        expect(read(line), ['petronella', 'swing'], reason: line);
+        expect(read(line, isTheirs: false), ['swing', 'swing'], reason: line);
+      }
+    });
+
+    test('but not with a count that no figure can have', () {
+      expect(read('zork (64)'), ['petronella']);
+      final explained = _taught({
+        'zork (99)': [_swing('neighbors')],
+      });
+      ResolvedLine read99(String line) => explained.resolve(
+        line,
+        shorthands: shorthands,
+        builtIn: (line) =>
+            parseFreeTextFigureEntry(line, shorthands: shorthands),
+      );
+      expect(read99('zork (99)').learned?.kind, LearnedReadingKind.exact);
+      expect(read99('zork (8)').learned, isNull);
+    });
+
+    test('and where a lesson\'s own line has several figures', () {
+      final two = _taught({
+        'robins wibble; partner swing': [_swing('role2s'), _swing('partners')],
+        'larks wobble; zork': [_swing('partners'), _swing('neighbors')],
+      });
+      ResolvedLine read(
+        String line, {
+        ShorthandMappings? shorthands,
+        bool inParts = true,
+      }) => two.resolve(
+        line,
+        shorthands: shorthands,
+        inParts: inParts,
+        builtIn: (line) => parseFreeTextFigureEntry(
+          line,
+          danceForm: DanceForm.contra,
+          shorthands: shorthands,
+        ),
+      );
+      final theirs = ShorthandMappings([
+        ShorthandMapping(
+          token: 'neighbor swing',
+          figures: _builtIn('petronella'),
+        ),
+        ShorthandMapping(token: 'zork', figures: _builtIn('petronella')),
+      ]);
+      for (final line in [
+        'robins wibble; neighbor swing',
+        'larks wibble; neighbor swing',
+      ]) {
+        expect(read(line).learned, isNotNull, reason: line);
+        expect(read(line, shorthands: theirs).learned, isNull, reason: line);
+        expect(read(line, inParts: false).learned, isNull, reason: line);
+      }
+      // But the very line they explained means what they said of all of it.
+      for (final read in [
+        read('larks wobble; zork', shorthands: theirs),
+        read('larks wobble; zork', inParts: false),
+      ]) {
+        expect(read.learned?.kind, LearnedReadingKind.exact);
+        expect(read.figures.map((f) => f.move), ['swing', 'swing']);
+      }
+    });
+  });
+
+  group('a count that only the app\'s own reader knows', () {
+    // In bars of three beats, unless they are given.
+    ResolvedLine read(
+      LearnedWordings learned,
+      String line, {
+      int beatsPerBar = 3,
+    }) => learned.resolve(
+      line,
+      builtIn: (line) => parseFreeTextFigureEntry(
+        line,
+        taxonomy: ecdTaxonomy,
+        danceForm: DanceForm.ecd,
+        timing: BarTiming.fixed(beatsPerBar),
+      ),
+      barsOf: (line) => ecdBarBeats(line, timing: BarTiming.fixed(beatsPerBar)),
+    );
+    LearnedWordings taughtEnglish(Map<String, List<Figure>> lessons) =>
+        _taught(lessons, taxonomy: shippedTaxonomies.forForm(DanceForm.ecd));
+    Figure ecdFigure(String move, int beats) => Figure(
+      move: move,
+      params: {
+        ...ecdTaxonomy.effectiveParams(Figure(move: move)),
+        'beats': beats,
+      },
+    );
+    Figure swing(String who, int beats) => _swing(who, {'beats': beats});
+
+    test('of bars is what the figure lasts', () {
+      final learned = taughtEnglish({
+        '1-4 partners blorp': [swing('partners', 12)],
+      });
+      final like = read(learned, '1-4 neighbors blorp');
+      expect(like.learned?.kind, LearnedReadingKind.pattern);
+      expect(like.figures.single.params['who'], 'neighbors');
+      expect(like.figures.single.beats, 12);
+      // The bars of another tune.
+      for (final line in ['1-4 partners blorp', '1-4 neighbors blorp']) {
+        expect(read(learned, line, beatsPerBar: 2).figures.single.beats, 8);
+      }
+    });
+
+    test('of bars is known however they are written', () {
+      for (final bars in [
+        '1 - 4',
+        '1 – 4',
+        '13 - 16',
+        // As many beats as its first number, in bars of three.
+        '12 - 15',
+        '(1-4)',
+        'A1 1-4',
+      ]) {
+        final learned = taughtEnglish({
+          '$bars partners blorp': [swing('partners', 8)],
+        });
+        for (final who in ['partners', 'neighbors']) {
+          final resolved = read(learned, '$bars $who blorp');
+          expect(resolved.figures.single.beats, 12, reason: '$bars $who');
+        }
+      }
+    });
+
+    test('of bars outranks the beats beside it', () {
+      final learned = taughtEnglish({
+        '1-4 partners blorp (8)': [swing('partners', 8)],
+      });
+      for (final who in ['partners', 'neighbors']) {
+        final resolved = read(learned, '1-4 $who blorp (8)');
+        expect(resolved.figures.single.beats, 12, reason: who);
+      }
+    });
+
+    test('of bars is that of all the figures of a line', () {
+      final learned = taughtEnglish({
+        'zork': [ecdFigure('ecd_turn_single', 4)],
+        '5-8 blorp': [ecdFigure('ecd_turn_single', 8)],
+      });
+      ResolvedLine inTwos(String line) => read(learned, line, beatsPerBar: 2);
+      // Too long for the bars, and just as long.
+      expect(inTwos('1-4 circle left; zork').learned, isNull);
+      expect(inTwos('1-4 circle left; 5-8 blorp').learned, isNotNull);
+      // Without bars there is nothing for them to come to.
+      expect(inTwos('circle left; zork').learned, isNotNull);
+    });
+
+    test('of bars is not shared in the usual way for other shares', () {
+      final learned = taughtEnglish({
+        '1-8 partners blorp': [
+          swing('partners', 4),
+          ecdFigure('ecd_turn_single', 12),
+        ],
+      });
+      List<int> beats(int beatsPerBar) => [
+        for (final figure in read(
+          learned,
+          '1-8 partners blorp',
+          beatsPerBar: beatsPerBar,
+        ).figures)
+          figure.beats,
+      ];
+      expect(beats(2), [4, 12]);
+      expect(beats(3), [6, 18]);
+      for (final beatsPerBar in [2, 3]) {
+        final like = read(
+          learned,
+          '1-8 neighbors blorp',
+          beatsPerBar: beatsPerBar,
+        );
+        expect(like.learned, isNull, reason: '$beatsPerBar');
+      }
+      expect(learned.candidates('1-8 neighbors blorp'), hasLength(1));
+    });
+
+    test('of more bars than a line can have leaves it as saved', () {
+      final learned = taughtEnglish({
+        '1-16 flim 17-24 flam': [swing('partners', 48), swing('partners', 24)],
+        '17-24 zork': [ecdFigure('ecd_turn_single', 24)],
+      });
+      final saved = read(learned, '1-16 flim 17-24 flam').figures;
+      expect([for (final figure in saved) figure.beats], [48, 24]);
+      final parts = read(learned, '1-16 circle left; 17-24 zork').figures;
+      expect([for (final figure in parts) figure.beats], [48, 24]);
+    });
+
+    test('of bars is what a line that the app reads itself lasts too', () {
+      final learned = taughtEnglish({
+        '1-4 circle left': [ecdFigure('ecd_turn_single', 8)],
+      });
+      final figure = read(learned, '1-4 circle left').figures.single;
+      expect(figure.move, 'ecd_turn_single');
+      expect(figure.beats, 12);
+    });
+
+    test('is none for bars that the reader does not take', () {
+      ReaderCount? count(String line) => countInReading(
+        line,
+        parseFreeTextFigureEntry(
+          line,
+          taxonomy: ecdTaxonomy,
+          danceForm: DanceForm.ecd,
+          timing: const BarTiming.fixed(3),
+        ),
+        bars: ecdBarBeats(line, timing: const BarTiming.fixed(3)),
+      );
+      for (final line in [
+        '1 - 24 blorp',
+        // Its first number is as many beats as it has bars, or more.
+        '25 - 48 blorp',
+        // The reader has the beats of the first range for it.
+        '1-16 blorp 17-24 zork',
+      ]) {
+        expect(count(line), isNull, reason: line);
+      }
+      expect(count('1 - 4 blorp'), (beats: 12, inBars: true));
+      expect(count('4 blorp'), (beats: 4, inBars: false));
+      expect(count('blorp (4)'), isNull);
+    });
+
+    test('of bars is none where the form has no bars', () {
+      for (final bars in ['1 - 8', '13 - 16']) {
+        final learned = _taught({
+          '$bars partners blorp': [swing('partners', 8)],
+        });
+        for (final who in ['partners', 'neighbors']) {
+          final figure = learned.figure('$bars $who blorp');
+          expect(figure.beats, 8, reason: '$bars $who');
+        }
+      }
+      expect(countOfLine('13 - 16 zork'), isNull);
+    });
+
+    test('of bars is shared by several figures and by a group\'s parts', () {
+      final learned = taughtEnglish({
+        '1-8 partners blorp': [swing('partners', 8), swing('partners', 8)],
+        '1-4 zonk': [
+          Figure.sequence(
+            figures: [swing('partners', 4), swing('neighbors', 4)],
+            beats: 8,
+          ),
+        ],
+        '1-4 grump': [swing('partners', 3), swing('neighbors', 5)],
+      });
+      List<int> beats(String line) => [
+        for (final figure in read(learned, line).figures) figure.beats,
+      ];
+      expect(beats('1-8 partners blorp'), [12, 12]);
+      final group = read(learned, '1-4 zonk').figures.single;
+      expect([for (final part in group.subFigures) part.beats], [6, 6]);
+      // Not whole in bars of three.
+      expect(beats('1-4 grump'), [3, 5]);
+    });
+
+    test('of a bare number is one if the lesson\'s figure lasts it', () {
+      final learned = taughtEnglish({
+        '4 partners blorp': [swing('partners', 4)],
+        '4 partners wibble': [swing('partners', 8)],
+      });
+      for (final who in ['partners', 'neighbors']) {
+        for (final MapEntry(key: word, value: beats) in {
+          'blorp': 4,
+          'wibble': 8,
+        }.entries) {
+          final figure = read(learned, '4 $who $word').figures.single;
+          expect(figure.params['who'], who, reason: word);
+          expect(figure.beats, beats, reason: '$who $word');
+        }
+      }
+    });
+
+    test('leaves a figure of another usual length in doubt', () {
+      final learned = taughtEnglish({
+        '8 robins half hey right': [_halfHey],
+        '1-4 robins half zork right': [_halfHey],
+      });
+      for (final (alike, unlike) in [
+        ('8 larks half hey left', '8 larks full hey left'),
+        ('1-4 larks half zork left', '1-4 larks full zork left'),
+      ]) {
+        expect(read(learned, alike, beatsPerBar: 2).learned, isNotNull);
+        expect(read(learned, unlike, beatsPerBar: 2).learned, isNull);
+        expect(learned.candidates(unlike), hasLength(1));
+      }
+    });
+  });
+
+  test('figureOfLesson leaves out a progression at any depth', () {
+    final marked = _swing('partners').copyWith(progression: true);
+    final figure = Figure.meanwhile(
+      figures: [
+        marked,
+        Figure.sequence(figures: [marked, _swing('neighbors')], beats: 16),
+      ],
+      beats: 16,
+      progression: true,
+    );
+    final kept = figureOfLesson(figure);
+    expect(kept.progression, isFalse);
+    expect(kept.subFigures.first, _swing('partners'));
+    expect(kept.subFigures.last.subFigures.first, _swing('partners'));
+    expect(kept.beats, 16);
+  });
+
+  test('says which figures of a reading are a lesson\'s', () {
+    final learned = _taught({
+      'zork': [_swing('partners')],
+      'partner zwirl': [_swing('partners')],
+      'nbr swing': [_swing('neighbors')],
+      'robins wibble; partner swing': [_swing('role2s'), _swing('partners')],
+    });
+    for (final (line, kind, figures) in [
+      ('zork', LearnedReadingKind.exact, {0}),
+      ('robins wibble; partner swing', LearnedReadingKind.exact, {0, 1}),
+      ('larks wibble; neighbor swing', LearnedReadingKind.pattern, {0, 1}),
+      ('nbr do si do', LearnedReadingKind.words, <int>{}),
+      ('circle left 3/4; partner zwirl', LearnedReadingKind.parts, {1}),
+      (
+        'zork; circle left 3/4; partner zwirl',
+        LearnedReadingKind.parts,
+        {0, 2},
+      ),
+    ]) {
+      final reading = learned.read(line).learned;
+      expect(reading?.kind, kind, reason: line);
+      expect(reading?.taught, figures, reason: line);
+    }
+  });
+
+  test('countOfLine gives the one count at an edge of a line', () {
+    for (final (line, count) in [
+      ('robins zork (12)', 12),
+      ('[6] robins zork', 6),
+      ('robins zork 12 beats.', 12),
+      ('(8) robins zork (8)', 8),
+      ('robins zork', null),
+      ('robins zork 3/4', null),
+      ('robins (4) zork', null),
+      ('robins zork (4) blit (12)', null),
+      ('(4) robins zork (12)', null),
+      ('robins zork 4 beats, blit (12)', null),
+    ]) {
+      expect(countOfLine(line), count, reason: line);
+    }
+  });
+
   group('a remark in brackets that ends a line', () {
     test('is never passed over, but gives a suggestion with it', () {
       // It could say anything, in words the app has no meaning for.
@@ -2427,6 +2894,61 @@ void main() {
 
     test('has nothing to say of a line that is not read', () {
       expect(_hey.explain('do the thing', _builtIn('do the thing')), isEmpty);
+    });
+  });
+
+  group('what a lesson lets other lines say', () {
+    // The words of the lesson [id], those that can change in brackets.
+    String changing(LearnedWordings learned, String id) => learned
+        .learnedFrom(id)
+        .map((p) => p.param == null ? p.words : '[${p.words}]')
+        .join(' ');
+
+    test('is its values, in the order of the line', () {
+      const line = 'robins half hey right';
+      expect(changing(_hey, line), '[role2s] [half] hey [right]');
+      final pieces = _hey.learnedFrom(line);
+      expect(pieces.first.param, 'pass1');
+      expect(pieces.last.value, 'right');
+      expect(_hey.figure('larks full hey left').params['shoulder'], 'left');
+    });
+
+    test('is not a value in doubt, until another lesson settles it', () {
+      const line = 'partner right-shoulder and swing';
+      final figures = [
+        _picked('shoulder_round', {'who': 'partners', 'shoulder': 'right'}),
+        _swing('partners'),
+      ];
+      expect(
+        changing(_taught({line: figures}), line),
+        isNot(contains('[partner')),
+      );
+      final settled = _taught({
+        line: figures,
+        'neighbor right-shoulder and swing': [
+          _picked('shoulder_round', {'who': 'neighbors', 'shoulder': 'right'}),
+          _swing('neighbors'),
+        ],
+      });
+      expect(changing(settled, line), contains('[partner'));
+    });
+
+    test('is nothing where the lesson is read back only', () {
+      final figures = {
+        'robins half hey right': [_halfHey],
+      };
+      expect(
+        _taught(figures, exactOnly: true).learnedFrom(figures.keys.single),
+        isEmpty,
+      );
+      // No value in the line, or no such lesson.
+      expect(
+        _taught({
+          'zwing': [_swing('partners')],
+        }).learnedFrom('zwing'),
+        isEmpty,
+      );
+      expect(_hey.learnedFrom('another'), isEmpty);
     });
   });
 

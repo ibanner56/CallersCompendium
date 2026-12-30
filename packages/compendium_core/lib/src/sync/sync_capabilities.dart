@@ -185,10 +185,9 @@ final class SyncCapabilityPolicy {
   /// series toggle, and this build advertises it.
   ///
   /// [SyncCapabilities.wordingLessonsV1] (#3389) gates the caller's lessons
-  /// (every `wording_lesson:` key). This build does not advertise it: nothing
-  /// in it can teach one yet, and the change that adds the prompt advertises
-  /// it (sync-spec §6.15). The sync server must already accept the
-  /// prefix by then.
+  /// (every `wording_lesson:` key), and this build advertises it. The sync
+  /// server must already accept the prefix: deploy it before the first build
+  /// that advertises this (sync-spec §6.15).
   static const SyncCapabilityPolicy build = SyncCapabilityPolicy(
     advertised: {
       SyncCapabilities.glossaryV1,
@@ -199,6 +198,7 @@ final class SyncCapabilityPolicy {
       SyncCapabilities.performSwapV1,
       SyncCapabilities.eventRulesV1,
       SyncCapabilities.weekendsAndSeriesV1,
+      SyncCapabilities.wordingLessonsV1,
     },
     gatedRecordKinds: {
       SyncRecordKind.glossaryEntry: SyncCapabilities.glossaryV1,

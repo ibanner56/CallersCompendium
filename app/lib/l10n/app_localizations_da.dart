@@ -12733,7 +12733,116 @@ class AppLocalizationsDa extends AppLocalizations {
   String get syncSavedSearchLabel => 'Gemt søgning';
 
   @override
-  String get syncWordingLessonLabel => 'Forklaret linje';
+  String get syncWordingLessonLabel => 'Lært figur';
+
+  @override
+  String get wordingLessonLine => 'Figurtekst';
+
+  @override
+  String get wordingLessonOnlyThisLine => 'Kun ved præcis denne linje';
+
+  @override
+  String get explainLineTitle => 'Opret en regel';
+
+  @override
+  String get explainLineHelp =>
+      'Angiv den eller de figurer, som linjen beskriver.';
+
+  @override
+  String get explainLineGuessHelp =>
+      'Et foreslået match er udfyldt. Ret det, der skal rettes, og gem.';
+
+  @override
+  String explainLineLeftOpen(String options) {
+    return 'Fremgår ikke af linjen: $options. Tjek dette, før du gemmer.';
+  }
+
+  @override
+  String get explainLineNoteOption => 'note';
+
+  @override
+  String get explainLineErrorNoFigures => 'Tilføj mindst én figur.';
+
+  @override
+  String get explainLineErrorIncomplete =>
+      'Mindst én figur mangler nødvendige oplysninger. Gør alle figurer færdige, og gem.';
+
+  @override
+  String get explainLineOnlyThisLineHelp =>
+      'Linjer med lignende ordlyd bliver ikke knyttet til figuren.';
+
+  @override
+  String get explainLineLearnsLine =>
+      'Når du gemmer, læser appen linjen som vist ovenfor.';
+
+  @override
+  String explainLineLearnsPattern(String words) {
+    return 'Når du gemmer, læser appen linjen som vist ovenfor, og andre, der ligner. Disse ord kan være anderledes: $words.';
+  }
+
+  @override
+  String explainLineWord(String words) {
+    return '„$words“';
+  }
+
+  @override
+  String get unreadLineNotice => 'Linjen blev ikke genkendt.';
+
+  @override
+  String get unreadLineGuessNotice => 'Der er et muligt match til linjen.';
+
+  @override
+  String get unreadLineChoose => 'Opret en regel';
+
+  @override
+  String get unreadLineCheckGuess => 'Gennemgå match';
+
+  @override
+  String get unreadLineSkip => 'Behold som tekst';
+
+  @override
+  String explainLineRemembered(String line) {
+    return 'Gemt. „$line“ genkendes fra nu af.';
+  }
+
+  @override
+  String get explainLineNotRemembered =>
+      'Figuren blev tilføjet, men linjen kunne ikke gemmes til senere brug.';
+
+  @override
+  String explainLineLimitReached(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Figuren blev tilføjet, men linjen kunne ikke gemmes: Du har nået grænsen på $countString lærte figurer.';
+  }
+
+  @override
+  String get explainLineOwnFigures =>
+      'Dine egne figurer er ikke tilgængelige her. Tilføj en kortform i Indstillinger for at kunne skrive en af dem.';
+
+  @override
+  String explainLineCountDiffers(int count, int beats) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count taktslag',
+      one: '1 taktslag',
+    );
+    return 'Linjen siger $_temp0, men figurerne giver $beats i alt.';
+  }
+
+  @override
+  String unreadLinesAlsoRead(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count andre linjer blev også genkendt.',
+      one: '1 anden linje blev også genkendt.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get shorthandsCompoundIntro =>

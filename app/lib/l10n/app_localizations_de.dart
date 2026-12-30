@@ -12842,7 +12842,117 @@ class AppLocalizationsDe extends AppLocalizations {
   String get syncSavedSearchLabel => 'Gespeicherte Suche';
 
   @override
-  String get syncWordingLessonLabel => 'Erklärte Zeile';
+  String get syncWordingLessonLabel => 'Gelernte Figur';
+
+  @override
+  String get wordingLessonLine => 'Figurentext';
+
+  @override
+  String get wordingLessonOnlyThisLine => 'Nur bei genau dieser Zeile';
+
+  @override
+  String get explainLineTitle => 'Regel erstellen';
+
+  @override
+  String get explainLineHelp =>
+      'Lege die Figur oder die Figuren fest, die diese Zeile beschreibt.';
+
+  @override
+  String get explainLineGuessHelp =>
+      'Ein vorgeschlagener Treffer ist eingetragen. Korrigiere, was nicht stimmt, und speichere.';
+
+  @override
+  String explainLineLeftOpen(String options) {
+    return 'In der Zeile nicht angegeben: $options. Prüfe das vor dem Speichern.';
+  }
+
+  @override
+  String get explainLineNoteOption => 'Notiz';
+
+  @override
+  String get explainLineErrorNoFigures => 'Füge mindestens eine Figur hinzu.';
+
+  @override
+  String get explainLineErrorIncomplete =>
+      'Bei mindestens einer Figur fehlen nötige Angaben. Vervollständige jede Figur und speichere.';
+
+  @override
+  String get explainLineOnlyThisLineHelp =>
+      'Zeilen mit ähnlichem Wortlaut werden dieser Figur nicht zugeordnet.';
+
+  @override
+  String get explainLineLearnsLine =>
+      'Nach dem Speichern liest die App diese Zeile wie oben gezeigt.';
+
+  @override
+  String explainLineLearnsPattern(String words) {
+    return 'Nach dem Speichern liest die App diese Zeile wie oben gezeigt, und ähnliche ebenso. Diese Wörter können sich ändern: $words.';
+  }
+
+  @override
+  String explainLineWord(String words) {
+    return '„$words“';
+  }
+
+  @override
+  String get unreadLineNotice => 'Diese Zeile wurde nicht erkannt.';
+
+  @override
+  String get unreadLineGuessNotice =>
+      'Für diese Zeile gibt es einen möglichen Treffer.';
+
+  @override
+  String get unreadLineChoose => 'Regel erstellen';
+
+  @override
+  String get unreadLineCheckGuess => 'Treffer prüfen';
+
+  @override
+  String get unreadLineSkip => 'Als Text behalten';
+
+  @override
+  String explainLineRemembered(String line) {
+    return 'Gespeichert. „$line“ wird ab jetzt erkannt.';
+  }
+
+  @override
+  String get explainLineNotRemembered =>
+      'Die Figur wurde hinzugefügt, aber diese Zeile konnte nicht für später gespeichert werden.';
+
+  @override
+  String explainLineLimitReached(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Die Figur wurde hinzugefügt, aber diese Zeile konnte nicht gespeichert werden: Du hast das Limit von $countString gelernten Figuren erreicht.';
+  }
+
+  @override
+  String get explainLineOwnFigures =>
+      'Deine eigenen Figuren sind hier nicht verfügbar. Um eine davon einzutippen, lege in den Einstellungen eine Abkürzung für sie an.';
+
+  @override
+  String explainLineCountDiffers(int count, int beats) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Schläge',
+      one: '1 Schlag',
+    );
+    return 'Die Zeile nennt $_temp0, die Figuren ergeben aber zusammen $beats.';
+  }
+
+  @override
+  String unreadLinesAlsoRead(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count weitere Zeilen wurden ebenfalls erkannt.',
+      one: '1 weitere Zeile wurde ebenfalls erkannt.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get shorthandsCompoundIntro =>

@@ -158,11 +158,13 @@ Your text is taken as the first of these that fits:
    typed, so `star` is a star and not a star through
 3. your own figure that has it as one of its other names
 4. the figure or figures it reads as, when the app can read all of it as a
-   [whole line](#free-text-entry)
+   [whole line](#free-text-entry), by itself or from
+   [what you have taught it](#teach-the-app-your-own-wording)
 5. another dance type's figure with exactly that name, or a move that is also known
    by it, so `ocean wave` is a pass the ocean
-6. an unrecognized figure holding your text, or as much of the line as the app can
-   read
+6. an unrecognized figure holding your text, whose row
+   [asks which figure you meant](#teach-the-app-your-own-wording), or as much of
+   the line as the app can read
 
 In a figure of a [group](#group-figures) lines aren't read, and neither are
 shorthands, so any text that isn't a name is kept as an unrecognized figure.
@@ -984,7 +986,8 @@ A2 (8) Ladies chain
 
 Each line is read as the **Move** box reads a whole line (see
 [Free-text entry](#free-text-entry)), with your
-[shorthands](#figure-shorthands) and your dialect. Blank lines are skipped, and so is a line that is only a phrase
+[shorthands](#figure-shorthands) and your dialect, but without what you have
+[taught the app](#teach-the-app-your-own-wording). Blank lines are skipped, and so is a line that is only a phrase
 label, such as an `A1` heading.
 [Headings, comments and diagrams](./sharing.md#headings-comments-and-diagrams-in-text)
 written as this app's text exports write them come in as what they are, and so
@@ -994,7 +997,7 @@ contra or square dance a phrase label such
 as `A1` or `B2` at the start of a line is left out, so `A1 (8) Ladies chain`
 reads as `(8) Ladies chain`. A `C1` or `C2` followed by "corner", as The
 Caller's Box writes a corner dancer (`C2 corner allemande left 1`), is kept, so
-the line reads as it would in the Move box.
+the line reads as a corner dancer's figure.
 
 In an English dance, a figure takes the label its line starts with, or the one
 above it, where the app would show another: see
@@ -1137,7 +1140,8 @@ type reads keeps that reading: `lead up` in a contra dance is contra's up the
 hall, not the English lead.
 
 Anything the app can't read is kept as an
-[unrecognized figure](#unrecognized-figure) rather than dropped. In a square
+[unrecognized figure](#unrecognized-figure) rather than dropped, and its row
+[asks which figure you meant](#teach-the-app-your-own-wording). In a square
 dance, a line that is just a square call's name gives that call: `swing`,
 `grand square`, `allemande left`, or your dialect's name for one, with or
 without a count (`allemande left (8)`). The app reads two lines that say
@@ -1430,6 +1434,59 @@ on the last. Typing a move's name and choosing it works as usual.
 
 Inside a [group](#group-figures), text typed into a figure's **Move** box that
 isn't a move's name is kept as an unrecognized figure holding your text.
+
+#### Teach the app your own wording
+
+When you type a line the app can't read, its row says **This line wasn't
+recognized** and has two buttons:
+
+- **Create a rule** opens a screen with the same name. Define the figure or
+  figures the line describes, choosing each by the name of its move, and select
+  **Save**. They take the line's place, and the app saves the rule. A count in
+  the line, such as `(12)`, goes to the figure.
+- **Keep as text** leaves the line as it is, an
+  [unrecognized figure](#unrecognized-figure) with your text.
+
+The app then reads that line without asking, and lines like it. Once you have
+said what `robins half hey right` means, it also reads `larks full hey left`.
+Before you save, the screen says which words of the line can change. Turn on
+**Match this exact line only** if lines like it shouldn't be read the same way.
+
+If other lines in the dance still wait for an answer and yours lets the app read
+them, they are read too. **Undo** takes that back first, and then your answer.
+A line whose answer you undo asks again.
+
+Sometimes a line is close to one you have explained but leaves something open:
+`half hey left` doesn't say who starts. The row then says **This line has a
+possible match**. **Review match** opens the same screen with the match filled in,
+and names what the line doesn't state. Saving it creates a rule for that line too,
+whether you changed the match or not.
+
+- A line the app reads by itself keeps its reading, and so does one of your
+  [shorthands](#figure-shorthands), as a line or as one figure of it. Only a rule
+  you create for the whole line comes before a shorthand in it.
+- A line for figures danced at the same time isn't asked about when the app can
+  read only one side of it. The other side stays text.
+- [Your own figures](#your-own-figures) can't be chosen as an answer. To type one
+  of them, [give it a shorthand](#shorthands-for-your-own-figures).
+- The figures of a rule are read back as you chose them. Your
+  [Move defaults](#start-new-dances-the-way-you-work) don't fill in what you left
+  out. Mark a progression in the dance itself; a rule doesn't keep one.
+- What you explain in a contra dance is used for contra dances only, and the same
+  goes for the other types.
+- In an English dance, a line that starts with its bars, such as `1-4`, is asked
+  about again when the bars differ. Its figures last those bars, so they have more
+  beats in a dance with more beats to the bar. A count at the end, such as `(8)`,
+  can differ.
+- Lines already in your dances don't change.
+- Lines you [add several at once](#add-several-figures-at-once) or
+  [import](./imports.md) are read without what you have taught the app, and you
+  aren't asked about them.
+- The app keeps up to 1,000 learned figures. After that it still puts your answer
+  in the dance, and says that it couldn't save the line.
+- What you have taught the app is in your
+  [backups](./backup-portability.md) and syncs with
+  [Device Sync](./device-sync.md). It is never in a dance or program you share.
 
 ### Figure shorthands
 

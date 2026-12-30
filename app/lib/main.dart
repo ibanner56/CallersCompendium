@@ -104,6 +104,8 @@ import 'src/data/venue_entity_mode_scope.dart';
 import 'src/data/venue_call_count_scope.dart';
 import 'src/data/walkthrough_snippet_library_controller.dart';
 import 'src/data/walkthrough_snippet_library_scope.dart';
+import 'src/data/wording_lessons_controller.dart';
+import 'src/data/wording_lessons_scope.dart';
 import 'src/data/window_service.dart';
 import 'src/diagnostics/crash_log_store.dart';
 import 'src/diagnostics/crash_reporter.dart';
@@ -966,6 +968,7 @@ class _CompendiumAppState extends State<CompendiumApp>
   /// the free-text entry path. Loaded during bootstrap; exposed via
   /// [ShorthandMappingsScope].
   late ShorthandMappingsController _shorthandMappings;
+  late WordingLessonsController _wordingLessons;
   late UserFiguresController _userFigures;
 
   /// Owns the user's personal walkthrough snippet library (#411): per-figure
@@ -1230,6 +1233,9 @@ class _CompendiumAppState extends State<CompendiumApp>
     _shorthandMappings = ShorthandMappingsController(
       _appData.repositories.settings,
     );
+    _wordingLessons = WordingLessonsController(
+      _appData.repositories.wordingLessons,
+    );
     _userFigures = UserFiguresController(_appData.repositories.userGlossary);
     _walkthroughSnippets = WalkthroughSnippetLibraryController(
       _appData.repositories.settings,
@@ -1307,6 +1313,7 @@ class _CompendiumAppState extends State<CompendiumApp>
     _dialectLibrary.removeListener(_syncActiveDialect);
     _dialectLibrary.dispose();
     _shorthandMappings.dispose();
+    _wordingLessons.dispose();
     _userFigures.dispose();
     _walkthroughSnippets.dispose();
     _updateController.dispose();
@@ -2553,9 +2560,10 @@ class _CompendiumAppState extends State<CompendiumApp>
     ];
     // Locally-saved custom themes (and the active one), the per-formation label
     // colour overrides (issue #367), the shorthand → figure(s) mappings (issue
-    // #420), the personal walkthrough snippet library (#411), the update-check
-    // preferences and the sync settings. Each decodes defensively; a failed or
-    // corrupt load degrades to that controller's empty/default state.
+    // #420), the lines the caller has explained (ADR-015), the personal
+    // walkthrough snippet library (#411), the update-check preferences and the
+    // sync settings. Each decodes defensively; a failed or corrupt load degrades
+    // to that controller's empty/default state.
     await _guardedControllerLoad(
       'startup.custom_themes_load',
       _customThemes.load,
@@ -2567,6 +2575,10 @@ class _CompendiumAppState extends State<CompendiumApp>
     await _guardedControllerLoad(
       'startup.shorthand_mappings_load',
       _shorthandMappings.load,
+    );
+    await _guardedControllerLoad(
+      'startup.wording_lessons_load',
+      _wordingLessons.load,
     );
     await _guardedControllerLoad(
       'startup.walkthrough_snippets_load',
@@ -2711,6 +2723,7 @@ class _CompendiumAppState extends State<CompendiumApp>
     _dialectLibrary.removeListener(_syncActiveDialect);
     _dialectLibrary.dispose();
     _shorthandMappings.dispose();
+    _wordingLessons.dispose();
     _userFigures.dispose();
     _walkthroughSnippets.dispose();
     _updateController.dispose();
@@ -3314,6 +3327,7 @@ class _CompendiumAppState extends State<CompendiumApp>
     (child) => DialectLibraryScope(libraries: _dialectLibrary, child: child),
     (child) =>
         ShorthandMappingsScope(controller: _shorthandMappings, child: child),
+    (child) => WordingLessonsScope(controller: _wordingLessons, child: child),
     (child) => UserFiguresScope(controller: _userFigures, child: child),
     (child) => WalkthroughSnippetLibraryScope(
       controller: _walkthroughSnippets,
