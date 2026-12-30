@@ -252,11 +252,44 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   Perform are unchanged.
 
 ### 3. Dance editor
-- **Keyboard-first figure entry** (the CC "Insert Call" lesson): type-ahead
-  move picker — typing "sw" offers swing; Enter accepts defaults (who/beats).
-  Enter takes the option named exactly by the text first ("star" is star, not
-  star through), then, with free-text entry on, a shorthand with that token,
-  and only then the first option offered (audit AUTH-8);
+- **Keyboard-first figure entry** (the CC "Insert Call" lesson): type-ahead move
+  picker — typing "sw" offers swing; Down marks it and Enter accepts it with its
+  defaults (who/beats). Without the arrow keys, Enter takes what was typed and
+  never completes it: a shorthand with that token, then the option named exactly
+  by it ("star" is star, not star through; audit AUTH-8), then a line when all
+  of it reads, then an option also known by it ("ocean wave" is pass the ocean).
+  Part of a name, its start included, is text like any other, so text the app
+  does not recognize is seen to be that, and the app can ask what it means
+  ([ADR-015](../adr/015-learning-a-callers-wordings.md)). The maintainer decided
+  this on 30 December 2026. Until then Enter took the first option that
+  contained the text, so `N swing` was a meltdown swing and `men` a promenade;
+  the arrow keys chose an option too, but nothing showed it, and the first press
+  passed over the first option. *(Agent's calls: a shorthand named for a move
+  comes before the move, as its editor warns and as the box for whole lines read
+  it, where a Move box took the move; another name counts as a name, after a
+  line, so that `cast off` keeps its direction; the same rule holds in every
+  figure's Move box, a combination's included, where text that names nothing is
+  put back; and a box that only chooses a move, as in search, still takes the
+  first option.)* Any other text is read as a whole line and its figures replace
+  the row (free-text entry, #419, #1177). Escape closes the options, and the
+  figure when none are showing. Add figure adds an empty row with its Move box
+  open, so a new figure and an old one are typed the same way. The maintainer
+  asked for this on 29 December 2026. Before then free-text entry was a switch
+  in Settings, off by default, and with it on Add figure opened a separate box
+  for whole lines, with no move suggestions; the switch and the box are gone. A
+  new dance with no saved starting figures is empty, as it was with the switch
+  on (#1177). In the editors of a shorthand's and a combination's figures, and
+  inside a group, a line is not read. There, too, Enter keeps text that is no
+  name as typed, but in a combination, which holds no custom figure. Leaving a
+  Move box without Enter (another box, Save, Undo, closing the row or the
+  phone's sheet, Ctrl-Enter) applies only an exact name or a shorthand and puts
+  anything else back (audit AUTH-1). A top-level row whose box opened empty, a
+  new row or a stand still, has nothing to put back, so leaving it does what
+  Enter would (the maintainer, 30 December 2026). *(Agent's calls: that a stand
+  still counts as empty; that the exception stops at rows that read lines, so a
+  group's sides and the shorthand and combination editors are as they were; and
+  that a computer's window losing focus is not leaving the box, so a half-typed
+  line waits in it.)*
   Tab cycles named params with sensible defaults from the taxonomy; a running
   total for the whole dance against its phrase structure under the figures
   (overflow = inline warning, not error; with a heading among the figures, how
@@ -265,9 +298,8 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   the mouse.
 - **From Title to the figures**: on a new dance, the Title field's keyboard
   action is Next, and it opens the first figure still to fill (a blank row
-  or the stand-still placeholder a new dance starts with) with its Move box
-  focused, or starts the first figure (the free-text composer with Free-text
-  entry on). What follows Title on the page takes no typing (the setup
+  or a stand-still placeholder from the caller's starting figures) with its Move
+  box focused, or adds the first figure. What follows Title on the page takes no typing (the setup
   panel's header, or a picker), so plain focus traversal would close a
   phone's keyboard under a Next key. The figures need not be built yet (the
   form is a lazy list, and the setup panel may be open above them): Next

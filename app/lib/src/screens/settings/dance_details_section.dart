@@ -12,7 +12,6 @@ import '../../theme/app_spacing.dart';
 import '../../widgets/section_header.dart';
 import '../shorthand_mappings_screen.dart';
 import '../walkthrough_snippets_screen.dart';
-import 'settings_keys.dart';
 
 /// Settings for how dance details and figure entry use the active dialect.
 class DanceDetailsAndShorthandsSection extends StatefulWidget {
@@ -29,11 +28,9 @@ class _DanceDetailsAndShorthandsSectionState
   bool _canonicalFigureText = false;
   bool _canonicalDiscouragedTerms = true;
   DanceDetailRendering _defaultRendering = DanceDetailRendering.activeDialect;
-  bool _freeTextEntry = false;
   bool _canonicalFigureTextUserSet = false;
   bool _canonicalDiscouragedTermsUserSet = false;
   bool _defaultRenderingUserSet = false;
-  bool _freeTextEntryUserSet = false;
 
   void _ensureLoaded(BuildContext context) {
     if (_loaded) return;
@@ -78,17 +75,6 @@ class _DanceDetailsAndShorthandsSectionState
             () => _defaultRendering = DanceDetailRendering.activeDialect,
           );
         });
-    settings
-        .get(kFreeTextEntryKey)
-        .then((stored) {
-          if (!mounted || _freeTextEntryUserSet) return;
-          setState(() => _freeTextEntry = stored is bool && stored);
-        })
-        .catchError((_) {
-          // diagnostics: silent — use the safe off default on read failure.
-          if (!mounted || _freeTextEntryUserSet) return;
-          setState(() => _freeTextEntry = false);
-        });
   }
 
   Future<void> _onCanonicalFigureTextChanged(bool value) async {
@@ -125,18 +111,6 @@ class _DanceDetailsAndShorthandsSectionState
       RepositoriesScope.of(context).settings,
       kDefaultDanceDetailRenderingKey,
       value.name,
-    );
-  }
-
-  Future<void> _onFreeTextEntryChanged(bool value) async {
-    setState(() {
-      _freeTextEntryUserSet = true;
-      _freeTextEntry = value;
-    });
-    await persistSetting(
-      RepositoriesScope.of(context).settings,
-      kFreeTextEntryKey,
-      value,
     );
   }
 
@@ -184,18 +158,9 @@ class _DanceDetailsAndShorthandsSectionState
           subtitle: Text(l10n.settingsDialectCanonicalDiscouragedTermsSubtitle),
           isThreeLine: true,
         ),
-        SwitchListTile(
-          key: const ValueKey('dialect-free-text-entry'),
-          value: _freeTextEntry,
-          onChanged: _onFreeTextEntryChanged,
-          title: Text(l10n.settingsDefaultsFreeTextEntryTitle),
-          subtitle: Text(l10n.settingsDefaultsFreeTextEntrySubtitle),
-          isThreeLine: true,
-        ),
         if (shorthandController != null)
           ListTile(
             key: const ValueKey('dialect-figure-shorthands'),
-            enabled: _freeTextEntry,
             title: Text(l10n.settingsDefaultsFigureShorthandsTitle),
             // The shorthands for the user's own figures, of both kinds (#709,
             // #1023), count while their section shows.
@@ -210,13 +175,11 @@ class _DanceDetailsAndShorthandsSectionState
               ),
             }),
             trailing: const Icon(Icons.chevron_right),
-            onTap: _freeTextEntry
-                ? () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const ShorthandMappingsScreen(),
-                    ),
-                  )
-                : null,
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const ShorthandMappingsScreen(),
+              ),
+            ),
           ),
         if (walkthroughController != null)
           ListTile(

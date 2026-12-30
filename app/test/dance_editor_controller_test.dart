@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:compendium_app/src/editor/editor_draft_codec.dart';
 import 'package:compendium_app/src/editor/figure_draft.dart';
 import 'package:compendium_app/src/data/display_defaults.dart';
+import 'package:compendium_app/src/data/settings_keys.dart';
 import 'package:compendium_app/src/data/validation_issue_labels.dart';
 import 'package:compendium_app/src/screens/dance_editor/dance_editor_controller.dart';
 
@@ -27,6 +28,15 @@ import 'figures_support.dart';
 /// fixed time for its debounce timers (`settleDebounce`) runs on a fake clock
 /// (`testOnFakeClock`), so the timers have fired when the wait ends. One that
 /// polls until the draft is written (`draftPersisted`) may run on real timers.
+extension on DanceEditorController {
+  /// What a line read as [figures] does in a row just added: [addFigure], then
+  /// Enter in its Move box. Returns the rows it gave.
+  int typeNewFigure(List<Figure> figures) {
+    addFigure();
+    return replaceWithFreeTextFigures(figureDrafts.last, figures);
+  }
+}
+
 void main() {
   const testDebounce = Duration(milliseconds: 10);
   final now = DateTime.utc(2026, 1, 1);
@@ -56,6 +66,12 @@ void main() {
     );
     await controller.load(dance: null, fieldDefs: const []);
     return controller;
+  }
+
+  /// Appends an empty row, as clearing a row's move leaves one.
+  void addBlankRow(DanceEditorController controller) {
+    controller.figureDrafts.add(FigureDraft());
+    controller.onFiguresChanged();
   }
 
   /// Waits past the injected undo/autosave [testDebounce] window, then lets the
@@ -2125,22 +2141,27 @@ void main() {
       final controller = await loadUnreadable(repos);
       addTearDown(controller.dispose);
 
-      controller.addFigure();
-      controller.undo();
+      controller.typeNewFigure([
+        Figure(move: 'swing', params: const {'who': 'partners', 'beats': 8}),
+      ]);
+      // The figure read from the line, then the row it was typed into.
+      controller
+        ..undo()
+        ..undo();
       controller.titleController.text = 'Renamed';
 
       expect(controller.buildDance().figuresSource, isA<UnreadableFigures>());
     });
 
-    test('pressing Add figure does not replace it either', () async {
-      // The placeholder trap: `addFigure()` makes `figureDrafts` non-empty
+    test('a row with no move does not replace it either', () async {
+      // The placeholder trap: a blank row makes `figureDrafts` non-empty
       // while the draft still yields no figure, so a guard keyed on the draft
-      // list stops protecting the bytes the moment the button is pressed.
+      // list stops protecting the bytes the moment there is such a row.
       final repos = openTestRepositories();
       final controller = await loadUnreadable(repos);
       addTearDown(controller.dispose);
 
-      controller.addFigure();
+      addBlankRow(controller);
       controller.titleController.text = 'Renamed';
       final built = controller.buildDance();
 
@@ -2935,7 +2956,7 @@ void main() {
     final controller = await newDanceController(repos);
     addTearDown(controller.dispose);
 
-    controller.addFigure();
+    addBlankRow(controller);
     final draft = controller.figureDrafts.last;
     draft.move = 'allemande';
     draft.note = 'Open Robins chain to neighbor';
@@ -2961,7 +2982,7 @@ void main() {
     addTearDown(controller.dispose);
     await controller.load(dance: null, fieldDefs: const []);
 
-    controller.addFigure();
+    addBlankRow(controller);
     final draft = controller.figureDrafts.last;
     draft.move = 'allemande';
     draft.note = 'Robins chain to neighbor';
@@ -3005,7 +3026,7 @@ void main() {
       test('note "$typed" in ${dialect.name}', () async {
         final controller = await controllerIn(dialect);
         addTearDown(controller.dispose);
-        controller.addFigure();
+        addBlankRow(controller);
         final draft = controller.figureDrafts.last;
         draft.move = 'allemande';
         draft.note = typed;
@@ -3019,7 +3040,7 @@ void main() {
         'Leads/Follows and reads the same under Larks/Robins', () async {
       final controller = await controllerIn(Dialect.leadsFollows);
       addTearDown(controller.dispose);
-      controller.addFigure();
+      addBlankRow(controller);
       final draft = controller.figureDrafts.last;
       draft.move = customMove;
       draft.params['text'] = 'Ones lead down the hall four abreast';
@@ -3221,13 +3242,13 @@ void main() {
     },
   );
 
-  test('insertFreeTextFigures renders an imported canonical note into the '
+  test('replaceWithFreeTextFigures renders an imported canonical note into the '
       'active dialect (#715)', () async {
     final repos = openTestRepositories();
     final controller = await newDanceController(repos);
     addTearDown(controller.dispose);
 
-    controller.insertFreeTextFigures([
+    controller.typeNewFigure([
       Figure(
         move: 'allemande',
         params: const {'beats': 8},
@@ -3282,7 +3303,7 @@ void main() {
       test('typed custom text is saved canonically', () async {
         final controller = await newDanceController(openTestRepositories());
         addTearDown(controller.dispose);
-        controller.addFigure();
+        addBlankRow(controller);
         final draft = controller.figureDrafts.last;
         draft.move = customMove;
         draft.params['text'] = 'Larks chain wide';
@@ -3320,7 +3341,7 @@ void main() {
         test('typed "$typed" stores role words lowercase (parser-2)', () async {
           final controller = await newDanceController(openTestRepositories());
           addTearDown(controller.dispose);
-          controller.addFigure();
+          addBlankRow(controller);
           final draft = controller.figureDrafts.last;
           draft.move = customMove;
           draft.params['text'] = typed;
@@ -3369,7 +3390,7 @@ void main() {
             );
             await controller.load(dance: null, fieldDefs: const []);
             addTearDown(controller.dispose);
-            controller.addFigure();
+            addBlankRow(controller);
             final draft = controller.figureDrafts.last;
             draft.move = customMove;
             draft.params['text'] = 'Mad robin twice, then MAD ROBINS';
@@ -3406,7 +3427,7 @@ void main() {
       test('placeholder-shaped text beside "mad robin" is kept', () async {
         final controller = await newDanceController(openTestRepositories());
         addTearDown(controller.dispose);
-        controller.addFigure();
+        addBlankRow(controller);
         final draft = controller.figureDrafts.last;
         draft.move = customMove;
         const text = 'xmadrobinx1x, mad robin, XMADROBINX0X';
@@ -3419,7 +3440,7 @@ void main() {
       test('role words beside "mad robin" are still canonicalized', () async {
         final controller = await newDanceController(openTestRepositories());
         addTearDown(controller.dispose);
-        controller.addFigure();
+        addBlankRow(controller);
         final draft = controller.figureDrafts.last;
         draft.move = customMove;
         draft.params['text'] = 'mad robin, larks in the middle';
@@ -3432,11 +3453,11 @@ void main() {
       });
 
       test(
-        'insertFreeTextFigures shows custom text in the active dialect',
+        'replaceWithFreeTextFigures shows custom text in the active dialect',
         () async {
           final controller = await newDanceController(openTestRepositories());
           addTearDown(controller.dispose);
-          controller.insertFreeTextFigures([
+          controller.typeNewFigure([
             Figure(
               move: 'custom',
               params: const {'text': 'role1s chain wide'},
@@ -3512,8 +3533,7 @@ void main() {
 
       await controller.addMeanwhile();
 
-      expect(controller.figureDrafts, hasLength(9));
-      final group = controller.figureDrafts.last;
+      final group = controller.figureDrafts.single;
       expect(group.isMeanwhileGroup, isTrue);
       expect(group.meanwhileSides, hasLength(2));
       expect(group.meanwhileSides![0].move, 'balance');
@@ -3800,10 +3820,8 @@ void main() {
     });
   });
 
-  group('insertFreeTextFigures (#419)', () {
-    /// A controller loaded from an EXISTING dance with no figures, so the
-    /// figure list starts genuinely empty (a NEW dance would seed the default
-    /// stand-still template).
+  group('a line typed into a new row (#419)', () {
+    /// A controller loaded from an existing dance with no figures.
     Future<DanceEditorController> emptyExistingController(
       CompendiumRepositories repos,
     ) async {
@@ -3830,9 +3848,7 @@ void main() {
       final controller = await emptyExistingController(repos);
       addTearDown(controller.dispose);
 
-      controller.insertFreeTextFigures(
-        parseFreeTextFigureEntry('Neighbor swing'),
-      );
+      controller.typeNewFigure(parseFreeTextFigureEntry('Neighbor swing'));
 
       expect(controller.figureDrafts, hasLength(1));
       final built = figuresOf(controller.buildDance()).single;
@@ -3849,7 +3865,7 @@ void main() {
       final controller = await emptyExistingController(repos);
       addTearDown(controller.dispose);
 
-      controller.insertFreeTextFigures(
+      controller.typeNewFigure(
         parseFreeTextFigureEntry('neighbor balance & swing'),
       );
 
@@ -3909,7 +3925,7 @@ void main() {
       final controller = await emptyExistingController(repos);
       addTearDown(controller.dispose);
 
-      controller.insertFreeTextFigures(
+      controller.typeNewFigure(
         parseFreeTextFigureEntry('circle left 3/4; turn alone'),
       );
 
@@ -3925,7 +3941,7 @@ void main() {
       final controller = await emptyExistingController(repos);
       addTearDown(controller.dispose);
 
-      controller.insertFreeTextFigures(
+      controller.typeNewFigure(
         parseFreeTextFigureEntry('do a barrel roll into the sunset'),
       );
 
@@ -3937,15 +3953,15 @@ void main() {
       expect(built.customOrigin, CustomOrigin.importGap);
     });
 
-    test('an empty result is a no-op', () async {
+    test('a line read as nothing changes nothing', () async {
       final repos = openTestRepositories();
       final controller = await emptyExistingController(repos);
       addTearDown(controller.dispose);
+      controller.addFigure();
+      final row = controller.figureDrafts.single;
 
-      controller.insertFreeTextFigures(const []);
-
-      expect(controller.figureDrafts, isEmpty);
-      expect(controller.canUndo, isFalse);
+      expect(controller.replaceWithFreeTextFigures(row, const []), 0);
+      expect(controller.figureDrafts, [same(row)]);
     });
 
     test('a typed line replaces its row in place, undoably, with derived '
@@ -3953,7 +3969,7 @@ void main() {
       final repos = openTestRepositories();
       final controller = await emptyExistingController(repos);
       addTearDown(controller.dispose);
-      controller.insertFreeTextFigures([
+      controller.typeNewFigure([
         Figure(move: 'stand_still', params: const {'beats': 8}),
         Figure(move: 'stand_still', params: const {'beats': 8}),
         Figure(move: 'turn_alone', params: const {'beats': 4}),
@@ -4041,7 +4057,7 @@ void main() {
         controller.moveParamDefaults = fullHey;
 
         for (final line in ['hey', 'swing']) {
-          controller.insertFreeTextFigures(parseFreeTextFigureEntry(line));
+          controller.typeNewFigure(parseFreeTextFigureEntry(line));
         }
 
         final [hey, swing] = controller.figureDrafts;
@@ -4061,7 +4077,7 @@ void main() {
         controller.moveParamDefaults = fullHey;
 
         for (final line in ['half hey', 'partners swing', '12 hey']) {
-          controller.insertFreeTextFigures(parseFreeTextFigureEntry(line));
+          controller.typeNewFigure(parseFreeTextFigureEntry(line));
         }
 
         final [half, swing, counted] = controller.figureDrafts;
@@ -4081,7 +4097,7 @@ void main() {
           'hey': {'length': 'full'},
         };
 
-        controller.insertFreeTextFigures(parseFreeTextFigureEntry('hey'));
+        controller.typeNewFigure(parseFreeTextFigureEntry('hey'));
 
         final hey = controller.figureDrafts.single;
         expect(hey.beats, 16);
@@ -4193,7 +4209,7 @@ void main() {
           'circle left || neighbor balance and swing',
           'long lines while roll away',
         ]) {
-          controller.insertFreeTextFigures(parseFreeTextFigureEntry(line));
+          controller.typeNewFigure(parseFreeTextFigureEntry(line));
         }
 
         final [meanwhile, modifier] = controller.figureDrafts;
@@ -4208,7 +4224,7 @@ void main() {
         final controller = await controllerWith(openTestRepositories());
         addTearDown(controller.dispose);
 
-        controller.insertFreeTextFigures(
+        controller.typeNewFigure(
           parseFreeTextFigureEntry('12 circle left || neighbor swing'),
         );
 
@@ -4395,11 +4411,8 @@ void main() {
     });
   });
 
-  group('new-dance starting figures with free-text entry (#1177)', () {
-    Future<DanceEditorController> load(
-      CompendiumRepositories repos, {
-      required bool freeTextEntry,
-    }) async {
+  group('new-dance starting figures (#1177)', () {
+    Future<DanceEditorController> load(CompendiumRepositories repos) async {
       final controller = DanceEditorController(
         repositories: repos,
         danceId: null,
@@ -4407,30 +4420,37 @@ void main() {
         debounce: testDebounce,
       );
       addTearDown(controller.dispose);
-      await controller.load(
-        dance: null,
-        fieldDefs: const [],
-        freeTextEntry: freeTextEntry,
-      );
+      await controller.load(dance: null, fieldDefs: const []);
       return controller;
     }
 
-    test('on, with no saved template: no figures', () async {
-      final controller = await load(
-        openTestRepositories(),
-        freeTextEntry: true,
-      );
+    test('with no saved template: no figures', () async {
+      final controller = await load(openTestRepositories());
       expect(controller.figureDrafts, isEmpty);
     });
 
-    test('on, with an unreadable template: no figures', () async {
+    test(
+      'a stored "Free-text entry" switch, on or off, changes nothing',
+      () async {
+        // Older versions stored it, and with it off a new dance began with eight
+        // stand stills.
+        for (final stored in [true, false]) {
+          final repos = openTestRepositories();
+          await repos.settings.set(kFreeTextEntryKey, stored);
+          final controller = await load(repos);
+          expect(controller.figureDrafts, isEmpty, reason: 'stored $stored');
+        }
+      },
+    );
+
+    test('with an unreadable template: no figures', () async {
       final repos = openTestRepositories();
       await repos.settings.set(kDefaultDanceFiguresTemplateKey, 'not json');
-      final controller = await load(repos, freeTextEntry: true);
+      final controller = await load(repos);
       expect(controller.figureDrafts, isEmpty);
     });
 
-    test('on, with a saved template: the template', () async {
+    test('with a saved template: the template', () async {
       final repos = openTestRepositories();
       await repos.settings.set(
         kDefaultDanceFiguresTemplateKey,
@@ -4438,20 +4458,8 @@ void main() {
           Figure(move: 'stand_still', params: const {'beats': 8}),
         ]),
       );
-      final controller = await load(repos, freeTextEntry: true);
+      final controller = await load(repos);
       expect(controller.figureDrafts.single.move, 'stand_still');
-    });
-
-    test('off, with no saved template: eight stand stills', () async {
-      final controller = await load(
-        openTestRepositories(),
-        freeTextEntry: false,
-      );
-      expect(controller.figureDrafts, hasLength(8));
-      expect(
-        controller.figureDrafts.every((d) => d.move == 'stand_still'),
-        isTrue,
-      );
     });
   });
 
@@ -4501,12 +4509,12 @@ void main() {
       () async {
         final repos = openTestRepositories();
         final first = await newDanceController(repos);
-        first.addFigure();
+        addBlankRow(first);
         first.figureDrafts.last
           ..move = 'swing'
           ..params['beats'] = 12
           ..beatsTouched = true;
-        first.addFigure();
+        addBlankRow(first);
         first.figureDrafts.last
           ..move = 'swing'
           ..params['beats'] = 8
@@ -6480,7 +6488,7 @@ void main() {
         expect(figures.single.beats, 16);
         expect(figures.single.subFigures.any(stepStatesTiming), isFalse);
 
-        controller.insertFreeTextFigures(figures);
+        controller.typeNewFigure(figures);
 
         final sequence = controller.figureDrafts.single;
         expect(sequence.sequenceSpanStated, isTrue);
@@ -6507,7 +6515,7 @@ void main() {
           'ecd_set': {'beats': 8},
         };
 
-        controller.insertFreeTextFigures(figures);
+        controller.typeNewFigure(figures);
 
         final sequence = controller.figureDrafts.single;
         expect(sequence.sequenceSpanStated, isFalse);
@@ -6520,7 +6528,7 @@ void main() {
         final controller = await openEcd(repos, const []);
         addTearDown(controller.dispose);
 
-        controller.insertFreeTextFigures(
+        controller.typeNewFigure(
           typed('1st corners set forward and turn single back to place'),
         );
 
@@ -6629,8 +6637,9 @@ void main() {
           {'count': 1, 'figureForm': 'contra', 'danceForm': 'square'},
         );
 
-        // A stand still, the new-dance template's row, is not counted in a
-        // square dance until squares have a placeholder of their own.
+        // A stand still, a placeholder some callers saved as starting figures,
+        // is not counted in a square dance until squares have a placeholder of
+        // their own.
         final squareTemplate = await openEcd(openTestRepositories(), [
           Figure(move: 'stand_still', params: const {'beats': 8}),
           Figure(move: 'sq_swing', params: const {'beats': 8}),

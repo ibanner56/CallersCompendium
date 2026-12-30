@@ -2982,10 +2982,6 @@ class AppLocalizationsDa extends AppLocalizations {
   String get settingsDefaultsFreeTextEntryTitle => 'Fri tekstindtastning';
 
   @override
-  String get settingsDefaultsFreeTextEntrySubtitle =>
-      'Når den er slået til, kan du ved tilføjelse af en ny figur skrive den som én linje (f.eks. „neighbor balance & swing“) i stedet for at bygge den felt for felt, og en linje skrevet i en eksisterende figurs bevægelse erstatter figuren, når du trykker på Enter. Linjen omdannes til figurer; alt, som appen ikke kan læse, gemmes som en ukendt figur, du kan rette senere. Nye danse starter uden figurer, medmindre du har gemt startfigurer.';
-
-  @override
   String get settingsDefaultsAggressiveBeatsUpdateTitle =>
       'Genberegn figurernes taktslag aggressivt';
 
@@ -3047,7 +3043,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsDefaultsStartingFiguresSubtitle =>
-      'De figurer en ny dans starter med. Standard er otte stand still (8 taktslag hver), eller ingen mens fri tekstindtastning er slået til; ryd for en blank ny dans. Kan redigeres per dans.';
+      'De figurer en ny dans starter med. Standard er ingen. Kan redigeres per dans.';
 
   @override
   String get settingsDefaultsMoveDefaultsTitle => 'Bevægelsesstandarder';
@@ -10458,11 +10454,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get danceEditorFiguresHelp =>
-      'Skriv en bevægelse (f.eks. „sw“ → swing) og tryk på Enter for at tilføje den med standardværdier; tekst, som appen ikke kan læse, bliver til en ukendt figur.';
-
-  @override
-  String get danceEditorFiguresHelpFreeText =>
-      'Tilføj en figur ved at skrive en hel linje (f.eks. „neighbor balance & swing“) og trykke på Enter. En linje skrevet i en eksisterende figurs bevægelse erstatter figuren. Tekst, som appen ikke kan læse, bliver en ukendt figur.';
+      'Skriv en bevægelse, og vælg den blandt forslagene, eller skriv en hel linje (f.eks. „neighbor balance & swing“), og tryk på Enter. En linje skrevet i en eksisterende figurs bevægelse erstatter figuren. Tekst, som appen ikke kan læse, bliver en ukendt figur.';
 
   @override
   String get danceEditorNotesSection => 'Noter';
@@ -11328,39 +11320,6 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
-  String get danceEditorTypeFigureAnnouncement =>
-      'Skriv en figur og tryk på Enter for at tilføje den.';
-
-  @override
-  String danceEditorFreeTextFiguresAddedAnnouncement(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          '$count figurer tilføjet. Skriv en til, eller tryk på Escape for at afslutte.',
-      one:
-          '1 figur tilføjet. Skriv en til, eller tryk på Escape for at afslutte.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String danceEditorFreeTextFiguresAddedConfirmation(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          '$count figurer tilføjet. Skriv en til, eller vælg Afslut tilføjelse, når du er færdig.',
-      one:
-          '1 figur tilføjet. Skriv en til, eller vælg Afslut tilføjelse, når du er færdig.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get danceEditorFreeTextFinish => 'Afslut tilføjelse';
-
-  @override
   String danceEditorFreeTextFinishedAnnouncement(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -11589,13 +11548,6 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String get danceEditorPasteAtEndOfFigureList =>
       'Indsæt i slutningen af figurlisten';
-
-  @override
-  String get danceEditorTypeFigureLabel => 'Skriv en figur';
-
-  @override
-  String get danceEditorTypeFigureHelper =>
-      'f.eks. „neighbor balance & swing“ eller „16 circle left 3/4“. Enter tilføjer den; tekst, som appen ikke kan læse, gemmes som en ukendt figur.';
 
   @override
   String get danceEditorPasteHere => 'Indsæt her';
@@ -12782,7 +12734,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get shorthandsCompoundIntro =>
-      'Når Fri tekstindtastning er slået til, tilføjer du en af dine egne figurer med de værdier, der er valgt her, ved at skrive en af disse kortformer som en hel linje, mens du redigerer en dans.';
+      'Skriver du en af disse kortformer som en hel linje, mens du redigerer en dans, tilføjes en af dine egne figurer med de værdier, der er valgt her.';
 
   @override
   String get shorthandsCompoundNew => 'Ny kortform for en af dine figurer';

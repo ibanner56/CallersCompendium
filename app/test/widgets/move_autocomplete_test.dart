@@ -3,8 +3,10 @@ import 'package:compendium_app/src/editor/pending_move_text_controller.dart';
 import 'package:compendium_app/src/widgets/move_autocomplete.dart';
 import 'package:compendium_app/src/widgets/responsive_autocomplete.dart';
 import 'package:compendium_core/compendium_core.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../support/screen_size.dart';
 
@@ -19,9 +21,12 @@ Future<void> _pump(
   ValueChanged<MoveOption>? onSelected,
   ValueChanged<String>? onCustomSubmitted,
   bool Function(String text)? submitsAsText,
+  bool Function(String text)? readsAsLine,
   List<MoveOption> compoundOptions = const [],
   bool includeModifier = false,
   bool includeAliases = true,
+  bool commitOnBlur = false,
+  String initialText = '',
   Taxonomy? taxonomy,
   DanceForm? borrowingFor,
   FigureCounterparts? counterparts,
@@ -34,11 +39,13 @@ Future<void> _pump(
         body: MoveAutocomplete(
           taxonomy: taxonomy ?? contraTaxonomy,
           dialect: dialect,
-          initialText: '',
+          initialText: initialText,
           fieldKey: 'move',
           onSelected: onSelected ?? (_) {},
           onCustomSubmitted: onCustomSubmitted,
+          commitOnBlur: commitOnBlur,
           submitsAsText: submitsAsText,
+          readsAsLine: readsAsLine,
           compoundOptions: compoundOptions,
           includeModifier: includeModifier,
           includeAliases: includeAliases,
@@ -679,46 +686,56 @@ void main() {
     });
   });
 
-  testWidgets('leaving the box on a borrowed figure\'s exact name, '
-      'when the dance\'s own figures are offered too, borrows nothing', (
-    tester,
-  ) async {
-    final picked = <MoveOption>[];
-    await tester.pumpWidget(
-      MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(
-          body: Column(
-            children: [
-              MoveAutocomplete(
-                taxonomy: shippedTaxonomies.forForm(DanceForm.contra),
-                borrowingFor: DanceForm.contra,
-                initialText: '',
-                fieldKey: 'move',
-                commitOnBlur: true,
-                onSelected: picked.add,
-              ),
-              const TextField(key: ValueKey('elsewhere')),
-            ],
+  testWidgets(
+    'leaving the box on a borrowed figure\'s exact name, '
+    'when the dance\'s own figures are offered too, borrows nothing; Enter does',
+    (tester) async {
+      final picked = <MoveOption>[];
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: Column(
+              children: [
+                MoveAutocomplete(
+                  taxonomy: shippedTaxonomies.forForm(DanceForm.contra),
+                  borrowingFor: DanceForm.contra,
+                  initialText: '',
+                  fieldKey: 'move',
+                  commitOnBlur: true,
+                  onSelected: picked.add,
+                ),
+                const TextField(key: ValueKey('elsewhere')),
+              ],
+            ),
           ),
         ),
-      ),
-    );
-    final box = find.byKey(const ValueKey('move-input'));
-    await tester.enterText(box, 'cross');
-    await tester.pumpAndSettle();
-    // Positive control: English's cross is offered, after contra's own.
-    expect(find.byKey(const ValueKey('move-option-ecd_cross')), findsOneWidget);
-    expect(
-      find.byKey(const ValueKey('move-option-cross_trails')),
-      findsOneWidget,
-    );
-    await tester.tap(find.byKey(const ValueKey('elsewhere')));
-    await tester.pumpAndSettle();
-    // As Enter would not take it, leaving the box does not either.
-    expect([for (final o in picked) o.id], isNot(contains('ecd_cross')));
-  });
+      );
+      final box = find.byKey(const ValueKey('move-input'));
+      await tester.enterText(box, 'cross');
+      await tester.pumpAndSettle();
+      // Positive control: English's cross is offered, after contra's own.
+      expect(
+        find.byKey(const ValueKey('move-option-ecd_cross')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('move-option-cross_trails')),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(const ValueKey('elsewhere')));
+      await tester.pumpAndSettle();
+      expect(picked, isEmpty);
+
+      // Enter is less careful (ADR-010 §4.3): it takes what was typed.
+      await tester.enterText(box, 'cross');
+      await tester.pumpAndSettle();
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      expect([for (final o in picked) o.id], ['ecd_cross']);
+    },
+  );
 
   testWidgets('matches and displays a dialect move substitution', (
     tester,
@@ -935,13 +952,14 @@ void main() {
     });
   });
 
-  // October behaviour audit, AUTH-8: Enter used to take the first option whose
-  // name merely contained the text.
+  // October behaviour audit, AUTH-8, and ADR-015: Enter used to take the first
+  // option whose name merely contained the text.
   group('Enter chooses', () {
     Future<(MoveOption?, String?)> submit(
       WidgetTester tester,
       String text, {
       bool Function(String text)? submitsAsText,
+      bool Function(String text)? readsAsLine,
       List<MoveOption> compoundOptions = const [],
     }) async {
       MoveOption? picked;
@@ -951,6 +969,7 @@ void main() {
         onSelected: (o) => picked = o,
         onCustomSubmitted: (v) => custom = v,
         submitsAsText: submitsAsText,
+        readsAsLine: readsAsLine,
         compoundOptions: compoundOptions,
       );
       await tester.enterText(find.byKey(const ValueKey('move-input')), text);
@@ -999,6 +1018,41 @@ void main() {
       expect(picked?.id, 'twist');
     });
 
+    testWidgets('your figure by its other name, though the text reads as a '
+        'line', (tester) async {
+      final (picked, custom) = await submit(
+        tester,
+        'Gypsy',
+        readsAsLine: (_) => true,
+        compoundOptions: const [
+          MoveOption(
+            id: 'mine',
+            displayName: 'Trade & partner swing',
+            kind: MoveOptionKind.compound,
+            searchTerms: ['gypsy'],
+          ),
+        ],
+      );
+      expect(picked?.id, 'mine');
+      expect(custom, isNull);
+    });
+
+    testWidgets('a move by its other name, unless the text reads as a line', (
+      tester,
+    ) async {
+      final (move, noLine) = await submit(tester, 'Ocean wave');
+      expect(move?.id, 'pass_the_ocean');
+      expect(noLine, isNull);
+
+      final (noMove, line) = await submit(
+        tester,
+        'cast off',
+        readsAsLine: (_) => true,
+      );
+      expect(noMove, isNull);
+      expect(line, 'cast off');
+    });
+
     testWidgets('a shorthand as typed, not the move containing it', (
       tester,
     ) async {
@@ -1011,22 +1065,312 @@ void main() {
       expect(custom, 'rl');
     });
 
-    testWidgets('an exact name over a shorthand with the same token', (
-      tester,
-    ) async {
+    // Its editor warns that typing the token will insert the shorthand's figures
+    // instead of the move (#1827).
+    testWidgets('a shorthand over the move with the same name, which is still '
+        'offered', (tester) async {
       final (picked, custom) = await submit(
         tester,
         'swing',
-        submitsAsText: (_) => true,
+        submitsAsText: (text) => text == 'swing',
       );
-      expect(picked?.id, 'swing');
+      expect(picked, isNull);
+      expect(custom, 'swing');
+
+      MoveOption? tapped;
+      await _pump(
+        tester,
+        onSelected: (o) => tapped = o,
+        onCustomSubmitted: (_) {},
+        submitsAsText: (text) => text == 'swing',
+      );
+      await tester.enterText(find.byKey(const ValueKey('move-input')), 'swing');
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('move-option-swing')));
+      expect(tapped?.id, 'swing');
+    });
+
+    // ADR-015: text the app does not recognize is not made the nearest figure.
+    testWidgets('no option for part of a name, its start included', (
+      tester,
+    ) async {
+      const compoundOptions = [
+        MoveOption(
+          id: 'mine',
+          displayName: 'Partner swing & circle',
+          kind: MoveOptionKind.compound,
+        ),
+      ];
+      for (final text in [
+        'sw',
+        'petro',
+        'gnat',
+        'left',
+        'men',
+        'N swing',
+        'partner swing',
+      ]) {
+        final (picked, custom) = await submit(
+          tester,
+          text,
+          compoundOptions: compoundOptions,
+        );
+        expect(picked, isNull, reason: text);
+        expect(custom, text);
+      }
+    });
+
+    testWidgets('nothing for it in a figure\'s box that keeps no text either', (
+      tester,
+    ) async {
+      final picked = <String>[];
+      await _pump(
+        tester,
+        onSelected: (o) => picked.add(o.id),
+        commitOnBlur: true,
+      );
+      for (final text in ['N swing', 'swing']) {
+        await tester.enterText(find.byKey(const ValueKey('move-input')), text);
+        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await tester.pumpAndSettle();
+      }
+      expect(picked, ['swing']);
+    });
+
+    testWidgets('nothing for the text the box already held', (tester) async {
+      final picked = <String>[];
+      String? custom;
+      await _pump(
+        tester,
+        initialText: 'buzz',
+        onSelected: (o) => picked.add(o.id),
+        onCustomSubmitted: (v) => custom = v,
+      );
+      await tester.showKeyboard(find.byKey(const ValueKey('move-input')));
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      expect(picked, isEmpty);
       expect(custom, isNull);
     });
 
-    testWidgets('otherwise the first option, as before', (tester) async {
-      final (picked, _) = await submit(tester, 'sw');
-      expect(picked?.id, 'swing');
+    testWidgets('the first option in a picker, which only chooses a move', (
+      tester,
+    ) async {
+      MoveOption? picked;
+      await _pump(tester, onSelected: (o) => picked = o);
+      await tester.enterText(find.byKey(const ValueKey('move-input')), 'gnat');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      expect(picked?.id, 'box_the_gnat');
     });
+
+    group('with the arrow keys,', () {
+      late List<String> picked;
+      String? custom;
+
+      Future<void> type(WidgetTester tester, List<Object> input) async {
+        picked = [];
+        custom = null;
+        await _pump(
+          tester,
+          onSelected: (o) => picked.add(o.id),
+          onCustomSubmitted: (v) => custom = v,
+        );
+        for (final step in input) {
+          if (step is LogicalKeyboardKey) {
+            await tester.sendKeyEvent(step);
+          } else {
+            await tester.enterText(
+              find.byKey(const ValueKey('move-input')),
+              step as String,
+            );
+          }
+          await tester.pumpAndSettle();
+        }
+      }
+
+      Future<void> enter(WidgetTester tester) async {
+        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await tester.pumpAndSettle();
+      }
+
+      List<String> marked(WidgetTester tester) => [
+        for (final box in tester.widgetList<DecoratedBox>(
+          find.byType(DecoratedBox),
+        ))
+          if (box case DecoratedBox(
+            decoration: BoxDecoration(border: Border()),
+            child: ListTile(title: Text(:final data?)),
+          ))
+            data,
+      ];
+
+      testWidgets(
+        'the option they are on, which is marked and announced: first '
+        'the first',
+        (tester) async {
+          await type(tester, ['sw']);
+          expect(marked(tester), isEmpty);
+
+          await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+          await tester.pumpAndSettle();
+          expect(marked(tester), ['swing']);
+          expect(
+            tester.takeAnnouncements().map((a) => a.message),
+            contains('swing'),
+          );
+
+          await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+          await tester.pumpAndSettle();
+          expect(marked(tester), ['swat the flea']);
+
+          await enter(tester);
+          expect(picked, ['swat_the_flea']);
+          expect(custom, isNull);
+        },
+      );
+
+      testWidgets('the only option', (tester) async {
+        await type(tester, ['gnat', LogicalKeyboardKey.arrowDown]);
+        await enter(tester);
+        expect(picked, ['box_the_gnat']);
+        expect(custom, isNull);
+      });
+
+      testWidgets('none once more is typed', (tester) async {
+        await type(tester, ['s', LogicalKeyboardKey.arrowDown, 'sw']);
+        expect(marked(tester), isEmpty);
+        await enter(tester);
+        expect(picked, isEmpty);
+        expect(custom, 'sw');
+      });
+
+      testWidgets('none once Esc closed the options, until they open them '
+          'again', (tester) async {
+        await type(tester, [
+          'gnat',
+          LogicalKeyboardKey.arrowDown,
+          LogicalKeyboardKey.escape,
+        ]);
+        await enter(tester);
+        expect(picked, isEmpty);
+        expect(custom, 'gnat');
+
+        await type(tester, [
+          'flea',
+          LogicalKeyboardKey.arrowDown,
+          LogicalKeyboardKey.escape,
+          LogicalKeyboardKey.arrowDown,
+        ]);
+        expect(marked(tester), ['swat the flea']);
+        await enter(tester);
+        expect(picked, ['swat_the_flea']);
+      });
+
+      testWidgets(
+        'the last with Ctrl, or Cmd on a Mac, though the list has to '
+        'scroll far to it at large text',
+        (tester) async {
+          tester.platformDispatcher.textScaleFactorTestValue = 3;
+          addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+          await type(tester, ['a']);
+          final modifier = defaultTargetPlatform == TargetPlatform.macOS
+              ? LogicalKeyboardKey.meta
+              : LogicalKeyboardKey.control;
+          await tester.sendKeyDownEvent(modifier);
+          await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+          await tester.sendKeyUpEvent(modifier);
+          await tester.pumpAndSettle();
+
+          final last = find.byType(ListTile).last;
+          final name = tester.widget<ListTile>(last).title! as Text;
+          expect(marked(tester), [name.data]);
+          final list = tester.getRect(
+            find.ancestor(
+              of: last,
+              matching: find.byType(SingleChildScrollView),
+            ),
+          );
+          expect(tester.getRect(last).overlaps(list), isTrue);
+          // It was out of sight until then.
+          expect(
+            find
+                .byType(ListTile)
+                .evaluate()
+                .fold<double>(0, (sum, tile) => sum + tile.size!.height),
+            greaterThan(list.height * 1.5),
+          );
+          await enter(tester);
+          expect(find.text(name.data!), findsOneWidget);
+          expect(picked, hasLength(1));
+          expect(custom, isNull);
+        },
+        variant: const TargetPlatformVariant({
+          TargetPlatform.linux,
+          TargetPlatform.macOS,
+        }),
+      );
+
+      testWidgets('none once the box was left', (tester) async {
+        await type(tester, ['gnat', LogicalKeyboardKey.arrowDown]);
+        FocusManager.instance.primaryFocus!.unfocus();
+        await tester.pumpAndSettle();
+        await tester.showKeyboard(find.byKey(const ValueKey('move-input')));
+        await tester.pumpAndSettle();
+        expect(marked(tester), isEmpty);
+        await enter(tester);
+        expect(picked, isEmpty);
+        expect(custom, 'gnat');
+      });
+
+      testWidgets('none when Shift makes them select text', (tester) async {
+        await type(tester, ['N swing']);
+        await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+        await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+        await tester.pumpAndSettle();
+        await enter(tester);
+        expect(picked, isEmpty);
+        expect(custom, 'N swing');
+      });
+    });
+  });
+
+  // A figure's editor closes with Esc, and the app goes back with it.
+  testWidgets('what is around the box hears Esc only when no options show, and '
+      'not one held down', (tester) async {
+    final heard = <KeyEvent>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: Focus(
+            onKeyEvent: (_, event) {
+              if (event is! KeyUpEvent) heard.add(event);
+              return KeyEventResult.ignored;
+            },
+            child: MoveAutocomplete(
+              taxonomy: contraTaxonomy,
+              initialText: '',
+              fieldKey: 'move',
+              onSelected: (_) {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.enterText(find.byKey(const ValueKey('move-input')), 'sw');
+    await tester.pumpAndSettle();
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(find.byType(ListTile), findsNothing);
+    await tester.sendKeyRepeatEvent(LogicalKeyboardKey.escape);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.escape);
+    expect(heard, isEmpty);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    expect(heard, hasLength(1));
   });
 
   // October behaviour audit, AUTH-1, maintainer decision AUTH-1-move-blur =

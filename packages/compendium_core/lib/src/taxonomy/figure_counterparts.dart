@@ -455,7 +455,7 @@ final class FigureCounterparts {
   /// [danceForm]: it resolves, and does not fit the dance's own figures
   /// ([moveFitsForm]). A custom line, a user's own figure or an ID no
   /// taxonomy knows is never borrowed, nor contra's stand still, the
-  /// placeholder a new dance's rows start as in every form ([standStillMove]).
+  /// placeholder in every form ([standStillMove]).
   bool isBorrowed(String moveId, DanceForm danceForm) =>
       moveId != customMove &&
       moveId != standStillMove &&

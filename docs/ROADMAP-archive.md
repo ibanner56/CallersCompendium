@@ -673,6 +673,10 @@ taxonomy are unchanged.
     of 8 beats each (`defaultNewDanceFigureTemplate` in
     `app/lib/src/data/display_defaults.dart`), and no figures while Free-text
     entry is on (#1177). The record above is kept verbatim.
+  - *Note added 2026-12-29:* the default is now **no figures** for everyone.
+    The Free-text entry switch is gone and free-text entry is always on, so
+    `defaultNewDanceFigureTemplate` was removed with the off mode. A template
+    the user saved still seeds a new dance.
 
 - [x] DD.3 **Per-move figure-entry defaults** — user-configurable default
   parameter values applied when INSERTING a given move during dance entry,

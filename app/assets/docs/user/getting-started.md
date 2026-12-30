@@ -200,12 +200,15 @@ To write a dance yourself:
 1. In **Collection**, choose **New dance**. The dance editor opens.
 2. Enter a **Title**. It is the only required field. Add the author, formation
    and anything else you know.
-3. Add the figures in order. Start typing a move, such as "sw", and choose a
+3. Add the figures in order. Choose **Add first figure** ▸ **Add figure** and
+   start typing a move, such as "sw". Choose a
    match such as *swing* from the suggestions, then say who dances it and for
-   how many beats. A running count shows whether each part of the dance adds
+   how many beats. Or type a whole line, such as "neighbor balance & swing", and
+   press Enter. A running count shows whether each part of the dance adds
    up.
-4. If nothing matches an unusual move, keep it as typed. The editor records it
-   as an unrecognized figure, with its text and beats, so nothing is lost.
+4. If nothing matches an unusual move, press Enter to keep it as typed. The editor
+   records it as an unrecognized figure, with its text and beats, so nothing is
+   lost.
 5. Save. The dance is now in your collection, ready to search, add to a program
    or call.
 

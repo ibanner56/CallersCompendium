@@ -1,13 +1,13 @@
 import 'package:compendium_app/src/data/active_dialect_scope.dart';
 import 'package:compendium_app/src/data/display_defaults.dart';
 import 'package:compendium_app/src/data/repositories_scope.dart';
-import 'package:compendium_app/src/data/settings_keys.dart';
 import 'package:compendium_app/src/screens/dance_editor_screen.dart';
 import 'package:compendium_core/compendium_core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/l10n_harness.dart';
+import 'support/starting_figures.dart';
 import 'support/test_repositories.dart';
 
 final _now = DateTime.utc(2026, 1, 1);
@@ -58,7 +58,9 @@ bool _focused(WidgetTester tester, Finder finder) => tester
 void main() {
   testWidgets('on a new dance, Next opens the first placeholder figure and '
       'keeps the keyboard up', (tester) async {
-    await _pump(tester, openTestRepositories());
+    final repos = openTestRepositories();
+    await saveStandStillStartingFigures(repos);
+    await _pump(tester, repos);
     expect(_focused(tester, _title), isTrue);
     expect(_titleAction(tester), TextInputAction.next);
 
@@ -72,19 +74,17 @@ void main() {
     expect(tester.testTextInput.isVisible, isTrue);
   });
 
-  testWidgets('with Free-text entry on, Next opens the composer', (
-    tester,
-  ) async {
+  testWidgets('in a new dance with no figures, Next adds an empty one and puts '
+      'the cursor in its Move box', (tester) async {
     final repos = openTestRepositories();
-    await repos.settings.set(kFreeTextEntryKey, true);
     await _pump(tester, repos);
     expect(_titleAction(tester), TextInputAction.next);
 
     await tester.testTextInput.receiveAction(TextInputAction.next);
     await tester.pumpAndSettle();
-    final composer = find.byKey(const ValueKey('figure-free-text-field'));
-    expect(composer, findsOneWidget);
-    expect(_focused(tester, composer), isTrue);
+    final move = find.byKey(const ValueKey('figure-0-move-input'));
+    expect(move, findsOneWidget);
+    expect(_focused(tester, move), isTrue);
     expect(tester.testTextInput.isVisible, isTrue);
   });
 
@@ -96,7 +96,7 @@ void main() {
       Dance(
         id: 'd1',
         title: 'Old',
-        figures: defaultNewDanceFigureTemplate(),
+        figures: standStills(1),
         createdAt: _now,
         updatedAt: _now,
       ),
@@ -145,20 +145,28 @@ void main() {
     ('a tablet with the keyboard up, panel open', const Size(900, 450)),
     ('a short phone', const Size(390, 500)),
   ]) {
-    testWidgets('on $name, Next still reaches the figures', (tester) async {
-      await _pump(tester, openTestRepositories(), size: size);
-      final move = find.byKey(const ValueKey('figure-0-move-input'));
-      expect(move, findsNothing);
-      await tester.testTextInput.receiveAction(TextInputAction.next);
-      await tester.pumpAndSettle();
-      expect(move, findsOneWidget);
-      expect(_focused(tester, move), isTrue);
-      expect(tester.testTextInput.isVisible, isTrue);
-    });
+    for (final (start, rows) in [('placeholder figures', 8), ('none', 0)]) {
+      testWidgets('on $name, Next still reaches the figures, with $start', (
+        tester,
+      ) async {
+        final repos = openTestRepositories();
+        await saveStandStillStartingFigures(repos, count: rows);
+        await _pump(tester, repos, size: size);
+        final box = find.byKey(const ValueKey('figure-0-move-input'));
+        expect(box, findsNothing);
+        await tester.testTextInput.receiveAction(TextInputAction.next);
+        await tester.pumpAndSettle();
+        expect(box, findsOneWidget);
+        expect(_focused(tester, box), isTrue);
+        expect(tester.testTextInput.isVisible, isTrue);
+      });
+    }
   }
 
   testWidgets('Next reaches a figure that is already open', (tester) async {
-    await _pump(tester, openTestRepositories());
+    final repos = openTestRepositories();
+    await saveStandStillStartingFigures(repos);
+    await _pump(tester, repos);
     await tester.testTextInput.receiveAction(TextInputAction.next);
     await tester.pumpAndSettle();
     final move = find.byKey(const ValueKey('figure-0-move-input'));

@@ -1,5 +1,6 @@
 import 'package:compendium_core/compendium_core.dart';
 import 'package:compendium_core/testing.dart' show testFigure;
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,7 +8,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:compendium_app/src/data/active_dialect_scope.dart';
 import 'package:compendium_app/src/data/display_defaults.dart';
 import 'package:compendium_app/src/data/repositories_scope.dart';
-import 'package:compendium_app/src/data/settings_keys.dart';
 import 'package:compendium_app/src/data/shorthand_mappings_controller.dart';
 import 'package:compendium_app/src/data/shorthand_mappings_scope.dart';
 import 'package:compendium_app/src/data/show_custom_figures_scope.dart';
@@ -23,6 +23,7 @@ import 'figures_support.dart';
 import 'support/figure_lines.dart';
 import 'support/l10n_harness.dart';
 import 'support/test_repositories.dart';
+import 'support/type_figure.dart';
 
 /// Shorthands for the user's own compound figures (#709).
 void main() {
@@ -161,7 +162,6 @@ void main() {
       final controller = ShorthandMappingsController(repos.settings);
       addTearDown(controller.dispose);
       await tester.runAsync(() async {
-        await repos.settings.set(kFreeTextEntryKey, true);
         await repos.settings.set(kDefaultDanceFiguresTemplateKey, '[]');
         if (storeEntry) await repos.userGlossary.upsert(entry);
         for (final other in otherEntries) {
@@ -223,19 +223,7 @@ void main() {
     }
 
     Future<void> typeLine(WidgetTester tester, String line) async {
-      await tester.tap(find.byKey(const ValueKey('figure-add')));
-      await tester.pumpAndSettle();
-      final figureItem = find.byKey(const ValueKey('figure-add-figure'));
-      if (figureItem.evaluate().isNotEmpty) {
-        await tester.tap(figureItem);
-        await tester.pumpAndSettle();
-      }
-      await tester.enterText(
-        find.byKey(const ValueKey('figure-free-text-field')),
-        line,
-      );
-      await tester.tap(find.byKey(const ValueKey('figure-free-text-submit')));
-      await tester.pumpAndSettle();
+      await typeNewFigure(tester, line);
     }
 
     Future<List<Figure>> saved(
@@ -253,12 +241,7 @@ void main() {
     Future<void> typeInExistingRow(WidgetTester tester, String line) async {
       await typeLine(tester, 'neighbors swing');
       for (final seed in ['partners swing', 'turn alone']) {
-        await tester.enterText(
-          find.byKey(const ValueKey('figure-free-text-field')),
-          seed,
-        );
-        await tester.tap(find.byKey(const ValueKey('figure-free-text-submit')));
-        await tester.pumpAndSettle();
+        await typeNewFigure(tester, seed);
       }
       await tester.tap(find.byKey(const ValueKey('figure-1-summary')));
       await tester.pumpAndSettle();
@@ -270,6 +253,31 @@ void main() {
       await tester.testTextInput.receiveAction(TextInputAction.done);
       await tester.pumpAndSettle();
     }
+
+    // The row stays open, as a plain move's does, or the release opens it again.
+    testWidgets(
+      'typed in a row that holds one, and left by a click on the row, '
+      'is entered and the row closes',
+      (tester) async {
+        await pump(tester, compounds: [shorthand()]);
+        await typeLine(tester, 'grl');
+        final row = find.byKey(const ValueKey('figure-0-summary'));
+        final box = find.byKey(const ValueKey('figure-0-move-input'));
+        await tester.tap(row);
+        await tester.pumpAndSettle();
+        await tester.enterText(box, 'grl');
+        await tester.pumpAndSettle();
+        final gesture = await tester.startGesture(
+          tester.getCenter(row),
+          kind: PointerDeviceKind.mouse,
+        );
+        await tester.pumpAndSettle();
+        expect(tester.widget<TextField>(box).controller!.text, isNot('grl'));
+        await gesture.up();
+        await tester.pumpAndSettle();
+        expect(box, findsNothing);
+      },
+    );
 
     testWidgets('inserts the figure it stands for, expanded on save', (
       tester,
@@ -297,12 +305,7 @@ void main() {
       var repos = await pump(tester, compounds: [shorthand()]);
       await typeLine(tester, lines.first);
       for (final line in lines.skip(1)) {
-        await tester.enterText(
-          find.byKey(const ValueKey('figure-free-text-field')),
-          line,
-        );
-        await tester.tap(find.byKey(const ValueKey('figure-free-text-submit')));
-        await tester.pumpAndSettle();
+        await typeNewFigure(tester, line);
       }
       final typed = await saved(tester, repos);
       expect(typed.where((f) => f.isCustom), isEmpty);
@@ -520,12 +523,7 @@ void main() {
       final repos = await pump(tester, compounds: [shorthand()]);
       await typeLine(tester, 'neighbors swing');
       for (final seed in ['partners swing', 'turn alone']) {
-        await tester.enterText(
-          find.byKey(const ValueKey('figure-free-text-field')),
-          seed,
-        );
-        await tester.tap(find.byKey(const ValueKey('figure-free-text-submit')));
-        await tester.pumpAndSettle();
+        await typeNewFigure(tester, seed);
       }
       await tester.tap(find.byKey(const ValueKey('figure-1-summary')));
       await tester.pumpAndSettle();
@@ -572,12 +570,7 @@ void main() {
       );
       await typeLine(tester, 'neighbors swing');
       for (final seed in ['partners swing', 'turn alone']) {
-        await tester.enterText(
-          find.byKey(const ValueKey('figure-free-text-field')),
-          seed,
-        );
-        await tester.tap(find.byKey(const ValueKey('figure-free-text-submit')));
-        await tester.pumpAndSettle();
+        await typeNewFigure(tester, seed);
       }
       await tester.tap(find.byKey(const ValueKey('figure-1-summary')));
       await tester.pumpAndSettle();
@@ -604,9 +597,7 @@ void main() {
     });
 
     testWidgets('a token whose combination was deleted is read as any other '
-        'Move-box text, so it takes the move whose name contains it', (
-      tester,
-    ) async {
+        'Move-box text', (tester) async {
       final repos = await pump(
         tester,
         compounds: [shorthand(token: 'sw')],
@@ -616,7 +607,7 @@ void main() {
       final figures = await saved(tester, repos);
       expect(
         [for (final f in figures) f.move],
-        ['swing', 'swing', 'turn_alone'],
+        ['swing', 'custom', 'turn_alone'],
       );
     });
 

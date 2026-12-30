@@ -2,7 +2,6 @@ import 'dart:convert';
 
 import 'package:compendium_app/src/data/active_dialect_scope.dart';
 import 'package:compendium_app/src/data/repositories_scope.dart';
-import 'package:compendium_app/src/data/settings_keys.dart';
 import 'package:compendium_app/src/editor/editor_draft_codec.dart';
 import 'package:compendium_app/src/editor/figure_draft.dart';
 import 'package:compendium_app/src/screens/dance_editor/dance_editor_controller.dart';
@@ -14,6 +13,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'support/l10n_harness.dart';
 import 'support/test_repositories.dart';
+import 'support/type_figure.dart';
 
 /// A line the app can't recognize, with no count, is worth its default 8 beats
 /// ([FigureDraft.seedTextCount]) from the moment it becomes a row, by each way a
@@ -25,11 +25,9 @@ void main() {
 
   Future<CompendiumRepositories> pumpEditor(
     WidgetTester tester, {
-    required bool freeTextEntry,
     bool uncounted = false,
   }) async {
     final repos = openTestRepositories();
-    await repos.settings.set(kFreeTextEntryKey, freeTextEntry);
     await repos.dances.create(
       Dance(
         id: 'd1',
@@ -87,7 +85,7 @@ void main() {
   }
 
   testWidgets('from the Add figures from text sheet', (tester) async {
-    await pumpEditor(tester, freeTextEntry: false);
+    await pumpEditor(tester);
     for (final total in [72, 80]) {
       await addMenu(tester, 'figure-add-from-text');
       await tester.enterText(k('figure-text-sheet-field'), 'qwerty zzz');
@@ -99,22 +97,16 @@ void main() {
     }
   });
 
-  testWidgets('from the free-text box', (tester) async {
-    await pumpEditor(tester, freeTextEntry: true);
-    await addMenu(tester, 'figure-add-figure');
+  testWidgets('typed into a new row', (tester) async {
+    await pumpEditor(tester);
     for (final total in [72, 80]) {
-      await tester.enterText(k('figure-free-text-field'), 'qwerty zzz');
-      await tester.tap(k('figure-free-text-submit'));
-      await tester.pumpAndSettle();
-      expect(find.textContaining('$total / 64'), findsOneWidget);
+      await typeNewFigure(tester, 'qwerty zzz');
+      expectTotal(total);
     }
-    await tester.tap(find.text('Finish adding'));
-    await tester.pumpAndSettle();
-    expectTotal(80);
   });
 
   testWidgets("typed over a figure in its Move box", (tester) async {
-    await pumpEditor(tester, freeTextEntry: true);
+    await pumpEditor(tester);
     await tester.tap(k('figure-0-summary'));
     await tester.pumpAndSettle();
     await tester.enterText(k('figure-0-move-input'), 'qwerty zzz');
@@ -125,24 +117,10 @@ void main() {
     expectTotal(56);
   });
 
-  testWidgets('saved with the line still in the free-text box', (tester) async {
-    final repos = await pumpEditor(tester, freeTextEntry: true);
-    await addMenu(tester, 'figure-add-figure');
-    await tester.enterText(k('figure-free-text-field'), 'qwerty zzz');
-    await tester.tap(k('save-dance'));
-    await tester.pumpAndSettle();
-    final figures = switch ((await repos.dances.getById('d1'))!.figuresSource) {
-      DecodedFigures(:final figures) => figures,
-      UnreadableFigures() => fail('unreadable figures'),
-    };
-    expect(figures, hasLength(5));
-    expect(figures.last.params['beats'], 8);
-  });
-
   testWidgets('in a dance stored without the count, as it opens', (
     tester,
   ) async {
-    await pumpEditor(tester, freeTextEntry: false, uncounted: true);
+    await pumpEditor(tester, uncounted: true);
     expectTotal(72);
   });
 

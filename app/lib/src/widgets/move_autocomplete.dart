@@ -1,4 +1,6 @@
 import 'package:compendium_core/compendium_core.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
@@ -44,6 +46,13 @@ class MoveOption {
   final bool borrowed;
 }
 
+/// Replaces each run of line breaks, with the spaces around it, by one space.
+final TextInputFormatter _lineBreaksToSpaces = FilteringTextInputFormatter(
+  RegExp(r'[ \t]*[\r\n]+[ \t]*'),
+  allow: false,
+  replacementString: ' ',
+);
+
 /// A keyboard-first type-ahead move picker over a [Taxonomy]'s moves (and,
 /// optionally, aliases). Typing `sw` offers swing; selecting an option reports
 /// it via [onSelected]. Factored out of the search query builder so the dance
@@ -59,8 +68,11 @@ class MoveAutocomplete extends StatefulWidget {
     this.fieldKey,
     this.onCleared,
     this.onCustomSubmitted,
+    this.onCustomLeft,
     this.submitsAsText,
+    this.readsAsLine,
     this.commitOnBlur = false,
+    this.enterOnBlur = false,
     this.includeAliases = true,
     this.includeModifier = false,
     this.includeSequence = false,
@@ -123,28 +135,52 @@ class MoveAutocomplete extends StatefulWidget {
   /// Called when the field is emptied (clears the current move).
   final VoidCallback? onCleared;
 
-  /// Called when the user submits free text that matches no move — the hook the
-  /// editor uses to spin up a custom figure. Null disables custom entry.
+  /// Called when Enter takes the text as typed: it is a shorthand
+  /// ([submitsAsText]) or a line ([readsAsLine]), or names no option. The hook
+  /// the editor uses to read a line, or spin up a custom figure. Null disables
+  /// custom entry.
+  ///
+  /// In the box of a figure (this, or [commitOnBlur]) Enter takes an option only
+  /// when the text is one of its names, or the arrow keys chose it. Part of a
+  /// name, its start included, is text like any other, so that text the app does
+  /// not recognize is seen to be that rather than turned into a figure the caller
+  /// did not type (ADR-015). In any other box, a picker's, which has nothing else
+  /// to do with the text, Enter takes the first option.
   final ValueChanged<String>? onCustomSubmitted;
 
-  /// Whether Enter on this text goes to [onCustomSubmitted] even though it
-  /// matches an option by part of a name: the editor's shorthand tokens, so
-  /// `rl` reaches the user's shorthand rather than butterfly whirl. Such text
-  /// is offered no options. An option named exactly by the text still wins.
-  /// Null treats no text that way.
+  /// Called in place of [onCustomSubmitted] when the box losing focus, not
+  /// Enter, takes the text as typed ([commitOnBlur]). A box settled while it keeps
+  /// focus (Save on a touch screen), and the phone's sheet closed without a
+  /// choice, call [onCustomSubmitted]. Null calls that always.
+  final ValueChanged<String>? onCustomLeft;
+
+  /// Whether this text is one of the editor's shorthand tokens, which Enter
+  /// sends to [onCustomSubmitted] before anything else, as the token's editor
+  /// says it will. It is offered no options, unless the dance's own is named
+  /// exactly by it, so that it can still be chosen. Null treats no text that way.
   final bool Function(String text)? submitsAsText;
 
+  /// Whether all of this text reads as a line. Enter then sends it to
+  /// [onCustomSubmitted] even when it is another name for one of the app's moves:
+  /// `cast off` is one of cast's, and says more than it. Null reads no text.
+  final bool Function(String text)? readsAsLine;
+
   /// Whether leaving the box settles what was typed in it without Enter
-  /// (AUTH-1): an option named exactly by the text is chosen, text that
-  /// [submitsAsText] takes goes to [onCustomSubmitted], and anything else is
-  /// put back to [initialText]. On a phone, closing the options sheet without
-  /// choosing settles the sheet's text the same way.
+  /// (AUTH-1): text that [submitsAsText] takes goes to [onCustomLeft], an
+  /// option named exactly by the text is chosen, and anything else is
+  /// put back to [initialText], unless [enterOnBlur]. On a phone, closing the
+  /// options sheet without choosing settles the sheet's text the same way.
   ///
   /// A [PendingMoveTextScope] above the box is told whether it holds text
   /// leaving would apply, and can settle it, so Save and Back do not depend on
   /// the tap moving focus. Off by default: a picker whose choice closes a
   /// dialog, or runs a search, must not act because focus moved.
   final bool commitOnBlur;
+
+  /// Whether leaving the box does what Enter would with its text. For a box that
+  /// opened empty, which has nothing to put back, so what was typed would be
+  /// lost. Needs [commitOnBlur].
+  final bool enterOnBlur;
 
   /// Whether to offer aliases. An alias listed as a move
   /// ([MoveAlias.listedAsMove]) is offered either way.
@@ -200,7 +236,16 @@ class _MoveAutocompleteState extends State<MoveAutocomplete> {
   late final TextEditingController _controller = TextEditingController(
     text: widget.initialText,
   );
-  final FocusNode _focusNode = FocusNode();
+  late final FocusNode _focusNode = FocusNode(onKeyEvent: _onKey);
+
+  /// Whether the arrow keys are on one of the options, which Enter then takes.
+  /// A change of the text, closing the options and leaving the box take them off
+  /// it.
+  final ValueNotifier<bool> _movedToOption = ValueNotifier(false);
+
+  /// The options while they show ([ResponsiveAutocomplete.optionsKey]).
+  final _optionsKey = GlobalKey();
+  late String _lastText = widget.initialText;
 
   /// The scope's controller this box attached to when it took focus, while
   /// [MoveAutocomplete.commitOnBlur] is on.
@@ -216,7 +261,7 @@ class _MoveAutocompleteState extends State<MoveAutocomplete> {
   void initState() {
     super.initState();
     _focusNode.addListener(_onFocusChange);
-    _controller.addListener(_reportPendingText);
+    _controller.addListener(_onTextChange);
   }
 
   @override
@@ -233,24 +278,92 @@ class _MoveAutocompleteState extends State<MoveAutocomplete> {
   @override
   void dispose() {
     _focusNode.removeListener(_onFocusChange);
-    _controller.removeListener(_reportPendingText);
+    _controller.removeListener(_onTextChange);
     _pending?.detach(_settle);
     _controller.dispose();
     _focusNode.dispose();
+    _movedToOption.dispose();
     super.dispose();
   }
 
+  /// Follows the arrow keys among the options, and has Escape close the options
+  /// before what is around the box hears it: a figure's editor closes with it.
+  KeyEventResult _onKey(FocusNode node, KeyEvent event) {
+    final context = node.context;
+    if (context == null) return KeyEventResult.ignored;
+    if (event is! KeyUpEvent && event.logicalKey == LogicalKeyboardKey.escape) {
+      // Held down, it closes the options and no more.
+      if (event is KeyRepeatEvent) return KeyEventResult.handled;
+      if (_optionsKey.currentContext == null) return KeyEventResult.ignored;
+      _movedToOption.value = false;
+      Actions.invoke(context, const DismissIntent());
+      return KeyEventResult.handled;
+    }
+    const toFirst = AutocompleteFirstOptionIntent();
+    final action = Actions.maybeFind<AutocompleteFirstOptionIntent>(context);
+    // Whether there are options for the keys to go to.
+    if (!(action?.isEnabled(toFirst) ?? false)) return KeyEventResult.ignored;
+    bool isPressed(SingleActivator keys) =>
+        keys.accepts(event, HardwareKeyboard.instance);
+    // Flutter's own keys for the first and the last option.
+    final isApple = switch (defaultTargetPlatform) {
+      TargetPlatform.iOS || TargetPlatform.macOS => true,
+      _ => false,
+    };
+    SingleActivator toEnd(LogicalKeyboardKey arrow) =>
+        SingleActivator(arrow, control: !isApple, meta: isApple);
+    if (isPressed(toEnd(LogicalKeyboardKey.arrowDown)) ||
+        isPressed(toEnd(LogicalKeyboardKey.arrowUp))) {
+      _movedToOption.value = true;
+      return KeyEventResult.ignored;
+    }
+    if (!_movedToOption.value && _toOption.any(isPressed)) {
+      // Flutter counts from the first option as if it were chosen already, and
+      // would go to the second.
+      _movedToOption.value = true;
+      Actions.invoke(context, toFirst);
+      return KeyEventResult.handled;
+    }
+    return KeyEventResult.ignored;
+  }
+
+  static const _toOption = [
+    SingleActivator(LogicalKeyboardKey.arrowDown),
+    SingleActivator(LogicalKeyboardKey.arrowUp),
+    SingleActivator(LogicalKeyboardKey.pageDown),
+    SingleActivator(LogicalKeyboardKey.pageUp),
+  ];
+
+  void _onTextChange() {
+    if (_controller.text != _lastText) {
+      _lastText = _controller.text;
+      _movedToOption.value = false;
+    }
+    _reportPendingText();
+  }
+
   void _onFocusChange() {
+    if (!_focusNode.hasFocus) _movedToOption.value = false;
     if (!widget.commitOnBlur) return;
     if (_focusNode.hasFocus) {
       _pending = PendingMoveTextScope.maybeOf(context)?..attach(_settle);
       _reportPendingText();
-    } else {
+    } else if (!_appLostFocus) {
       // On a phone the field gives up focus when it opens the options sheet;
       // its text is still the row's then, so settling changes nothing.
       _settle();
     }
   }
+
+  /// Whether the app itself is not the one being used, as when the caller
+  /// switches to another window: on a computer Flutter takes focus from the box
+  /// then, and gives it back with the window. That is not leaving the box, so
+  /// what is half typed in it stays.
+  static bool get _appLostFocus =>
+      switch (WidgetsBinding.instance.lifecycleState) {
+        null || AppLifecycleState.resumed => false,
+        _ => true,
+      };
 
   /// Settles the box as leaving it does. A box that has lost focus stops
   /// serving the scope; one the scope settled while it still has focus (Save
@@ -258,14 +371,9 @@ class _MoveAutocompleteState extends State<MoveAutocomplete> {
   void _settle() {
     if (!mounted) return;
     final text = _controller.text;
-    if (!_isSettled(text) && !_applyOnBlur(text)) {
-      // The box can keep focus (Save on a touch screen), so the caret goes
-      // somewhere valid: the end, as after a choice.
-      _controller.value = TextEditingValue(
-        text: widget.initialText,
-        selection: TextSelection.collapsed(offset: widget.initialText.length),
-      );
-      _settledKey = _labelKey(widget.initialText);
+    final left = !_focusNode.hasFocus;
+    if (!_isSettled(text) && !_apply(_blurAction(text), left: left)) {
+      _putBack();
     }
     if (_focusNode.hasFocus) {
       _reportPendingText();
@@ -276,11 +384,22 @@ class _MoveAutocompleteState extends State<MoveAutocomplete> {
     }
   }
 
+  /// Shows the row's own text.
+  void _putBack() {
+    // The box can keep focus (Save on a touch screen), so the caret goes
+    // somewhere valid: the end, as after a choice.
+    _controller.value = TextEditingValue(
+      text: widget.initialText,
+      selection: TextSelection.collapsed(offset: widget.initialText.length),
+    );
+    _settledKey = _labelKey(widget.initialText);
+  }
+
   /// Settles text typed into the phone sheet and left without a choice: the
   /// field under the sheet still shows the row, so text that applies nothing
   /// is simply dropped.
   void _settleSheetText(String text) {
-    if (mounted && !_isSettled(text)) _applyOnBlur(text);
+    if (mounted && !_isSettled(text)) _apply(_blurAction(text));
   }
 
   /// Whether [text] is what the row holds already, or blank: emptying the box
@@ -295,6 +414,16 @@ class _MoveAutocompleteState extends State<MoveAutocomplete> {
     widget.onSelected(option);
   }
 
+  /// Selects [option] and shows its name in the box, as choosing it from the
+  /// options does.
+  void _choose(MoveOption option) {
+    _controller.value = TextEditingValue(
+      text: option.displayName,
+      selection: TextSelection.collapsed(offset: option.displayName.length),
+    );
+    _select(option);
+  }
+
   void _reportPendingText() {
     _pending?.updatePendingText(
       _focusNode.hasFocus &&
@@ -303,27 +432,49 @@ class _MoveAutocompleteState extends State<MoveAutocomplete> {
     );
   }
 
+  /// What Enter makes of [text] in the box of a figure: the option it names, or
+  /// [text] itself for [MoveAutocomplete.onCustomSubmitted], or null where that
+  /// takes none. In this order: a shorthand; an option of the dance's own named
+  /// exactly by it (`star` is star, and `hey` is the app's hey, not your "Hey with
+  /// a twist"); another name for one of the user's figures; a line, when all of it
+  /// reads; another form's figure named by it, or another name for a move; and
+  /// else [text] as typed.
+  Object? _entry(String text) {
+    final q = _labelKey(text);
+    final line = widget.onCustomSubmitted == null ? null : text.trim();
+    final options = _matchingOptions(q);
+    MoveOption? first(bool Function(MoveOption option) test) =>
+        options.where(test).firstOrNull;
+    bool isOtherName(MoveOption o) => _otherNamesOf(o).contains(q);
+    return ((widget.submitsAsText?.call(q) ?? false) ? line : null) ??
+        first((o) => !o.borrowed && _namesExactly(o, q)) ??
+        first((o) => o.isUsers && isOtherName(o)) ??
+        ((widget.readsAsLine?.call(text) ?? false) ? line : null) ??
+        first((o) => _namesExactly(o, q)) ??
+        first(isOtherName) ??
+        line;
+  }
+
   /// What leaving the box with [text] in it applies, or null when it puts the
-  /// row's own text back (AUTH-1): the option [text] names exactly, as Enter
-  /// would choose it; else, when [text] is a shorthand
-  /// ([MoveAutocomplete.submitsAsText]), [text] itself, for
-  /// [MoveAutocomplete.onCustomSubmitted]. Unlike Enter it never takes a
-  /// suggestion by part of a name, or makes a custom figure.
+  /// row's own text back (AUTH-1): in a box that enters its text
+  /// ([MoveAutocomplete.enterOnBlur]), what Enter makes of it. Else, when [text]
+  /// is a shorthand ([MoveAutocomplete.submitsAsText]), [text] itself; else the
+  /// option it names exactly. Never a line or a custom figure.
   ///
   /// Another form's figure ([MoveOption.borrowed]) is taken only when
-  /// nothing of the dance's own is offered, as Enter would take it then:
-  /// leaving "cross" in a contra dance, which offers contra's cross trails,
-  /// puts the row's text back rather than borrowing English's cross. Nor
-  /// does it beat a shorthand of the user's own.
+  /// nothing of the dance's own is offered: leaving "cross" in a contra dance,
+  /// which offers contra's cross trails, puts the row's text back rather than
+  /// borrowing English's cross. Nor does it beat a shorthand of the user's own.
   Object? _blurAction(String text) {
+    if (widget.enterOnBlur) return _entry(text);
     final q = _labelKey(text);
-    final options = _matchingOptions(q);
-    for (final option in options) {
-      if (!option.borrowed && _namesExactly(option, q)) return option;
-    }
     if (widget.onCustomSubmitted != null &&
         (widget.submitsAsText?.call(q) ?? false)) {
       return text.trim();
+    }
+    final options = _matchingOptions(q);
+    for (final option in options) {
+      if (!option.borrowed && _namesExactly(option, q)) return option;
     }
     if (options.any((o) => !o.borrowed)) return null;
     for (final option in options) {
@@ -332,32 +483,34 @@ class _MoveAutocompleteState extends State<MoveAutocomplete> {
     return null;
   }
 
-  /// Applies what leaving the box with [text] in it applies, and returns
-  /// whether there was anything.
-  bool _applyOnBlur(String text) {
-    switch (_blurAction(text)) {
+  /// Applies [entry], an option to choose or a text to submit, and returns
+  /// whether there was one.
+  bool _apply(Object? entry, {bool left = false}) {
+    switch (entry) {
       case final MoveOption option:
-        // As choosing it from the options does: the box shows its name.
-        _controller.value = TextEditingValue(
-          text: option.displayName,
-          selection: TextSelection.collapsed(offset: option.displayName.length),
-        );
-        _select(option);
+        _choose(option);
         return true;
-      case final String shorthand:
-        _settledKey = _labelKey(shorthand);
-        widget.onCustomSubmitted?.call(shorthand);
+      case final String line:
+        _settledKey = _labelKey(line);
+        if (!left) {
+          widget.onCustomSubmitted?.call(line);
+          return true;
+        }
+        (widget.onCustomLeft ?? widget.onCustomSubmitted)?.call(line);
+        // The row can stay, holding the first of the figures the line became. The
+        // box is told of its text only when that changed: a stand still's is
+        // empty, as a new row's is.
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && !_focusNode.hasFocus) _putBack();
+        });
         return true;
     }
     return false;
   }
 
-  /// The options offered for [query], first the one Enter takes (AUTH-8):
-  /// the option named exactly by it (`star` is star, not star through, and
-  /// `hey` is the app's hey, not your "Hey with a twist"); else, when it is a
-  /// shorthand ([MoveAutocomplete.submitsAsText]), none, so Enter sends it to
-  /// [MoveAutocomplete.onCustomSubmitted]; else every option it finds, in
-  /// their usual order.
+  /// The options offered for [query]: first the option named exactly by it
+  /// (AUTH-8); else, when it is a shorthand ([MoveAutocomplete.submitsAsText]),
+  /// none; else every option it finds, in their usual order.
   ///
   /// Another form's figure ([MoveOption.borrowed]) never moves ahead of the
   /// dance's own, even named exactly (ADR-010 §4.3): it moves to the front
@@ -382,9 +535,7 @@ class _MoveAutocompleteState extends State<MoveAutocomplete> {
     var firstBorrowed = options.indexWhere((o) => o.borrowed);
     if (firstBorrowed == -1) firstBorrowed = options.length;
     final exact = options.indexWhere((o) => _namesExactly(o, q));
-    // Only the dance's own option named exactly beats a shorthand: another
-    // form's figure would be listed after the dance's own, so Enter would
-    // take neither it nor the shorthand.
+    // Only the dance's own option named exactly is offered beside a shorthand.
     if ((exact == -1 || options[exact].borrowed) &&
         (widget.submitsAsText?.call(q) ?? false)) {
       return const [];
@@ -695,6 +846,16 @@ class _MoveAutocompleteState extends State<MoveAutocomplete> {
         option.id.replaceAll('_', ' ') == q;
   }
 
+  /// The other names [option] is found by, as [_labelKey] gives them.
+  Iterable<String> _otherNamesOf(MoveOption option) {
+    if (option.isUsers) return option.searchTerms.map(_labelKey);
+    final taxonomy = option.borrowed ? _borrowedTaxonomy! : widget.taxonomy;
+    final keywords =
+        taxonomy.moves[option.id]?.searchKeywords ??
+        taxonomy.aliases[option.id]?.searchKeywords;
+    return (keywords ?? const <String>[]).map(_labelKey);
+  }
+
   @override
   Widget build(BuildContext context) {
     return ResponsiveAutocomplete<MoveOption>(
@@ -709,6 +870,8 @@ class _MoveAutocompleteState extends State<MoveAutocomplete> {
       overlayConstraints: const BoxConstraints(maxHeight: 240, maxWidth: 280),
       optionsBuilder: (value) => _optionsFor(value.text),
       onSelected: _select,
+      movedToOption: _movedToOption,
+      optionsKey: _optionsKey,
       onSheetDismissed: widget.commitOnBlur ? _settleSheetText : null,
       optionTileBuilder: (context, option, onSelected) {
         final compound = option.isUsers;
@@ -745,7 +908,17 @@ class _MoveAutocompleteState extends State<MoveAutocomplete> {
               ? null
               : ValueKey('${widget.fieldKey}-input'),
           controller: controller,
-          inputFormatters: kLongTextLimit,
+          // A box that takes a whole line is not a `maxLines: 1` field: Flutter
+          // puts its single-line formatter ahead of ours, and that deletes a
+          // pasted line break, gluing `swing⏎partner` into `swingpartner`
+          // (#1824). With a text keyboard it still submits on the action key,
+          // and [_lineBreaksToSpaces] keeps what is pasted one line. Two lines
+          // at most: more do not fit above a phone's keyboard at large text.
+          keyboardType: TextInputType.text,
+          textInputAction: TextInputAction.done,
+          minLines: 1,
+          maxLines: widget.onCustomSubmitted == null ? 1 : 2,
+          inputFormatters: [_lineBreaksToSpaces, ...kLongTextLimit],
           focusNode: focusNode,
           autofocus: autofocus,
           decoration: InputDecoration(
@@ -761,24 +934,22 @@ class _MoveAutocompleteState extends State<MoveAutocomplete> {
             if (text.trim().isEmpty) widget.onCleared?.call();
           },
           onSubmitted: (text) {
-            final q = text.trim();
-            final options = _optionsFor(q);
-            final custom = widget.onCustomSubmitted;
-            final applied =
-                options.isNotEmpty || (q.isNotEmpty && custom != null);
-            if (options.isNotEmpty) {
-              _select(options.first);
-            } else if (q.isNotEmpty) {
-              custom?.call(q);
+            final inSheet = !identical(controller, _controller);
+            if (!inSheet && _movedToOption.value) {
+              // Flutter's own submit takes the option the arrow keys are on. It
+              // is only for that: it would take one for any other text too.
+              onSubmit();
+              return;
             }
-            onSubmit();
-            // Enter takes focus from the box next; what it just applied is
-            // the row's now, not text for that blur to apply again. Text it
-            // applied nothing for is still put back. (The phone sheet's own
-            // field closes the sheet instead.)
-            if (applied && identical(controller, _controller)) {
-              _settledKey = _labelKey(controller.text);
+            final isPicker =
+                widget.onCustomSubmitted == null && !widget.commitOnBlur;
+            if (isPicker) {
+              _apply(_optionsFor(text).firstOrNull);
+            } else if (!_isSettled(text)) {
+              _apply(_entry(text));
             }
+            // The phone sheet's submit only closes the sheet.
+            if (inSheet) onSubmit();
           },
         );
       },

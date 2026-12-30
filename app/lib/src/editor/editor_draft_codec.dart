@@ -146,10 +146,10 @@ bool isNewDanceEditorDraftKey(String key) {
 ///   that ignores it does the same.
 ///
 /// - `pendingFreeText` (a string, omitted when empty; #3120): a line typed
-///   into the figure list's "Type a figure" box and not yet added, which a
-///   restore puts back in the box, still to be added. A build that ignores
-///   it restores the rest of the draft and loses only that line, as every
-///   build before it did; a draft without it restores with the box empty.
+///   into the "Type a figure" box earlier builds had, and not yet added. This
+///   build has no such box and does not write it; a restore adds the line as
+///   an unrecognized figure, as typed. A build that ignores it restores the
+///   rest of the draft and loses only that line.
 ///
 /// - `spanStated` (true, or omitted) on a sequence that states its own span
 ///   (ADR-006 §5.5). A sequence's `beatsTouched` is read from it alone, since
@@ -260,8 +260,6 @@ String encodeDraft(EditorSnapshot snapshot) {
       'alternateTitles': snapshot.alternateTitles,
     if (snapshot.barnesReference.isNotEmpty)
       'barnesReference': snapshot.barnesReference,
-    if (snapshot.pendingFreeText.isNotEmpty)
-      'pendingFreeText': snapshot.pendingFreeText,
     if (snapshot.tempo.isNotEmpty) 'tempo': snapshot.tempo,
     if (snapshot.beatsPerBar.isNotEmpty) 'beatsPerBar': snapshot.beatsPerBar,
     if (snapshot.squareKind != SquareKind.main)

@@ -257,7 +257,6 @@ class EditorSnapshot {
     DateTime? savedAt,
     DateTime? baseUpdatedAt,
     Set<String>? unconfirmedRollAwayPaths,
-    String? pendingFreeText,
   }) => EditorSnapshot(
     title: title,
     hook: hook,
@@ -314,7 +313,7 @@ class EditorSnapshot {
     unconfirmedRollAwayPaths: unconfirmedRollAwayPaths == null
         ? this.unconfirmedRollAwayPaths
         : Set.unmodifiable(unconfirmedRollAwayPaths),
-    pendingFreeText: pendingFreeText ?? this.pendingFreeText,
+    pendingFreeText: pendingFreeText,
   );
 
   // ---- Text fields ----
@@ -468,9 +467,9 @@ class EditorSnapshot {
   /// was recorded.
   final DateTime? baseUpdatedAt;
 
-  /// A line typed into the figure list's "Type a figure" box and not yet
-  /// added (#3120, F30), as typed; empty when there is none. Only an
-  /// autosave draft carries it, so a restore can put the line back in the
-  /// box. An undo entry never does: undo and redo leave the box alone.
+  /// A line typed into the "Type a figure" box earlier versions had, and not
+  /// yet added (#3120, F30), as typed; empty when there is none. Only an
+  /// autosave draft one of them wrote carries it; a restore adds it as an
+  /// unrecognized figure.
   final String pendingFreeText;
 }

@@ -10,15 +10,15 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:compendium_app/src/data/active_dialect_scope.dart';
-import 'package:compendium_app/src/data/display_defaults.dart';
 import 'package:compendium_app/src/data/repositories_scope.dart';
-import 'package:compendium_app/src/data/settings_keys.dart';
 import 'package:compendium_app/src/editor/editor_draft_codec.dart';
 import 'package:compendium_app/src/editor/editor_snapshot.dart';
 import 'package:compendium_app/src/editor/figure_draft.dart';
 import 'package:compendium_app/src/editor/editor_undo_stack.dart';
 import 'package:compendium_app/src/screens/dance_editor_screen.dart';
+import 'package:compendium_app/src/widgets/import_gap_badge.dart';
 
+import 'figures_support.dart';
 import 'support/dropdown.dart';
 import 'support/dance_editor_setup.dart';
 import 'support/l10n_harness.dart';
@@ -755,12 +755,6 @@ void main() {
       tester,
     ) async {
       final repos = openTestRepositories();
-      // Start from a blank figure list (this test predates the DD.2 default
-      // stand_still × 8 template).
-      await repos.settings.set(
-        kDefaultDanceFiguresTemplateKey,
-        encodeFigures([]),
-      );
       await _pumpEditor(tester, repos);
 
       await tester.tap(find.byKey(const ValueKey('figure-add')));
@@ -909,96 +903,59 @@ void main() {
   // =========================================================================
   // Autosave draft widget tests
   // =========================================================================
-  group('A line typed and not added is kept in the draft (#3120 F30)', () {
-    const composer = ValueKey('figure-free-text-field');
+  // Earlier versions had a box for typing a line that became a figure once
+  // added, and kept a line still in it in the draft (#3120 F30).
+  group('A line an earlier version kept in the draft', () {
+    /// A draft of [snapshot] as an earlier version wrote it, with [line] in it.
+    String withLine(EditorSnapshot snapshot, String line) => jsonEncode({
+      ...jsonDecode(encodeDraft(snapshot)) as Map<String, Object?>,
+      'pendingFreeText': line,
+    });
 
-    Future<void> openComposer(WidgetTester tester) async {
-      await tester.ensureVisible(find.byKey(const ValueKey('figure-add')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('figure-add')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('figure-add-figure')));
-      await tester.pumpAndSettle();
-    }
+    test('the codec reads the line, writes none of its own, and decodes a '
+        'draft without one', () {
+      final old = decodeDraft(withLine(_snap(title: 'T'), 'swing'));
+      expect(old.pendingFreeText, 'swing');
+      expect(old.title, 'T');
 
-    String composerText(WidgetTester tester) => tester
-        .widget<EditableText>(
-          find.descendant(
-            of: find.byKey(composer),
-            matching: find.byType(EditableText),
-          ),
-        )
-        .controller
-        .text;
-
-    test('the codec round-trips the line, and a draft without it still '
-        'decodes, with the box empty', () {
-      final withLine = decodeDraft(
-        encodeDraft(_snap(title: 'T').copyWith(pendingFreeText: 'swing')),
-      );
-      expect(withLine.pendingFreeText, 'swing');
-      expect(withLine.title, 'T');
-
-      // A draft as every earlier build wrote it: no such field.
-      final older = jsonDecode(encodeDraft(_snap(title: 'Old'))) as Map;
-      expect(older.containsKey('pendingFreeText'), isFalse);
-      final decoded = decodeDraft(jsonEncode(older));
-      expect(decoded.title, 'Old');
+      final rewritten = encodeDraft(old);
+      expect(rewritten, isNot(contains('pendingFreeText')));
+      final decoded = decodeDraft(rewritten);
+      expect(decoded.title, 'T');
       expect(decoded.pendingFreeText, isEmpty);
     });
 
-    testWidgets('a line alone is written to the draft after the pause', (
+    testWidgets('restoring adds the line as an unrecognized figure', (
       tester,
     ) async {
       final repos = openTestRepositories();
-      await repos.settings.set(kFreeTextEntryKey, true);
-      await _pumpEditor(tester, repos);
-      await openComposer(tester);
-
-      await tester.enterText(find.byKey(composer), 'neighbors swing');
-      await tester.pump(const Duration(milliseconds: 600));
-      await tester.pumpAndSettle();
-
-      final raw = await newDanceDraft(repos);
-      expect(raw, isNotNull);
-      final draft = decodeDraft(raw);
-      expect(draft.pendingFreeText, 'neighbors swing');
-      // Not added as a figure.
-      expect(draft.figureDrafts, isEmpty);
-
-      // Cleared again with nothing else changed, the draft goes.
-      await tester.enterText(find.byKey(composer), '');
-      await tester.pump(const Duration(milliseconds: 600));
-      await tester.pumpAndSettle();
-      expect(await hasNewDanceDraft(repos), isFalse);
-    });
-
-    testWidgets('restoring puts the line back in the box, not added', (
-      tester,
-    ) async {
-      final repos = openTestRepositories();
-      await repos.settings.set(kFreeTextEntryKey, true);
       await repos.settings.set(
         'editor_draft:new',
-        encodeDraft(
-          _snap(title: 'Restored').copyWith(pendingFreeText: 'circle left'),
-        ),
+        withLine(_snap(title: 'Restored'), 'ladies chain left'),
       );
       await _pumpEditor(tester, repos);
       await tester.tap(find.byKey(const ValueKey('draft-restore')));
       await tester.pumpAndSettle();
 
       expect(_titleText(tester), 'Restored');
-      expect(find.byKey(composer), findsOneWidget);
-      expect(composerText(tester), 'circle left');
-      // Still a line to add: no figure row came of it.
-      expect(find.byKey(const ValueKey('figure-0-summary')), findsNothing);
+      expect(find.byKey(const ValueKey('figure-0-summary')), findsOneWidget);
+      expect(find.byKey(const ValueKey('figure-1-summary')), findsNothing);
+      expect(find.byType(ImportGapBadge), findsOneWidget);
+      // Restored, not edited: there is nothing before it to undo to.
+      expect(
+        tester
+            .widget<IconButton>(find.byKey(const ValueKey('undo-button')))
+            .onPressed,
+        isNull,
+      );
 
-      // Escape still throws the typed line away (#1983).
-      await tester.tap(find.byKey(composer));
-      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.tap(find.byKey(const ValueKey('save-dance')));
       await tester.pumpAndSettle();
-      expect(find.byKey(composer), findsNothing);
+      final figure = figuresOf((await repos.dances.listAll()).single).single;
+      expect(figure.isCustom, isTrue);
+      // Role words are stored without a dialect, as in any typed text.
+      expect(figure.params['text'], 'role2s chain left');
+      expect(figure.customOrigin, CustomOrigin.importGap);
     });
   });
 
@@ -1449,12 +1406,6 @@ void main() {
       tester,
     ) async {
       final repos = openTestRepositories();
-      // Start from a blank figure list (this test predates the DD.2 default
-      // stand_still × 8 template).
-      await repos.settings.set(
-        kDefaultDanceFiguresTemplateKey,
-        encodeFigures([]),
-      );
       await _pumpEditor(tester, repos);
 
       // Add a figure row without selecting a move.

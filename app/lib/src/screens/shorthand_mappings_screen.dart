@@ -23,9 +23,10 @@ import 'shorthand_mapping_editor_screen.dart';
 import '../widgets/adaptive_fab.dart';
 
 /// Manager for the user's shorthand → figure(s) mappings (issue #420), reached
-/// from the "Free-text entry" area of Settings. Mirrors the dialect library
-/// manager: a "New shorthand" affordance plus one row per mapping (its token
-/// and a preview of the figures it expands to) with edit / delete actions.
+/// from Settings ▸ Dialect ▸ "Dance details & shorthands". Mirrors the dialect
+/// library manager: a "New shorthand" affordance plus one row per mapping (its
+/// token and a preview of the figures it expands to) with edit / delete
+/// actions.
 /// Editing a row opens the full-screen [ShorthandMappingEditorScreen].
 ///
 /// While Custom Figures is on it also lists the compound shorthands (#709),

@@ -38,7 +38,6 @@ import 'dance_editor/dance_editor_form.dart';
 import 'dance_editor/name_picker.dart';
 import 'dance_editor/set_fields_tile.dart';
 import 'settings/library_manager_list.dart';
-import 'settings/settings_keys.dart';
 import '../theme/app_breakpoints.dart';
 import '../theme/state_fills.dart';
 
@@ -101,12 +100,6 @@ class _DanceEditorScreenState extends State<DanceEditorScreen> {
   /// failure), so the editor falls back to pure taxonomy defaults rather than
   /// failing. Applies whenever the user inserts a move — for any dance.
   Map<String, Map<String, Object?>> _moveParamDefaults = {};
-
-  /// Whether the opt-in "Free-text entry" dance-authoring toggle is on (issue
-  /// #419), loaded once in [_load] from the saved Defaults. Defaults to `false`
-  /// (off) until loaded and on any read failure, so the Add flow keeps its
-  /// structured behaviour unless the caller has explicitly opted in.
-  bool _freeTextEntry = false;
 
   /// Active dialect for lingo-line styling (discouraged strike-through + role
   /// underline) on the free-text prose fields. Seeded with the default and
@@ -516,25 +509,11 @@ class _DanceEditorScreenState extends State<DanceEditorScreen> {
       }
       _controller.moveParamDefaults = _moveParamDefaults;
 
-      // Load the opt-in "Free-text entry" toggle (#419). A read/parse failure
-      // falls back to off, so the Add flow keeps its structured behaviour.
-      try {
-        final stored = await _repos.settings.get(kFreeTextEntryKey);
-        _freeTextEntry = stored is bool ? stored : false;
-      } catch (_) {
-        // diagnostics: silent — free-text entry toggle read failed; falls back to off (structured behaviour).
-        _freeTextEntry = false;
-      }
-
       // Hand off to the controller: it seeds the draft (from the dance or
       // new-dance defaults), seeds custom-field controllers, recomputes
       // warnings, detects a pending autosave draft, and pushes the initial
       // undo entry. Its final notify triggers the loaded-state rebuild.
-      await _controller.load(
-        dance: dance,
-        fieldDefs: fieldDefs,
-        freeTextEntry: _freeTextEntry,
-      );
+      await _controller.load(dance: dance, fieldDefs: fieldDefs);
 
       // Show the restore/discard dialog AFTER the first build frame so
       // WidgetTester.pumpAndSettle() can settle on the loaded editor before
@@ -601,13 +580,10 @@ class _DanceEditorScreenState extends State<DanceEditorScreen> {
     bool detailsRevealed = false,
   }) async {
     // Text typed into a Move box and not yet applied is settled as leaving the
-    // box settles it (AUTH-1): a move name or shorthand is applied, anything
-    // else put back. Tapping Save does not always take focus from the box.
+    // box settles it (AUTH-1): a move name or shorthand is applied, anything in
+    // a box that opened empty is entered, and anything else is put back. Tapping
+    // Save does not always take focus from the box.
     _controller.pendingMoveText.settle();
-    // A line still in the free-text composer is added as Enter would add it,
-    // so the dance saves with the figure the caller just typed. A line that
-    // could not be added stays in the box and the save waits.
-    if (!_controller.freeTextComposer.submitPendingLine()) return;
     // Title and the setup panel are near the top of the form's lazy list (or,
     // with the details beside the figures, of its two lists), which lets go
     // of them once scrolled far enough away; `validate()` then cannot ask
@@ -1545,7 +1521,6 @@ class _DanceEditorScreenState extends State<DanceEditorScreen> {
       openPanelsInstantly: _openPanelsInstantly,
       taxonomy: _controller.taxonomy,
       moveParamDefaults: _moveParamDefaults,
-      freeTextEntry: _freeTextEntry,
       shorthandMappings: ShorthandMappingsScope.maybeOf(context)?.store,
       compoundShorthands: ShorthandMappingsScope.maybeOf(
         context,

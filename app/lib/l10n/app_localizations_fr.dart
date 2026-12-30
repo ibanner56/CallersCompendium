@@ -3035,10 +3035,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsDefaultsFreeTextEntryTitle => 'Saisie en texte libre';
 
   @override
-  String get settingsDefaultsFreeTextEntrySubtitle =>
-      'Activé : l’ajout d’une nouvelle figure vous permet de la saisir sur une seule ligne (ex. « neighbor balance & swing ») au lieu de la construire champ par champ, et une ligne saisie dans le mouvement d’une figure existante la remplace lorsque vous appuyez sur Entrée. La ligne est transformée en figures ; tout ce que l’application ne peut pas lire est conservé comme figure non reconnue à corriger ultérieurement. Les nouvelles danses commencent sans figures, sauf si vous avez enregistré des figures de départ.';
-
-  @override
   String get settingsDefaultsAggressiveBeatsUpdateTitle =>
       'Recalculer agressivement les temps de la figure';
 
@@ -3100,7 +3096,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsDefaultsStartingFiguresSubtitle =>
-      'Les figures avec lesquelles une nouvelle danse commence. Par défaut : huit stand still (8 temps chacun), ou aucune tant que la saisie en texte libre est activée ; effacez pour une nouvelle danse vierge. Modifiable par danse.';
+      'Les figures avec lesquelles une nouvelle danse commence. Aucune par défaut. Modifiable par danse.';
 
   @override
   String get settingsDefaultsMoveDefaultsTitle =>
@@ -10581,11 +10577,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get danceEditorFiguresHelp =>
-      'Saisissez un mouvement (ex. « sw » → swing) et appuyez sur Entrée pour l’ajouter avec les valeurs par défaut ; le texte que l’application ne peut pas lire devient une figure non reconnue.';
-
-  @override
-  String get danceEditorFiguresHelpFreeText =>
-      'Ajoutez une figure en saisissant une ligne entière (ex. « neighbor balance & swing ») puis en appuyant sur Entrée. Une ligne saisie dans le mouvement d’une figure existante remplace cette figure. Tout texte que l’application ne peut pas lire devient une figure non reconnue.';
+      'Saisissez un mouvement et choisissez-le parmi les suggestions, ou saisissez une ligne entière (ex. « neighbor balance & swing »), puis appuyez sur Entrée. Une ligne saisie dans le mouvement d’une figure existante remplace cette figure. Tout texte que l’application ne peut pas lire devient une figure non reconnue.';
 
   @override
   String get danceEditorNotesSection => 'Notes';
@@ -11461,39 +11453,6 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get danceEditorTypeFigureAnnouncement =>
-      'Saisissez une figure et appuyez sur Entrée pour l’ajouter.';
-
-  @override
-  String danceEditorFreeTextFiguresAddedAnnouncement(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          '$count figures ajoutées. Saisissez-en une autre ou appuyez sur Échap pour terminer.',
-      one:
-          '$count figure ajoutée. Saisissez-en une autre ou appuyez sur Échap pour terminer.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String danceEditorFreeTextFiguresAddedConfirmation(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          '$count figures ajoutées. Saisissez-en une autre ou choisissez « Terminer l’ajout » quand vous avez fini.',
-      one:
-          '$count figure ajoutée. Saisissez-en une autre ou choisissez « Terminer l’ajout » quand vous avez fini.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get danceEditorFreeTextFinish => 'Terminer l’ajout';
-
-  @override
   String danceEditorFreeTextFinishedAnnouncement(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -11726,13 +11685,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get danceEditorPasteAtEndOfFigureList =>
       'Coller à la fin de la liste des figures';
-
-  @override
-  String get danceEditorTypeFigureLabel => 'Saisir une figure';
-
-  @override
-  String get danceEditorTypeFigureHelper =>
-      'ex. « neighbor balance & swing » ou « 16 circle left 3/4 ». Entrée l’ajoute ; le texte que l’application ne peut pas lire est conservé comme figure non reconnue.';
 
   @override
   String get danceEditorPasteHere => 'Coller ici';
@@ -12933,7 +12885,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get shorthandsCompoundIntro =>
-      'Quand la saisie en texte libre est activée, taper l’une de ces abréviations seule sur une ligne pendant que vous modifiez une danse ajoute l’une de vos propres figures, avec les valeurs choisies ici.';
+      'Taper l’une de ces abréviations seule sur une ligne pendant que vous modifiez une danse ajoute l’une de vos propres figures, avec les valeurs choisies ici.';
 
   @override
   String get shorthandsCompoundNew =>

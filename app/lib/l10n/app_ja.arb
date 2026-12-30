@@ -2940,10 +2940,6 @@
   "@settingsDefaultsFreeTextEntryTitle": {
     "x-sourceSha256": "bbb4d246761e2b71f24e54ea73f6b4ce05eba3a244080456a1546573b669b9d1"
   },
-  "settingsDefaultsFreeTextEntrySubtitle": "オンにすると、新しいフィギュアを追加する際に、フィールドごとに組み立てる代わりに1行（例：「neighbor balance & swing」）で入力できます。既存のフィギュアのムーブに1行を入力してEnterキーを押すと、そのフィギュアが置き換えられます。入力した行はフィギュアに変換されます。アプリが読み取れなかった部分は認識できないフィギュアとして保持され、後で修正できます。開始フィギュアを保存していない場合、新しいダンスはフィギュアなしで始まります。",
-  "@settingsDefaultsFreeTextEntrySubtitle": {
-    "x-sourceSha256": "285d6cd7a37828cef8b40ff921653f50e8979ac8e10e6224b0bd3927f2a7277d"
-  },
   "settingsDefaultsAggressiveBeatsUpdateTitle": "フィギュアの拍数を積極的に再計算",
   "@settingsDefaultsAggressiveBeatsUpdateTitle": {
     "x-sourceSha256": "1d163c476d946d3bcc7fa0c001b99114d7f53588e73341294a86e20043e32357"
@@ -3004,9 +3000,9 @@
   "@settingsDefaultsStartingFiguresTitle": {
     "x-sourceSha256": "1bffd9755117239ce75f839aff4265a5f9298efeea26aaa9f1986fbfc25de14f"
   },
-  "settingsDefaultsStartingFiguresSubtitle": "新しいダンスの開始フィギュアです。既定では「stand still」8つ（各8拍）で、フリーテキスト入力がオンの間はなしです。空の新しいダンスにするにはクリアしてください。ダンスごとに編集できます。",
+  "settingsDefaultsStartingFiguresSubtitle": "新しいダンスの開始フィギュアです。既定ではなしです。ダンスごとに編集できます。",
   "@settingsDefaultsStartingFiguresSubtitle": {
-    "x-sourceSha256": "6c977376ba7d8485e571afbd397afd4c1e8ccd4fb37864e54cddb2f4176e0b2c"
+    "x-sourceSha256": "bca4d5430a1200c725648b602f0b1178e3226061736cfebf57bc557fc4eea535"
   },
   "settingsDefaultsMoveDefaultsTitle": "ムーブの既定値",
   "@settingsDefaultsMoveDefaultsTitle": {
@@ -9870,13 +9866,9 @@
   "@danceEditorFiguresSection": {
     "x-sourceSha256": "f2f410e7009e9a31dcc7c971e662285f4071150ef1e211f76e838efb35082d1e"
   },
-  "danceEditorFiguresHelp": "ムーブを入力して（例：「sw」→ swing）Enterキーを押すと、既定値で追加されます。アプリが読み取れないテキストは認識できないフィギュアになります。",
+  "danceEditorFiguresHelp": "ムーブを入力して候補から選ぶか、1行全体（例：「neighbor balance & swing」）を入力してEnterキーを押します。既存のフィギュアのムーブに1行を入力すると、そのフィギュアが置き換えられます。アプリが読み取れなかったテキストは認識できないフィギュアになります。",
   "@danceEditorFiguresHelp": {
-    "x-sourceSha256": "0c0a8a2d3fd6e6bfb1ac1e798e43e4e101138f5711ca5a3584cbc21948dd93fc"
-  },
-  "danceEditorFiguresHelpFreeText": "「neighbor balance & swing」のように1行全体を入力してEnterキーを押すとフィギュアを追加できます。既存のフィギュアのムーブに1行を入力すると、そのフィギュアが置き換えられます。アプリが読み取れなかったテキストは認識できないフィギュアになります。",
-  "@danceEditorFiguresHelpFreeText": {
-    "x-sourceSha256": "016d5e6b127b54bb6731d7c3e9487ecd260334d5a531a5a4b656ffa081b650fe"
+    "x-sourceSha256": "678928bfacb738fac80afc7ef510f639518fc8916fd1ad91837e6a60103c05ef"
   },
   "danceEditorNotesSection": "ノート",
   "@danceEditorNotesSection": {
@@ -10802,22 +10794,6 @@
   "@danceEditorCollapsedFigureAnnouncement": {
     "x-sourceSha256": "a6da5e4854025d628854b834ab577b860e9adfb0adc882e4a1529bf7da4344da"
   },
-  "danceEditorTypeFigureAnnouncement": "フィギュアを入力し、Enterキーを押して追加します。",
-  "@danceEditorTypeFigureAnnouncement": {
-    "x-sourceSha256": "6e79b14acebce619661dbe4568ca7be28d3755a35bf3f86da7e2636df5393af1"
-  },
-  "danceEditorFreeTextFiguresAddedAnnouncement": "{count, plural, other{{count}件のフィギュアを追加しました。さらに入力するか、Escキーを押して終了してください。}}",
-  "@danceEditorFreeTextFiguresAddedAnnouncement": {
-    "x-sourceSha256": "c4d66c29eef8a2480eeff9c01651a491f5f23569bc7a17aa9f6d79d0e522c6ed"
-  },
-  "danceEditorFreeTextFiguresAddedConfirmation": "{count, plural, other{{count}件のフィギュアを追加しました。さらに入力するか、終わったら「追加を終了」を選んでください。}}",
-  "@danceEditorFreeTextFiguresAddedConfirmation": {
-    "x-sourceSha256": "492ea68521c3329c5c4c55e7a94ffcd161f61c8240efbc69ae6d9bccc84aca55"
-  },
-  "danceEditorFreeTextFinish": "追加を終了",
-  "@danceEditorFreeTextFinish": {
-    "x-sourceSha256": "822ab693183cc7a79d852b38ab77f9b77de01e7a750b9e29d7aa0b4ce22e2c2a"
-  },
   "danceEditorFreeTextFinishedAnnouncement": "{count, plural, other{{count}件のフィギュアを追加しました。}}",
   "@danceEditorFreeTextFinishedAnnouncement": {
     "x-sourceSha256": "5b20631febe204eefea272194085884fb6a762be6f2643b898e4d183f96d4796"
@@ -10973,14 +10949,6 @@
   "danceEditorPasteAtEndOfFigureList": "フィギュアリストの末尾にペースト",
   "@danceEditorPasteAtEndOfFigureList": {
     "x-sourceSha256": "5fb0b2b7335edd026fe96ab368850eb36c66826ba99ec38674181575aa24c07c"
-  },
-  "danceEditorTypeFigureLabel": "フィギュアを入力",
-  "@danceEditorTypeFigureLabel": {
-    "x-sourceSha256": "7ccf7680382ede2417ef49debfe983593dc35d1ebb3f297c718970c626358692"
-  },
-  "danceEditorTypeFigureHelper": "例：「neighbor balance & swing」または「16 circle left 3/4」。Enterキーで追加します。アプリが読み取れないテキストは認識できないフィギュアとして保持されます。",
-  "@danceEditorTypeFigureHelper": {
-    "x-sourceSha256": "5e1e62ec4422021ce2e21bca6575f1cacafab29d0c98d39a43f2921afd87c8fb"
   },
   "danceEditorPasteHere": "ここにペースト",
   "@danceEditorPasteHere": {
@@ -11910,9 +11878,9 @@
   "@syncSavedSearchLabel": {
     "x-sourceSha256": "b0e17e59d9f6e5bc3e78c1a3e9b9d40c3238a69046c0726a97282e9e03a14703"
   },
-  "shorthandsCompoundIntro": "「フリーテキスト入力」がオンのとき、ダンスの編集中にこれらのいずれかを1行全体として入力すると、ここで選んだ値で自分のフィギュアが追加されます。",
+  "shorthandsCompoundIntro": "ダンスの編集中にこれらのいずれかを1行全体として入力すると、ここで選んだ値で自分のフィギュアが追加されます。",
   "@shorthandsCompoundIntro": {
-    "x-sourceSha256": "80090b751b53b2c67b417cdeed684cb8b14db7c4fa9ea70f67e05421fec4f587"
+    "x-sourceSha256": "c53cdcf5af4be2b71bb3ac7f93db2e64218761f05eb7d4b5217d60022e0901b5"
   },
   "shorthandsCompoundNew": "自分のフィギュア用の新しいショートハンド",
   "@shorthandsCompoundNew": {

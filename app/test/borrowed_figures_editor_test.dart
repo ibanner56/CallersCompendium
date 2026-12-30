@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:compendium_app/src/data/active_dialect_scope.dart';
 import 'package:compendium_app/src/data/repositories_scope.dart';
-import 'package:compendium_app/src/data/settings_keys.dart';
 import 'package:compendium_app/src/data/shorthand_mappings_controller.dart';
 import 'package:compendium_app/src/data/shorthand_mappings_scope.dart';
 import 'package:compendium_app/src/data/show_custom_figures_scope.dart';
@@ -15,6 +14,7 @@ import 'package:compendium_app/src/widgets/figure_param_editors.dart';
 import 'figures_support.dart';
 import 'support/l10n_harness.dart';
 import 'support/test_repositories.dart';
+import 'support/type_figure.dart';
 
 /// ADR-010 §4.2 and §4.5: a figure borrowed from another form, in a contra
 /// dance, is shown and edited with its home form's definition, and the row of
@@ -36,7 +36,6 @@ void main() {
     WidgetTester tester, {
     DanceForm form = DanceForm.contra,
     List<Figure>? figures,
-    bool freeTextEntry = false,
   }) async {
     await tester.binding.setSurfaceSize(const Size(1200, 3200));
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -44,7 +43,6 @@ void main() {
     final controller = ShorthandMappingsController(repos.settings);
     addTearDown(controller.dispose);
     await tester.runAsync(() async {
-      if (freeTextEntry) await repos.settings.set(kFreeTextEntryKey, true);
       await repos.dances.create(
         Dance(
           id: 'borrowing',
@@ -173,19 +171,8 @@ void main() {
     // ECD's hey for four must not shadow contra's reading of the words:
     // text is read with the dance's own figures first, and another form's
     // only for a line they leave unrecognized (ADR-010 §4.2, §4.4).
-    final repos = await pump(tester, freeTextEntry: true);
-    await tester.ensureVisible(find.byKey(const ValueKey('figure-add')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('figure-add')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('figure-add-figure')));
-    await tester.pumpAndSettle();
-    await tester.enterText(
-      find.byKey(const ValueKey('figure-free-text-field')),
-      'hey for four',
-    );
-    await tester.tap(find.byKey(const ValueKey('figure-free-text-submit')));
-    await tester.pumpAndSettle();
+    final repos = await pump(tester);
+    await typeNewFigure(tester, 'hey for four');
     await tester.tap(find.byKey(const ValueKey('save-dance')));
     await tester.pumpAndSettle();
     final dance = (await tester.runAsync(
@@ -201,7 +188,6 @@ void main() {
       'figure, labelled on its row', (tester) async {
     final repos = await pump(
       tester,
-      freeTextEntry: true,
       figures: [
         Figure(move: 'swing', params: const {'beats': 16}),
       ],
@@ -214,18 +200,7 @@ void main() {
       ).single.isCustom,
       isTrue,
     );
-    await tester.ensureVisible(find.byKey(const ValueKey('figure-add')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('figure-add')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('figure-add-figure')));
-    await tester.pumpAndSettle();
-    await tester.enterText(
-      find.byKey(const ValueKey('figure-free-text-field')),
-      'siding',
-    );
-    await tester.tap(find.byKey(const ValueKey('figure-free-text-submit')));
-    await tester.pumpAndSettle();
+    await typeNewFigure(tester, 'siding');
     expect(rowText(tester, 1), contains('siding · English (ECD)'));
 
     await tester.tap(find.byKey(const ValueKey('save-dance')));
@@ -306,7 +281,6 @@ void main() {
     final repos = await pump(
       tester,
       form: DanceForm.square,
-      freeTextEntry: true,
       figures: [
         Figure(move: 'sq_swing', params: const {'beats': 8}),
       ],
@@ -319,18 +293,7 @@ void main() {
       ).single.isCustom,
       isTrue,
     );
-    await tester.ensureVisible(find.byKey(const ValueKey('figure-add')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('figure-add')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('figure-add-figure')));
-    await tester.pumpAndSettle();
-    await tester.enterText(
-      find.byKey(const ValueKey('figure-free-text-field')),
-      'California twirl',
-    );
-    await tester.tap(find.byKey(const ValueKey('figure-free-text-submit')));
-    await tester.pumpAndSettle();
+    await typeNewFigure(tester, 'California twirl');
     expect(rowText(tester, 1), contains('· Contra'));
 
     await tester.tap(find.byKey(const ValueKey('save-dance')));

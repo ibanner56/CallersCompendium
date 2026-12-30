@@ -2958,10 +2958,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsDefaultsFreeTextEntryTitle => 'Free-text entry';
 
   @override
-  String get settingsDefaultsFreeTextEntrySubtitle =>
-      'When on, adding a new figure lets you type it as one line (e.g. \"neighbor balance & swing\") instead of building it field by field, and typing a line into an existing figure\'s move and pressing Enter replaces that figure. The line is turned into figures; anything the app can\'t read is kept as an unrecognized figure you can fix later. New dances start with no figures unless you have saved starting figures.';
-
-  @override
   String get settingsDefaultsAggressiveBeatsUpdateTitle =>
       'Aggressively recompute figure beats';
 
@@ -3023,7 +3019,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsDefaultsStartingFiguresSubtitle =>
-      'The figures a new dance starts with. Defaults to eight stand stills (8 beats each), or to none while free-text entry is on; clear it for a blank new dance. Editable per dance.';
+      'The figures a new dance starts with. Defaults to none. Editable per dance.';
 
   @override
   String get settingsDefaultsMoveDefaultsTitle => 'Move defaults';
@@ -10414,11 +10410,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get danceEditorFiguresHelp =>
-      'Type a move (e.g. \"sw\" → swing) and press Enter to add it with its default values; text the app can\'t read becomes an unrecognized figure.';
-
-  @override
-  String get danceEditorFiguresHelpFreeText =>
-      'Add a figure by typing a whole line (e.g. \"neighbor balance & swing\") and pressing Enter. Typing a line into an existing figure\'s move replaces that figure. Any text the app can\'t read becomes an unrecognized figure.';
+      'Type a move and choose it from the suggestions, or type a whole line (e.g. \"neighbor balance & swing\") and press Enter. A line typed into an existing figure\'s move replaces that figure. Any text the app can\'t read becomes an unrecognized figure.';
 
   @override
   String get danceEditorNotesSection => 'Notes';
@@ -11280,37 +11272,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get danceEditorTypeFigureAnnouncement =>
-      'Type a figure and press Enter to add it.';
-
-  @override
-  String danceEditorFreeTextFiguresAddedAnnouncement(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Added $count figures. Type another, or press Escape to finish.',
-      one: 'Added 1 figure. Type another, or press Escape to finish.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String danceEditorFreeTextFiguresAddedConfirmation(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          'Added $count figures. Type another, or choose Finish adding when you\'re done.',
-      one:
-          'Added 1 figure. Type another, or choose Finish adding when you\'re done.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get danceEditorFreeTextFinish => 'Finish adding';
-
-  @override
   String danceEditorFreeTextFinishedAnnouncement(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -11538,13 +11499,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get danceEditorPasteAtEndOfFigureList => 'Paste at end of figure list';
-
-  @override
-  String get danceEditorTypeFigureLabel => 'Type a figure';
-
-  @override
-  String get danceEditorTypeFigureHelper =>
-      'e.g. \"neighbor balance & swing\" or \"16 circle left 3/4\". Enter adds it; text the app can\'t read is kept as an unrecognized figure.';
 
   @override
   String get danceEditorPasteHere => 'Paste here';
@@ -12730,7 +12684,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shorthandsCompoundIntro =>
-      'With Free-text entry on, typing one of these as a whole line while you edit a dance adds one of your own figures, with the values chosen here.';
+      'Typing one of these as a whole line while you edit a dance adds one of your own figures, with the values chosen here.';
 
   @override
   String get shorthandsCompoundNew => 'New shorthand for one of your figures';

@@ -185,15 +185,6 @@ void main() {
   });
 
   group('dance figures template (DD.2)', () {
-    test('the default template is eight stand_still figures', () {
-      final template = defaultNewDanceFigureTemplate();
-      expect(template, hasLength(8));
-      for (final figure in template) {
-        expect(figure.move, 'stand_still');
-        expect(figure.params['beats'], 8);
-      }
-    });
-
     test('round-trips a real encodeFigures string', () {
       final figures = [
         Figure(move: 'balance', params: const {'who': 'neighbors', 'beats': 4}),
@@ -228,35 +219,14 @@ void main() {
       expect(promenade.params, isNot(contains('dir')));
     });
 
-    test('decodes "[]" to an intentional empty template', () {
-      expect(danceFiguresTemplateFromStored('[]'), isEmpty);
-    });
-
-    test('with free-text entry on, falls back to no figures but keeps a '
-        'saved template (#1177)', () {
-      for (final stored in [null, 7, '', 'not json', '{"move":"x"}']) {
+    test('gives no figures for "[]", null, non-string, empty and garbage '
+        '(#1177)', () {
+      for (final stored in ['[]', null, 7, '', 'not json', '{"move":"x"}']) {
         expect(
-          danceFiguresTemplateFromStored(stored, freeTextEntry: true),
+          danceFiguresTemplateFromStored(stored),
           isEmpty,
+          reason: '$stored',
         );
-      }
-      final saved = danceFiguresTemplateFromStored(
-        encodeFigures([
-          Figure(move: 'stand_still', params: const {'beats': 8}),
-        ]),
-        freeTextEntry: true,
-      );
-      expect(saved.single.move, 'stand_still');
-    });
-
-    test('falls back to the default for null, non-string, empty, garbage', () {
-      for (final stored in [null, 7, '', 'not json', '{"move":"x"}']) {
-        final template = danceFiguresTemplateFromStored(stored);
-        expect(template, hasLength(8));
-        for (final figure in template) {
-          expect(figure.move, 'stand_still');
-          expect(figure.params['beats'], 8);
-        }
       }
     });
   });

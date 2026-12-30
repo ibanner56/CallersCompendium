@@ -404,10 +404,12 @@ a tag can have a color. Use tags to filter and group your
 A line the app could not read as a known [figure](#figure). It is kept exactly
 as written, so nothing is thrown away. One that came from an import or a
 free-text line carries a badge, and **Re-check unrecognized figures** in
-Settings can try it again. One you typed with Free-text entry off, or one left
-behind by a figure of yours that was deleted, has no badge, and Re-check leaves
-it as it is. You can always rewrite any of them by hand. Not to be confused with
-*your own figures*, which you make yourself under **Custom Figures**. See
+Settings can try it again. One you typed into a figure of a group, a combination
+or a shorthand, one an earlier version of the app kept as you typed it, or one
+left behind by a figure of yours that was deleted, has no badge, and Re-check
+leaves it as it is. You can always
+rewrite any of them by hand. Not to be confused with *your own figures*, which
+you make yourself under **Custom Figures**. See
 [Write & edit dances](./authoring.md#unrecognized-figure).
 
 ## Venue

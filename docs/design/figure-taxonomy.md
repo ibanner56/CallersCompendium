@@ -2664,7 +2664,7 @@ of when it was written; the release tags say whether it still is.
     - **`ParamSpec.requiredOnEntry`** (new; `who` and `where` here): the
       editor seeds them `unspecified` on picking either move
       (`Taxonomy.entryParams`), and a figure entered in that edit — picked, or
-      typed in the free-text composer, a Move box or the Add figures from text
+      typed in a Move box or the Add figures from text
       sheet (all typed entry is new entry, none of it an import: the
       maintainer's ruling, 2026-11-24, recorded in the PR description; a
       typed line starts them unstated too unless it, or a saved per-move

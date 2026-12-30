@@ -18,7 +18,6 @@ import '../../editor/editor_snapshot.dart';
 import '../../editor/editor_undo_stack.dart';
 import '../../editor/figure_draft.dart';
 import '../../editor/figure_entry_controller.dart';
-import '../../editor/free_text_composer_controller.dart';
 import '../../editor/pending_move_text_controller.dart';
 import '../../editor/user_figure_draft.dart';
 import '../../widgets/lingo_text_editing_controller.dart';
@@ -70,7 +69,6 @@ class DanceEditorController extends ChangeNotifier {
        _draftKey = danceId == null
            ? danceEditorDraftKey('$kNewDanceDraftIdPrefix${uuidV4()}')
            : danceEditorDraftKey(danceId) {
-    freeTextComposer.addListener(_notify);
     pendingMoveText.addListener(_notify);
     _openDraftKeys.add(_draftKey);
   }
@@ -801,29 +799,17 @@ class DanceEditorController extends ChangeNotifier {
   /// discarding. Reset on a successful save.
   bool _dirty = false;
 
-  /// Whether leaving now would lose work: an unsaved edit, a line typed into
-  /// the free-text composer and not yet added ([freeTextComposer]), or a move
-  /// name or shorthand typed into a Move box and not yet applied
-  /// ([pendingMoveText]). Neither is in the figure drafts or the autosave
-  /// draft.
-  bool get dirty =>
-      _dirty ||
-      freeTextComposer.hasPendingLine ||
-      pendingMoveText.hasPendingText;
-
-  /// The figure list's free-text composer (#419), so a line still in its box
-  /// counts as unsaved ([dirty]), Save can add it first, and the autosave
-  /// draft keeps it (#3120, F30).
-  late final freeTextComposer = FreeTextComposerController(
-    onPendingTextChanged: _onPendingLineChanged,
-  );
+  /// Whether leaving now would lose work: an unsaved edit, or text typed into a
+  /// Move box that leaving the box would apply ([pendingMoveText]), which is in
+  /// neither the figure drafts nor the autosave draft.
+  bool get dirty => _dirty || pendingMoveText.hasPendingText;
 
   /// The figure list's way in from the Title field ([FigureEntryController]).
   final figureEntry = FigureEntryController();
 
   /// The figure list's Move boxes (AUTH-1), so a move name or shorthand typed
-  /// into one and not yet applied counts as unsaved ([dirty]) and Save can
-  /// apply it first.
+  /// into one and not yet applied, or anything typed in one that opened empty,
+  /// counts as unsaved ([dirty]) and Save can apply it first.
   final pendingMoveText = PendingMoveTextController();
 
   /// The settings key this editor autosaves under: the dance's own, or for a
@@ -1032,13 +1018,9 @@ class DanceEditorController extends ChangeNotifier {
   /// custom-field controllers from [fieldDefs], recomputes warnings, detects a
   /// pending autosave draft, and pushes the initial undo entry. Throwing
   /// propagates to the caller, which surfaces the load error.
-  ///
-  /// [freeTextEntry] is the "Free-text entry" setting: with it on, a new dance
-  /// with no saved starting template begins with no figures (#1177).
   Future<void> load({
     required Dance? dance,
     required List<CustomFieldDef> fieldDefs,
-    bool freeTextEntry = false,
   }) async {
     this.fieldDefs = fieldDefs;
     _difficultyLevels = await _repos.difficultyLevels.listAll();
@@ -1194,26 +1176,18 @@ class DanceEditorController extends ChangeNotifier {
         // diagnostics: silent — phrase structure default read failed; falls back to hardcoded standard.
       }
       // Seed the starting figures from the saved template (ROADMAP DD.2).
-      // Unset ⇒ the default `stand_still × 8`, or no figures with Free-text
-      // entry on (#1177); a read/decode failure also falls back to that
-      // default rather than failing the editor load. This
+      // Unset ⇒ no figures (#1177); a read/decode failure also leaves none
+      // rather than failing the editor load. This
       // runs BEFORE the draft-restore check + initial undo snapshot below, so
       // the first render shows the template, the initial undo entry captures
       // it, and a restored autosaved draft still overrides it.
       try {
         final template = danceFiguresTemplateFromStored(
           await _repos.settings.get(kDefaultDanceFiguresTemplateKey),
-          freeTextEntry: freeTextEntry,
         );
         figureDrafts.addAll(template.map(FigureDraft.fromFigure));
       } catch (_) {
-        // diagnostics: silent — figures template read/decode failed; falls back to the unset-template default.
-        figureDrafts.addAll(
-          danceFiguresTemplateFromStored(
-            null,
-            freeTextEntry: freeTextEntry,
-          ).map(FigureDraft.fromFigure),
-        );
+        // diagnostics: silent — figures template read/decode failed; the dance starts with no figures, as with no template saved.
       }
       _renderDraftTextRecursively(figureDrafts);
     }
@@ -1412,14 +1386,33 @@ class DanceEditorController extends ChangeNotifier {
     } finally {
       _applyingSnapshot = false;
     }
+    _keepPendingLine(draft.pendingFreeText);
     _undoStack.clear();
     _undoStack.push(_snapshotForUndo());
     // Restored content is unsaved work: guard the back gesture.
     _dirty = true;
-    // A line typed and not added goes back in its box, still to be added
-    // (#3120, F30): not a figure until the caller adds it.
-    freeTextComposer.restorePendingLine(draft.pendingFreeText);
     _notify();
+  }
+
+  /// Adds [line] at the end of the list as an unrecognized figure, as typed. A
+  /// draft from an earlier version can hold one: a line typed into its "Type a
+  /// figure" box and not yet added ([EditorSnapshot.pendingFreeText]). There is
+  /// no such box now to put it back in, and leaving it out would lose it.
+  void _keepPendingLine(String line) {
+    final text = line.trim();
+    if (text.isEmpty) return;
+    figureDrafts.add(
+      FigureDraft(
+        move: customMove,
+        params: {
+          ...figureTaxonomy.effectiveParams(Figure(move: customMove)),
+          'text': text,
+        },
+        // Not read, so marked as any line the app could not read (#398).
+        customOrigin: CustomOrigin.importGap,
+      ),
+    );
+    recomputeWarnings();
   }
 
   /// Discards a pending autosave draft from storage.
@@ -1570,10 +1563,10 @@ class DanceEditorController extends ChangeNotifier {
         }
         return;
       }
-      // A new dance's template rows and a new meanwhile's sides are contra's
-      // stand still in every form, which a square takes as its placeholder:
-      // [moveFitsForm] lets it be, so a new square dance opens without this
-      // warning.
+      // A new meanwhile's sides, and any placeholder rows saved as starting
+      // figures, are contra's stand still in every form, which a square takes
+      // as its placeholder: [moveFitsForm] lets it be, so a new square dance
+      // with them has no warning.
       final move = figure.move;
       if (moveFitsForm(move, _form)) return;
       // Case 4: borrowed, with no counterpart here; its row says so.
@@ -1917,7 +1910,11 @@ class DanceEditorController extends ChangeNotifier {
   /// an undo or redo made within that window starts from what is on screen.
   /// Cancelling it instead would lose the typing and step back one entry too
   /// far.
+  ///
+  /// Text still in a Move box is settled first, as leaving the box would, so an
+  /// undo takes back the line it enters and a redo can bring it back.
   void _flushPendingUndoPush() {
+    pendingMoveText.settle();
     if (!(_undoTimer?.isActive ?? false)) return;
     _pushUndoStep(debounced: true);
     // The cancelled timer would have refreshed canUndo/canRedo, and a redo
@@ -1980,20 +1977,11 @@ class DanceEditorController extends ChangeNotifier {
     unawaited(_writeOrClearDraft());
   }
 
-  /// A line typed into, or cleared from, the free-text composer: the draft
-  /// keeps up with it as with any edit, after the same pause, without marking
-  /// the dance itself changed ([dirty] counts the line on its own).
-  void _onPendingLineChanged() {
-    if (!_loaded || _disposed) return;
-    _autosaveTimer?.cancel();
-    _autosaveTimer = Timer(_debounce, () => unawaited(_writeOrClearDraft()));
-  }
-
-  /// Writes the autosave draft, or, when there is nothing unsaved (no edit,
-  /// no line in the composer), removes the one an earlier write left, so a
-  /// later visit is not offered a draft that is only the stored dance.
+  /// Writes the autosave draft, or, when there is nothing unsaved, removes the
+  /// one an earlier write left, so a later visit is not offered a draft that is
+  /// only the stored dance.
   Future<void> _writeOrClearDraft() {
-    if (_dirty || freeTextComposer.hasPendingLine) return _saveDraft();
+    if (_dirty) return _saveDraft();
     if (!_loaded || _disposed) return Future<void>.value();
     final generation = _draftGeneration;
     final key = draftKey;
@@ -2001,12 +1989,12 @@ class DanceEditorController extends ChangeNotifier {
       if (generation != _draftGeneration) return;
       // Something was edited while this waited its turn: leave the draft
       // for that edit's own write.
-      if (_dirty || freeTextComposer.hasPendingLine) return;
+      if (_dirty) return;
       try {
         await _repos.settings.remove(key, permanent: true);
       } catch (error, stackTrace) {
         // diagnostics: logged, not shown — the draft left behind is the
-        // stored dance and the line, if any, so nothing is lost by it.
+        // stored dance, so nothing is lost by it.
         logCaughtErrorTypeOnly(
           error,
           stackTrace,
@@ -2021,12 +2009,6 @@ class DanceEditorController extends ChangeNotifier {
   // -------------------------------------------------------------------------
   // Autosave
   // -------------------------------------------------------------------------
-
-  /// What the autosave draft holds: the editor's state, and the line in the
-  /// free-text composer not yet added (#3120, F30), which an undo entry
-  /// leaves out.
-  EditorSnapshot _draftSnapshot() =>
-      captureSnapshot().copyWith(pendingFreeText: freeTextComposer.pendingText);
 
   /// Debounces autosave writes (500 ms by default, after the last change).
   void scheduleAutosave() {
@@ -2050,15 +2032,11 @@ class DanceEditorController extends ChangeNotifier {
   /// synchronously, before shutdown begins awaiting any editor operation.
   EditorDraftShutdownOperation prepareShutdownFlush() {
     _autosaveTimer?.cancel();
-    // A line in the composer is kept even with nothing else changed (#3120,
-    // F30).
-    if (!_loaded ||
-        _disposed ||
-        (!_dirty && !freeTextComposer.hasPendingLine)) {
+    if (!_loaded || _disposed || !_dirty) {
       return () async {};
     }
     final future = _saveDraft(
-      preparedSnapshot: _draftSnapshot(),
+      preparedSnapshot: captureSnapshot(),
       surfaceErrors: true,
     );
     return () => future;
@@ -2086,7 +2064,7 @@ class DanceEditorController extends ChangeNotifier {
   }) {
     if (!_loaded || _disposed) return Future<void>.value();
     final generation = _draftGeneration;
-    final captured = preparedSnapshot ?? _draftSnapshot();
+    final captured = preparedSnapshot ?? captureSnapshot();
     // Stamped with the dialect its text is in (AUTH-17), so a restore under
     // another converts it, and with the time and the dance version it was
     // edited from (AUTH-10).
@@ -3131,6 +3109,7 @@ class DanceEditorController extends ChangeNotifier {
     return AddChoiceResult.added;
   }
 
+  /// Appends a blank row, for a move or a whole line typed into its Move box.
   void addFigure() {
     figureDrafts.add(FigureDraft());
     pushUndoNow();
@@ -3262,44 +3241,19 @@ class DanceEditorController extends ChangeNotifier {
     _notify();
   }
 
-  /// Inserts the figure(s) parsed from one free-text entry line at the end of
-  /// the list (issue #419, opt-in "Free-text entry"). Each parsed [Figure] —
-  /// a matched taxonomy figure or an unparsed [CustomOrigin.importGap] custom —
-  /// is seeded into an editable [FigureDraft] via
-  /// [FigureDraft.fromFreeTextFigure], which preserves its custom origin so
+  /// Replaces the row [draft], new or not, with the figure(s) parsed from a
+  /// line typed into its Move box (#419, #1177), in its place. Each parsed
+  /// [Figure] (a matched taxonomy figure or an unparsed
+  /// [CustomOrigin.importGap] custom) is seeded into an editable [FigureDraft]
+  /// via [FigureDraft.fromFreeTextFigure], which preserves its custom origin so
   /// parser-gap customs keep the #398 marker and stay reparse-eligible, and
   /// fills in the derived default beats (#1820), by the figure's home form's
   /// definition ([figureTaxonomy]) for a figure borrowed from another form
   /// (ADR-010 §4.4). A single line may yield more than one figure (a
-  /// `;`-compound). Rows are left collapsed. No-op on an empty list.
-  int insertFreeTextFigures(List<Figure> figures) {
-    if (figures.isEmpty) return 0;
-    final inserted = [
-      for (final figure in figures)
-        FigureDraft.fromFreeTextFigure(
-          figure,
-          figureTaxonomy,
-          moveParamDefaults: moveParamDefaults,
-          requireStatedParams: true,
-        ),
-    ];
-    _markEnteredNew(inserted);
-    figureDrafts.addAll(inserted);
-    _renderDraftTextRecursively(inserted);
-    recomputeWarnings();
-    pushUndoNow();
-    scheduleAutosave();
-    _notify();
-    return inserted.length;
-  }
-
-  /// Replaces the row [draft] with the figure(s) parsed from a line typed into
-  /// its Move box (#1177, opt-in "Free-text entry"), in its place. The rows are
-  /// built as [insertFreeTextFigures] builds them, so parser-gap customs keep
-  /// the #398 marker and stay reparse-eligible, and they keep what [draft] had
-  /// beside its move ([FigureDraft.carryRowExtras]). Returns the number of rows
-  /// inserted; 0 (an empty list, or [draft] no longer in the list) changes
-  /// nothing.
+  /// `;`-compound). They keep what [draft] had beside its move
+  /// ([FigureDraft.carryRowExtras]), the first its id too. Returns the number
+  /// of rows inserted; 0 (an empty list, or [draft] no longer in the list)
+  /// changes nothing.
   int replaceWithFreeTextFigures(FigureDraft draft, List<Figure> figures) {
     final index = figureDrafts.indexOf(draft);
     if (figures.isEmpty || index == -1) return 0;
@@ -3354,7 +3308,7 @@ class DanceEditorController extends ChangeNotifier {
       placeShorthandDrafts(drafts);
 
   /// The rows for [figures] parsed from one `;` clause of a shorthand line
-  /// (#1866), built as [insertFreeTextFigures] builds them but not inserted:
+  /// (#1866), built as [replaceWithFreeTextFigures] builds them but not placed:
   /// the caller places them with the line's other clauses through
   /// [placeShorthandDrafts], all or none. A custom row, or a sequence's custom
   /// step, has its default count already ([FigureDraft.fromFreeTextFigure]), and
@@ -4193,7 +4147,6 @@ class DanceEditorController extends ChangeNotifier {
     for (final c in sourceCitations) {
       c.dispose();
     }
-    freeTextComposer.dispose();
     pendingMoveText.dispose();
     super.dispose();
   }

@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:compendium_app/src/data/active_dialect_scope.dart';
 import 'package:compendium_app/src/data/repositories_scope.dart';
-import 'package:compendium_app/src/data/settings_keys.dart';
 import 'package:compendium_app/src/data/shorthand_mappings_controller.dart';
 import 'package:compendium_app/src/data/shorthand_mappings_scope.dart';
 import 'package:compendium_app/src/data/show_custom_figures_scope.dart';
@@ -14,6 +13,7 @@ import 'package:compendium_app/src/screens/dance_editor_screen.dart';
 import 'figures_support.dart';
 import 'support/l10n_harness.dart';
 import 'support/test_repositories.dart';
+import 'support/type_figure.dart';
 
 /// An English Becket is a longways set whose formation detail says Becket, and
 /// its ring is four dancers: "circle left half way" typed in the editor is two
@@ -53,7 +53,6 @@ void main() {
     final controller = ShorthandMappingsController(repos.settings);
     addTearDown(controller.dispose);
     await tester.runAsync(() async {
-      await repos.settings.set(kFreeTextEntryKey, true);
       await repos.userGlossary.upsert(entry);
       await controller.upsertCompound(
         CompoundShorthand(
@@ -132,15 +131,7 @@ void main() {
   }
 
   Future<void> typeInFigureBox(WidgetTester tester, String line) async {
-    await openAddMenu(tester);
-    await tester.tap(find.byKey(const ValueKey('figure-add-figure')));
-    await tester.pumpAndSettle();
-    await tester.enterText(
-      find.byKey(const ValueKey('figure-free-text-field')),
-      line,
-    );
-    await tester.tap(find.byKey(const ValueKey('figure-free-text-submit')));
-    await tester.pumpAndSettle();
+    await typeNewFigure(tester, line);
   }
 
   Future<void> typeInMoveBox(WidgetTester tester, String line) async {

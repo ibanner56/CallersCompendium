@@ -587,10 +587,9 @@ one pull request per step, in this order. The four steps of 23 December
    own taxonomy (`BorrowedFiguresScope.entryTaxonomy`) until steps 3 and 4
    (since step 4, a typed or pasted line it leaves unrecognized is read with
    the other form's grammar too; see below).
-   Contra's stand still, the placeholder a new dance starts with in every
-   form, is never borrowed. A borrowed
-   figure the dance's own form has no counterpart for carries its form's
-   label on its row (`isLabelledBorrowing`). *The maintainer decided*
+   Contra's stand still, the placeholder in every form, is never borrowed.
+   A borrowed figure the dance's own form has no counterpart for carries its
+   form's label on its row (`isLabelledBorrowing`). *The maintainer decided*
    (12 December 2026) that only those rows are labelled: "once a figure makes
    it into a dance form's own taxonomy, it should stand on its own". Rows the
    warning counts because a counterpart shadows them, and square calls, are
@@ -687,11 +686,14 @@ one pull request per step, in this order. The four steps of 23 December
    An exact match moves to the front of its own group only, so a borrowed
    figure is first only when nothing of the dance's own is offered.
    *Implementer's call:* leaving the box takes another form's figure only
-   when Enter would, that is when nothing of the dance's own is offered, so
-   typing "cross" in a contra dance and leaving puts the row's text back
-   rather than borrowing ECD's cross over contra's cross trails. The
-   rejected alternative took the figure the text names exactly (AUTH-1),
-   so Enter and leaving the box chose differently. Nor does another form's
+   when nothing of the dance's own is offered, so typing "cross" in a contra
+   dance and leaving puts the row's text back rather than borrowing ECD's
+   cross over contra's cross trails. The rejected alternative took the
+   figure the text names exactly (AUTH-1). Enter took the first option
+   then, so the two agreed. Since 30 December 2026 Enter takes what was
+   typed ([ux.md](../design/ux.md) §3), so it borrows ECD's cross; leaving
+   a row that has a move stays the more careful of the two (*agent's
+   call*), and leaving an empty row does what Enter would. Nor does another form's
    figure named exactly keep a shorthand of the user's own from being sent,
    on Enter or on leaving the box. *Implementer's call:*
    a borrowed figure named exactly is kept within the list's cap of eight
@@ -722,7 +724,7 @@ one pull request per step, in this order. The four steps of 23 December
    taxonomy that resolves and is not shadowed in the dance
    (`takesBorrowedReading`); otherwise the line stays unrecognized. Its
    callers are free-text entry (`parseFreeTextFigureEntry`'s new
-   `danceForm`, which the dance editor's free-text box, Move box and Add
+   `danceForm`, which the dance editor's Move box and Add
    figures from text sheet pass, as the Dance Organiser import does), the
    re-read of unrecognized lines (`reparseImportGapFigures`, so Re-check),
    the spreadsheet import, which the text and Markdown import reads
@@ -1423,8 +1425,8 @@ What a user sees change:
   this does. Reading square dances from text is a separate issue from this
   record ("it's not like it's a new problem, it was an issue before this
   ADR too").
-  Contra's stand still, the placeholder a new dance starts with, still
-  reads in a square dance (below).
+  Contra's stand still, the placeholder in every form, still reads in a
+  square dance (below).
 - **Contra and English dances.** A line both of the dance's other readers
   leave unread may now be a square call (`Grand square` in a contra dance
   is `sq_grand_square`, labelled · Square), and the picker offers square

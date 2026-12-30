@@ -6,7 +6,7 @@ import '../theme/app_motion.dart';
 /// Accessible affordance flagging a figure the parser could not map to a
 /// structured move and kept verbatim (a [CustomOrigin.importGap] custom) —
 /// whether it arrived from an import or was typed locally in free-text entry
-/// mode (#398/#419).
+/// (#398/#419).
 ///
 /// The signal is **not color-only**: it is a distinct glyph carrying a
 /// [Semantics] label, so it survives for screen-reader and high-contrast users

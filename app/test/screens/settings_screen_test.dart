@@ -76,6 +76,7 @@ import '../support/test_repositories.dart';
 import '../support/finders.dart';
 import '../support/l10n_harness.dart';
 
+import 'package:compendium_app/src/screens/shorthand_mappings_screen.dart';
 import 'package:compendium_app/src/screens/theme_editor_screen.dart';
 import 'package:compendium_app/src/theme/app_breakpoints.dart';
 import 'package:compendium_app/src/widgets/hardware_keyboard_presence.dart';
@@ -1023,36 +1024,37 @@ void main() {
       );
     });
 
-    testWidgets('free-text, shorthands, and walkthroughs stay independent', (
-      tester,
-    ) async {
+    // Free-text entry was a switch here, off by default, that also enabled the
+    // shorthands row; one an earlier version left off does nothing now.
+    testWidgets('there is no Free-text entry switch, and Figure shorthands and '
+        'Walkthrough snippets are always enabled', (tester) async {
       final ctx = await _pumpSettings(tester);
+      await ctx.repos.settings.set(kFreeTextEntryKey, false);
       await openDialect(tester);
 
-      final freeText = find.byKey(const ValueKey('dialect-free-text-entry'));
       final shorthands = find.byKey(
         const ValueKey('dialect-figure-shorthands'),
       );
       final walkthroughs = find.byKey(
         const ValueKey('dialect-walkthrough-snippets'),
       );
-      expect(freeText, findsOneWidget);
+      expect(find.text('Free-text entry'), findsNothing);
       expect(shorthands, findsOneWidget);
       expect(walkthroughs, findsOneWidget);
-      expect(tester.widget<ListTile>(shorthands).enabled, isFalse);
-
-      await tester.tap(freeText);
-      await tester.pumpAndSettle();
-      expect(await ctx.repos.settings.get(kFreeTextEntryKey), isTrue);
       expect(tester.widget<ListTile>(shorthands).enabled, isTrue);
+      expect(tester.widget<ListTile>(walkthroughs).enabled, isTrue);
 
       await tester.tap(
         find.byKey(const ValueKey('dialect-canonical-figure-text')),
       );
       await tester.pumpAndSettle();
       expect(await ctx.repos.settings.get(kCanonicalFigureTextKey), isTrue);
-      expect(tester.widget<SwitchListTile>(freeText).value, isTrue);
+      expect(tester.widget<ListTile>(shorthands).enabled, isTrue);
       expect(tester.widget<ListTile>(walkthroughs).enabled, isTrue);
+
+      await tester.tap(shorthands);
+      await tester.pumpAndSettle();
+      expect(find.byType(ShorthandMappingsScreen), findsOneWidget);
     });
 
     testWidgets('renders every preset as a read-only row with a badge', (
