@@ -271,6 +271,305 @@ void main() {
       }
     });
 
+    test('`once and a half` is read after a role word too', () {
+      // One of the caller's dialect, and one the app knows the meaning of.
+      for (final (role, dialect) in [
+        (
+          'jets',
+          Dialect(name: 'Jets', roles: const {'role2': RoleTerm('jet')}),
+        ),
+        ('follows', Dialect.leadsFollows),
+        ('ravens', null),
+      ]) {
+        List<Figure> read(String line) =>
+            parseFreeTextFigureEntry('$role $line', dialect: dialect);
+        final f = read('allemande left once and a half').single;
+        expect(f.params['who'], 'role2s', reason: role);
+        expect(f.params['travel'], 1.5, reason: role);
+        expect(f.note, isNull, reason: role);
+        // Words after it that the grammar can't use are a note, as without.
+        final noted = read('allemande left once and a half to neighbor').single;
+        expect(noted.move, 'allemande', reason: role);
+        expect(noted.params['travel'], 1.0, reason: role);
+        expect(noted.note, 'and a half to neighbor', reason: role);
+        final smile = read('allemande left once and a half (smile)').single;
+        expect(smile.note, 'and a half (smile)', reason: role);
+        final chain = read('chain once and a half (across)').single;
+        expect(chain.move, 'chain', reason: role);
+        expect(chain.note, 'once and a half (across)', reason: role);
+      }
+    });
+
+    test('an amount in brackets is the figure\'s, not a note', () {
+      void reads(String line, String move, Map<String, Object?> params) {
+        final f = parseFreeTextFigureEntry(line).single;
+        expect(f.move, move, reason: line);
+        expect(f.params, params, reason: line);
+        expect(f.note, isNull, reason: line);
+      }
+
+      for (final amount in [
+        '(1 1/2)',
+        '[1 1/2]',
+        '( 1-1/2 )',
+        '(1½)',
+        '(1 ½)',
+        '(1.5)',
+        '(1 1/2x)',
+        '(once and a half)',
+        '(1 & 1/2)',
+      ]) {
+        reads('partner do si do $amount', 'do_si_do', {
+          'who': 'partners',
+          'travel': 1.5,
+        });
+      }
+      reads('ravens allemande left (3/4)', 'allemande', {
+        'who': 'role2s',
+        'hand': 'left',
+        'travel': 0.75,
+      });
+      reads('neighbor allemande left (1x)', 'allemande', {
+        'who': 'neighbors',
+        'hand': 'left',
+        'travel': 1.0,
+      });
+      for (final (amount, places) in [
+        ('half', 2),
+        ('halfway', 2),
+        ('full', 4),
+        ('once', 4),
+        ('twice', 8),
+        ('2x', 8),
+      ]) {
+        reads('circle left ($amount)', 'circle', {
+          'direction': 'left',
+          'places': places,
+        });
+      }
+      reads('circle left (¾)', 'circle', {'direction': 'left', 'places': 3});
+      // An amount that the figure keeps in two values.
+      reads('poussette (1 1/2)', 'poussette', {
+        'fraction': 'other',
+        'amount': 1.5,
+      });
+      // The count at either end is still the count.
+      for (final line in ['circle left (3/4) (8)', '8 circle left (3/4)']) {
+        reads(line, 'circle', {'direction': 'left', 'places': 3, 'beats': 8});
+      }
+    });
+
+    test('an amount in brackets stays with the figure it follows', () {
+      final both = parseFreeTextFigureEntry(
+        'partner swing; ladies allemande right (1 1/2)',
+      );
+      expect(both.first.params, {'who': 'partners'});
+      expect(both.last.params['travel'], 1.5);
+      // It was lost without a trace on a side of a meanwhile.
+      final sides = parseFreeTextFigureEntry(
+        'circle left (1/2) || ladies chain',
+      ).single.subFigures;
+      expect(sides.first.params, {'direction': 'left', 'places': 2});
+      expect(sides.last.move, 'chain');
+      // Though the other side isn't read.
+      final hey = parseFreeTextFigureEntry(
+        'hey || circle left, [1 1/2]',
+      ).single.subFigures;
+      expect(hey.map((f) => f.move), ['custom', 'circle']);
+      expect(hey.last.params['places'], 6);
+      // Each on its own: a swing takes no amount, so that one is its note.
+      final one = parseFreeTextFigureEntry(
+        'partner swing (1/2); neighbor allemande left (1 1/2)',
+      );
+      expect(one.first.note, '1/2');
+      expect((one.last.params['travel'], one.last.note), (1.5, null));
+    });
+
+    test('an amount in brackets never changes anything else', () {
+      void keeps(String line, Map<String, Object?> params, String? note) {
+        final f = parseFreeTextFigureEntry(line).single;
+        expect(f.params, params, reason: line);
+        expect(f.note, note, reason: line);
+      }
+
+      const once = {'who': 'neighbors', 'hand': 'left', 'travel': 1.0};
+      // The line states another amount already.
+      keeps('neighbor allemande left once (1 1/2)', once, '1 1/2');
+      keeps('neighbor allemande left 1 (1/2)', once, '1/2');
+      // The figure takes none.
+      keeps('partner swing (1/2)', {'who': 'partners'}, '1/2');
+      // A whole number is a count.
+      keeps('partner do si do (2)', {'who': 'partners', 'beats': 2}, null);
+      // Other words in brackets are a note as before.
+      keeps('partner do si do (1 1/2) (smile)', {
+        'who': 'partners',
+        'travel': 1.5,
+      }, 'smile');
+      keeps('ladies do si do (1 1/2) (smile)', {
+        'who': 'role2s',
+        'travel': 1.5,
+      }, 'smile');
+      keeps('circle left (8) (5/4)', {'direction': 'left', 'places': 5}, '8');
+      // Without its brackets, the 2 would be a count, and the turn a quarter.
+      keeps('(2 1/4) partner do si do', {'who': 'partners'}, '2 1/4');
+      // Nor is it six places, which a circle once and a half is.
+      const places = 'circle left (1 1/2) places';
+      expect(parseFreeTextFigureEntry(places).single.params['text'], places);
+      final sides = parseFreeTextFigureEntry(
+        '(2 1/4) partner do si do || ladies chain',
+      ).single;
+      expect(sides.params['beats'], 0);
+      expect(sides.subFigures.first.params, {'who': 'partners'});
+      expect(sides.subFigures.first.note, '2 1/4');
+    });
+
+    test('neither of two amounts in brackets is a figure\'s', () {
+      for (final (line, params, note) in [
+        (
+          'ladies allemande left (full) (1 1/2)',
+          {'who': 'role2s', 'hand': 'left'},
+          'full',
+        ),
+        ('circle left (3 places) (once)', {'direction': 'left'}, null),
+      ]) {
+        final f = parseFreeTextFigureEntry(line).single;
+        expect(f.params, params, reason: line);
+        expect(f.note, note ?? isNotNull, reason: line);
+      }
+      const both = 'circle left (half) (twice)';
+      expect(parseFreeTextFigureEntry(both).single.params['text'], both);
+      // One for each of two figures is.
+      final two = parseFreeTextFigureEntry(
+        'partner swing (1/2); circle left (twice)',
+      );
+      expect(two.first.note, '1/2');
+      expect(two.last.params['places'], 8);
+    });
+
+    test('an amount in brackets leaves the other side its dancers', () {
+      (Object?, Object?) read(String side) {
+        final sides = parseFreeTextFigureEntry(
+          'balance while $side (1 1/2)',
+        ).single.subFigures;
+        expect(sides.first.move, 'balance');
+        return (sides.first.params['who'], sides.last.params['travel']);
+      }
+
+      expect(read('ones do si do'), ('neighbors', 1.5));
+      // With no brackets this balance is everyone's, so the amount isn't used.
+      expect(read('first corners gypsy'), ('neighbors', null));
+    });
+
+    test('the 1 of an amount that starts a line is not its count', () {
+      void reads(String line, Map<String, Object?> params) {
+        final f = parseFreeTextFigureEntry(line).single;
+        expect(f.params, params, reason: line);
+        expect(f.note, isNull, reason: line);
+      }
+
+      const turn = {'who': 'neighbors', 'hand': 'left', 'travel': 1.5};
+      reads('1 1/2 allemande left neighbor', turn);
+      reads('1 ½ allemande left neighbor', turn);
+      reads('1 and a half allemande left neighbor', turn);
+      reads('1 & 1/2 allemande left neighbor', turn);
+      reads('1 and three quarters allemande left neighbor', {
+        ...turn,
+        'travel': 1.75,
+      });
+      const hyphen = '1 and three-quarters allemande left neighbor';
+      expect(parseFreeTextFigureEntry(hyphen).single.params, {'text': hyphen});
+      reads('(1 1/2) neighbor allemande left', turn);
+      reads('(1 and a half) neighbor allemande left', turn);
+      reads('8 1 1/2 neighbor allemande left', {...turn, 'beats': 8});
+      // Any other number before a fraction is one still.
+      reads('8 3/4 circle left', {
+        'direction': 'left',
+        'places': 3,
+        'beats': 8,
+      });
+    });
+
+    test('an English line reads an amount in brackets the same way', () {
+      final f = parseFreeTextFigureEntry(
+        'partners two hand turn (1 1/2)',
+        taxonomy: shippedTaxonomies.forForm(DanceForm.ecd),
+        danceForm: DanceForm.ecd,
+      ).single;
+      expect(f.move, 'ecd_two_hand_turn');
+      expect((f.params['travel'], f.note), (1.5, null));
+      // The English reader keeps the `x` in the note it makes.
+      final arming = parseFreeTextFigureEntry(
+        'arm right (1 1/2x)',
+        taxonomy: shippedTaxonomies.forForm(DanceForm.ecd),
+        danceForm: DanceForm.ecd,
+      ).single;
+      expect((arming.params['travel'], arming.note), (1.5, null));
+    });
+
+    test('an English circle keeps an amount over its hands as a note', () {
+      // The grammar reads `circle left 4 1/2` as four hands, half way.
+      for (final amount in ['4 1/2', '4.5']) {
+        final f = parseFreeTextFigureEntry(
+          'circle left ($amount)',
+          danceForm: DanceForm.ecd,
+          taxonomy: shippedTaxonomies.forForm(DanceForm.ecd),
+        ).single;
+        expect(f.params, {'direction': 'left'}, reason: amount);
+        expect(f.note, amount);
+      }
+    });
+
+    test(
+      'a square line keeps the sides it reads beside one with an amount',
+      () {
+        final sides = parseFreeTextFigureEntry(
+          'gents star left (3/4) while ladies orbit',
+          danceForm: DanceForm.square,
+          taxonomy: shippedTaxonomies.forForm(DanceForm.square),
+        ).single.subFigures;
+        expect(sides.map((f) => f.move), ['custom', 'orbit']);
+      },
+    );
+
+    test('a spoken amount and a role word leave a square line its sides', () {
+      final sides = parseFreeTextFigureEntry(
+        'ravens two hand turn once and a half while larks square through',
+        danceForm: DanceForm.square,
+        taxonomy: shippedTaxonomies.forForm(DanceForm.square),
+      ).single.subFigures;
+      expect(sides.map((f) => f.isCustom), [false, false]);
+      expect(sides.first.params['travel'], 1.5);
+    });
+
+    test('a side that is not read keeps a spoken amount as typed', () {
+      final sides = parseFreeTextFigureEntry(
+        'ravens swing || larks swing once and a half',
+      ).single.subFigures;
+      expect(sides.last.isCustom, isTrue);
+      expect(sides.last.params['text'], contains('once and a half'));
+    });
+
+    test('a long line keeps its amounts in brackets', () {
+      const line = 'partner do si do (1 1/2)';
+      Figure read(int spaces) => parseFreeTextFigureEntry(
+        '$line; partner swing (${'x' * spaces})',
+      ).first;
+      expect(read(100).params['travel'], 1.5);
+      expect(read(110).params['travel'], isNull);
+      expect(read(110).note, '1 1/2');
+    });
+
+    test('six amounts in brackets are read off one line', () {
+      final read = parseFreeTextFigureEntry(
+        List.filled(7, 'ones do si do (1/2)').join('; '),
+      );
+      expect(read.map((f) => f.params['travel']), [
+        for (var i = 0; i < 6; i++) 0.5,
+        null,
+      ]);
+      expect(read.last.note, '1/2');
+    });
+
     test('a line the rewrite does not rescue keeps its typed text', () {
       final f = parseFreeTextFigureEntry('frobnicate once and a half').single;
       expect(f.isCustom, isTrue);

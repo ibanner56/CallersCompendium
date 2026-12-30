@@ -10,16 +10,19 @@ import 'recognizer_guard.dart';
 
 /// The "typed by a caller" grammar of free-text entry (#1826): what a caller
 /// types that the import grammar, which follows how source sites write calls,
-/// does not read. Free-text entry only; imports and the "Re-parse custom
-/// figures" upgrade never consult it, except through the name-only square
-/// reader (`readSquareCallName`, ADR-010 §9), which Re-check reads a square
-/// call's name with.
+/// does not read. Free-text entry only: the dance editor's, and that of the Dance
+/// Organiser import, whose lines a caller typed. Other imports and the
+/// "Re-parse custom figures" upgrade never consult it, except through the
+/// name-only square reader (`readSquareCallName`, ADR-010 §9), which Re-check
+/// reads a square call's name with.
 ///
-/// Two parts, both bounded by the free-text line cap and never throwing on a
+/// Three parts, all bounded by the free-text line cap and never throwing on a
 /// line they cannot read (an `Error` from a bug is rethrown while assertions
 /// are on, [rethrowRecognizerError], #2998):
 /// - [rewriteTypedSpellings], spoken turn amounts rewritten to the numerals the
 ///   grammar reads, tried before the line is parsed;
+/// - [bracketedAmount], an amount added in brackets, which the grammar keeps as
+///   a note;
 /// - [figureFromTypedName], a lookup of a move's name, alone or after a
 ///   dancer, tried only when every parse of the line has failed; the same
 ///   lookup after a dancer's discouraged term has been read by its meaning is
@@ -45,6 +48,23 @@ String rewriteTypedSpellings(String text) {
     return '1 1/4';
   });
 }
+
+/// An amount alone in brackets, as a caller adds one to a figure: `(1 1/2)`,
+/// `(1½)`, `(3/4)`, `(1.5)`, `(1x)`, `(half)`, `(once and a half)`. A whole
+/// number alone is a count, and one of 3 or more with a fraction is no amount that
+/// callers write: the English grammar reads the 4 of `circle left 4 1/2` as
+/// hands. The amount is group 1, without the `x` of `(1 1/2x)`, which the grammar
+/// reads only after a whole number.
+final RegExp bracketedAmount = RegExp(
+  r'[(\[]\s*('
+  r'(?:[12](?:\s+(?:and|&)\s+|[\s-]+))?\d/\d|'
+  r'(?:[12](?:\s+(?:and|&)\s+|[\s-]*))?[½¼¾]|[0-2]\.\d{1,2}|\d{1,2}x|'
+  r'half(?:way)?|full|once|twice|'
+  r'(?:once|one|1)\s+(?:and|&)\s+'
+  r'(?:a\s+half|a\s+quarter|(?:a\s+)?three\s+quarters)'
+  r')x?\s*[)\]]',
+  caseSensitive: false,
+);
 
 /// A name's target: a move or alias id and the params the name itself states.
 typedef _Named = ({String move, Map<String, Object?> params});
