@@ -1056,7 +1056,7 @@ def _interrupted_run_stops(step_is_fast: bool) -> None:
 
         # An interrupt is only an exception while Python's own handler is
         # installed, and it is not in a process started with SIGINT ignored
-        # (a shell's background job, for one).
+        # (a script's background job, for one).
         previous = signal.signal(signal.SIGINT, signal.default_int_handler)
         interrupter = threading.Thread(target=interrupt)
         try:
@@ -5164,6 +5164,9 @@ def test_core_coverage_driver_stops_the_runner_when_interrupted() -> None:
             core, dart, state, env = _fake_dart_setup(Path(tmp), [{"hang": True, "child": True}])
             code = (
                 "import importlib.util, sys, signal\n"
+                # Python sets this at start-up, but not in a process started
+                # with SIGINT ignored, as `&` in a script starts one.
+                "signal.signal(signal.SIGINT, signal.default_int_handler)\n"
                 f"spec = importlib.util.spec_from_file_location('d', {str(driver_path)!r})\n"
                 "m = importlib.util.module_from_spec(spec); sys.modules['d'] = m\n"
                 "spec.loader.exec_module(m)\n"
