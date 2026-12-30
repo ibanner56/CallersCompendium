@@ -1383,9 +1383,9 @@ joins the move after it, with both counts: `neighbor balance (4) neighbor swing
 
 - one of them can't be read as a figure in full, such as `partner swing (face
   across) (8) circle left (8)`: the words left over may matter to the next one;
-- one of them has neither a count of its own nor a `;` beside it, or one count is
-  for two figures with a `;` between them: `(8) circle left; star left (8) partner
-  swing`;
+- one of them has no count of its own, even with a `;` beside it: `neighbor swing
+  (8), circle left, partner swing (8)`, `circle left; partner do si do (8) partner
+  swing (8)`, `(8) circle left; star left (8) partner swing`;
 - a word or sign beside a count may say that they aren't danced one after the
   other: `ones swing (8) while twos circle left (8)`, `partner swing (8) / neighbor
   swing (8)`;
