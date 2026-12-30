@@ -134,6 +134,19 @@ Future<Set<String>> collectSensitiveTerms(
     }
   }
 
+  // Figures as stored JSON, of a value that is read leniently.
+  void addStoredFigures(Object? figures) {
+    if (figures is! List) return;
+    for (final raw in figures) {
+      if (raw is! Map) continue;
+      try {
+        addFigureContent(figureFromJson(raw.cast<String, Object?>()));
+      } on Object {
+        // diagnostics: silent — a figure that does not decode has no figure content to read; the text of the value that holds it is still collected.
+      }
+    }
+  }
+
   for (final dance in await repositories.dances.listAll(includeDeleted: true)) {
     add(dance.title);
     add(dance.formation.detail);
@@ -277,16 +290,7 @@ Future<Set<String>> collectSensitiveTerms(
       if (payload['gerundTemplate'] case final String template) add(template);
       // A term's source citation (#1023), which can name a published author.
       add(glossaryTermSource(payload));
-      if (payload['figures'] case final List<Object?> figures) {
-        for (final raw in figures) {
-          if (raw is! Map) continue;
-          try {
-            addFigureContent(figureFromJson(raw.cast<String, Object?>()));
-          } on Object {
-            // diagnostics: silent — a template that no longer decodes has no figure content to read; the entry's own text is still collected.
-          }
-        }
-      }
+      addStoredFigures(payload['figures']);
     }
   }
   for (final note in await repositories.figureNotes.listAll(
@@ -420,7 +424,11 @@ Future<Set<String>> collectSensitiveTerms(
     ).value;
     if (taught == null) {
       add(value is String ? value : jsonEncode(value));
-      if (value is Map) add(value['text']);
+      // One from a newer version of the app is kept, and reads in part.
+      if (value is Map) {
+        add(value['text']);
+        addStoredFigures(value['figures']);
+      }
       continue;
     }
     add(taught.lesson.text);

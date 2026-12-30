@@ -259,6 +259,7 @@ const Map<String, String> _settingsSources = {
   'explained line figure note': 'TERMSRC explained line note',
   'explained line figure wording': 'TERMSRC explained line wording',
   'unreadable explained line': 'TERMSRC unreadable explained line',
+  'unreadable explained line figure note': 'TERMSRC unreadable line note',
   'starting program slot text': 'TERMSRC starting program note',
   'calendar title filter': 'TERMSRC calendar title filter',
   // The settings keys the registry classifies as personal data
@@ -544,6 +545,15 @@ Future<void> _populate(CompendiumRepositories repos) async {
   await repos.settings.set('${wordingLessonKeyPrefix}fixture-newer', {
     'v': wordingLessonFormatVersion + 1,
     'text': _settingsSources['unreadable explained line'],
+    'figures': [
+      // One that doesn't decode doesn't hide the next.
+      {'move': 1},
+      {
+        'move': 'swing',
+        'newer': true,
+        'note': _settingsSources['unreadable explained line figure note'],
+      },
+    ],
   });
   await repos.settings.set(
     kDefaultStartingProgramKey,
