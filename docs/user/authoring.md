@@ -1482,7 +1482,8 @@ whether you changed the match or not.
 - Lines you [add several at once](#add-several-figures-at-once) or
   [import](./imports.md) are read without what you have taught the app, and you
   aren't asked about them.
-- The app keeps up to 1,000 learned figures. After that it still puts your answer
+- The app keeps up to 1,000 learned figures. Each line you explain counts as one,
+  even if it stands for several figures. After that the app still puts your answer
   in the dance, and says that it couldn't save the line.
 - What you have taught the app is in your
   [backups](./backup-portability.md) and syncs with
