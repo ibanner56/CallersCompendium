@@ -12781,6 +12781,9 @@ class AppLocalizationsDa extends AppLocalizations {
   String get syncSavedSearchLabel => 'Gemt søgning';
 
   @override
+  String get syncWordingLessonLabel => 'Forklaret linje';
+
+  @override
   String get shorthandsCompoundIntro =>
       'Når Fri tekstindtastning er slået til, tilføjer du en af dine egne figurer med de værdier, der er valgt her, ved at skrive en af disse kortformer som en hel linje, mens du redigerer en dans.';
 

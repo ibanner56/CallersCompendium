@@ -255,6 +255,10 @@ const Map<String, String> _settingsSources = {
   'program template rule label': 'TERMSRC template rule label',
   'saved search tune': 'TERMSRC saved search tune',
   'saved search text field value': 'TERMSRC saved search field value',
+  'explained line': 'TERMSRC explained line',
+  'explained line figure note': 'TERMSRC explained line note',
+  'explained line figure wording': 'TERMSRC explained line wording',
+  'unreadable explained line': 'TERMSRC unreadable explained line',
   'starting program slot text': 'TERMSRC starting program note',
   'calendar title filter': 'TERMSRC calendar title filter',
   // The settings keys the registry classifies as personal data
@@ -525,6 +529,21 @@ Future<void> _populate(CompendiumRepositories repos) async {
         },
       },
     },
+  });
+  // A line the caller explained, and one from a newer build.
+  await repos.wordingLessons.teach(
+    text: _settingsSources['explained line']!,
+    figures: [
+      parseFreeTextFigureEntry('neighbor swing').single.copyWith(
+        note: _settingsSources['explained line figure note'],
+        wordingOverride: _settingsSources['explained line figure wording'],
+      ),
+    ],
+    form: DanceForm.contra,
+  );
+  await repos.settings.set('${wordingLessonKeyPrefix}fixture-newer', {
+    'v': wordingLessonFormatVersion + 1,
+    'text': _settingsSources['unreadable explained line'],
   });
   await repos.settings.set(
     kDefaultStartingProgramKey,

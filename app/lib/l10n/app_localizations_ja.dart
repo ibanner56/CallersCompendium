@@ -12273,6 +12273,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get syncSavedSearchLabel => '保存した検索';
 
   @override
+  String get syncWordingLessonLabel => '説明した行';
+
+  @override
   String get shorthandsCompoundIntro =>
       '「フリーテキスト入力」がオンのとき、ダンスの編集中にこれらのいずれかを1行全体として入力すると、ここで選んだ値で自分のフィギュアが追加されます。';
 

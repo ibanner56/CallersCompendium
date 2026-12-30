@@ -26,7 +26,8 @@ import '../data/settings_keys.dart' show kSyncIdKey;
 /// choreographer names and locations, published-source authors and urls —
 /// plus the serialized records the Device Sync review and deletion queues
 /// hold, and the caller's words kept in settings: saved searches, program
-/// templates, the calendar address and its title filter.
+/// templates, the lines they explained and what those mean, the calendar
+/// address and its title filter.
 ///
 /// Since the scrubbed export withholds `errorMessage` except for the typed
 /// types in `CrashLogRecord.messageSafeErrorTypes` (whose message still passes
@@ -94,6 +95,9 @@ Future<Set<String>> collectSensitiveTerms(
 
   void addFigureContent(Figure figure) {
     add(figure.note);
+    // Its own wording and walkthrough line in this dance (#411).
+    add(figure.wordingOverride);
+    add(figure.walkthroughOverride);
     // A custom (free-text) figure keeps its text in params['text'] (taxonomy
     // `customMove`), not in `note`. This is the stored form: the editor saves
     // it through the dialect chokepoint, so role words are canonical here.
@@ -403,6 +407,24 @@ Future<Set<String>> collectSensitiveTerms(
     for (final entry in template.entries) {
       if (!isProgramTemplateBreakText(entry.text)) add(entry.text);
     }
+  }
+  // The lines the caller explained (ADR-015), and the notes and wordings in
+  // what they said those mean.
+  for (final key in await repositories.settings.keysWithPrefix(
+    wordingLessonKeyPrefix,
+  )) {
+    final value = await repositories.settings.get(key);
+    final taught = TaughtLesson.decode(
+      key.substring(wordingLessonKeyPrefix.length),
+      value,
+    ).value;
+    if (taught == null) {
+      add(value is String ? value : jsonEncode(value));
+      if (value is Map) add(value['text']);
+      continue;
+    }
+    add(taught.lesson.text);
+    taught.lesson.figures.forEach(addFigureContent);
   }
   // The legacy Starting program, shown as the first template until the
   // caller first changes their templates, and kept after that.

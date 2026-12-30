@@ -12852,6 +12852,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get syncSavedSearchLabel => 'Opgeslagen zoekopdracht';
 
   @override
+  String get syncWordingLessonLabel => 'Uitgelegde regel';
+
+  @override
   String get shorthandsCompoundIntro =>
       'Als vrije tekstinvoer aanstaat, voegt het typen van een van deze afkortingen als hele regel tijdens het bewerken van een dans een van je eigen figuren toe, met de waarden die hier zijn gekozen.';
 

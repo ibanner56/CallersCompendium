@@ -3,7 +3,8 @@ import 'package:compendium_core/compendium_core.dart'
         DanceForm,
         EventRuleOrder,
         savedSearchKeyPrefix,
-        syncCapabilityKeyPrefix;
+        syncCapabilityKeyPrefix,
+        wordingLessonKeyPrefix;
 
 import '../../l10n/app_localizations.dart';
 import '../data/figure_count_format.dart';
@@ -179,6 +180,10 @@ String? syncSettingLabel(AppLocalizations l10n, String key) => switch (key) {
   // own name, which syncSettingValueText shows.
   final key when key.startsWith(savedSearchKeyPrefix) =>
     l10n.syncSavedSearchLabel,
+  // One lesson per key (ADR-015): the name of the setting, not the line, which
+  // syncSettingValueText shows.
+  final key when key.startsWith(wordingLessonKeyPrefix) =>
+    l10n.syncWordingLessonLabel,
   // One program template per key (#2337), whatever its id.
   final key when key.startsWith('program_template:') =>
     l10n.settingsProgramTemplatesTitle,
@@ -199,6 +204,11 @@ String syncSettingValueText(
   if (key != null && key.startsWith(savedSearchKeyPrefix) && value is Map) {
     final name = value['name'];
     if (name is String && name.trim().isNotEmpty) return _clip(name);
+  }
+  // A lesson is one object holding a line and its figures: the line names it.
+  if (key != null && key.startsWith(wordingLessonKeyPrefix) && value is Map) {
+    final text = value['text'];
+    if (text is String && text.trim().isNotEmpty) return _clip(text);
   }
   // The rule picker's order (#2341), as Settings names it.
   // A value this build does not know falls through to its text.

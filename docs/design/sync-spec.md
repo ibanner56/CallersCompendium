@@ -3119,8 +3119,8 @@ republishes, which is an ordinary upload and needs no special path.
    than a UUID: two attached devices that each set the same shareable preference
    before the next pass reach exactly this state, and any `shareable` settings
    key can: the exact keys `settingsClassifications` marks `shareable`, and those
-   under the prefixes `program_template:`, `saved_search:` and
-   `sync_capabilities:` (§6.15).
+   under the prefixes `program_template:`, `saved_search:`, `wording_lesson:`
+   and `sync_capabilities:` (§6.15).
    Records with UUID ids reach it too, because archive
    import preserves ids, so two devices importing one bundle and then editing it
    locally collide on the same id.
@@ -5826,6 +5826,23 @@ lists every other capability but this one holds it closed and is named for it,
 while what the others gate publishes past it. The server validates settings
 keys through the registry it is built from, so it MUST be deployed before the
 first client build that advertises `weekendsAndSeries.v1` (§7.2).
+
+**`wordingLessons.v1`.** Gates every settings key that starts with
+`wording_lesson:`, tombstones included: one lesson, a line the user explained
+to the app and the figures it means, is one setting record
+([ADR-015](../adr/015-learning-a-callers-wordings.md) §6, added 2026-12-30). A
+build that does not know the prefix keeps such a record whole (ADR-004) but
+reads no line with it, so they wait for every device to advertise the
+capability. Two devices that each explain the same line while offline hold two
+records, each with its own id. The one explained later is used on every device,
+as its value says when that was; the other goes when the line is explained
+again or the later one is deleted. The reference client gates the prefix from the change that adds storage
+for lessons, before anything can make one, and does not advertise the capability
+yet, so its lessons stay on the device with no notice (*Reporting*), as
+`savedSearches.v1` did until #2325 was complete. The change that lets a user
+explain a line advertises it, subject to *Rollout*. The server validates the prefix
+through the registry it is built from, so it MUST be deployed before the first
+client build that advertises `wordingLessons.v1` (§7.2).
 
 **Server.** The server needs no code for the gate. It validates settings keys
 and record kinds through the registry it is built from, so it MUST be deployed

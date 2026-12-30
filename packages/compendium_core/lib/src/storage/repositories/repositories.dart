@@ -33,6 +33,7 @@ import 'sync_local_repository.dart';
 import 'tag_repository.dart';
 import 'user_glossary_repository.dart';
 import 'venue_repository.dart';
+import 'wording_lesson_repository.dart';
 import '../existence.dart';
 
 const _shareableTextNormalisationAlgorithmVersion = 2;
@@ -285,6 +286,11 @@ class CompendiumRepositories {
   late final SavedSearchRepository savedSearches = SavedSearchRepository(
     settings,
   )..usage.register(eventRuleUseKind, eventRules.usesOfSavedSearch);
+
+  /// The lines the caller has explained (ADR-015), one settings value each.
+  late final WordingLessonRepository wordingLessons = WordingLessonRepository(
+    settings,
+  );
 
   /// The caller's event rules (#2340).
   late final EventRuleRepository eventRules = EventRuleRepository(db);

@@ -2,10 +2,10 @@
 
 - **Status**: Accepted (29 December 2026). Proposed the same day; the
   maintainer answered its open questions that day (§8). The learner of §3 is
-  built in the core library, reasons included, and nothing in the app uses it
-  yet. Not built (§9): storage, sync and backup; the prompt; showing and
-  correcting the reasons; the review screen; and pasted text, imports and
-  re-checking. Issue
+  built in the core library, reasons included, and so are storage, sync and
+  backup of the lessons (§6). Nothing in the app makes or uses a lesson yet. Not
+  built (§9): the prompt; showing and correcting the reasons; the review screen;
+  and pasted text, imports and re-checking. Issue
   [#3389](https://github.com/ibanner56/CallersCompendium/issues/3389) tracks
   these.
 - **Roadmap item**: none.
@@ -157,8 +157,9 @@ written for it is only read back exactly, and so is one whose figure the app's
 own reader borrows from another dance form (ADR-010). A progression and a step's
 marks say where the figure stood in its dance, so they aren't learned at all. A
 lesson can't use a figure the caller made themselves (*author's call*): that
-figure can change or be deleted, and how a lesson then follows it is for stage 2
-of §9 to settle.
+figure can change or be deleted, and nothing says yet how a lesson would then
+follow it. `WordingLessonRepository.teach` refuses such a lesson, so the prompt
+has to say so when a caller picks one of their own figures.
 
 ### 3.3 The order of reading
 
@@ -355,17 +356,37 @@ files, and not to published sources (*the maintainer decided*, §8, question 2).
    §8, question 6), but not for a dance that came from a published source: that is
    the author's reading of question 2.
 
-## 6. Storage, sync and backup (not built)
+## 6. Storage, sync and backup
 
 - One settings record per lesson, under a prefix, as saved searches have
   (`saved_search:<id>`): the line, its figures, "only this line", the dance
   form, and when it was taught, which orders the lessons on every device. *The
-  maintainer decided* on one record per lesson (§8, question 1).
-- A new sync capability holds the records back until every attached device can
-  read them (sync specification §6.15). No database migration is needed. The
-  server has to be deployed before a client that advertises the capability.
-- Records under the prefix join the backup's validated settings, so an export
-  holds them.
+  maintainer decided* on one record per lesson (§8, question 1). The key is
+  `wording_lesson:<id>`, `TaughtLesson` reads and writes the value, and
+  `WordingLessonRepository` keeps the lessons. No database migration was needed.
+- A line has one lesson for each dance form. Explaining it again replaces what
+  it meant and removes any other lesson for it, which two devices can each have
+  added (*author's call*). It is the same line when the words and the count are,
+  whatever its capitals and punctuation, except that a line of several figures
+  has to be divided at the same places (`areForSameLine`). Rejected: keeping
+  both. The older one would never be used, and would come back if the
+  caller deleted the newer. Until one of them is explained again or deleted, the
+  newer is used; deleting it deletes the older with it.
+- A device takes no more than 1,000 lessons by explaining lines (*author's
+  call*), since §11 asks for the cost to be looked at again beyond that. A
+  peer's lessons are never refused.
+- A lesson that a newer version of the app wrote, in a form that this one could
+  not write back whole, is kept and not used, also by a restore of a backup
+  (*author's call*). Rejected: refusing it there, as a saved search from a newer
+  version is. The restore would delete it, and sync would then delete it on the
+  device that has the newer version. One with a figure that this version doesn't
+  know can be read, and isn't used either.
+- The sync capability `wordingLessons.v1` holds the records back until every
+  attached device can read them (sync specification §6.15). The app doesn't
+  advertise it until it has the prompt, so until then lessons stay on their
+  device. The server has to be deployed before a client that advertises it.
+- Records under the prefix are among the backup's validated settings, so an
+  export holds them.
 - Privacy: the line is text the caller typed, so it could contain a name. *The
   maintainer decided* (§8, question 8) that it is classified as a saved search
   is: the app user's own configuration, which syncs between their devices and
@@ -446,10 +467,11 @@ with them.
 5. The review screen.
 6. Pasted text, imports, and "Re-check unrecognized figures" with lessons.
 
-Only stage 1 is built. Issue
+Stages 1 and 2 are built. Issue
 [#3389](https://github.com/ibanner56/CallersCompendium/issues/3389) tracks the
-rest, with acceptance criteria. Stage 2 comes first because a lesson that is lost
-teaches callers not to bother.
+rest, with acceptance criteria. Stage 2 came before the prompt because a lesson
+that is lost teaches callers not to bother. The prompt advertises
+`wordingLessons.v1` (§6).
 
 ## 10. Consequences
 

@@ -11910,6 +11910,10 @@
   "@syncSavedSearchLabel": {
     "x-sourceSha256": "b0e17e59d9f6e5bc3e78c1a3e9b9d40c3238a69046c0726a97282e9e03a14703"
   },
+  "syncWordingLessonLabel": "Forklaret linje",
+  "@syncWordingLessonLabel": {
+    "x-sourceSha256": "ce449c64609be4a305f639adfb795d97dcae6d8ac72a1ee99630a83e136dcba1"
+  },
   "shorthandsCompoundIntro": "Når Fri tekstindtastning er slået til, tilføjer du en af dine egne figurer med de værdier, der er valgt her, ved at skrive en af disse kortformer som en hel linje, mens du redigerer en dans.",
   "@shorthandsCompoundIntro": {
     "x-sourceSha256": "80090b751b53b2c67b417cdeed684cb8b14db7c4fa9ea70f67e05421fec4f587"

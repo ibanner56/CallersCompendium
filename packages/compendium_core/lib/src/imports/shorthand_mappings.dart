@@ -246,20 +246,34 @@ class ShorthandMappings {
     return _passesValidation(normalized, taxonomy) ? normalized : null;
   }
 
+  /// The figures of a stored list, or null when [figureFromJson] can't read one
+  /// of them, a container's included, or one has something this build doesn't
+  /// know ([unsupportedFigurePath]), so that no figure is ever left out. They
+  /// are not checked against a taxonomy ([canHold]). A figure's extras are still
+  /// read as [figureFromJson] reads them: a wording over its limit is cut, and
+  /// one that is no text is dropped. Never throws.
+  static List<Figure>? readWhole(List<Object?> raw) {
+    if (unsupportedFigurePath(raw) != null) return null;
+    final figures = <Figure>[];
+    for (final entry in raw) {
+      if (!_passesRawStructuralShape(entry)) return null;
+      figures.add(figureFromJson((entry! as Map).cast<String, Object?>()));
+    }
+    return figures;
+  }
+
   /// Checks the persisted structural tree before the tolerant figure codec can
   /// drop malformed, same-kind, over-cap, or over-depth children.
   static bool _passesRawStructuralShape(Object? raw, {int depth = 0}) {
     if (raw is! Map) return false;
-    final move = raw['move'];
-    if (move is! String) return false;
-    if (!isContainerMove(move)) {
-      try {
-        figureFromJson(raw.cast<String, Object?>());
-        return true;
-      } catch (_) {
-        return false;
-      }
+    // What a figure has of its own, a container's included.
+    try {
+      figureFromJson(raw.cast<String, Object?>());
+    } catch (_) {
+      return false;
     }
+    final move = raw['move'] as String;
+    if (!isContainerMove(move)) return true;
 
     if (depth >= kMaxContainerDepth) return false;
     final params = raw['params'];
@@ -273,25 +287,12 @@ class ShorthandMappings {
         beats < 0) {
       return false;
     }
-
-    for (final rawChild in rawChildren) {
-      if (rawChild is! Map) return false;
-      final childMove = rawChild['move'];
-      if (childMove is! String) return false;
-      if (isContainerMove(childMove)) {
-        if (childMove == move ||
-            !_passesRawStructuralShape(rawChild, depth: depth + 1)) {
-          return false;
-        }
-      } else {
-        try {
-          figureFromJson(rawChild.cast<String, Object?>());
-        } catch (_) {
-          return false;
-        }
-      }
-    }
-    return true;
+    return rawChildren.every(
+      (rawChild) =>
+          rawChild is Map &&
+          rawChild['move'] != move &&
+          _passesRawStructuralShape(rawChild, depth: depth + 1),
+    );
   }
 
   /// Whether [figure] can be what a line of text stands for outside a dance: a

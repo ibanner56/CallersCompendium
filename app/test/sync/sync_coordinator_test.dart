@@ -9495,6 +9495,153 @@ void main() {
         }, reason: 'held back, not deleted');
       });
     });
+
+    group('lessons (ADR-015)', () {
+      const lessonPolicy = SyncCapabilityPolicy(
+        advertised: {SyncCapabilities.wordingLessonsV1},
+        gatedSettingKeyPrefixes: {
+          wordingLessonKeyPrefix: SyncCapabilities.wordingLessonsV1,
+        },
+      );
+      SyncMergeCandidate lesson(String id, String text, {int at = 10}) {
+        final stamped = stamp.add(Duration(seconds: at));
+        return SyncMergeCandidate.fromBlob(
+          SyncRecordBlob(
+            kind: SyncRecordKind.setting,
+            id: '$wordingLessonKeyPrefix$id',
+            updatedAt: stamped,
+            deletedAt: null,
+            existenceAt: stamped,
+            body: {
+              'value': TaughtLesson(
+                lesson: WordingLesson(
+                  id: id,
+                  text: text,
+                  figures: parseFreeTextFigureEntry('neighbor swing'),
+                ),
+                form: DanceForm.contra,
+                taughtAt: stamped,
+              ).toJson(),
+            },
+          ),
+        );
+      }
+
+      test('the shipped build publishes none, deleted ones included, and '
+          'raises no notice for them, even beside devices that advertise '
+          'the capability', () async {
+        final mine = lesson('a', 'nbr sw');
+        final gone = tombstoneOf(lesson('b', 'ptnr sw'));
+        final peerCaps = capabilityOf('peer', {
+          ...SyncCapabilityPolicy.build.advertised,
+          SyncCapabilities.wordingLessonsV1,
+        });
+        final store = _FakeStore(
+          local: {
+            for (final c in [mine, gone, plain, peerCaps]) c.address: c,
+          },
+        );
+        final transport = transportFor(
+          ['peer'],
+          missing: {
+            for (final c in [mine, gone, plain]) c.wireHash,
+          },
+        );
+        final result = await coordinatorFor(
+          store,
+          transport,
+          capabilities: SyncCapabilityPolicy.build,
+        ).syncNow();
+
+        expect(result.status, SyncPassStatus.completed);
+        expect(publishedSettings(transport), contains('theme_mode'));
+        expect(uploaded(transport), contains(plain.wireHash));
+        expect(
+          publishedSettings(
+            transport,
+          ).where((key) => key.startsWith(wordingLessonKeyPrefix)),
+          isEmpty,
+        );
+        expect(uploaded(transport), isNot(contains(mine.wireHash)));
+        expect(uploaded(transport), isNot(contains(gone.wireHash)));
+        expect(awaiting(result), isEmpty);
+      });
+
+      test('end to end on the real store: two devices that each teach a line '
+          'offline keep both; a device that cannot read them holds them '
+          'back, deleting nothing', () async {
+        final repos = openTestRepositories();
+        final mine = await repos.wordingLessons.teach(
+          text: 'ptnr sw',
+          figures: parseFreeTextFigureEntry('partner swing'),
+          form: DanceForm.contra,
+        );
+        final peerCaps = capabilityOf('peer', {
+          SyncCapabilities.wordingLessonsV1,
+        });
+        final theirs = lesson('b-id', 'nbr sw', at: 20);
+        final transport = _FakeTransport(
+          devices: ['device-a', 'peer'],
+          peerManifests: {
+            'peer': _manifest(
+              deviceId: 'peer',
+              records: {
+                SyncRecordKind.setting: {
+                  peerCaps.address.recordId: peerCaps.wireHash,
+                  theirs.address.recordId: theirs.wireHash,
+                },
+              },
+            ),
+          },
+          blobResponses: {
+            for (final c in [peerCaps, theirs])
+              c.wireHash: _FakeTransport.response(
+                200,
+                body: utf8.encode(encodeSyncRecordBlob(c.blob)),
+              ),
+          },
+        );
+        await repos.syncLocal.resetEpoch(epoch: 'epoch-1');
+        final coordinator = SyncCoordinator(
+          syncId: 'configured',
+          deviceId: 'device-a',
+          store: CompendiumSyncCoordinatorStore(repos),
+          transport: transport,
+          capabilityPolicy: lessonPolicy,
+        );
+        addTearDown(coordinator.dispose);
+        Future<Set<String>> lines() async => {
+          for (final lesson in await repos.wordingLessons.lessonsFor(
+            DanceForm.contra,
+          ))
+            lesson.text,
+        };
+
+        var result = await coordinator.syncNow();
+        expect(result.status, SyncPassStatus.completed);
+        expect(awaiting(result), isEmpty);
+        expect(await lines(), {'ptnr sw', 'nbr sw'});
+        expect(
+          publishedSettings(transport),
+          containsAll([mine.settingsKey, 'wording_lesson:b-id']),
+        );
+
+        transport.devices.add('older');
+        result = await coordinator.syncNow();
+        expect(result.status, SyncPassStatus.completed);
+        expect(awaiting(result).map((r) => r.peerId), ['older']);
+        expect(
+          publishedSettings(
+            transport,
+          ).where((key) => key.startsWith(wordingLessonKeyPrefix)),
+          isEmpty,
+        );
+        expect(await lines(), {
+          'ptnr sw',
+          'nbr sw',
+        }, reason: 'held back, not deleted');
+      });
+    });
   });
 
   group('a peer running a newer app version (spec §6.9)', () {

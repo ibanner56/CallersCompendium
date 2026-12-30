@@ -103,6 +103,34 @@ class WordingLesson {
   final bool exactOnly;
 }
 
+/// Whether a lesson can say that a line of a dance read with [taxonomy] means
+/// [figure]: one that a shipped taxonomy holds, and not one of the caller's own
+/// ([ShorthandMappings.canHold]). A figure borrowed from another form is read
+/// back, though the [taxonomy] of this one has nothing to say of lines like it.
+bool canBeTaught(Figure figure, Taxonomy taxonomy) => [
+  taxonomy,
+  shippedTaxonomies.anyForm,
+].any((t) => ShorthandMappings.canHold(figure, t));
+
+/// Whether two lessons are for the same line, so that [LearnedWordings] uses
+/// only the later one: the lines have the same words and the same count,
+/// whatever their capitals and punctuation. Where either has several figures,
+/// they are divided at the same places too.
+bool areForSameLine(WordingLesson a, WordingLesson b) {
+  final (first, second) = (_Taught.of(a), _Taught.of(b));
+  return first != null && second != null && first.isForSameLine(second);
+}
+
+/// Whether a lesson for [text] would have words to know the line by: not one
+/// that is only a count, punctuation or words the parser skips.
+bool hasLessonWords(String text) =>
+    _Taught.of(WordingLesson(id: '', text: text, figures: const [])) != null;
+
+/// [figure] as a lesson has it: without its progression and its step's marks,
+/// which say where it stood in its dance.
+Figure figureOfLesson(Figure figure) =>
+    figure.withoutStepMarks.copyWith(progression: false);
+
 /// How a line was read from the lessons.
 enum LearnedReadingKind {
   /// The line is one the caller explained.
@@ -272,32 +300,14 @@ class LearnedWordings {
   }) {
     final byWords = <String, List<_Taught>>{};
     for (final (position, lesson) in lessons.indexed) {
-      if (lesson.text.length > maxFreeTextEntryLength) continue;
-      final counted = _splitCount(lesson.text);
-      final line = _Line.of(counted.text, null);
-      if (line.words.isEmpty) continue;
-      final figures = [
-        for (final figure in lesson.figures)
-          figure.withStepMarks(uncounted: false).copyWith(progression: false),
-      ];
-      final taught = _Taught(position, lesson, figures, line, counted.beats);
-      final same = byWords[line.words.join(' ')] ??= [];
+      final taught = _Taught.of(lesson, position: position);
+      if (taught == null) continue;
+      final same = byWords[taught.line.words.join(' ')] ??= [];
       // One that this version cannot use still replaces the one before it: the
       // caller has said that it was wrong.
-      same.removeWhere(
-        (other) =>
-            other.beats == taught.beats &&
-            (other.means(line) || taught.means(other.line)),
-      );
-      if (figures.isNotEmpty &&
-          // A figure borrowed from another form is read back, though the
-          // [taxonomy] of this one has nothing to say of lines like it.
-          figures.every(
-            (f) => [
-              taxonomy,
-              shippedTaxonomies.anyForm,
-            ].any((t) => ShorthandMappings.canHold(f, t)),
-          )) {
+      same.removeWhere(taught.isForSameLine);
+      if (taught.figures.isNotEmpty &&
+          taught.figures.every((figure) => canBeTaught(figure, taxonomy))) {
         same.add(taught);
       }
     }
@@ -804,7 +814,18 @@ class _Candidate {
 
 /// A lesson with its line split into words.
 class _Taught {
-  _Taught(this.position, this.lesson, this.figures, this.line, this.beats);
+  _Taught._(this.position, this.lesson, this.figures, this.line, this.beats);
+
+  /// [lesson], or null when its line has no words to know it by, or is longer
+  /// than any line that is read.
+  static _Taught? of(WordingLesson lesson, {int position = 0}) {
+    if (lesson.text.length > maxFreeTextEntryLength) return null;
+    final counted = _splitCount(lesson.text);
+    final line = _Line.of(counted.text, null);
+    if (line.words.isEmpty) return null;
+    final figures = [...lesson.figures.map(figureOfLesson)];
+    return _Taught._(position, lesson, figures, line, counted.beats);
+  }
 
   /// Where the lesson stands in the order they were taught.
   final int position;
@@ -825,6 +846,10 @@ class _Taught {
   /// Where a line of several figures is divided is part of what it says: `alle
   /// left 1, 1/2 hey` is not `alle left 1 1/2, hey`.
   bool get isParted => figures.length > 1;
+
+  /// Whether the two lessons are for one line ([areForSameLine]).
+  bool isForSameLine(_Taught other) =>
+      other.beats == beats && (other.means(line) || means(other.line));
 
   /// Whether [other] says what this lesson's line does, word for word.
   bool means(_Line other) => isParted

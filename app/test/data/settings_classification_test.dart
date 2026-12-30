@@ -149,6 +149,7 @@ void main() {
         '(CollectionSection)',
     'frameKey': 'kWindowFrameKey, injectable for tests (WindowService)',
     'search.settingsKey': 'savedSearchKeyPrefix + id (SavedSearch)',
+    'stored.settingsKey': 'wordingLessonKeyPrefix + id (TaughtLesson)',
     'programTemplateKey': 'kProgramTemplateKeyPrefix + id',
     'syncCapabilityRecordKey': 'syncCapabilityKeyPrefix + deviceId',
   };
