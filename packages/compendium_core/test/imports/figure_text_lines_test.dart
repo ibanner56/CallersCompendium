@@ -31,7 +31,11 @@ void main() {
       ).lines)
         ...readFigureTextLine(
           line,
-          (t) => parseFreeTextFigureEntry(t, shorthands: shorthands),
+          (t, {splitCounts = true}) => parseFreeTextFigureEntry(
+            t,
+            shorthands: shorthands,
+            splitCounts: splitCounts,
+          ),
         ),
     ];
 
@@ -120,6 +124,107 @@ void main() {
       expect(
         sheet('A1  nbs (16 beats)', shorthands: shorthands),
         parseFreeTextFigureEntry('nbs (16 beats)', shorthands: shorthands),
+      );
+    });
+
+    test('a figure kept as text comes back as it was', () {
+      for (final (text, beats) in [
+        // The card takes off the count in front.
+        ('(8) partner do si do (12) partner swing', 8),
+        ('(8) partner do si do (8 beats) partner swing', 8),
+        ('(10) neighbor swing (6) circle left 3/4', 10),
+      ]) {
+        final [_, words] = text.split(RegExp(r'(?<=^\(\d+\)) '));
+        final read = sheet('A1  $words ($beats beats) ¶').single;
+        expect(read.params, {'text': text, 'beats': beats}, reason: text);
+        expect(read.progression, isTrue, reason: text);
+      }
+      // Nor is one with a `;` split at its counts.
+      final several = sheet(
+        'A1  circle left (8 beats); star left (8 beats) partner swing (8 beats)',
+      );
+      expect(several.single.isCustom, isTrue);
+    });
+
+    test('has a note that is not split at its counts', () {
+      const words = '(8) partner swing (8) star left';
+      List<bool> cards(String text, {bool drop = true}) => [
+        for (final line in splitFigureTextLines(
+          text,
+          dropPhraseLabels: drop,
+        ).lines)
+          line.isCard,
+      ];
+      for (final drop in [true, false]) {
+        // Under a figure of the card, or of a set list.
+        for (final figure in ['A1  circle left (4 beats)', 'circle left']) {
+          final card = figure.startsWith('A1');
+          expect(cards('$figure\n    $words', drop: drop), [card, true]);
+          expect(cards('$figure\n    zork\n\n    $words', drop: drop), [
+            card,
+            true,
+            true,
+          ]);
+          // Not a line that is less or more to the right, or has a tab.
+          for (final indent in ['', '   ', '     ', '\t', ' \t  ']) {
+            expect(cards('$figure\n$indent$words', drop: drop), [
+              card,
+              false,
+            ], reason: '"$indent"');
+          }
+        }
+        // Nor where every line is.
+        expect(cards('    $words\n    $words', drop: drop), [false, false]);
+        expect(cards('  star left\n    $words', drop: drop), [false, false]);
+      }
+      final read = sheet('A1  circle left 3 places (4 beats)\n    $words');
+      expect(read, hasLength(2));
+      expect(read.last.isCustom, isTrue);
+      expect(sheet('A1  circle left 3 places (4 beats)\n$words'), hasLength(3));
+    });
+
+    test('says that it is one', () {
+      FigureTextLine line(String text, {bool drop = true}) =>
+          splitFigureTextLines(text, dropPhraseLabels: drop).lines.single;
+      for (final drop in [true, false]) {
+        expect(line('A1  swing (8 beats)', drop: drop).isCard, isTrue);
+        expect(line('A1 swing (8 beats)', drop: drop).isCard, isFalse);
+        expect(line('swing (8 beats)', drop: drop).isCard, isFalse);
+      }
+      expect(
+        const FigureTextLine(text: 'swing', isCard: true),
+        isNot(const FigureTextLine(text: 'swing')),
+      );
+    });
+
+    test("nor is an English dance's split at its counts", () {
+      List<Figure> english(String text) {
+        final line = splitFigureTextLines(
+          text,
+          dropPhraseLabels: false,
+        ).lines.single;
+        return readFigureTextLine(
+          line,
+          (text, {splitCounts = true}) => parseFreeTextFigureEntry(
+            text,
+            taxonomy: ecdTaxonomy,
+            danceForm: DanceForm.ecd,
+            splitCounts: splitCounts,
+          ),
+        );
+      }
+
+      const words = 'partners set (4 beats) partners turn single (4 beats)';
+      for (final label in ['A  ', 'B2  ', 'D1  ', '[Tag]  ']) {
+        expect(english('$label$words').single.isCustom, isTrue, reason: label);
+      }
+      // A line typed under a label is.
+      for (final label in ['', 'A1 ', 'A1: ']) {
+        expect(english('$label$words'), hasLength(2), reason: label);
+      }
+      expect(
+        english('A  partners set (4 beats) partners turn single (4)'),
+        hasLength(2),
       );
     });
 

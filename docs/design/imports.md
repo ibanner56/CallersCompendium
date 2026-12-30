@@ -1692,8 +1692,10 @@ merge is lossless:
   leave the line text. A number inside a line is not a count (`Neighbor (1)
   swing` names a neighbor). On a line with a `;` outside brackets or with a count
   inside it (`Women set (4), turn single right (4)`), the last count may be the
-  last step's, so such a line reads as it did before: clause by clause at its
-  `;`s in typed entry and in a spreadsheet line whose clauses each say `beats`;
+  last step's. Typed entry and a contra dance from Caller's Companion read a line
+  that counts each figure a figure at a time (below). Any other such line reads
+  as it did before: clause by clause at its `;`s in typed entry and in a
+  spreadsheet line whose clauses each say `beats`;
   with the count the line's in a spreadsheet line with one count in `beats`, at
   its end (`partner swing; cast down (8 beats)`, as the text export writes two
   figures called with one count); and with the count as a note elsewhere *(agent's
@@ -1755,6 +1757,136 @@ merge is lossless:
   half of one in 1 beat. A `;` line with such a clause is text whole, as it is
   with any other clause that isn't read
   *(agent's call; rejected: keeping a reading known to be wrong)*.
+
+- **A count for each figure of a line.** Typed entry in a contra or an English
+  dance, and a contra dance from Caller's Companion, read `partner do si do (8)
+  partner swing (8)` and `(8) partner do si do (8) partner swing` as two figures
+  (`readCountedFigures`). The Dance Organiser import does too, as it reads its
+  lines as typed entry does. The maintainer asked for this on 29 December 2026;
+  what follows is the author's call:
+  - A line is read so only where nothing leaves in doubt whose a count is. One
+    that is in doubt reads as it did. So does an imported one when dividing it
+    would leave a part as text and fewer figures read, though it may have none of
+    its counts then. *Rejected:* listing the wordings where a number
+    is no count. Reviews of two versions that did found more of them each time.
+  - Every count has to lead its figure, or every one follow it. With one missing
+    at the end (`circle left (8) partner swing`), one too many, words after the
+    last count, or a `;` between a figure and its count (`(12) balance (4);
+    swing`), nothing says whose a count is. Nor with one count for two figures
+    that a `;` divides (`(8) circle left; star left (8) partner swing`).
+  - Every figure that reads has to read in full. Words that the app leaves
+    over, which a figure read by itself keeps as its note, may say who dances
+    it or the next, or when: `ones down the center (8) up the center with
+    partner (8)`, `neighbor swing (ones end facing down) (8) down the hall
+    (8)`, `women circle right (while men circle left) (8)`. Or they are a
+    figure with no count, as in `ladies chain, star left (8) partner swing
+    (8)`. So the line reads as it did. *Rejected:* splitting it and keeping the
+    words as notes, with a rule for each kind of words that matters. Reviews
+    kept finding more kinds. It would divide 40 more lines of Library B
+    (ADR-015 §1.3), and 37 more of its 975 dances would come to 64 beats.
+  - The count at the line's edge can be for the whole line: `(16) promenade across
+    (8) ladies chain`, `promenade across (8) ladies chain (16)`. It is in doubt
+    when it is 8, 16 or another multiple of 8 and more than the others together.
+    That costs little: the counts of a figure each make a phrase or half of one,
+    8 or 16 beats, in 496 of the 551 lines of Library B that have a count for each
+    figure by these rules but this one, and no line with an 8 or a 16 in doubt
+    comes to either. Seven of the 551 are in doubt.
+  - So is a line of three counts or more that only rise, which may count on
+    through it: `circle left (8) star left (16) partner swing (24)`. Library B has
+    none. Counts that come to 16 are their figures' own, since they make a phrase:
+    `(2) slide left (6) circle left 3/4 (8) neighbor swing`.
+  - So is a line with only its last count in `beats`. The app's card writes a
+    figure it kept as text that way, and that count is the first figure's: `(8)
+    partner do si do (12) partner swing` is `A1  partner do si do (12) partner
+    swing (8 beats)`. The **Add figures from text** sheet splits no line written
+    the card's way at its counts, whatever they say, nor a figure's note, four
+    spaces in under it (`readFigureTextLine`).
+  - So is a line whose figures may not be danced one after the other: one with a
+    `||` or a `//`, with a `while`, `as`, `meanwhile`, `at the same time` or the like
+    beside a count, or with any other sign there that sets one figure against the
+    next: `partner swing (8) / neighbor swing (8)`.
+  - So is one with a number that may be no count of beats: one before `places`,
+    `hands` and the like (`circle left (3) places`), a range (`(1-4)`), a count of
+    bars, one over 64, or one outside brackets or written as nothing else reads a
+    count (`circle left 8 beats`, `circle left (8 counts)`). No figure takes one
+    beat, so a `(1)` is no count either.
+  - A number up to 4 may say how far the figure before it goes: `square through
+    (4)`, `ladies chain (2)`. It is in doubt when it isn't the beats that the
+    figure usually takes, and the figure can go a number of places and its words
+    don't say how many (`cast off`), or usually takes more than twice as long
+    (`_haveOtherNumber`): `ladies chain (4)` is half a chain's time. Where the
+    counts follow their figures and don't come to a multiple of 8, twice as long is
+    enough: the 2 in `box circulate (2) neighbor swing (12)`, but not in `down the
+    hall (6) turn alone (2)`. After a hey it may be how many dance it (`half hey
+    (4)`). It is a count where it says `beats`, or where the counts lead their
+    figures and come to a multiple of 8, but for an odd one: `(13) circle left (3)
+    partner swing`. A 2 or 3 after `swing neighbor` may be which neighbor it is.
+    After a dancer and before the figure (`neighbor (1) swing`) it belongs to the
+    figure, as an amount does (`(1 1/2)`), and leaves nothing in doubt.
+  - So is a line with a count inside a phrase: after words that only name
+    dancers (`ladies (2) chain (8)`), or after or before a word that joins the
+    two (`lines of (4) down the hall`, `partner swing (8) or neighbor swing (8)`).
+    More words do so where the counts follow their figures. A count in front of
+    its figure starts one: `(6) circle left 3/4 to (4) with shadow, box the gnat`.
+    A remark in brackets behind a count may go with either figure: `partner swing
+    (8) (end facing down) ladies chain (8)`.
+  - Each figure is read as a line of its own. Where it doesn't say who dances it,
+    or with whom, it gets the dancers it gets there, unless the line names others
+    that it may be for (`leaveDancersOpen`). Then the line reads as it did:
+    - Everyone, or a figure that has nobody to name, is in doubt after any figure
+      that one role or couple danced: `women star right (8) star left (8)`, `ones
+      down the hall (8) partner swing (8) up the hall (8)`. Not after a chain, which
+      ends with everyone in a courtesy turn.
+    - Partners or neighbors are in doubt after others named last, and before
+      another pair: `neighbor gypsy (4) and swing (12)`, `box the gnat (4) neighbor
+      swing (12)`, `men roll away (4) neighbor swing (12)`.
+    - One role or couple is in doubt after another, anywhere before it: the second
+      chain of `men chain (8), chain (8)` would be the ladies'.
+    - All of them are in doubt after words that the app can't read, which an import
+      keeps as text: `(8) Those facing out star right (8) star left`.
+
+    It goes by what each figure was read as, and by the kind of each param in the
+    taxonomy. *Rejected:* holding everyone in doubt only after some danced the like
+    of the figure, and looking for dancers in the words of a part that can't be read.
+    Both took lists of moves and words, and reviews kept finding one that was
+    missing. This rule leaves 2 more lines of Library B whole. *Rejected* too: asking
+    every figure after the first to name its dancers, since everyone circles after a
+    neighbor swing; and dividing an imported line there when it was text. Library B
+    has 23 of those, and 8 of them would give a box the gnat or a star through to the
+    partner, right after a balance with the neighbor.
+  - So does a line with a figure that leaves its count over, as a shorthand for
+    several figures does.
+  - A balance folds into the move after it by the rule of Caller's Companion
+    comma lines (`foldBalance`), with both counts: `(4) N RH balance (4) Box the
+    gnat` is the neighbors' box the gnat in 8 beats. Not across a `;`, which
+    says that they are two figures. A move read with a balance for its count alone
+    takes this one as that balance (`(4) balance (8) square through`). Where it
+    can't, the line is in doubt: `(4) balance the ring (8) square through` would
+    have two balances. So is one whose balance names nobody and comes after another
+    figure, since it may be for that one's dancers or in the wave it ends in:
+    `ladies form a long wave (4) balance (4) partner swing (8)`, `rory o'more right
+    (4) balance (4) partner swing (8)`. And one whose balance is one role's or
+    couple's, when the move names nobody: `women balance (4) swing (12)`. No balance
+    takes longer than its move, so `(12) neighbor balance (4) swing` is in doubt too.
+  - Where one figure's words don't read, nor those before them unless they are
+    a balance, but the two together are one figure with nothing left over, they
+    are that figure: `(4) Balance the ring (4) spin to the right` is a
+    petronella in 8 beats. After any other figure such words may well be a
+    second one: `partners siding (8) left shoulder (8)`, `petronella (8)
+    reverse (8)`.
+  - A typed line is taken only when every figure reads, and one with a `;` only
+    when reading it by its `;`s leaves something unread. One that is a shorthand
+    of the caller's, with a count of its own or without, isn't split, nor is a
+    contra line with a part that only says which way its dancers face. Nor is
+    one with a part that is a shorthand for one of the caller's compounds or own
+    figures: the reader doesn't know those, and would take the words for a
+    figure of the app's (`anyCountedFigure`). An import keeps the figures that
+    read and leaves the others as text with their counts, as it does for an
+    English line. Re-check changes one stored figure into one figure, so it does
+    not split a line.
+  - Contra and square lines of a spreadsheet, and a square dance's lines, aren't
+    split. A line of up to 300 characters and 8 figures is, which is more than a
+    line of a card holds.
 
 #### Mirror figures (#2829, taxonomy v41)
 
@@ -4310,7 +4442,7 @@ has to be judged in its own context.
   no custom, or one English figure for them all (`A1  fall back; face down (4
   beats)`); otherwise (a shorthand of several figures, a clause with its own
   count) the line is read as typed (#1870 gives a `;` line's trailing count to
-  its last clause). A card in another language, or a square's unlabelled
+  its last clause). Either way it isn't split at its counts. A card in another language, or a square's unlabelled
   card, is read as typed. A contra dance's line that only says which way the
   dancers face joins the figure of the line above it in the sheet, as in the
   imports; one that cannot is text with the count it states, or none, not the
@@ -5644,8 +5776,9 @@ ECD dance.
   195 bracketed. The maintainer approved splitting imported English lines
   at their counts (26 November 2026); where and how is the implementer's
   call. Rejected: splitting in the grammar itself, which would change
-  free-text entry and Re-check as well, beyond what was approved. The
-  contra path keeps its comma splitting.
+  free-text entry and Re-check as well, beyond what was approved then. A contra
+  line is split at its counts by other rules, which typed entry shares (see "A
+  count for each figure of a line" above), and then at its commas.
 - **Caller's Companion English dances** also take the ECD shape their contra
   shape names (`ecdFormationFromContra`: duple proper → duple minor, duple
   improper → duple minor, improper; triplet and quadruplet → three- and
@@ -5910,7 +6043,7 @@ role stepping in.
    taxonomy v41, #2809) out of every move: no move it could fold into holds
    that shape, nor one whose subject's shape is its note (`Partner balance
    diamond`); `Balance ring of three` is such a shape, so it no longer folds
-   into a petronella (#2809's follow-ups). The Caller's Companion comma split (`_foldBalance`) applies the
+   into a petronella (#2809's follow-ups). The Caller's Companion comma split (`foldBalance`) applies the
    same rule (`balanceStatesShape`). Measured over the 11,499 full-permission dances: of the
    3,773 balance-wave lines that reach the merge, Fold 1 claims **211** (all
    before a box circulate; 288 since #2160 reads a circulate's trailing

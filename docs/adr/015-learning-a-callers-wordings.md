@@ -169,27 +169,36 @@ has to say so when a caller picks one of their own figures.
 3. The app's own reader.
 4. Step 2 for any other lesson.
 5. The app's own reader again, with the caller's abbreviations spelled out.
-6. A line with counts between its figures (`balance the wave (4) neighbors
-   swing`), a figure at a time.
+6. A line that gives each of several figures a count (`balance the wave (4)
+   neighbors swing (12)`), or has a `;` between them, a figure at a time, when
+   one of them needs a lesson. For such a line this comes before step 5, and
+   step 5 is not taken where it would pass over what a lesson says one of the
+   figures means.
 
 *Author's call.* A line the app already reads so keeps its reading, unless the
-caller has corrected one like it, or the app read only the first of several
-counted figures and kept the rest as a note (step 6). The alternative, lessons
-first, would let one careless lesson take over lines that were right.
+caller has corrected one like it, or a figure like one of those in it (step 6).
+The alternative, lessons first, would let one careless lesson take over lines
+that were right.
 
-*Author's call.* In step 6 a count belongs to the figure **before** it, as in
-the example, unless the line starts with one; then each belongs to the figure
-after it. Such a line with counts at both ends is not read. Of the 430 unread
-lines of Library B (§1.3) with a count inside, 428 have none at either end, and
-in those the author read it belongs to the figure before. Where a lesson's own
-line holds several figures, a count at its start or end has to be the total of
-their beats.
+*Author's call.* In step 6 every count, if any, has to come **after** its
+figure, as in the example, or every one before it, and nothing may leave in
+doubt whose a count is. The app's own reader divides such a line at the same
+places (`docs/design/imports.md`, "A count for each figure of a line"). A line
+with a count at both ends, or at neither, is not divided. Of the 584 contra
+lines of Library B (§1.3) with more than one count, 569 have one before each
+figure, 14 have one at both ends and one at neither. The import takes the first
+count off such a line, so a later stage has to give the learner the line as the
+caller wrote it. Where a lesson's own line holds several figures, a count at its
+start or end has to be the total of their beats.
 
-Every figure after the first has to say its dancers, unless they are everyone or
-the figure leaves them open. In `circle left 3 to neighbor (8) swing (8)` the
-swing is hardly the usual one with a partner. A line is also left alone if the
-app's own reader leaves words of a figure over, because they may matter to the
-next.
+Every figure after the first has to say its dancers, unless the figure leaves
+them open or they are everyone, and no role or couple danced one before it. In
+`circle left 3 to neighbor (8) swing (8)` the swing is hardly the usual one with
+a partner. A line is also left alone if the app's own reader leaves words of a
+figure over, because they may matter to the next. Neither goes for a line that
+the app's own reader divides and reads by itself, with the caller's
+abbreviations spelled out: a lesson for one of its figures then changes that
+figure only.
 
 ### 3.4 Doubt is never read silently
 
@@ -308,7 +317,9 @@ commonest:
 | Other lines, read from them | 91 (46 different ones) |
 | Other lines with a suggestion | 113 (89 different ones) |
 
-The author checked all 46 by reading them and found none wrong. This library
+This was measured before the app's own reader divided a line at its counts, on
+lines without their first count. The author checked all 46 by reading them and
+found none wrong. This library
 helped to shape the rules (the first attempt misread a hey's length, which led
 to one of them), so it isn't a test on lines the learner has never met. An
 earlier version read 189 other lines. Most of the difference is lines with a

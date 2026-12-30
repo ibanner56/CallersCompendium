@@ -60,6 +60,7 @@ class FigureTextLine {
   const FigureTextLine({
     required this.text,
     this.label,
+    this.isCard = false,
     this.sharedBeats,
     this.cardText,
     this.progression = false,
@@ -90,10 +91,15 @@ class FigureTextLine {
   /// is under. Null for none.
   final String? phraseLabel;
 
-  /// For a line written as this app's own dance card writes one (a phrase
-  /// label, exactly two spaces, and a count in beats at the end:
-  /// `A1  partner swing; cast down (8 beats)`), that count; null for any other
-  /// line. [readFigureTextLine] reads such a line as the card meant it.
+  /// Whether the line is written as this app's own dance card writes one: a
+  /// phrase label, exactly two spaces, and a count in beats at the end
+  /// (`A1  partner swing; cast down (8 beats)`). So is the note it writes under a
+  /// figure, four spaces in. [readFigureTextLine] doesn't split such a line at its
+  /// counts.
+  final bool isCard;
+
+  /// That count, for a contra's or a square dance's line; null for any other line,
+  /// and for a note. [readFigureTextLine] reads such a line as the card meant it.
   final int? sharedBeats;
 
   /// A card line's [text] without its count and progression mark.
@@ -107,6 +113,7 @@ class FigureTextLine {
       other is FigureTextLine &&
       other.text == text &&
       other.label == label &&
+      other.isCard == isCard &&
       other.sharedBeats == sharedBeats &&
       other.cardText == cardText &&
       other.progression == progression &&
@@ -118,6 +125,7 @@ class FigureTextLine {
   int get hashCode => Object.hash(
     text,
     label,
+    isCard,
     sharedBeats,
     cardText,
     progression,
@@ -136,7 +144,7 @@ class FigureTextLine {
 }
 
 /// The figures [line] gives, [parse] being typed entry's reading of a text
-/// (`parseFreeTextFigureEntry` with the sheet's options).
+/// (`parseFreeTextFigureEntry` with the sheet's options, `splitCounts` too).
 ///
 /// A card line ([FigureTextLine.sharedBeats]) is read as the card meant it
 /// (#2602): its count is the line's, so its first figure takes it and a later
@@ -148,23 +156,30 @@ class FigureTextLine {
 /// of the figure before it); otherwise (a shorthand that gives several figures,
 /// a clause with its own count) the line is read as typed, as any other line is.
 ///
+/// A card line isn't split at its counts. One that has more than the one at its
+/// end is a figure kept as text, whose first count the card took off and wrote
+/// there: `(8) partner do si do (12) partner swing` is `A1  partner do si do (12)
+/// partner swing (8 beats)`.
+///
 /// A heading, a comment or a diagram ([FigureTextLine.line]) is itself.
 List<Figure> readFigureTextLine(
   FigureTextLine line,
-  List<Figure> Function(String text) parse,
+  List<Figure> Function(String text, {bool splitCounts}) parse,
 ) {
   if (line.line case final written?) return [written];
   final beats = line.sharedBeats;
   final cardText = line.cardText;
-  if (beats == null || cardText == null) return parse(line.text);
-  final figures = parse('($beats) $cardText');
+  if (beats == null || cardText == null) {
+    return parse(line.text, splitCounts: !line.isCard);
+  }
+  final figures = parse('($beats) $cardText', splitCounts: false);
   // Typed entry keeps a `;` line it cannot read in full as one custom, so
   // this also turns away a card line of several clauses with one it cannot
   // read. A one-clause card line it cannot read is a custom with the line's
   // count and progression mark.
   if (figures.length != splitTopLevel(cardText, ';').length &&
       !(figures.length == 1 && isEcdMove(figures.single.move))) {
-    return parse(line.text);
+    return parse(line.text, splitCounts: false);
   }
   return [
     for (final (i, figure) in figures.indexed)
@@ -192,6 +207,14 @@ final RegExp _cardCount = RegExp(r'\s*\((\d{1,2}) beats?\)( ¶)?$');
 
 /// A phrase label as the card writes one: the label, then exactly two spaces.
 final RegExp _cardLabel = RegExp(r'^[A-Za-z][0-9]{1,2} {2}\S');
+
+/// In an English dance's card, which has phrases with no number too: `B  lead
+/// up`.
+final RegExp _englishCardLabel = RegExp(r'^[A-Za-z][0-9]{0,2} {2}\S');
+
+/// A line of a figure's note, as the card writes one under it.
+final RegExp _cardNote = RegExp(r'^ {4}\S');
+final RegExp _indent = RegExp(r'^\s');
 
 /// The result of [splitFigureTextLines]: the lines to parse, or why there are
 /// none.
@@ -240,8 +263,12 @@ FigureTextLines splitFigureTextLines(
   // What the text holds, in order: a heading, a comment or a diagram, or a
   // step's line with its marks read off.
   final entries =
-      <({Figure? line, String text, bool uncounted, String? marked})>[];
+      <
+        ({Figure? line, String text, bool uncounted, String? marked, bool note})
+      >[];
   final raws = text.split(_lineBreak);
+  // Whether a step is above, for a card's note under it: a line with no indent.
+  var canHaveNote = false;
   for (var i = 0; i < raws.length; i++) {
     final trimmed = raws[i].trim();
     if (trimmed.isEmpty) continue;
@@ -255,6 +282,7 @@ FigureTextLines splitFigureTextLines(
           text: listed?.lineText ?? '',
           uncounted: false,
           marked: null,
+          note: false,
         ));
       }
       continue;
@@ -262,6 +290,8 @@ FigureTextLines splitFigureTextLines(
     final (line: step, :uncounted, phraseLabel: marked) = readStepMarks(
       trimmed,
     );
+    final note = canHaveNote && _cardNote.hasMatch(raws[i]);
+    if (!note) canHaveNote = !_indent.hasMatch(raws[i]);
     // A line with a mark is one step, as the card writes it.
     final pieces = dropPhraseLabels || uncounted || marked != null
         ? [step]
@@ -272,6 +302,7 @@ FigureTextLines splitFigureTextLines(
         text: piece,
         uncounted: uncounted,
         marked: marked,
+        note: note,
       ));
     }
   }
@@ -315,12 +346,21 @@ FigureTextLines splitFigureTextLines(
             );
       line = FigureTextLine(
         text: rest,
+        isCard:
+            entry.note ||
+            (entry.marked != null || _englishCardLabel.hasMatch(entry.text)) &&
+                _cardCount.hasMatch(rest),
         uncounted: entry.uncounted,
         phraseLabel: entry.marked ?? label ?? above,
       );
       above = null;
     } else {
-      line = _unlabelledLine(entry.text, entry.uncounted, entry.marked);
+      line = _unlabelledLine(
+        entry.text,
+        entry.uncounted,
+        entry.marked,
+        note: entry.note,
+      );
       above = null;
     }
     if (entry.line == null && line.text.length > maxFreeTextEntryLength) {
@@ -333,7 +373,12 @@ FigureTextLines splitFigureTextLines(
 
 /// A contra's or a square dance's [step] without the phrase label it starts
 /// with, which nothing is left of. One in brackets ([marked]) is its author's.
-FigureTextLine _unlabelledLine(String step, bool uncounted, String? marked) {
+FigureTextLine _unlabelledLine(
+  String step,
+  bool uncounted,
+  String? marked, {
+  required bool note,
+}) {
   final (label, rest) = marked != null || _cornerCode.hasMatch(step)
       ? (null, step)
       : splitPhraseLabel(step);
@@ -343,6 +388,7 @@ FigureTextLine _unlabelledLine(String step, bool uncounted, String? marked) {
   return FigureTextLine(
     text: rest,
     label: label,
+    isCard: note || card != null,
     sharedBeats: card == null ? null : int.parse(card.group(1)!),
     cardText: card == null ? null : rest.substring(0, card.start).trim(),
     progression: card?.group(2) != null,

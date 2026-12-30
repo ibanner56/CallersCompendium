@@ -1056,7 +1056,9 @@ Your **figures come across too**. The app reads the choreography Caller's
 Companion keeps beside each dance, so a migrated dance arrives with real
 A1/A2/B1/B2 figures you can search and edit. A line that names several figures
 separated by commas, such as "Slide Left, Circle Left 3/4", comes across as
-those figures, sharing the line's beats. A line its own type can't read is
+those figures, sharing the line's beats. So does a line of a contra dance with a
+count for each figure, such as "(8) Partner do si do (8) Partner swing", each with
+its own beats. A line its own type can't read is
 tried as another type's figures, as a typed line is (see
 [Free-text entry](./authoring.md#free-text-entry)): "Robins cross Right
 shoulder" in a contra dance is the English cross, and "Box circulate" in an
@@ -1093,7 +1095,7 @@ count before each figure, it comes across as one figure for each (see
 The same wordings work in [Free-text entry](./authoring.md#free-text-entry).
 [Re-check unrecognized figures](./authoring.md#fix-figures-an-import-could-not-read)
 can upgrade such lines in a dance you already have, but it doesn't split a line
-at its commas: re-import the dance for that.
+at its commas or counts: re-import the dance for that.
 
 Each dance's **formation** comes across as Caller's Companion recorded it: a
 Becket keeps its direction (clockwise or counterclockwise), four facing four,

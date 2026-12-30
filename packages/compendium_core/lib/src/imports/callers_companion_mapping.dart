@@ -20,6 +20,7 @@ import 'author_tokenizer.dart';
 import 'beat_implied_balance.dart';
 import 'borrowed_figure_reading.dart';
 import 'callersbox_adapter.dart' show addContraLine;
+import 'counted_figures.dart' show countedWords, readCountedFigures;
 import 'callers_companion_comma_split.dart';
 import 'callers_companion_title_tail.dart';
 import 'callers_companion_user_fields.dart';
@@ -780,89 +781,101 @@ CcDanceMapping mapCallersCompanionDance(
     },
   );
 
+  // [line] read as every text import reads one.
+  List<Figure> readLine(String line) {
+    // The bars are counted after a `(8)` prefix, so look past it too, in
+    // every piece the line is read as.
+    if (ecd &&
+        !barBeats.stated &&
+        splitCcEcdCountedLine(line, beatsPerBar: barBeats.beatsPerBar).any(
+          (piece) => splitEcdBarRange(splitCcBeatPrefix(piece).text) != null,
+        )) {
+      countedBarsUnstated = true;
+    }
+    // [line] read as a line of a dance of [grammar]'s form.
+    List<Figure>? readAs(Taxonomy grammar) => switch (grammar.form) {
+      DanceForm.ecd => readEnglish(line, beatsPerBar: barBeats.beatsPerBar),
+      DanceForm.contra => readContra(line),
+      // No square grammar yet (ADR-007 §9, phase 3).
+      DanceForm.square => readSquare(line),
+    };
+    // The line kept whole as text.
+    Figure asText() {
+      final prefix = splitCcBeatPrefix(line);
+      return customFigure(
+        scrubFigureText(prefix.text),
+        beats: prefix.beats,
+        origin: CustomOrigin.importGap,
+      );
+    }
+
+    // A square dance's own reading is a square call's name, as every text
+    // import reads one ([readSquareDanceLine], ADR-010 §9); of contra's
+    // grammar it keeps only what fits a square dance, contra's stand still
+    // and a line's split into unread sides ([squareDanceOwnFigures]), so
+    // contra's figures come only through the contra lender, as borrowed
+    // figures (the maintainer, 14 December 2026, #2903: these importers
+    // move to the common rule with the flip).
+    final own =
+        readSquareDanceLine(form, readAs, counterparts: counterparts) ??
+        switch (form) {
+          DanceForm.ecd => readEnglish(
+            line,
+            ringDancers: ring,
+            beatsPerBar: bar,
+          ),
+          DanceForm.contra => readContra(line),
+          DanceForm.square => squareDanceOwnFigures(readContra(line), asText),
+        };
+    // A line the dance's own reading leaves unrecognized is read as every
+    // text import reads one ([readUnreadLine]): as a lending form's line,
+    // kept as that form's figures when the whole line reads and none is
+    // shadowed in the dance (ADR-010 §4.4): a contra dance's `(8) Siding`
+    // is ECD's siding. A contra dance gives an English reading no ring of
+    // dancers to count a circle's places by. A contra dance's line that
+    // is not borrowed whole has each unread side of a meanwhile (`A || B`,
+    // `A while B`) read the same way on its own ([withBorrowedSides]), and a
+    // line neither side of which reads is one text ([withUnreadSidesWhole]). A
+    // square dance's sides are not borrowed (ADR-010 §9, "Per-side borrowing in
+    // every import").
+    // A contra dance's line that only says which way the dancers face is
+    // not borrowed ([isBorrowedFacingLine]).
+    var read = own;
+    if (leavesLineUnread(own)) {
+      final borrowed = readUnreadLine(
+        form,
+        line: line,
+        counterparts: counterparts,
+        readAs,
+      );
+      if (borrowed != null && !isBorrowedFacingLine(form, borrowed)) {
+        read = borrowed;
+      } else if (form == DanceForm.contra) {
+        read = withBorrowedSides(own, readSide);
+      }
+      read = withUnreadSidesWhole(read, line, asText);
+    }
+    return read;
+  }
+
   for (final section in record.body) {
     final firstFigure = figures.length;
     for (final rawLine in section.lines) {
-      final line = form == DanceForm.contra
-          ? _withCountInFront(rawLine.trim())
-          : rawLine.trim();
+      final line = rawLine.trim();
       if (line.isEmpty) continue;
-      // The bars are counted after a `(8)` prefix, so look past it too, in
-      // every piece the line is read as.
-      if (ecd &&
-          !barBeats.stated &&
-          splitCcEcdCountedLine(line, beatsPerBar: barBeats.beatsPerBar).any(
-            (piece) => splitEcdBarRange(splitCcBeatPrefix(piece).text) != null,
-          )) {
-        countedBarsUnstated = true;
+      if (form != DanceForm.contra) {
+        figures.addAll(readLine(line));
+        continue;
       }
-      // [line] read as a line of a dance of [grammar]'s form.
-      List<Figure>? readAs(Taxonomy grammar) => switch (grammar.form) {
-        DanceForm.ecd => readEnglish(line, beatsPerBar: barBeats.beatsPerBar),
-        DanceForm.contra => readContra(line),
-        // No square grammar yet (ADR-007 §9, phase 3).
-        DanceForm.square => readSquare(line),
-      };
-      // The line kept whole as text.
-      Figure asText() {
-        final prefix = splitCcBeatPrefix(line);
-        return customFigure(
-          scrubFigureText(prefix.text),
-          beats: prefix.beats,
-          origin: CustomOrigin.importGap,
-        );
-      }
-
-      // A square dance's own reading is a square call's name, as every text
-      // import reads one ([readSquareDanceLine], ADR-010 §9); of contra's
-      // grammar it keeps only what fits a square dance, contra's stand still
-      // and a line's split into unread sides ([squareDanceOwnFigures]), so
-      // contra's figures come only through the contra lender, as borrowed
-      // figures (the maintainer, 14 December 2026, #2903: these importers
-      // move to the common rule with the flip).
-      final own =
-          readSquareDanceLine(form, readAs, counterparts: counterparts) ??
-          switch (form) {
-            DanceForm.ecd => readEnglish(
-              line,
-              ringDancers: ring,
-              beatsPerBar: bar,
-            ),
-            DanceForm.contra => readContra(line),
-            DanceForm.square => squareDanceOwnFigures(readContra(line), asText),
-          };
-      // A line the dance's own reading leaves unrecognized is read as every
-      // text import reads one ([readUnreadLine]): as a lending form's line,
-      // kept as that form's figures when the whole line reads and none is
-      // shadowed in the dance (ADR-010 §4.4): a contra dance's `(8) Siding`
-      // is ECD's siding. A contra dance gives an English reading no ring of
-      // dancers to count a circle's places by. A contra dance's line that
-      // is not borrowed whole has each unread side of a meanwhile (`A || B`,
-      // `A while B`) read the same way on its own ([withBorrowedSides]), and a
-      // line neither side of which reads is one text ([withUnreadSidesWhole]). A
-      // square dance's sides are not borrowed (ADR-010 §9, "Per-side borrowing in
-      // every import").
-      // A contra dance's line that only says which way the dancers face is
-      // not borrowed ([isBorrowedFacingLine]).
-      var read = own;
-      if (leavesLineUnread(own)) {
-        final borrowed = readUnreadLine(
-          form,
-          line: line,
-          counterparts: counterparts,
-          readAs,
-        );
-        if (borrowed != null && !isBorrowedFacingLine(form, borrowed)) {
-          read = borrowed;
-        } else if (form == DanceForm.contra) {
-          read = withBorrowedSides(own, readSide);
-        }
-        read = withUnreadSidesWhole(read, line, asText);
-      }
-      if (form == DanceForm.contra) {
-        addContraLine(figures, read);
-      } else {
-        figures.addAll(read);
+      // `(4) Balance the wave (4) Ladies allemande left`: each count is its
+      // own figure's, as in an English line ([splitCcEcdCountedLine]).
+      final read = readCountedFigures(
+        line,
+        readLine,
+        own: readLine(_withCountInFront(line)),
+      );
+      for (final figure in read) {
+        addContraLine(figures, figure);
       }
     }
     final beats = figures
@@ -1292,8 +1305,8 @@ bool callersCompanionDifficultyLabelMatches(
 /// Over a line that does not split (`(16) 1-4 circle left (8) circle
 /// right`) the prefix is kept in its text.
 ///
-/// The English path only: a contra line keeps its single-line reading
-/// (comma splitting, [splitCallersCompanionCommaLine]).
+/// The English path only: a contra line is split by [readCountedFigures], and
+/// at its commas by [splitCallersCompanionCommaLine].
 List<String> splitCcEcdCountedLine(String line, {int beatsPerBar = 2}) {
   if (!_ccLeadingCount.hasMatch(line)) return [line];
   var source = line;
@@ -1363,33 +1376,19 @@ final RegExp _ccPieceWord = RegExp('[A-Za-z]');
 /// else the number counts, so that it is no count of beats (`circle (3)
 /// hands round`, `cast (2) places`, `slip (8) steps`, `lead up (2) doubles`,
 /// `hey for three (3) dancers`, `turn (1) and a half`), keeps the number in
-/// the words ([_ccCountedWords]).
+/// the words ([countedWords]).
 final RegExp _ccMidLineCount = RegExp(
   r'(?<=\S)\s+(?=\(\s*\d{1,3}(?:\s*[-–—]\s*\d{1,3})?\s*\)\s+'
-  '(?!$_ccCountedWords)[A-Za-z])',
+  '(?!$countedWords)[A-Za-z])',
   caseSensitive: false,
 );
 
 /// [_ccMidLineCount] for a bracketed bar range only.
 final RegExp _ccMidLineRange = RegExp(
   r'(?<=\S)\s+(?=\(\s*\d{1,3}\s*[-–—]\s*\d{1,3}\s*\)\s+'
-  '(?!$_ccCountedWords)[A-Za-z])',
+  '(?!$countedWords)[A-Za-z])',
   caseSensitive: false,
 );
-
-/// The words after a bracketed number that say it counts something other
-/// than beats, as a pattern: hands, places, steps, doubles, dancers and the
-/// like, or the half or quarter of a turn. The words added for steps and
-/// dancers leave out those that start figures: a dancer word (`(4) Ladies
-/// cross`) and the singular of a step (`(8) Slip left`, `(8) Double figure
-/// eight`, `(4) Step right`). Some of the older words can start one too
-/// (`Hands across`, `Change places`, `Couples cross`), so a count before such
-/// a figure stays in the words of the piece before it: the line is not split
-/// there, though it still splits at its other counts.
-const String _ccCountedWords =
-    r'(?:hands?|places?|times?|couples?|bars?|beats?|changes?|steps|slips'
-    r'|doubles|singles|dancers?|people|persons?|rounds|circuits?'
-    r'|and\s+(?:a\s+)?(?:half|quarter))\b';
 
 /// The figures of one [piece] of an English line ([splitCcEcdCountedLine]),
 /// read as a whole line is: its `(8)` prefix, then [_ecdLineFigures].

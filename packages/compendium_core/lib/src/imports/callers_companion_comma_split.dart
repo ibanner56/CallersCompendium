@@ -198,7 +198,7 @@ List<_Unit> _foldBalances(List<_Unit> units) {
   for (var i = 0; i < units.length; i++) {
     final balance = units[i].figure;
     if (i + 1 < units.length) {
-      final folded = _foldBalance(balance, units[i + 1].figure);
+      final folded = foldBalance(balance, units[i + 1].figure);
       if (folded != null) {
         out.add(
           _Unit(
@@ -217,8 +217,9 @@ List<_Unit> _foldBalances(List<_Unit> units) {
 
 /// [move] with [balance] folded in, or `null` when [balance] is no balance,
 /// the move does not take one or already has one, or it names other dancers
-/// than the balance does.
-Figure? _foldBalance(Figure balance, Figure move) {
+/// than the balance does. Shared with a line split at its counts
+/// (`readCountedFigures`).
+Figure? foldBalance(Figure balance, Figure move) {
   if (balance.move == 'balance_the_ring') {
     // A ring balance folds into a petronella only, as Fold 1 does, and only
     // one the whole ring dances (contra v41).

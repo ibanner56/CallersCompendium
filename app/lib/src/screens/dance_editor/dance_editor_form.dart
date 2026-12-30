@@ -286,9 +286,11 @@ class DanceEditorForm extends StatelessWidget {
   /// shorthands (#1866), built but not placed; null when the line is not one
   /// ([_insertShorthandClauses]). [startAfter] gives the beat a clause starts on
   /// after the line's rows before it, which a bar range counts from where the
-  /// dance's [timing] needs it.
+  /// dance's [timing] needs it. A clause of several counted figures is them
+  /// unless [splitCounts] is false.
   List<FigureDraft>? _shorthandClauseDrafts(
     String line, {
+    bool splitCounts = true,
     required BarTiming? timing,
     required int Function(List<FigureDraft> rows) startAfter,
   }) {
@@ -314,6 +316,8 @@ class DanceEditorForm extends StatelessWidget {
         taxonomy: taxonomy,
         danceForm: controller.form,
         shorthands: shorthandMappings,
+        splitCounts:
+            splitCounts && !anyCountedFigure(clause, _isOwnShorthandToken),
         dialect: dialect,
         formationShape: controller.formationShape,
         formationDetail: controller.formationDetailController.text,
@@ -537,6 +541,7 @@ class DanceEditorForm extends StatelessWidget {
           ? [draft]
           : _shorthandClauseDrafts(
               text,
+              splitCounts: !line.isCard,
               timing: timing,
               startAfter: startAfter,
             );
@@ -552,11 +557,14 @@ class DanceEditorForm extends StatelessWidget {
     // meant it (#2602); any other line as the Move box reads it.
     final figures = readFigureTextLine(
       line,
-      (text) => parseFreeTextFigureEntry(
+      (text, {bool splitCounts = true}) => parseFreeTextFigureEntry(
         text,
         taxonomy: taxonomy,
         danceForm: controller.form,
         shorthands: shorthandMappings,
+        splitCounts:
+            splitCounts &&
+            !(ownShorthands && anyCountedFigure(text, _isOwnShorthandToken)),
         dialect: dialect,
         formationShape: controller.formationShape,
         formationDetail: controller.formationDetailController.text,

@@ -39,6 +39,7 @@ export 'src/export/program_text.dart';
 export 'src/imports/author_tokenizer.dart' hide authorDelimiterPattern;
 export 'src/imports/csv_adapter.dart';
 export 'src/imports/csv_import.dart';
+export 'src/imports/counted_figures.dart' show anyCountedFigure;
 export 'src/imports/dance_organiser_adapter.dart';
 export 'src/imports/dance_organiser_import.dart';
 export 'src/imports/dance_organiser_programs.dart';

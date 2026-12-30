@@ -241,7 +241,7 @@ void main() {
       final text = splitFigureTextLines(line, dropPhraseLabels: true);
       return readFigureTextLine(
         text.lines.single,
-        (text) => _typed(text, DanceForm.contra),
+        (text, {splitCounts = true}) => _typed(text, DanceForm.contra),
       );
     }
 
