@@ -17,6 +17,7 @@ import 'beat_implied_balance.dart';
 import 'borrowed_figure_reading.dart';
 import 'callersbox_figure_dialect.dart'
     show hasTopLevelSeparator, isTcbFacingStatement, splitTopLevel;
+import 'counted_figures.dart';
 import 'ecd_bars.dart';
 import 'ecd_figure_parser.dart';
 import 'contradb_figure_dialect.dart'
@@ -383,14 +384,16 @@ Figure _withUnreadCount(Figure figure, String token) => figure.copyWith(
 /// not read: beats per bar is the dance's phrase structure, which a line does
 /// not see, so it stays in the text.
 ///
-/// Only ONE inline form is honoured per line (per `;` clause, see below): a
-/// trailing count is checked first and wins, but on a meanwhile that starts with
-/// a count too, where it is the last side's own (each side may have one). The
-/// same count stated twice is read once. Any other count that is not the one
-/// honoured (the leading digits of `16 … (8)`, a second bracketed group) is
-/// never dropped: it stays in the text, which then no longer parses and is kept
-/// as a custom. A zero count is not a count (0 is "unspecified"); it is left
-/// where it is.
+/// A line that gives each of several figures a count (`circle left (8) partner
+/// swing (8)`) is read as those figures ([readCountedFigures]), unless
+/// [splitCounts] is false. In any other, only ONE inline form is honoured per
+/// line (per `;` clause, see below): a trailing count is checked first and wins,
+/// but on a meanwhile that starts with a count too, where it is the last side's
+/// own (each side may have one). The same count stated twice is read once. Any
+/// other count that is not the one honoured (the leading digits of `16 … (8)`, a
+/// second bracketed group) is never dropped: it stays in the text, which then no
+/// longer parses and is kept as a custom, or in the figure's note. A zero count
+/// is not a count (0 is "unspecified"); it is left where it is.
 ///
 /// A count of five or more digits (`circle left 10000 beats`, `(10000) circle
 /// left`) cannot be beats, and is not an error either (#1863). When the line
@@ -481,10 +484,11 @@ List<Figure> parseFreeTextFigureEntry(
   BarTiming? timing,
   int startBeat = 0,
   FigureCounterparts? counterparts,
+  bool splitCounts = true,
 }) {
-  return withUnreadSidesWhole(
+  List<Figure> read(String line) => withUnreadSidesWhole(
     _readOrBorrow(
-      input,
+      line,
       taxonomy: taxonomy,
       danceForm: danceForm,
       shorthands: shorthands,
@@ -496,9 +500,26 @@ List<Figure> parseFreeTextFigureEntry(
       startBeat: startBeat,
       counterparts: counterparts,
     ),
-    input,
-    () => _typedCustom(input.trim(), _splitInlineBeats(input.trim()).beats),
+    line,
+    () => _typedCustom(line.trim(), _splitInlineBeats(line.trim()).beats),
   );
+  // A square dance's lines aren't split. Nor is one that is a shorthand of the
+  // caller's, with a count of its own or without.
+  final line = input.trim();
+  if (!splitCounts ||
+      (danceForm ?? taxonomy?.form) == DanceForm.square ||
+      shorthands?.resolve(line) != null ||
+      shorthands?.resolve(_splitInlineBeats(line).text) != null) {
+    return read(input);
+  }
+  final own = read(input);
+  // A line with a `;` divides itself there.
+  if (hasTopLevelSeparator(input, ';') && !leavesLineUnread(own)) return own;
+  final counted = readCountedFigures(input, read, own: own, whole: true);
+  // A facing is no figure of a contra dance's, but part of the one before it.
+  return counted.any((figures) => isBorrowedFacingLine(danceForm, figures))
+      ? own
+      : [for (final figures in counted) ...figures];
 }
 
 /// [line], one of a contra dance's lines typed or pasted together, as text with

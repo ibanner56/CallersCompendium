@@ -895,6 +895,11 @@ class _FigureListEditorState extends State<FigureListEditor> {
       // lending forms' grammars (ADR-010 §4.4).
       danceForm: BorrowedFiguresScope.danceFormReadOf(context),
       shorthands: widget.shorthandMappings,
+      // The reader would take a figure's words for the app's own.
+      splitCounts: !anyCountedFigure(
+        line,
+        (words) => widget.isOwnShorthandToken?.call(words) ?? false,
+      ),
       dialect: _dialect,
       formationShape: widget.formationShape,
       formationDetail: widget.formationDetailOf?.call(),

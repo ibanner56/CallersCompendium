@@ -1,0 +1,15 @@
+{
+  "id": "counted-figures-in-a-line",
+  "user_visible": true,
+  "app": {
+    "added": [
+      "Free-text entry reads a line with a count for each figure, such as `partner do si do (8) partner swing (8)` or `(8) partner do si do (8) partner swing`, as those figures. It was kept as one unrecognized figure, or as the first of them with the rest as its note. **Add figures from text** and the Dance Organiser import do the same, but for a line copied from this app's own dance card. A line in a square dance reads as it did.",
+      "Importing a contra dance from Caller's Companion does the same, so a line such as `(4) N RH balance (4) Box the gnat` is a box the gnat with its balance, in 8 beats, and a line with one figure the app can't read keeps the others. Re-import a dance to have its lines read this way."
+    ]
+  },
+  "core": {
+    "added": [
+      "Read a line that gives each of several figures its count a figure at a time (`splitCountedFigures`, `readCountedFigures`), in typed contra and English lines, a Caller's Companion contra import and `LearnedWordings`. `parseFreeTextFigureEntry` takes `splitCounts: false` to leave such a line whole, as `readFigureTextLine` asks for a line of the app's own card (`FigureTextLine.isCard`). `anyCountedFigure` tells whether one of the figures is in words that only the caller of the parser knows."
+    ]
+  }
+}

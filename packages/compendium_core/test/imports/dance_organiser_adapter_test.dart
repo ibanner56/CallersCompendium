@@ -272,6 +272,19 @@ void main() {
       expect(figures.single.params['text'], 'Zigzag the flibbertigibbet');
     });
 
+    test('Instructions: a line with a count for each figure is those', () {
+      final m = _map(
+        _row(
+          instructions:
+              r'{\rtf1 A1: Partner do si do (8) partner swing (8).\par }',
+        ),
+      );
+      expect(
+        [for (final f in _figures(m.dance)) (f.move, f.params['beats'])],
+        [('do_si_do', 8), ('swing', 8)],
+      );
+    });
+
     // The maintainer, 27 December 2026, of facing lines in the imports: "Align
     // on a single import behavior". The words are The Caller's Box's, since no
     // Dance Organiser file is held.

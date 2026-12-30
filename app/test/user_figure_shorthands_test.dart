@@ -532,6 +532,106 @@ void main() {
       });
     }
 
+    // The reader would take `hey` for the app's figure of that name.
+    const counted = 'hey (8) partners swing (8)';
+    const others = 'partners do si do (8) partners swing (8)';
+    final heyIsZoom = shorthand(token: 'hey');
+
+    testWidgets('a line with several counts is not split when it has one, '
+        'typed in a new row or an existing one, or as a clause', (
+      tester,
+    ) async {
+      var repos = await pump(tester, shorthands: [heyIsZoom]);
+      await typeLine(tester, counted);
+      final whole = await saved(tester, repos);
+      expect(whole, hasLength(1));
+      await tester.pumpWidget(const SizedBox());
+
+      repos = await pump(tester, shorthands: [heyIsZoom]);
+      await typeInExistingRow(tester, counted);
+      final replaced = await saved(tester, repos);
+      expect(replaced, hasLength(3));
+      expect(replaced[1], whole.single);
+      await tester.pumpWidget(const SizedBox());
+
+      repos = await pump(tester, shorthands: [heyIsZoom]);
+      await typeLine(tester, 'hey; ladies chain (8) hey (8)');
+      expect(
+        [for (final f in await saved(tester, repos)) describe(f)],
+        ['zoom-id:4', 'chain'],
+      );
+      await tester.pumpWidget(const SizedBox());
+
+      // Beside a `;`, which says where it ends, the other clause is.
+      repos = await pump(tester, shorthands: [heyIsZoom]);
+      await typeLine(tester, 'hey; $others');
+      expect(
+        [for (final f in await saved(tester, repos)) describe(f)],
+        ['zoom-id:4', 'do_si_do', 'swing'],
+      );
+    });
+
+    testWidgets('nor is one in the Add figures from text sheet', (
+      tester,
+    ) async {
+      Future<List<Figure>> read(
+        List<UserFigureShorthand> shorthands, [
+        String text = counted,
+      ]) async {
+        final repos = await pump(tester, shorthands: shorthands);
+        await tester.tap(find.byKey(const ValueKey('figure-add')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('figure-add-from-text')));
+        await tester.pumpAndSettle();
+        await tester.enterText(
+          find.byKey(const ValueKey('figure-text-sheet-field')),
+          text,
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('figure-text-sheet-add')));
+        await tester.pumpAndSettle();
+        final figures = await saved(tester, repos);
+        await tester.pumpWidget(const SizedBox());
+        return figures;
+      }
+
+      expect(await read([heyIsZoom]), hasLength(1));
+      expect(
+        [
+          for (final f in await read([shorthand()])) describe(f),
+        ],
+        ['hey', 'swing'],
+      );
+      // Nor is a figure's note off the app's own card, where the line is.
+      for (final (text, want) in [
+        ('hey; $others', ['zoom-id:4', 'do_si_do', 'swing']),
+        ('circle left\n    hey; $others', ['circle', 'zoom-id:4', 'do_si_do']),
+      ]) {
+        final figures = await read([heyIsZoom], text);
+        expect([for (final f in figures) describe(f)], want, reason: text);
+      }
+    });
+
+    testWidgets('it is split when no shorthand has one of its figures\' words, '
+        'or Custom Figures is off', (tester) async {
+      for (final (shorthands, customFigures) in [
+        ([shorthand()], true),
+        ([heyIsZoom], false),
+      ]) {
+        final repos = await pump(
+          tester,
+          shorthands: shorthands,
+          customFigures: customFigures,
+        );
+        await typeLine(tester, counted);
+        expect(
+          [for (final f in await saved(tester, repos)) describe(f)],
+          ['hey', 'swing'],
+        );
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+
     testWidgets('a clause that is not a figure leaves the whole line '
         'unexpanded (all or nothing)', (tester) async {
       final repos = await pump(tester, shorthands: [shorthand()]);

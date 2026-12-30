@@ -20,6 +20,12 @@ bool leavesLineUnread(Iterable<Figure> figures) => figures.any(
       : f.isCustom && f.customOrigin == CustomOrigin.importGap,
 );
 
+/// Whether [figures] keeps words of its line that its reader left over, in a
+/// note, at any depth.
+bool leavesWordsOver(Iterable<Figure> figures) => figures.any(
+  (f) => f.note != null || f.isContainer && leavesWordsOver(f.subFigures),
+);
+
 /// Whether a dance of [danceForm] takes [figures], a line's reading with
 /// [lender]'s grammar, as borrowed figures (ADR-010 §4.4): the whole line
 /// reads, every figure (each leaf of a container) is a figure of [lender]'s

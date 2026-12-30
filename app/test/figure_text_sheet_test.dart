@@ -239,10 +239,12 @@ void main() {
     final figures = await _pasted(
       tester,
       'A1  partner swing; cast down (8 beats)\n'
+      // A line kept as text, though its figures have a count each.
+      'A1  partner do si do (8 beats) partner swing (8 beats)\n'
       'A1  circle left 3 places (8 beats) ¶',
     );
-    expect(figures.map((f) => f.move), ['swing', 'cast', 'circle']);
-    expect([for (final f in figures) f.params['beats']], [8, 0, 8]);
+    expect(figures.map((f) => f.move), ['swing', 'cast', 'custom', 'circle']);
+    expect([for (final f in figures) f.params['beats']], [8, 0, 8, 8]);
     expect(figures.last.progression, isTrue);
   });
 

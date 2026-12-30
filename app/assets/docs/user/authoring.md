@@ -1012,7 +1012,10 @@ to a line written the card's way (a phrase label, two spaces, and a count in
 beats at the end) when it gives one figure for each part between the `;`s, or
 one English figure for them all (`A1  fall back; face down (4 beats)`).
 Any other line keeps the Move box's reading, where a count at the end of a `;`
-line is the last figure's own.
+line is the last figure's own. A line written the card's way, or a note under one,
+is never [split at its counts](#several-figures-on-one-line): one with a count
+inside a figure is a line the app couldn't read when it made the card, and it comes
+back as that line.
 
 In a contra dance, a line that only says which way the dancers face, such as
 `Face partner`, is part of the figure on the line above it: how that figure ends,
@@ -1316,8 +1319,10 @@ A count can go at the start or the end, bare or in brackets: `16 circle left`,
   dance's music. The figure keeps the beats it has when you pick it from the
   list. (An English line that starts with a bar range is different; see below.)
 - **A count is never dropped.** The same count given twice is read once. If the
-  line states one the app can't use (a second count that differs), the line is
-  kept whole as an unrecognized figure, and the count you gave is also its beats.
+  line states one the app can't use (a second count for the same figure that
+  differs), the line is kept whole as an unrecognized figure, and the count you
+  gave is also its beats. A line with a count for each of
+  [several figures](#several-figures-on-one-line) is read as those figures.
 - **Too long to be beats.** A count of five digits or more (`circle left 10000
   beats`, `(10000) circle left`) is not used as one. The figure takes the beats
   it has when you pick it from the list, and the number is kept in its note
@@ -1369,6 +1374,42 @@ circle and the swing. A count in brackets after a side is that side's own, and
 the group's leads the line: `(16) circle left (4) || neighbor swing (8)` is 4
 beats beside 8, in a group of 16. With none in front, the line's last count is
 the group's.
+
+A count for each figure separates them too, with every count before its figure
+or every one after it: `partner do si do (8) partner swing (8)` and `(8) partner
+do si do (8) partner swing` are both two figures. In a contra dance, a balance
+joins the move after it, with both counts: `neighbor balance (4) neighbor swing
+(12)` is a balance and swing in 16 beats. The line isn't split when:
+
+- one of them can't be read as a figure in full, such as `partner swing (face
+  across) (8) circle left (8)`: the words left over may matter to the next one;
+- one of them has no count of its own, even with a `;` beside it: `neighbor swing
+  (8), circle left, partner swing (8)`, `circle left; partner do si do (8) partner
+  swing (8)`, `(8) circle left; star left (8) partner swing`;
+- a word or sign beside a count may say that they aren't danced one after the
+  other: `ones swing (8) while twos circle left (8)`, `partner swing (8) / neighbor
+  swing (8)`;
+- a number may be something else, such as the 3 in `circle left (3) partner swing
+  (8)`, which may be places, or the 4 in `half hey (4) partner swing (12)`, which
+  may be how many dance it;
+- the first or last count may be for the whole line: `(16) partner promenade (8)
+  ladies chain`;
+- three or more counts only rise and don't add up to 16, as if you counted on
+  through the line: `circle left (8) star left (16) partner swing (24)`;
+- only the last count says `beats`: `partner do si do (12) partner swing (8 beats)`.
+  The app's own dance card writes a line it couldn't read so, with the count of
+  its first figure at the end;
+- a figure may be danced by, or with, dancers you name with another one: `women
+  set (4), turn single (4)`, `neighbor do si do (8) swing (8)`, `men chain (8),
+  chain (8)`, `men roll away (4) neighbor swing (12)`, `women balance (4) swing
+  (12)`. Say who dances each figure, and with whom: `women star right (8) everyone
+  star left (8)`;
+- a balance after another figure doesn't say whose it is: `pass the ocean (4) balance
+  (4) neighbor swing (8)`;
+- one of them is a shorthand for a compound or for a figure you made. Put a `;`
+  between the figures instead.
+
+Lines in a square dance aren't split this way.
 
 Pasting several lines into the box keeps them as one line, with a space where
 each line break was. To add several lines at once, one figure each, use
