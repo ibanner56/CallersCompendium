@@ -1,15 +1,20 @@
 import 'package:compendium_core/compendium_core.dart';
+import 'package:flutter/foundation.dart' show listEquals;
 
-/// A typed line and the figures it became (ADR-015), as the rows that hold them
-/// keep it ([FigureDraft.readFrom]). It lasts as long as the rows are being
-/// edited, and is never saved.
+/// How a typed line became the figures it did (ADR-015): what a row that came
+/// from it ([FigureDraft.readFrom]) says when asked why it is the figure it is.
+/// It lasts as long as the rows are being edited, and is never saved.
 class LineReading {
   LineReading({
     required this.typed,
     required this.line,
     required List<Figure> figures,
     this.taught = const {},
-  }) : figures = List.unmodifiable(figures);
+    required this.hasReason,
+    this.kind,
+    List<String> lessonLines = const [],
+  }) : figures = List.unmodifiable(figures),
+       lessonLines = List.unmodifiable(lessonLines);
 
   /// The line as it was typed.
   final String typed;
@@ -20,10 +25,25 @@ class LineReading {
   /// What it was read as: for one the app could not read, its text.
   final List<Figure> figures;
 
+  /// [figures] as its rows had them, with the values that the caller has set as
+  /// defaults for what the line left out.
+  late List<Figure> asPlaced = figures;
+
   /// Which of [figures], by position, the caller chose, for this line or in a
   /// lesson ([LearnedReading.taught]), so that a value they lack is one the
   /// caller left out.
   final Set<int> taught;
+
+  /// Whether it can say why it is what it is, and be corrected. Not so while the
+  /// lesson that it is said to come from isn't kept. The copies of the row that
+  /// undo keeps share it.
+  bool hasReason;
+
+  /// How the caller's lessons read it, or null when the app's own reader did.
+  final LearnedReadingKind? kind;
+
+  /// The lines of the lessons it was read from, with canonical role words.
+  final List<String> lessonLines;
 
   /// Whether the caller chose to leave a line that the app could not read as
   /// text. The copies of the row that undo keeps share it, so that undoing
@@ -40,6 +60,86 @@ class LineReading {
     shippedTaxonomies.anyForm,
   );
 }
+
+/// What the rows of [line], [read] so in a dance of [taxonomy]'s form, were read
+/// from. It gives no reason ([LineReading.hasReason]) for a line that the app
+/// could not read, or that the caller's shorthands or own figures say the
+/// meaning of.
+///
+/// [line] is as it was typed, in the words of [dialect], and [lessons] are those
+/// of the form. [withoutShorthands] is what [line] reads as without the caller's
+/// shorthands, or null for a caller who has none.
+LineReading lineReadingOf(
+  String line,
+  ResolvedLine read, {
+  required Taxonomy taxonomy,
+  required Dialect dialect,
+  required List<WordingLesson> lessons,
+  required List<Figure> Function()? withoutShorthands,
+}) {
+  final learned = read.learned;
+  return LineReading(
+    typed: line.trim(),
+    line: canonicalizeText(line.trim(), dialect),
+    figures: read.figures,
+    taught: learned?.taught ?? const {},
+    hasReason:
+        read.figures.every((f) => isForLesson(f, taxonomy)) &&
+        (withoutShorthands == null ||
+            listEquals(withoutShorthands(), read.figures)),
+    kind: learned?.kind,
+    lessonLines: [
+      for (final lesson in lessons)
+        if (learned?.lessonIds.contains(lesson.id) ?? false) lesson.text,
+    ],
+  );
+}
+
+/// What a row in a figure list was read from.
+///
+/// [note] is the note that the reading gave it, as the row shows it. The caller
+/// may write more in the row's note, which is about their dance and not about
+/// what the line means. [figure] is what the row was then ([withoutOwnWords]), to
+/// tell whether the caller has changed it since.
+typedef RowReading = ({LineReading reading, String note, Figure? figure});
+
+/// [figure] without what is about its dance and not about what it is: its
+/// progression, its step's marks, and wording and walkthrough steps written for
+/// it. Without its [notes] too, unless they are to stay.
+Figure withoutOwnWords(Figure figure, {bool notes = false}) {
+  final bare = figureOfLesson(
+    figure,
+  ).copyWith(wordingOverride: null, walkthroughOverride: null);
+  // An empty note, since `copyWith` can't take one away.
+  return (notes ? bare : bare.copyWith(note: '')).copyWith(
+    params: {
+      ...bare.params,
+      if (bare.isContainer)
+        'figures': List<Figure>.unmodifiable([
+          for (final part in bare.subFigures)
+            withoutOwnWords(part, notes: notes),
+        ]),
+    },
+  );
+}
+
+/// [note], of a row with [from], as the reading's own part and the rest. The
+/// reading's is the one that [note] starts with.
+({String read, String own}) splitRowNote(String note, RowReading from) {
+  final whole = note.trim();
+  final read = from.note.trim();
+  if (whole == read) return (read: read, own: '');
+  if (read.isEmpty || !whole.startsWith(read)) return (read: '', own: whole);
+  final rest = whole.substring(read.length);
+  return _wordGoesOn.hasMatch(rest)
+      ? (read: '', own: whole)
+      : (read: read, own: rest.replaceFirst(_joint, ''));
+}
+
+final RegExp _wordGoesOn = RegExp(r"^[\p{L}\p{N}'’]", unicode: true);
+
+/// What stands between a line's note and what the caller added.
+final RegExp _joint = RegExp(r'^[\s;,.:]+');
 
 /// [line] as a message quotes it: cut short when it is long.
 String shortenedLine(String line) {

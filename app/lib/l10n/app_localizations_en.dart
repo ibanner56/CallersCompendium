@@ -12695,6 +12695,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get explainLineTitle => 'Create a rule';
 
   @override
+  String get explainLineEditTitle => 'Edit rule';
+
+  @override
   String get explainLineHelp =>
       'Define the figure or figures that this line describes.';
 
@@ -12793,6 +12796,61 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get explainLineCorrectHelp =>
+      'This is how the line was read. Make any corrections, then save.';
+
+  @override
+  String get lineReadingTitle => 'Why this figure was chosen';
+
+  @override
+  String lineReadingBuiltIn(String line) {
+    return '\"$line\" matches the app\'s built-in rules. None of your learned figures were used.';
+  }
+
+  @override
+  String lineReadingExact(String line) {
+    return '\"$line\" matched a rule you saved previously.';
+  }
+
+  @override
+  String lineReadingPattern(String line, String lessons) {
+    return '\"$line\" fit a rule you saved previously for $lessons.';
+  }
+
+  @override
+  String lineReadingWords(String line, String lessons) {
+    return '\"$line\" matched the app\'s built-in rules, using words you explained in $lessons.';
+  }
+
+  @override
+  String lineReadingParts(String line, String lessons) {
+    return '\"$line\" contains several figures, each read separately. Learned figures used: $lessons.';
+  }
+
+  @override
+  String get lineReadingChanged => 'You have changed the figure since then.';
+
+  @override
+  String get lineReadingReadAs => 'Result';
+
+  @override
+  String lineReadingOption(String option, String value) {
+    return '$option: $value';
+  }
+
+  @override
+  String get lineReadingName => 'figure name';
+
+  @override
+  String get lineReadingNote => 'added to the figure\'s note';
+
+  @override
+  String get lineReadingUnused => 'no match found';
+
+  @override
+  String get lineReadingCorrect => 'Correct…';
 
   @override
   String get shorthandsCompoundIntro =>

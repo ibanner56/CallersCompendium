@@ -3203,51 +3203,104 @@ class DanceEditorController extends ChangeNotifier {
   /// definition ([figureTaxonomy]) for a figure borrowed from another form
   /// (ADR-010 §4.4). A single line may yield more than one figure (a
   /// `;`-compound). They keep what [draft] had beside its move
-  /// ([FigureDraft.carryRowExtras]), the first its id too. Returns the number
+  /// ([FigureDraft.carryLineExtras]), the first its id too. Returns the number
   /// of rows inserted; 0 (an empty list, or [draft] no longer in the list)
   /// changes nothing.
   int replaceWithFreeTextFigures(FigureDraft draft, List<Figure> figures) =>
-      _replaceWithRows({draft: draftsForFreeTextFigures(figures)});
+      _replaceRows([
+        (replaced: [draft], rows: draftsForFreeTextFigures(figures)),
+      ]);
 
   /// [replaceWithFreeTextFigures] for the rows of [readings], each with the
-  /// figures its line was read as, which its new rows then know the line of
-  /// ([FigureDraft.readFrom]). They are one edit, and one step to undo.
-  int replaceWithReadings(Map<FigureDraft, LineReading> readings) =>
-      _replaceWithRows({
-        for (final MapEntry(key: draft, value: reading) in readings.entries)
-          draft: [
-            for (final row in draftsForFreeTextFigures(
-              reading.figures,
-              taught: reading.taught,
-            ))
-              row..readFrom = reading,
-          ],
-      });
+  /// figures its line was read as, and has the new rows know that line
+  /// ([FigureDraft.readFrom]). Rows with the same reading, which one line became,
+  /// are replaced together, each where it is ([_putInPlace]). All of it is one edit,
+  /// and one step to undo.
+  int replaceWithReadings(Map<FigureDraft, LineReading> readings) {
+    final replaced = <LineReading, List<FigureDraft>>{};
+    for (final MapEntry(key: draft, value: reading) in readings.entries) {
+      (replaced[reading] ??= []).add(draft);
+    }
+    return _replaceRows([
+      for (final MapEntry(key: reading, value: drafts) in replaced.entries)
+        (replaced: drafts, rows: _rowsFor(reading)),
+    ]);
+  }
 
-  /// Puts new rows in the place of each row of [replacements], and returns how
-  /// many; 0, changing nothing, when there are none for one of them, or it is
-  /// no longer in the list.
-  int _replaceWithRows(Map<FigureDraft, List<FigureDraft>> replacements) {
+  List<FigureDraft> _rowsFor(LineReading reading) {
+    final rows = draftsForFreeTextFigures(
+      reading.figures,
+      taught: reading.taught,
+    );
+    reading.asPlaced = [
+      for (final (i, figure) in reading.figures.indexed)
+        switch (rows[i].toFigure(canonicalizeNote: _canonicalizeNote)) {
+          final placed? => placed,
+          null => figure,
+        },
+    ];
+    return [for (final row in rows) row..markReadFrom(reading)];
+  }
+
+  /// Puts new rows in the place of others, and returns how many; 0, changing
+  /// nothing, when there are none for some, or one to replace is no longer in the
+  /// list.
+  int _replaceRows(
+    List<({List<FigureDraft> replaced, List<FigureDraft> rows})> replacements,
+  ) {
     if (replacements.isEmpty ||
-        replacements.values.any((rows) => rows.isEmpty) ||
-        !replacements.keys.every(figureDrafts.contains)) {
+        replacements.any(
+          (each) =>
+              each.rows.isEmpty || !each.replaced.every(figureDrafts.contains),
+        )) {
       return 0;
     }
-    for (final MapEntry(key: draft, value: rows) in replacements.entries) {
-      final index = figureDrafts.indexOf(draft);
-      figureDrafts.replaceRange(index, index + 1, rows);
-      FigureDraft.carryRowExtras(draft, rows);
+    for (final (:replaced, :rows) in replacements) {
+      FigureDraft.carryLineExtras(replaced, rows);
+      _putInPlace(replaced, rows);
     }
     recomputeWarnings();
     pushUndoNow();
     scheduleAutosave();
     _notify();
-    return replacements.values.fold(0, (count, rows) => count + rows.length);
+    return replacements.fold(0, (count, each) => count + each.rows.length);
+  }
+
+  /// Puts [rows] in the place of [replaced], which may have others between them.
+  /// Each goes where the row was whose id it took over
+  /// ([FigureDraft.carryLineExtras]), and one that took none after the row before
+  /// it. If that isn't the order they are danced in, they fill the places in turn.
+  void _putInPlace(List<FigureDraft> replaced, List<FigureDraft> rows) {
+    final places = [
+      for (final (i, draft) in figureDrafts.indexed)
+        if (replaced.contains(draft)) i,
+    ];
+    final taken = [
+      for (final row in rows)
+        places.where((at) => figureDrafts[at].id == row.id).firstOrNull,
+    ];
+    final order = [...taken.nonNulls];
+    final inOrder = listEquals(order, [...order]..sort());
+    var last = taken.nonNulls.firstOrNull ?? places.first;
+    final placed = <int, List<FigureDraft>>{};
+    for (final (i, row) in rows.indexed) {
+      last = inOrder
+          ? taken[i] ?? last
+          : places[i < places.length ? i : places.length - 1];
+      (placed[last] ??= []).add(row);
+    }
+    final all = [
+      for (final (i, draft) in figureDrafts.indexed)
+        if (places.contains(i)) ...?placed[i] else draft,
+    ];
+    figureDrafts
+      ..clear()
+      ..addAll(all);
   }
 
   /// Puts the shorthand rows [drafts] at the end of the list, or in place of
   /// [replacing] (#1847) when that row is still in the list, keeping what it
-  /// had beside its move ([FigureDraft.carryRowExtras]). Returns false, changing
+  /// had beside its move ([FigureDraft.carryLineExtras]). Returns false, changing
   /// nothing, when [replacing] was given but is gone or [drafts] is empty.
   bool placeShorthandDrafts(
     List<FigureDraft> drafts, {
@@ -3260,7 +3313,7 @@ class DanceEditorController extends ChangeNotifier {
       final index = figureDrafts.indexOf(replacing);
       if (index == -1) return false;
       figureDrafts.replaceRange(index, index + 1, drafts);
-      FigureDraft.carryRowExtras(replacing, drafts);
+      FigureDraft.carryLineExtras([replacing], drafts);
     }
     recomputeWarnings();
     pushUndoNow();

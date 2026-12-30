@@ -18061,6 +18061,12 @@ abstract class AppLocalizations {
   /// **'Create a rule'**
   String get explainLineTitle;
 
+  /// Title of the screen where the user changes what they said before that a line of text means (ADR-015). The same screen as “Create a rule”, for a rule they already have.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit rule'**
+  String get explainLineEditTitle;
+
   /// Instruction under the line the user typed, on the screen where they say what it means (ADR-015), when the app has no guess.
   ///
   /// In en, this message translates to:
@@ -18186,6 +18192,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 other line was also recognized.} other{{count} other lines were also recognized.}}'**
   String unreadLinesAlsoRead(int count);
+
+  /// Help on the screen where the user corrects what a line of text was read as, above the figures it became (ADR-015).
+  ///
+  /// In en, this message translates to:
+  /// **'This is how the line was read. Make any corrections, then save.'**
+  String get explainLineCorrectHelp;
+
+  /// Title of the dialog that says how a line the user typed became the figure in the row, and first words of the tooltip of the button that opens it (ADR-015).
+  ///
+  /// In en, this message translates to:
+  /// **'Why this figure was chosen'**
+  String get lineReadingTitle;
+
+  /// Why a line became the figure it did: the app's built-in rules read it, with nothing the user taught it. {line} is the line as typed.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{line}\" matches the app\'s built-in rules. None of your learned figures were used.'**
+  String lineReadingBuiltIn(String line);
+
+  /// Why a line became the figure it did: the user explained this very line to the app earlier (ADR-015). {line} is the line as typed.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{line}\" matched a rule you saved previously.'**
+  String lineReadingExact(String line);
+
+  /// Why a line became the figure it did: it follows a line the user explained to the app, with other words in some places (ADR-015). {line} is the line as typed. {lessons} is one or more explained lines, already in quotation marks and joined with commas.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{line}\" fit a rule you saved previously for {lessons}.'**
+  String lineReadingPattern(String line, String lessons);
+
+  /// Why a line became the figure it did: the app's built-in rules read it once the user's own abbreviations, learned from lines they explained, were spelled out (ADR-015). {line} is the line as typed. {lessons} is one or more explained lines, already in quotation marks and joined with commas.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{line}\" matched the app\'s built-in rules, using words you explained in {lessons}.'**
+  String lineReadingWords(String line, String lessons);
+
+  /// Why a line became the figures it did: it names several figures, and lines the user explained read at least one of them (ADR-015). {line} is the line as typed. {lessons} is one or more explained lines, already in quotation marks and joined with commas.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{line}\" contains several figures, each read separately. Learned figures used: {lessons}.'**
+  String lineReadingParts(String line, String lessons);
+
+  /// Added after the reason why a line became the figure it did (lineReadingExact and the others) when the user has since changed the figure by hand.
+  ///
+  /// In en, this message translates to:
+  /// **'You have changed the figure since then.'**
+  String get lineReadingChanged;
+
+  /// Heading in the dialog that says how a line the user typed became a figure, above the figure or figures and what each word was taken for.
+  ///
+  /// In en, this message translates to:
+  /// **'Result'**
+  String get lineReadingReadAs;
+
+  /// What a word of a typed line was taken for, beside the word: an option of the figure and its value.
+  ///
+  /// In en, this message translates to:
+  /// **'{option}: {value}'**
+  String lineReadingOption(String option, String value);
+
+  /// What a word of a typed line was taken for, beside the word: it names the figure, as “hey” does.
+  ///
+  /// In en, this message translates to:
+  /// **'figure name'**
+  String get lineReadingName;
+
+  /// What was done with words of a typed line, beside the words: they are in the figure's note.
+  ///
+  /// In en, this message translates to:
+  /// **'added to the figure\'s note'**
+  String get lineReadingNote;
+
+  /// Beside words of a typed line that the app can't match with anything the figure says. They may have been used all the same.
+  ///
+  /// In en, this message translates to:
+  /// **'no match found'**
+  String get lineReadingUnused;
+
+  /// Button in the dialog that says how a typed line became a figure: opens the figure to correct it and teach the app what the line means. A verb.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct…'**
+  String get lineReadingCorrect;
 
   /// Explains the compound shorthands section.
   ///

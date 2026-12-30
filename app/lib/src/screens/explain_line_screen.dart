@@ -45,6 +45,8 @@ class ExplainLineScreen extends StatefulWidget {
     this.guess = const [],
     this.guessTaught = const {},
     this.leftOpen = const [],
+    this.isCorrection = false,
+    this.isExisting = false,
     this.exactOnly = false,
     this.count,
     this.timing,
@@ -83,6 +85,13 @@ class ExplainLineScreen extends StatefulWidget {
   /// What [guess] says that the line doesn't settle ([LearnedReading.unstated]),
   /// which the caller is asked to check.
   final List<UnstatedValue> leftOpen;
+
+  /// Whether [guess] is what the line was read as, for the caller to correct.
+  final bool isCorrection;
+
+  /// Whether the caller has explained this line before, so that saving changes
+  /// that rule.
+  final bool isExisting;
 
   /// Whether the line was explained before for itself only, as the box says at
   /// first.
@@ -352,7 +361,11 @@ class _ExplainLineScreenState extends State<ExplainLineScreen> {
           !listEquals(figures, _initialFigures),
       child: Scaffold(
         appBar: AppBar(
-          title: Text(l10n.explainLineTitle),
+          title: Text(
+            widget.isExisting
+                ? l10n.explainLineEditTitle
+                : l10n.explainLineTitle,
+          ),
           actions: [
             AppBarTextAction(
               key: const ValueKey('explain-line-save'),
@@ -379,6 +392,8 @@ class _ExplainLineScreenState extends State<ExplainLineScreen> {
             Text(
               widget.guess.isEmpty
                   ? l10n.explainLineHelp
+                  : widget.isCorrection
+                  ? l10n.explainLineCorrectHelp
                   : l10n.explainLineGuessHelp,
               style: theme.textTheme.bodyMedium,
             ),

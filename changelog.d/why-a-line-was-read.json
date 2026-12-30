@@ -1,0 +1,12 @@
+{
+  "id": "why-a-line-was-read",
+  "user_visible": true,
+  "app": {
+    "added": [
+      "A figure the dance editor read from a line you typed now has a **Why this figure was chosen** button until you save the dance. It says whether the line matched the app's built-in rules or a rule you saved, and what each word was taken for. **Correct…** lets you say what the line means instead, and the app reads it, and lines like it, that way from then on."
+    ],
+    "changed": [
+      "Typing a new line over a figure in the dance editor no longer keeps words that the app had put in its note from the line before, until you save the dance. A note you wrote yourself still stays."
+    ]
+  }
+}

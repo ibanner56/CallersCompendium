@@ -16,6 +16,8 @@ void convertDraftText(
   String Function(String text) convert,
 ) {
   for (final draft in drafts) {
+    final from = draft.readFrom;
+    final isChanged = draft.isChangedSinceRead;
     draft.note = convert(draft.note);
     for (final key in [
       if (draft.move == customMove && !isUserFigureDraft(draft)) 'text',
@@ -28,5 +30,14 @@ void convertDraftText(
       draft.containerTitle = convert(draft.containerTitle);
     }
     convertDraftText(draft.containerChildren ?? const [], convert);
+    if (from != null) {
+      // What it was read as is in the words of the dialect too.
+      draft.markReadFrom(from.reading);
+      draft.readFrom = (
+        reading: from.reading,
+        note: convert(from.note),
+        figure: isChanged ? from.figure : draft.readFrom!.figure,
+      );
+    }
   }
 }

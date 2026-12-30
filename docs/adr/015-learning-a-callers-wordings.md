@@ -245,6 +245,12 @@ A wrong reading that nobody is told about is worse than a question. So:
   how a correction works, too: it is another lesson, which outranks the pattern
   for its line and limits it for lines like it.
 - **Patterns that disagree about a line** are all offered, and none is read.
+- **Doubt about a line that the app reads itself** leaves the app's reading. A
+  correction taught for one line may be true of that line only: `robins chain to
+  partner` corrected to a diagonal chain says nothing sure about `larks chain to
+  partner`. *Author's call*: the alternative, asking about every line like one the
+  caller corrected, would turn lines that are read well into questions. The row
+  says that the app's own rules read it (§5), and it can be corrected too.
 - **A remark in brackets that no lesson has** is never passed over by a lesson.
   It can change what the rest means, in words nothing here knows: `(no
   balance)`, `(the whole way)`, `(WR;PL)`. The line is offered with the remark
@@ -355,7 +361,8 @@ machine.
 
 ## 5. In the app
 
-The prompt is built (§9). The rest of this section is still to come.
+The prompt and the reasons are built (§9). The rest of this section is still to
+come.
 
 Lessons apply to lines the caller types or pastes and to imports of their own
 files, and not to published sources (*the maintainer decided*, §8, question 2).
@@ -381,12 +388,21 @@ files, and not to published sources (*the maintainer decided*, §8, question 2).
    in one list with the commonest first, which can be skipped (*the maintainer
    decided*, §8, question 5). *Author's call*: a single line can be skipped too,
    and so can the rest of the list at any point.
-3. **Why.** A figure read from text carries a mark until the dance being edited
-   is saved. Its tooltip, also opened by a tap, shows the line, what each word was
-   taken for, and the lesson or "the app's own reader". **Correct** opens the
-   figure form, and saving there teaches a lesson. Nothing about the reason is
-   stored with the figure (*the maintainer decided*, §8, question 4), so a dance
-   opened again shows none.
+3. **Why.** A row read from a typed line has a button until the dance being
+   edited is saved. Its tooltip says what read the line: the app's own reader, or
+   which rules. A tap also shows what each word was taken for
+   (`showLineReading`). **Correct** opens `ExplainLineScreen` with the figures as
+   they are now, and saving there puts the answer in the place of all the figures
+   the line became and teaches a lesson. Nothing about the reason is stored with
+   the figure (*the maintainer decided*, §8, question 4), so a dance opened again
+   shows none. It is kept across undo (`FigureDraft.readFrom`). *Author's calls*:
+   a row whose figure the caller has changed by hand keeps its button, which says
+   so, since correcting such a line is how the app learns it; the alternative,
+   taking the button away, would leave no way to. What the caller added to a
+   figure's note, its wording or its walkthrough step stays out of the lesson, and
+   with the dance, but for wording whose move is changed (as when a move is picked
+   on the row). A line with a shorthand in it has no button, since the caller has
+   said elsewhere what that means.
 4. **Review.** A screen lists the lessons and the learned words, to edit, limit
    to their own line, or delete. It lists no rules to edit: a rule is changed by
    changing a lesson.
@@ -511,8 +527,8 @@ with them.
    automatically.
 7. Pasted text, imports, and "Re-check unrecognized figures" with lessons.
 
-Stages 1 to 3 are built. Until stage 4 a caller can't change what they said a line
-means, and until stage 5 they can't see a list of it. Issue
+Stages 1 to 4 are built. Until stage 5 a caller can't see a list of what they
+explained, or delete any of it. Issue
 [#3389](https://github.com/ibanner56/CallersCompendium/issues/3389) tracks the
 rest, with acceptance criteria. Stage 2 came before the prompt because a lesson
 that is lost teaches callers not to bother.

@@ -12745,6 +12745,9 @@ class AppLocalizationsDa extends AppLocalizations {
   String get explainLineTitle => 'Opret en regel';
 
   @override
+  String get explainLineEditTitle => 'Rediger regel';
+
+  @override
   String get explainLineHelp =>
       'Angiv den eller de figurer, som linjen beskriver.';
 
@@ -12843,6 +12846,61 @@ class AppLocalizationsDa extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get explainLineCorrectHelp =>
+      'Sådan blev linjen læst. Ret det, der skal rettes, og gem.';
+
+  @override
+  String get lineReadingTitle => 'Hvorfor denne figur blev valgt';
+
+  @override
+  String lineReadingBuiltIn(String line) {
+    return '„$line“ passer til appens indbyggede regler. Ingen af dine lærte figurer blev brugt.';
+  }
+
+  @override
+  String lineReadingExact(String line) {
+    return '„$line“ passede til en regel, du har gemt tidligere.';
+  }
+
+  @override
+  String lineReadingPattern(String line, String lessons) {
+    return '„$line“ passede til en regel, du tidligere har gemt for $lessons.';
+  }
+
+  @override
+  String lineReadingWords(String line, String lessons) {
+    return '„$line“ passede til appens indbyggede regler ved hjælp af ord, du har forklaret i $lessons.';
+  }
+
+  @override
+  String lineReadingParts(String line, String lessons) {
+    return '„$line“ indeholder flere figurer, som hver blev læst for sig. Brugte lærte figurer: $lessons.';
+  }
+
+  @override
+  String get lineReadingChanged => 'Du har ændret figuren siden.';
+
+  @override
+  String get lineReadingReadAs => 'Resultat';
+
+  @override
+  String lineReadingOption(String option, String value) {
+    return '$option: $value';
+  }
+
+  @override
+  String get lineReadingName => 'figurens navn';
+
+  @override
+  String get lineReadingNote => 'føjet til figurens note';
+
+  @override
+  String get lineReadingUnused => 'intet match fundet';
+
+  @override
+  String get lineReadingCorrect => 'Ret…';
 
   @override
   String get shorthandsCompoundIntro =>

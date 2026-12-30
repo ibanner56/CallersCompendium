@@ -793,8 +793,11 @@ class LearnedWordings {
   /// It is worked out from the words and the figures, not from how the reader
   /// went about it. A piece with neither a [LearnedPiece.param] nor
   /// [LearnedPiece.isName] is words nothing in the figures accounts for: the
-  /// ones to look at when a reading is wrong. A count at the start or end of
-  /// the line is left out. Empty for figures it cannot match with words (a
+  /// ones to look at when a reading is wrong. The reader may still have used
+  /// them, as a name of its own for the figure. A count at the end of the line, or
+  /// in brackets after one of its figures, is left out, and so are the bars at its
+  /// start, or a number there that is how long the figures last, and an `and` or
+  /// `then` alone between others. Empty for figures it cannot match with words (a
   /// container, a custom line, a long list) and for an over-long line.
   List<LearnedPiece> explain(
     String line,
@@ -811,7 +814,16 @@ class LearnedWordings {
       while (at < spelled.words.length && !alignment.covered(at)) {
         at++;
       }
-      if (at > start) pieces.add(_Piece(start, at));
+      final left = spelled.words.sublist(start, at);
+      if (start == 0 &&
+          left.isNotEmpty &&
+          (_bars.hasMatch(left.first) ||
+              left.first == '${_totalBeats(figures)}')) {
+        left.removeAt(0);
+        if (left.isNotEmpty) pieces.add(_Piece(1, at));
+      } else if (left.any((word) => !_saysNothing.hasMatch(word))) {
+        pieces.add(_Piece(start, at));
+      }
       if (at < spelled.words.length) at++;
     }
     return spelled.describe(pieces, names: alignment.names);
@@ -1700,6 +1712,13 @@ class _Vocabulary {
 }
 
 final RegExp _startsWithLetter = RegExp('^[a-z]');
+
+/// A range of bars, as a line may start with.
+final RegExp _bars = RegExp(r'^\d+[-–—]\d+$');
+
+/// A word between figures or their options, a count or punctuation, that nobody
+/// asks the meaning of.
+final RegExp _saysNothing = RegExp('^(?:and|then|$_part|\\(\\d+\\))\$');
 
 /// Ordinary words a caller writes in full, which are never taken for an
 /// abbreviation (`for` of `forward`, `ac` would be one of `across`).

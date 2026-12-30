@@ -2889,6 +2889,27 @@ void main() {
       expect((both.first.param, both.first.figure), ('who', 0));
     });
 
+    test('has nothing to say of a count or of an `and` between figures', () {
+      final figures = [_swing('neighbors'), _swing('partners')];
+      for (final line in [
+        'neighbors swing (8) and partner swing (8)',
+        '(8) neighbors swing, then (8) partner swing',
+      ]) {
+        final pieces = _hey.explain(line, figures);
+        expect(pieces.map((p) => p.words), [
+          'neighbors',
+          'swing',
+          'partner',
+          'swing',
+        ], reason: line);
+      }
+      // Beside other words, it is part of what they say.
+      expect(
+        _hey.explain('neighbors swing and then rest', [figures.first]).last,
+        isA<LearnedPiece>().having((p) => p.words, 'words', 'and then rest'),
+      );
+    });
+
     test('has nothing to say of a line that is not read', () {
       expect(_hey.explain('do the thing', _builtIn('do the thing')), isEmpty);
     });

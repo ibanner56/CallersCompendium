@@ -6521,6 +6521,7 @@ void main() {
               line: 'zork',
               figures: [figure],
               taught: isAnswer ? {0} : {},
+              hasReason: false,
             ),
           });
           return controller.figureDrafts.single.params['formation'];

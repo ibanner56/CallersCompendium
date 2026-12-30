@@ -129,7 +129,7 @@ class FigureDraftSnapshot {
 
   /// [FigureDraft.readFrom], preserved across undo/redo but not in an autosave:
   /// nothing about how a line was read is stored (ADR-015).
-  final LineReading? readFrom;
+  final RowReading? readFrom;
 
   FigureDraft toDraft() => FigureDraft(
     id: id,
