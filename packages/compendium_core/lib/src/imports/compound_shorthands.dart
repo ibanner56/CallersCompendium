@@ -8,7 +8,7 @@ import '../sync/canonical_json.dart';
 import '../taxonomy/compound_definition.dart'
     show maxCompoundParamKeyLength, maxCompoundParams;
 import 'shorthand_mappings.dart'
-    show maxShorthandTokenLength, normalizeShorthandToken;
+    show maxShorthandTokenLength, normalizeShorthandToken, shorthandFor;
 
 /// The settings key of the user's compound shorthands (#709): a JSON array of
 /// `{token, compound, name, args}` objects (see [CompoundShorthands.toJson]).
@@ -90,15 +90,13 @@ class CompoundShorthands {
 
   bool get isEmpty => shorthands.isEmpty;
 
-  /// The shorthand whose token is the whole of [line], ignoring case and
-  /// surrounding space, or null. A beat count typed with the token is not
+  /// The shorthand whose token is the whole of [line], ignoring case,
+  /// surrounding space and the punctuation that ends it ([shorthandFor]), or
+  /// null. A beat count typed with the token is not
   /// handled here: the caller splits it off first ([splitShorthandCount]).
   /// When two share a token the first wins, as
   /// [decode] keeps.
-  CompoundShorthand? resolve(String line) {
-    final key = normalizeShorthandToken(line);
-    return key.isEmpty ? null : _byToken[key];
-  }
+  CompoundShorthand? resolve(String line) => shorthandFor(line, _byToken);
 
   List<Object?> toJson() => [for (final s in shorthands) s.toJson()];
 

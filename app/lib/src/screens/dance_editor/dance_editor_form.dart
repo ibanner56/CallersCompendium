@@ -59,7 +59,7 @@ const double _setupOpenWhenNewMinWidth = 600;
 typedef _TextLessons = ({
   LearnedWordings wordings,
   List<WordingLesson> all,
-  Set<String> notKept,
+  Map<String, Future<bool>> notKept,
 });
 
 /// The setup panel's controller ([DanceEditorForm._buildSetup]), which also
@@ -684,9 +684,20 @@ class DanceEditorForm extends StatelessWidget {
                         shorthands: false,
                       ).figures,
               );
-              // There is no rule to name then.
-              if (learned?.lessonIds.any(lessons.notKept.contains) ?? false) {
+              final awaited = [
+                for (final id in learned?.lessonIds ?? const <String>{})
+                  ?lessons.notKept[id],
+              ];
+              // There is no rule to name until each is kept.
+              if (from.hasReason && awaited.isNotEmpty) {
                 from.hasReason = false;
+                unawaited(
+                  Future.wait(awaited).then((kept) {
+                    if (kept.every((kept) => kept)) {
+                      controller.giveReason(from);
+                    }
+                  }),
+                );
               }
               return from;
             },

@@ -20,6 +20,14 @@ void main() {
     'beats': ?beats,
   };
 
+  test('resolves a whole line without the punctuation that ends it', () {
+    final store = UserFigureShorthands([
+      UserFigureShorthand(token: 'ZM', figureId: 'zoom-id', figureName: 'zoom'),
+    ]);
+    expect(store.resolve('zm,')?.figureId, 'zoom-id');
+    expect(store.resolve('zm, twice'), isNull);
+  });
+
   group('decode', () {
     test('round-trips what it encodes, beats or none', () {
       final shorthands = [

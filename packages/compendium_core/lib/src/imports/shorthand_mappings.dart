@@ -39,6 +39,18 @@ const int maxShorthandTargetFigures = 64;
 /// original casing is preserved elsewhere for display.
 String normalizeShorthandToken(String token) => token.trim().toLowerCase();
 
+/// Punctuation that ends a line and is no part of a token, as when a line is
+/// read up to a bracket (`hey for four, (slowly)`).
+final RegExp _endPunctuation = RegExp(r'[\s,.;:!]+$');
+
+/// What [byToken], keyed by [normalizeShorthandToken], has for the whole of
+/// [line]: a token written just so, or else the one that is left without the
+/// punctuation that ends the line, or null.
+T? shorthandFor<T extends Object>(String line, Map<String, T> byToken) {
+  final key = normalizeShorthandToken(line);
+  return byToken[key] ?? byToken[key.replaceFirst(_endPunctuation, '')];
+}
+
 const ListEquality<Object?> _figuresEquality = ListEquality<Object?>();
 
 /// One user-defined shorthand mapping: a [token] (a short mnemonic typed as a
@@ -127,9 +139,9 @@ class ShorthandMappings {
 
   /// Resolves a whole [line] to its mapped figures, or `null` on a miss.
   ///
-  /// Matching is WHOLE-LINE, EXACT-TOKEN only (no mid-line/substring
-  /// substitution): the line is trimmed + lowercased and looked up against the
-  /// mapping tokens. On a hit a fresh (mutable) copy of the ordered figures is
+  /// Matching is WHOLE-LINE only (no mid-line/substring substitution): the
+  /// line is trimmed + lowercased and looked up against the mapping tokens, as
+  /// it is and then without the punctuation that ends it ([shorthandFor]). On a hit a fresh (mutable) copy of the ordered figures is
   /// returned so the caller can insert/mutate them freely; on a miss `null` is
   /// returned and the caller falls through to the normal parser.
   ///
@@ -138,9 +150,7 @@ class ShorthandMappings {
   /// [parseFreeTextFigureEntry], issue #1827); this method only ever compares
   /// the text it is given.
   List<Figure>? resolve(String line) {
-    final key = normalizeShorthandToken(line);
-    if (key.isEmpty) return null;
-    final figures = _byNormalizedToken[key];
+    final figures = shorthandFor(line, _byNormalizedToken);
     return figures == null ? null : List<Figure>.of(figures);
   }
 

@@ -571,6 +571,18 @@ void main() {
         expect(await _stored(repos), {
           'Rory': ['zork'],
         });
+        // Still failing, it can be tried again; and then it goes in the dance,
+        // kept or not.
+        await tester.tap(find.text('Try again'));
+        await tester.pumpAndSettle();
+        expect(find.text('Try again'), findsOneWidget);
+        await repos.db.customStatement('DROP TRIGGER refuse');
+        await tester.tap(find.text('Try again'));
+        await tester.pumpAndSettle();
+        expect(find.textContaining('Upgraded'), findsOneWidget);
+        expect(await _stored(repos), {
+          'Rory': ['swing'],
+        });
       },
     );
   }

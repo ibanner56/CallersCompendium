@@ -294,6 +294,7 @@ void main() {
       for (final line in [
         'hey for four (slowly)',
         'swing; hey for four (gently)',
+        'hey for four, (calmly)',
       ]) {
         await typeNewFigure(tester, line);
       }

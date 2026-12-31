@@ -835,8 +835,54 @@ Figure? parseFigureLineFanOut(
     beats: beats,
     progression: progression,
   );
-  return read.isEmpty ? null : read.single;
+  return read.isEmpty ? null : _withWhomKept(rawText, read).single;
 }
+
+/// [figures], read from [line], with whom a right and left through is danced
+/// with as its note (`right and left through with neighbor`). The figure has no
+/// value for it, so the grammar reads past it. The Caller's Box names someone on
+/// every such line, and its import, which doesn't read through here, keeps none.
+List<Figure> _withWhomKept(String line, List<Figure> figures) {
+  final clauses = _rightLeftThrough.allMatches(line).toList();
+  if (clauses.every((clause) => clause.group(1) == null)) return figures;
+  int countIn(List<Figure> figures) => figures.fold(
+    0,
+    (count, f) =>
+        count +
+        (f.move == 'right_left_through' ? 1 : 0) +
+        (f.isContainer ? countIn(f.subFigures) : 0),
+  );
+  // One of them may be in the words of a custom figure or a note.
+  if (countIn(figures) != clauses.length) return figures;
+  var at = 0;
+  List<Figure> noted(List<Figure> figures) => [
+    for (final f in figures)
+      if (f.isContainer)
+        f.copyWith(
+          params: {
+            ...f.params,
+            'figures': List<Figure>.unmodifiable(noted(f.subFigures)),
+          },
+        )
+      else if (f.move == 'right_left_through')
+        switch (clauses[at++].group(1)) {
+          final whom? when !(f.note?.contains('with ') ?? false) => f.copyWith(
+            note: combineFigureNotes(scrubFigureText(whom), f.note),
+          ),
+          _ => f,
+        }
+      else
+        f,
+  ];
+  return noted(figures);
+}
+
+/// A right and left through, and with whom.
+final RegExp _rightLeftThrough = RegExp(
+  r'\b(?:left|r\s*&\s*l)[\s-]+thr(?:ough|u)\b'
+  r"(?:(?:\s+(?:across|along))?\s+(with(?:\s+(?!\d|whiles?\b)[\w'’-]+)+))?",
+  caseSensitive: false,
+);
 
 /// [text] as one figure, read with typed entry's rules, for a reader that keeps
 /// one figure for a line (Re-check, and the ContraDB import for a custom move's
@@ -1009,7 +1055,7 @@ List<Figure> withAsidesReadPast(
   required bool progression,
 }) {
   final figures = read(rawText);
-  final asides = _bracketedAside.allMatches(rawText).toList();
+  final asides = bracketedAside.allMatches(rawText).toList();
   if (asides.isEmpty || figures.isEmpty) return figures;
   if (asides.length > _maxAsides) {
     return [_demotedCustom(rawText, beats, progression)];
@@ -1059,7 +1105,7 @@ List<Figure> withAsidesReadPast(
 const int _maxAsides = 8;
 
 /// A bracketed aside, round or square, with any brackets inside it.
-final RegExp _bracketedAside = RegExp(
+final RegExp bracketedAside = RegExp(
   r'\((?:[^()\[\]]|\([^()]*\)|\[[^\[\]]*\])*\)'
   r'|\[(?:[^()\[\]]|\([^()]*\)|\[[^\[\]]*\])*\]',
 );
@@ -1192,21 +1238,24 @@ List<Figure> parseFigureLinesFanOut(
   bool demoteNoteTails = false,
   bool laterClausesShareLineCount = false,
   bool keepAsides = true,
-}) => _withCountsAfter(
-  rawText,
-  (text, beats) => _linesFanOut(
-    text,
+}) {
+  final figures = _withCountsAfter(
+    rawText,
+    (text, beats) => _linesFanOut(
+      text,
+      beats: beats,
+      progression: progression,
+      taxonomy: taxonomy,
+      frontEnds: frontEnds,
+      demoteNoteTails: demoteNoteTails,
+      laterClausesShareLineCount: laterClausesShareLineCount,
+    ),
     beats: beats,
     progression: progression,
-    taxonomy: taxonomy,
-    frontEnds: frontEnds,
-    demoteNoteTails: demoteNoteTails,
-    laterClausesShareLineCount: laterClausesShareLineCount,
-  ),
-  beats: beats,
-  progression: progression,
-  keepAsides: keepAsides,
-);
+    keepAsides: keepAsides,
+  );
+  return keepAsides ? _withWhomKept(rawText, figures) : figures;
+}
 
 List<Figure> _linesFanOut(
   String rawText, {

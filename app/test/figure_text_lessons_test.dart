@@ -547,6 +547,30 @@ void main() {
     expect(FocusManager.instance.primaryFocus, isA<FocusScopeNode>());
   });
 
+  for (final isKept in [true, false]) {
+    testWidgets('a line whose rule is still being saved when the list closes '
+        '${isKept ? 'says why once it is' : 'never says that a rule read it if '
+                  'it can\'t be'}', (tester) async {
+      final kept = Completer<void>();
+      await pumpLessonsEditor(
+        tester,
+        keepAfter: kept.future,
+        keepError: isKept ? null : const WordingLessonLimitReached(),
+      );
+      await _paste(tester, 'zork\nblit');
+      await _tap(tester, 'unread-lines-review');
+      await _explain(tester, 'zork', [_swing]);
+      await _tap(tester, 'unread-lines-done');
+      expect(find.byKey(const ValueKey('figure-0-why')), findsNothing);
+      kept.complete();
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('figure-0-why')),
+        isKept ? findsOneWidget : findsNothing,
+      );
+    });
+  }
+
   testWidgets('a figure is chosen as for the dance', (tester) async {
     await pumpLessonsEditor(
       tester,
