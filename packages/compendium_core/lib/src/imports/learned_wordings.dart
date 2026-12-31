@@ -192,6 +192,31 @@ ReaderCount? countInReading(String line, List<Figure> own, {int? bars}) {
 bool hasLessonWords(String text) =>
     _Taught.of(WordingLesson(id: '', text: text, figures: const [])) != null;
 
+/// The different lines among [lines], which are in canonical role words, each as
+/// it is first written and with how many there are of it: the commonest first, and
+/// those as common in the order they come. Two are the same line when their words
+/// and their counts are, wherever they have punctuation: a lesson of several figures
+/// may still be for only one of them ([areForSameLine]). Those with no words to know them by are
+/// left out ([hasLessonWords]).
+List<({String line, int times})> commonestLines(Iterable<String> lines) {
+  final found = <(String, int), ({String line, int times})>{};
+  for (final line in lines) {
+    final taught = _Taught.of(
+      WordingLesson(id: '', text: line, figures: const []),
+    );
+    if (taught == null) continue;
+    found.update(
+      (taught.line.words.join(' '), taught.beats),
+      (same) => (line: same.line, times: same.times + 1),
+      ifAbsent: () => (line: line, times: 1),
+    );
+  }
+  final commonest = [...found.values];
+  // [List.sort] may change the order of those as common.
+  mergeSort(commonest, compare: (a, b) => b.times.compareTo(a.times));
+  return commonest;
+}
+
 /// [figure] as a lesson has it: without its progression and its step's marks,
 /// which say where it stood in its dance.
 Figure figureOfLesson(Figure figure) =>

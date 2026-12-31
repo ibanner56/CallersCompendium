@@ -12920,6 +12920,52 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String unreadLinesAskTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count regels zijn niet herkend',
+      one: '1 regel is niet herkend',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String unreadLinesAskBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Kies er nu figuren voor, of behoud de regels als tekst.',
+      one: 'Kies er nu een figuur voor, of behoud de regel als tekst.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get unreadLinesAskNotNow => 'Niet nu';
+
+  @override
+  String get unreadLinesAskReview => 'Regels bekijken';
+
+  @override
+  String get unreadLinesTitle => 'Niet-herkende figuren';
+
+  @override
+  String get unreadLinesIntro =>
+      'Selecteer een regel om de figuur ervan te kiezen. De regels die het vaakst voorkomen staan bovenaan. Regels waar je geen figuur voor kiest, blijven als tekst staan.';
+
+  @override
+  String unreadLinesTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Komt $count keer voor',
+      one: 'Komt 1 keer voor',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get explainLineCorrectHelp =>
       'Zo is de regel gelezen. Verbeter wat niet klopt en sla dan op.';
 

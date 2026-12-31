@@ -2802,6 +2802,30 @@ void main() {
     });
   });
 
+  test('lines are counted, the commonest first', () {
+    expect(
+      commonestLines([
+        'zork the wibble',
+        'role1s blit (8)',
+        'Zork, the wibble!',
+        '(8)',
+        'role1s blit (16)',
+        '(8) role1s blit',
+        'role2s blit (8)',
+        'zork wibble',
+      ]),
+      [
+        (line: 'zork the wibble', times: 3),
+        (line: 'role1s blit (8)', times: 2),
+        (line: 'role1s blit (16)', times: 1),
+        (line: 'role2s blit (8)', times: 1),
+      ],
+    );
+    // More than [List.sort] keeps in order by itself.
+    final many = [for (var i = 0; i < 100; i++) 'blit ${'z' * (i + 1)}'];
+    expect([for (final (:line, times: _) in commonestLines(many)) line], many);
+  });
+
   test('of two lessons for the same line, the later one is in force', () {
     WordingLesson lesson(String id, String text, [List<Figure>? figures]) =>
         WordingLesson(id: id, text: text, figures: figures ?? [_halfHey]);

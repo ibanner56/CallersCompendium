@@ -49,6 +49,35 @@ void main() {
       expect([for (final f in figures) f.progression], [false, false, true]);
     });
 
+    test('keeps the figures and counts of one that the caller explained', () {
+      final line = splitFigureTextLines(
+        'A1  zork; blit (16 beats) ¶',
+        dropPhraseLabels: true,
+      ).lines.single;
+      final explained = [
+        Figure(move: 'swing', params: const {'beats': 8}),
+        Figure(move: 'circle', params: const {'beats': 4}),
+        // One that says nothing of its count has its usual one, not 0.
+        Figure(move: 'long_lines'),
+      ];
+      final asked = <String>[];
+      final figures = readFigureTextLine(
+        line,
+        (text, {bool splitCounts = true}) => text == '(16) zork; blit'
+            ? explained
+            : parseFreeTextFigureEntry(text),
+        isExplained: (text) {
+          asked.add(text);
+          return true;
+        },
+      );
+      expect(asked, ['(16) zork; blit']);
+      expect(figures, [
+        ...explained.take(2),
+        explained.last.copyWith(progression: true),
+      ]);
+    });
+
     test('has its marks read off its line, under a label of its own too', () {
       List<FigureTextLine> split(String text, {bool drop = true}) =>
           splitFigureTextLines(text, dropPhraseLabels: drop).lines;

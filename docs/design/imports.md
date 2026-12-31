@@ -4071,7 +4071,7 @@ a square dance they are left out.
   A variation already chosen stays on offer, with its link back, if that makes
   the two alike.
 - **Add figures from text** reads an English dance's labels with the same
-  functions, and asks nothing.
+  functions, and asks nothing about them.
 - The Caller's Companion and Dance Organiser imports store no labels.
 
 ### Shared free-text figure parser (cross-cutting)

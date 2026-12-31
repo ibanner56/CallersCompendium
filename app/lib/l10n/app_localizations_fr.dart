@@ -13000,6 +13000,53 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String unreadLinesAskTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lignes n’ont pas été reconnues',
+      one: '$count ligne n’a pas été reconnue',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String unreadLinesAskBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Choisissez-leur des figures maintenant, ou gardez-les comme texte.',
+      one: 'Choisissez-lui une figure maintenant, ou gardez-la comme texte.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get unreadLinesAskNotNow => 'Pas maintenant';
+
+  @override
+  String get unreadLinesAskReview => 'Passer les lignes en revue';
+
+  @override
+  String get unreadLinesTitle => 'Figures non reconnues';
+
+  @override
+  String get unreadLinesIntro =>
+      'Sélectionnez une ligne pour choisir sa figure. Les lignes les plus fréquentes viennent en premier. Celles auxquelles vous n’associez pas de figure restent sous forme de texte.';
+
+  @override
+  String unreadLinesTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Apparaît $count fois',
+      one: 'Apparaît $count fois',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get explainLineCorrectHelp =>
       'Voici comment la ligne a été lue. Corrigez-la si besoin, puis enregistrez.';
 

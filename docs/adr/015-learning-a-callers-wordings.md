@@ -361,8 +361,8 @@ machine.
 
 ## 5. In the app
 
-The prompt, the reasons and the review screen are built (§9). The rest of this
-section is still to come.
+The prompt, the reasons, the review screen and pasted text are built (§9).
+Imports, and re-checking lines saved before a lesson, are still to come.
 
 Lessons apply to lines the caller types or pastes and to imports of their own
 files, and not to published sources (*the maintainer decided*, §8, question 2).
@@ -386,9 +386,15 @@ files, and not to published sources (*the maintainer decided*, §8, question 2).
 2. **Pasted text and imports.** The app first asks whether the caller wants to go
    through the unread lines at all, and whether now. Only then does it show them,
    in one list with the commonest first, which can be skipped (*the maintainer
-   decided*, §8, question 5). *Author's call*: a single line can be skipped too,
-   and so can the rest of the list at any point.
-3. **Why.** A row read from a typed line has a button until the dance being
+   decided*, §8, question 5). Built for text pasted in the dance editor
+   (`offerUnreadLines`, `UnreadLinesScreen`). The lines join the dance as text
+   before the question, so none is lost while the caller answers, and the whole
+   text is read again once they are done. *Author's calls*: a single line can be
+   skipped too, and so can the rest of the list at any point; after **Not now** the
+   rows don't ask again one by one, since the caller has just said no to that; and a
+   contra dance's line that only says which way the dancers face isn't asked about,
+   since it is part of the figure above it.
+3. **Why.** A row read from a typed or pasted line has a button until the dance being
    edited is saved. Its tooltip says what read the line: the app's own reader, or
    which rules. A tap also shows what each word was taken for
    (`showLineReading`). **Correct** opens `ExplainLineScreen` with the figures as
@@ -533,7 +539,8 @@ with them.
    automatically.
 7. Pasted text, imports, and "Re-check unrecognized figures" with lessons.
 
-Stages 1 to 5 are built. Issue
+Stages 1 to 5 are built, and pasted text of stage 7, which the maintainer agreed
+on 31 December 2026 to start before stage 6. Issue
 [#3389](https://github.com/ibanner56/CallersCompendium/issues/3389) tracks the
 rest, with acceptance criteria. Stage 2 came before the prompt because a lesson
 that is lost teaches callers not to bother.

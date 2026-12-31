@@ -1,0 +1,14 @@
+{
+  "id": "pasted-text-uses-explained-lines",
+  "user_visible": true,
+  "app": {
+    "added": [
+      "**Add figures from text** reads your lines with the rules you have created. If some lines aren't recognized, it asks whether you want to choose figures for them now. **Review lines** lists each different line once, the most frequent first, and the figure you choose for one line is used for others like it. **Not now** keeps them as text, and you can stop at any point."
+    ]
+  },
+  "core": {
+    "added": [
+      "`commonestLines` lists the different lines among some, each with how many there are of it, the commonest first. `readFigureTextLine` takes an `isExplained` that says when its `parse` had the whole line from the caller, whose figures then stay as they said."
+    ]
+  }
+}

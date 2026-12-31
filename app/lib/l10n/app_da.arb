@@ -11982,6 +11982,34 @@
   "@unreadLinesAlsoRead": {
     "x-sourceSha256": "16ecb1ca3d2a83e0b17ccaa7dba03b85681f84d8f73b3ae3c254b5a60ee956b8"
   },
+  "unreadLinesAskTitle": "{count, plural, =1{1 linje blev ikke genkendt} other{{count} linjer blev ikke genkendt}}",
+  "@unreadLinesAskTitle": {
+    "x-sourceSha256": "23690759c6d98709009baaa6d90e28ef9987ca822d963c41c9799bfaf7369006"
+  },
+  "unreadLinesAskBody": "{count, plural, =1{Vælg en figur til den nu, eller behold den som tekst.} other{Vælg figurer til dem nu, eller behold dem som tekst.}}",
+  "@unreadLinesAskBody": {
+    "x-sourceSha256": "32a49794a33d53a345e2581ddd0082e5def42e5318ebf13594d8eedf77d8fad9"
+  },
+  "unreadLinesAskNotNow": "Ikke nu",
+  "@unreadLinesAskNotNow": {
+    "x-sourceSha256": "a0e63d7c7125d29af84d6919af5550529be77c327324940c98c4b2cb13a99c8c"
+  },
+  "unreadLinesAskReview": "Gennemgå linjer",
+  "@unreadLinesAskReview": {
+    "x-sourceSha256": "529180a160c8c21aea5599a72d937d6ab2f380a483314eb3a93a15d0564eb921"
+  },
+  "unreadLinesTitle": "Ukendte figurer",
+  "@unreadLinesTitle": {
+    "x-sourceSha256": "85e41063d77d07ec3475109f13749c77c1373482ec1ad43dfa7df983dd968a0c"
+  },
+  "unreadLinesIntro": "Vælg en linje for at vælge dens figur. De hyppigste linjer står først. Linjer, du ikke vælger en figur til, beholdes som tekst.",
+  "@unreadLinesIntro": {
+    "x-sourceSha256": "7652162914768ad1d5342ea82674ff186c59fa54bdf94f376abde9c3e4afdeae"
+  },
+  "unreadLinesTimes": "{count, plural, =1{Forekommer 1 gang} other{Forekommer {count} gange}}",
+  "@unreadLinesTimes": {
+    "x-sourceSha256": "6bae46d83f1134269496a235033b30f58e9fd5b32ecca760c412e6c04386a6db"
+  },
   "explainLineCorrectHelp": "Sådan blev linjen læst. Ret det, der skal rettes, og gem.",
   "@explainLineCorrectHelp": {
     "x-sourceSha256": "d79171ab03f1460a991d49190685d725b819f12582c2f344f5fe33db573a480d"

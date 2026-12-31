@@ -9,7 +9,7 @@ import 'dart:math' as math;
 
 import '../../l10n/app_localizations.dart';
 import '../data/user_figures_scope.dart';
-import '../diagnostics/error_log.dart';
+import '../data/unread_lines_review.dart' show LessonKept, keepLesson;
 import '../data/wording_lessons_scope.dart';
 import '../data/aggressive_beats_update_scope.dart';
 import '../data/reduce_motion_scope.dart';
@@ -23,7 +23,7 @@ import '../editor/pending_move_text_controller.dart';
 import '../editor/user_figure_draft.dart';
 import '../glossary/custom_figures.dart';
 import '../screens/explain_line_screen.dart'
-    show ExplainLineScreen, ExplainedLine;
+    show ExplainLineScreen, ExplainedLine, lessonKeptMessage;
 import '../search/facet_labels.dart';
 import 'bar_timing.dart';
 import 'emphasis_text.dart';
@@ -1148,33 +1148,31 @@ class _FigureListEditorState extends State<FigureListEditor> {
         _afterRowReplaced(widget.drafts[index], index, placed, left: false);
       }
     }
-    String message;
-    try {
-      await lessons.teach(
-        text: reading.line,
-        figures: answer.figures,
-        form: form,
-        exactOnly: answer.exactOnly,
-      );
+    final kept = await keepLesson(
+      lessons,
+      text: reading.line,
+      figures: answer.figures,
+      form: form,
+      exactOnly: answer.exactOnly,
+    );
+    var read = 0;
+    if (kept == LessonKept.kept) {
       answered?.hasReason = true;
-      if (mounted) setState(() {});
-      final read = mounted ? _readWaitingLines(others) : 0;
-      message = [
-        l10n.explainLineRemembered(shortenedLine(line)),
-        if (read > 0) l10n.unreadLinesAlsoRead(read),
-      ].join(' ');
-    } on WordingLessonLimitReached {
-      // diagnostics: silent — an expected refusal, shown in the message below
-      message = placed > 0
-          ? l10n.explainLineLimitReached(wordingLessonMaxCount)
-          : l10n.eventRuleSaveFailed;
-    } on Object catch (error, stack) {
-      logCaughtError(error, stack, source: 'figure_list_editor.explainLine');
-      message = placed > 0
-          ? l10n.explainLineNotRemembered
-          : l10n.eventRuleSaveFailed;
+      if (mounted) {
+        setState(() {});
+        read = _readWaitingLines(others);
+      }
     }
-    messenger.showSnackBar(SnackBar(content: Text(message)));
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          [
+            lessonKeptMessage(l10n, kept, line, isPlaced: placed > 0),
+            if (read > 0) l10n.unreadLinesAlsoRead(read),
+          ].join(' '),
+        ),
+      ),
+    );
   }
 
   /// Puts the figures of those [lines] that the caller's lessons read by now in

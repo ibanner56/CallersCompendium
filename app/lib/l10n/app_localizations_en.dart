@@ -12798,6 +12798,52 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String unreadLinesAskTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lines weren\'t recognized',
+      one: '1 line wasn\'t recognized',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String unreadLinesAskBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Choose figures for them now, or keep them as text.',
+      one: 'Choose a figure for it now, or keep it as text.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get unreadLinesAskNotNow => 'Not now';
+
+  @override
+  String get unreadLinesAskReview => 'Review lines';
+
+  @override
+  String get unreadLinesTitle => 'Unrecognized figures';
+
+  @override
+  String get unreadLinesIntro =>
+      'Select a line to choose its figure. The most frequent lines are listed first. Lines you don\'t match are kept as text.';
+
+  @override
+  String unreadLinesTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Appears $count times',
+      one: 'Appears 1 time',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get explainLineCorrectHelp =>
       'This is how the line was read. Make any corrections, then save.';
 

@@ -18193,6 +18193,48 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 other line was also recognized.} other{{count} other lines were also recognized.}}'**
   String unreadLinesAlsoRead(int count);
 
+  /// Title of the question asked after a caller pastes or imports text with lines the app could not read; count is how many different lines.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 line wasn\'t recognized} other{{count} lines weren\'t recognized}}'**
+  String unreadLinesAskTitle(int count);
+
+  /// Asks whether the caller wants to go through the lines the app could not read now. Under unreadLinesAskTitle, over unreadLinesAskNotNow and unreadLinesAskReview.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Choose a figure for it now, or keep it as text.} other{Choose figures for them now, or keep them as text.}}'**
+  String unreadLinesAskBody(int count);
+
+  /// Button that leaves the lines the app could not read as they are (unreadLinesAskBody).
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get unreadLinesAskNotNow;
+
+  /// Button that opens the list of lines the app could not read (unreadLinesAskBody).
+  ///
+  /// In en, this message translates to:
+  /// **'Review lines'**
+  String get unreadLinesAskReview;
+
+  /// App-bar title of the list of lines the app could not read, from which the caller chooses the figure each one means.
+  ///
+  /// In en, this message translates to:
+  /// **'Unrecognized figures'**
+  String get unreadLinesTitle;
+
+  /// Help over the list of lines the app could not read.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a line to choose its figure. The most frequent lines are listed first. Lines you don\'t match are kept as text.'**
+  String get unreadLinesIntro;
+
+  /// Under a line the app could not read, when it comes up more than once: how many times it is in the text or the imported dances.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Appears 1 time} other{Appears {count} times}}'**
+  String unreadLinesTimes(int count);
+
   /// Help on the screen where the user corrects what a line of text was read as, above the figures it became (ADR-015).
   ///
   /// In en, this message translates to:

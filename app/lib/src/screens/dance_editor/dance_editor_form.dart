@@ -9,11 +9,14 @@ import '../../widgets/exclude_focus_when_collapsed.dart';
 import '../../data/canonical_discouraged_terms_scope.dart';
 import '../../data/check_choreography_scope.dart';
 import '../../data/show_custom_figures_scope.dart';
+import '../../data/unread_lines_review.dart';
 import '../../data/validation_issue_labels.dart';
 import '../../data/walkthrough_snippet_library_controller.dart';
 import '../../data/walkthrough_snippet_library_scope.dart';
+import '../../data/wording_lessons_scope.dart';
 import '../../editor/figure_draft.dart';
 import '../../editor/figure_entry_controller.dart';
+import '../../editor/line_reading.dart';
 import '../../search/facet_labels.dart';
 import '../../theme/app_motion.dart';
 import '../../theme/app_spacing.dart';
@@ -43,11 +46,21 @@ import 'named_phrases_editor.dart';
 import 'phrase_groups_editor.dart';
 import 'set_fields_tile.dart';
 import 'source_citations_editor.dart';
+import '../explain_line_screen.dart' show LineInDance;
+import '../unread_lines_screen.dart';
 import '../../theme/app_shapes.dart';
 
 /// The narrowest form on which a new dance opens its setup panel
 /// ([DanceEditorForm._buildSetup]); narrower, it starts folded.
 const double _setupOpenWhenNewMinWidth = 600;
+
+/// What the caller has taught the app about the dances of a form, the lessons it
+/// is worked out from, and the ids of those among them that aren't kept.
+typedef _TextLessons = ({
+  LearnedWordings wordings,
+  List<WordingLesson> all,
+  Set<String> notKept,
+});
 
 /// The setup panel's controller ([DanceEditorForm._buildSetup]), which also
 /// remembers whether the panel has shown yet: a lazy list lets go of the panel
@@ -338,17 +351,24 @@ class DanceEditorForm extends StatelessWidget {
   /// Reads the text of the **Add figures from text** sheet (#2326): each
   /// figure line becomes the rows typing it in a Move box would insert,
   /// in the same order of tries ([_shorthandSubmit], then
-  /// [parseFreeTextFigureEntry]), but without the lines the caller has explained
-  /// (ADR-015). A contra dance's line that only says which way
-  /// the dancers face is part of the figure above it instead ([_facingOf]).
+  /// [parseFreeTextFigureEntry], with [lessons]). A contra dance's line that
+  /// only says which way the dancers face is part of the figure above it instead
+  /// ([_facingOf]).
   /// Builds rows without placing them, so the sheet can preview them on every
   /// change and the dance changes only on **Add figures**. Each line is placed
   /// after the lines before it, or where its own marks put it ([TuneWalk]), so
   /// a bar range counts from where it will start. A phrase label is taken off a
   /// line first. Contra and square dances, whose phrases are unnamed, drop it; an
   /// English dance's step keeps it where the editor would show another (ADR-014
-  /// §6).
-  FigureTextReading _readFigureText(BuildContext context, String text) {
+  /// §6). The lines come after the rows [after], and are read with what the
+  /// caller has taught the app ([_TextLessons]), and with the shorthands for their
+  /// own figures where [customFigures] are shown.
+  FigureTextReading _readFigureText(
+    String text, {
+    required bool customFigures,
+    required List<FigureDraft> after,
+    required _TextLessons? lessons,
+  }) {
     final split = splitFigureTextLines(
       text,
       dropPhraseLabels: !controller.offersNamedPhrases,
@@ -358,7 +378,7 @@ class DanceEditorForm extends StatelessWidget {
     if (refusal != null) return FigureTextReading.refused(refusal);
     final ownShorthands =
         (compoundShorthands != null || userFigureShorthands != null) &&
-        customFiguresShown(context);
+        customFigures;
     final timing = _barTimingForBars;
     late TuneWalk walk;
     void goPast(Iterable<FigureDraft> drafts) {
@@ -374,7 +394,7 @@ class DanceEditorForm extends StatelessWidget {
       walk = TuneWalk(
         controller.isFreeForm ? null : controller.figurePhraseStructure,
       );
-      goPast(controller.figureDrafts);
+      goPast(after);
       for (final line in lines) {
         goPast(line.drafts);
       }
@@ -423,6 +443,7 @@ class DanceEditorForm extends StatelessWidget {
       FigureTextLineReading read(int beats) => _readFigureLine(
         line,
         ownShorthands: ownShorthands,
+        lessons: lessons,
         timing: timing,
         startAfter: (rows) => startAfter(rows, rows.isEmpty ? beats : 1),
       );
@@ -480,9 +501,7 @@ class DanceEditorForm extends StatelessWidget {
       return null;
     }
     final facing = readContraFacingLine(
-      line.cardText == null
-          ? line.text
-          : '(${line.sharedBeats}) ${line.cardText}',
+      _wordsOf(line),
       figures,
       dialect: dialect,
     );
@@ -490,7 +509,8 @@ class DanceEditorForm extends StatelessWidget {
   }
 
   /// [above] with [facing], the text of the line [line] after it, in its last
-  /// figure, or null where that figure takes none ([addContraLine]).
+  /// figure, or null where that figure takes none ([addContraLine]). It doesn't
+  /// say what it was read from, since that is two lines now.
   FigureTextLineReading? _withFacing(
     FigureTextLineReading above,
     Figure facing,
@@ -505,7 +525,7 @@ class DanceEditorForm extends StatelessWidget {
     final folded = [...figures];
     addContraLine(folded, [facing]);
     if (folded.length != figures.length) return null;
-    final reading = _readingOf(above.line, folded);
+    final reading = _readingOf(above.line, folded, taught: above.taught);
     for (final draft in reading.drafts) {
       draft.uncounted = above.line.uncounted;
     }
@@ -514,38 +534,125 @@ class DanceEditorForm extends StatelessWidget {
   }
 
   /// [line] read as [figures].
-  FigureTextLineReading _readingOf(FigureTextLine line, List<Figure> figures) =>
-      FigureTextLineReading(
-        line: line,
-        drafts: controller.draftsForFreeTextFigures(figures),
-        figures: figures,
-        unrecognized: figures.any(
-          (f) => f.isCustom && f.customOrigin == CustomOrigin.importGap,
-        ),
-      );
+  FigureTextLineReading _readingOf(
+    FigureTextLine line,
+    List<Figure> figures, {
+    Set<int> taught = const {},
+    LineReading Function()? readFrom,
+    LineInDance Function()? inDance,
+  }) => FigureTextLineReading(
+    line: line,
+    drafts: controller.draftsForFreeTextFigures(figures, taught: taught),
+    figures: figures,
+    taught: taught,
+    readFrom: readFrom,
+    inDance: inDance,
+    unrecognized: figures.any(
+      (f) => f.isCustom && f.customOrigin == CustomOrigin.importGap,
+    ),
+  );
 
   /// One line of [_readFigureText].
   FigureTextLineReading _readFigureLine(
     FigureTextLine line, {
     required bool ownShorthands,
+    required _TextLessons? lessons,
     required BarTiming? timing,
     required int Function(List<FigureDraft> rows) startAfter,
   }) {
     final text = line.text;
+    final mayBeOwn =
+        line.line == null &&
+        ownShorthands &&
+        shorthandMappings?.resolve(text) == null;
     // As [_shorthandSubmit]: a plain shorthand that is the whole line wins
     // before the compound and own-figure shorthands.
-    if (line.line == null &&
-        ownShorthands &&
-        shorthandMappings?.resolve(text) == null) {
-      final draft = _shorthandDraft(text);
-      final drafts = draft != null
-          ? [draft]
-          : _shorthandClauseDrafts(
+    if (mayBeOwn) {
+      if (_shorthandDraft(text) case final draft?) {
+        return FigureTextLineReading(
+          line: line,
+          drafts: [draft],
+          unrecognized: false,
+        );
+      }
+    }
+    // A line written as this app's own card writes one is read as the card
+    // meant it (#2602); any other line as the Move box reads it.
+    final startBeat = timing == null ? 0 : startAfter(const []);
+    List<Figure> builtIn(
+      String text, {
+      required bool splitCounts,
+      bool shorthands = true,
+    }) => parseFreeTextFigureEntry(
+      text,
+      taxonomy: taxonomy,
+      danceForm: controller.form,
+      shorthands: shorthands ? shorthandMappings : null,
+      splitCounts: splitCounts,
+      dialect: dialect,
+      formationShape: controller.formationShape,
+      formationDetail: controller.formationDetailController.text,
+      meter: _meterForBars,
+      timing: timing,
+      startBeat: startBeat,
+    );
+    int? barsOf(String text) => controller.form != DanceForm.ecd
+        ? null
+        : ecdBarBeats(
+            text,
+            meter: _meterForBars,
+            timing: timing,
+            startBeat: startBeat,
+          );
+    ResolvedLine read(
+      String text, {
+      required bool splitCounts,
+      bool shorthands = true,
+    }) {
+      // The reader would take a figure's words for the app's own.
+      final divides =
+          splitCounts &&
+          !(ownShorthands && anyCountedFigure(text, _isOwnShorthandToken));
+      List<Figure> own(String text) =>
+          builtIn(text, splitCounts: divides, shorthands: shorthands);
+      return lessons == null
+          ? (figures: own(text), learned: null)
+          : lessons.wordings.resolve(
               text,
-              splitCounts: !line.isCard,
-              timing: timing,
-              startAfter: startAfter,
+              builtIn: own,
+              barsOf: barsOf,
+              shorthands: shorthands ? shorthandMappings : null,
+              dialect: dialect,
+              splitCounts: divides,
+              inParts:
+                  !ownShorthands ||
+                  !splitTopLevel(text, ';').any(_isCountedOwnShorthand),
             );
+    }
+
+    // The words that gave the line's figures, or the last that were tried for a
+    // line that can't be read, and how they were read.
+    late (String, {bool splitCounts, ResolvedLine reading}) last;
+    bool isExplained() => switch (last.reading.learned?.kind) {
+      LearnedReadingKind.exact || LearnedReadingKind.pattern => true,
+      LearnedReadingKind.words || LearnedReadingKind.parts || null => false,
+    };
+    final figures = readFigureTextLine(line, (text, {bool splitCounts = true}) {
+      final reading = read(text, splitCounts: splitCounts);
+      last = (text, splitCounts: splitCounts, reading: reading);
+      return reading.figures;
+    }, isExplained: (_) => isExplained());
+    if (line.line != null) return _readingOf(line, figures);
+    final learned = last.reading.learned;
+    // The caller has said what all of a line means that has a lesson of its own,
+    // so only a shorthand for the whole line comes before it.
+    if (mayBeOwn && learned?.kind != LearnedReadingKind.exact) {
+      final drafts = _shorthandClauseDrafts(
+        text,
+        splitCounts: !line.isCard,
+        timing: timing,
+        startAfter: startAfter,
+      );
       if (drafts != null) {
         return FigureTextLineReading(
           line: line,
@@ -554,40 +661,166 @@ class DanceEditorForm extends StatelessWidget {
         );
       }
     }
-    // A line written as this app's own card writes one is read as the card
-    // meant it (#2602); any other line as the Move box reads it.
-    final figures = readFigureTextLine(
+    return _readingOf(
       line,
-      (text, {bool splitCounts = true}) => parseFreeTextFigureEntry(
-        text,
-        taxonomy: taxonomy,
-        danceForm: controller.form,
-        shorthands: shorthandMappings,
-        splitCounts:
-            splitCounts &&
-            !(ownShorthands && anyCountedFigure(text, _isOwnShorthandToken)),
-        dialect: dialect,
-        formationShape: controller.formationShape,
-        formationDetail: controller.formationDetailController.text,
-        meter: _meterForBars,
-        timing: timing,
-        startBeat: timing == null ? 0 : startAfter(const []),
-      ),
+      figures,
+      taught: learned?.taught ?? const {},
+      readFrom: lessons == null
+          ? null
+          : () {
+              final from = lineReadingOf(
+                _wordsOf(line),
+                last.reading,
+                taxonomy: taxonomy,
+                dialect: dialect,
+                lessons: lessons.all,
+                withoutShorthands: shorthandMappings == null
+                    ? null
+                    : () => read(
+                        last.$1,
+                        splitCounts: last.splitCounts,
+                        shorthands: false,
+                      ).figures,
+              );
+              // There is no rule to name then.
+              if (learned?.lessonIds.any(lessons.notKept.contains) ?? false) {
+                from.hasReason = false;
+              }
+              return from;
+            },
+      inDance: () {
+        final words = _wordsOf(line);
+        return (
+          mixer: controller.mixer,
+          formationShape: controller.formationShape,
+          timing: timing,
+          startBeat: startBeat,
+          count: countInReading(
+            words,
+            builtIn(words, splitCounts: false),
+            bars: barsOf(words),
+          )?.beats,
+        );
+      },
     );
-    return _readingOf(line, figures);
   }
 
+  /// Whether [text] is a compound or own-figure shorthand, with a count or
+  /// without.
+  bool _isCountedOwnShorthand(String text) =>
+      _isOwnShorthandToken(text) ||
+      _isOwnShorthandToken(splitShorthandCount(text)?.text ?? text);
+
   /// Opens the **Add figures from text** sheet (#2326) and appends the rows
-  /// it returns, as one undo step. Returns how many rows were added.
+  /// it returns, as one undo step. Then, if the app could not read some of the
+  /// lines, asks whether to go through them (ADR-015 §5.2), and reads the text
+  /// again with what the caller says they mean, as another. Returns how many rows
+  /// were added.
   Future<int> _addFromText(BuildContext context) async {
-    final drafts = await FigureTextSheet.show(
+    final navigator = Navigator.of(context);
+    final form = controller.form;
+    final before = [...controller.figureDrafts];
+    final customFigures = customFiguresShown(context);
+    final taught = WordingLessonsScope.maybeReadOf(context);
+    FigureTextReading read(String text, {UnreadLinesReview? review}) =>
+        _readFigureText(
+          text,
+          customFigures: customFigures,
+          after: before,
+          lessons: taught == null
+              ? null
+              : review == null
+              ? (
+                  wordings: taught.wordingsFor(form),
+                  all: taught.lessonsFor(form),
+                  notKept: const {},
+                )
+              : (
+                  wordings: review.wordingsFor(form),
+                  all: review.lessonsFor(form),
+                  notKept: review.notKeptFor(form),
+                ),
+        );
+    final added = await FigureTextSheet.show(
       context,
-      read: (text) => _readFigureText(context, text),
+      read: read,
       dropsPhraseLabels: !controller.offersNamedPhrases,
     );
-    if (drafts == null || drafts.isEmpty) return 0;
-    return controller.appendFigureDrafts(drafts) ? drafts.length : 0;
+    if (added == null) return 0;
+    final rows = _rowsOf(added.reading);
+    if (!controller.appendFigureDrafts(rows)) return 0;
+    if (taught == null) return rows.length;
+    Iterable<String> unread(FigureTextReading reading) => [
+      for (final line in reading.lines)
+        // Which way the dancers face is no figure to choose: such a line joins
+        // the one above it once that is one ([_facingOf]).
+        if (line.unrecognized && line.readFrom != null)
+          canonicalizeText(_wordsOf(line.line), dialect),
+    ];
+    // A suggestion knows nothing of a shorthand that a line has for one of its
+    // figures.
+    final withShorthand = {
+      for (final line in added.reading.lines)
+        if (splitTopLevel(_wordsOf(line.line), ';').any(
+          (part) =>
+              _isPlainShorthandClause(part) ||
+              customFigures && _isCountedOwnShorthand(part),
+        ))
+          canonicalizeText(_wordsOf(line.line), dialect),
+    };
+    // An answer can move the lines after it.
+    var latest = added.reading;
+    final review = UnreadLinesReview(
+      taught,
+      {form: unread(latest)},
+      readAgain: (_, review) =>
+          unread(latest = read(added.text, review: review)),
+      mayGuess: (line) => !withShorthand.contains(line.text),
+    );
+    try {
+      await offerUnreadLines(
+        navigator,
+        review,
+        inDance: (unread) => latest.lines
+            .where(
+              (line) =>
+                  line.inDance != null &&
+                  canonicalizeText(_wordsOf(line.line), dialect) == unread.text,
+            )
+            .firstOrNull
+            ?.inDance
+            ?.call(),
+      );
+      if (!review.hasAnswers) return rows.length;
+      final again = _rowsOf(read(added.text, review: review));
+      return controller.replaceAppendedDrafts(rows, again)
+          ? again.length
+          : rows.length;
+    } finally {
+      review.dispose();
+    }
   }
+
+  /// The rows of [reading], which say what they were read from. Those that the app
+  /// could not read don't ask what they are: the caller is asked about them all
+  /// together.
+  List<FigureDraft> _rowsOf(FigureTextReading reading) {
+    for (final line in reading.lines) {
+      final from = line.readFrom?.call();
+      if (from == null) continue;
+      from.isLeftAsText = line.unrecognized;
+      controller.markRowsReadFrom(line.drafts, from);
+    }
+    return reading.drafts;
+  }
+
+  /// The words of [line], and the count of a card's, as [readFigureTextLine]
+  /// first reads them.
+  static String _wordsOf(FigureTextLine line) => switch (line) {
+    FigureTextLine(:final sharedBeats?, :final cardText?) =>
+      '($sharedBeats) $cardText',
+    _ => line.text,
+  };
 
   /// Whether [clause] is a plain shorthand, counted or not, whose figures may
   /// include a custom one the user chose. A count it cannot take is not one.
