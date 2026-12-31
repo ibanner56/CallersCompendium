@@ -378,6 +378,47 @@ void main() {
     expect(await repos.wordingLessons.lastUsed(), isEmpty);
   });
 
+  testWidgets('nor does a row that is left out', (tester) async {
+    final repos = await _review(
+      tester,
+      bytes: _sheet({
+        'Rory': ['zork the wibble'],
+        'Anna': ['zonk'],
+      }),
+      lessons: {
+        'zork the wibble': [_swing],
+        'zonk': [_longLines],
+      },
+    );
+    await _tap(tester, 'import-row-0-skip');
+    await _import(tester);
+    expect(await _stored(repos), {
+      'Anna': ['long_lines'],
+    });
+    final lessons = await repos.wordingLessons.list();
+    expect((await repos.wordingLessons.lastUsed()).keys, [
+      for (final stored in lessons)
+        if (stored.taught?.lesson.text == 'zonk') stored.id,
+    ]);
+  });
+
+  testWidgets('one imported to be edited uses its rule', (tester) async {
+    final repos = await _review(
+      tester,
+      bytes: _sheet({
+        'Rory': ['zork the wibble'],
+      }),
+      lessons: {
+        'zork the wibble': [_swing],
+      },
+    );
+    await _tap(tester, 'import-row-0-edit');
+    expect(await _stored(repos), {
+      'Rory': ['swing'],
+    });
+    expect(await repos.wordingLessons.lastUsed(), hasLength(1));
+  });
+
   testWidgets('a row that is left out is not asked about', (tester) async {
     await _review(
       tester,

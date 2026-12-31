@@ -16,6 +16,19 @@ class _FailsToRemove extends SettingsRepository {
   }) async => throw StateError('no');
 }
 
+/// Settings that count how often the lessons are looked up.
+class _CountsReads extends SettingsRepository {
+  _CountsReads(super.db);
+
+  int reads = 0;
+
+  @override
+  Future<List<String>> keysWithPrefix(String prefix) {
+    if (prefix == wordingLessonKeyPrefix) reads++;
+    return super.keysWithPrefix(prefix);
+  }
+}
+
 void main() {
   late CompendiumDatabase db;
   late SettingsRepository settings;
@@ -56,6 +69,23 @@ void main() {
   Future<void> putRaw(String id, Object? value) =>
       settings.set('$wordingLessonKeyPrefix$id', value);
 
+  test('many are deleted with one reading of them all', () async {
+    final counting = _CountsReads(db);
+    final many = WordingLessonRepository(counting);
+    final ids = [
+      for (final text in ['nbr sw', 'nbr hey', 'nbr do', 'nbr bal'])
+        (await many.teach(
+          text: text,
+          figures: [read('neighbor swing')],
+          form: DanceForm.contra,
+        )).id,
+    ];
+    counting.reads = 0;
+    await many.deleteAll(ids.skip(1));
+    expect(counting.reads, 1);
+    expect(await lines(), ['nbr sw']);
+  });
+
   group('when a lesson was last used', () {
     DateTime day(int day, [int hour = 12]) => DateTime.utc(2027, 1, day, hour);
     Future<DateTime?> updatedAt(String id) async =>
@@ -91,6 +121,13 @@ void main() {
       expect(await repo.lastUsed(), isEmpty);
       await repo.saveAll([a, b], lastUsed: {a.id: day(1)}, at: day(3));
       expect(await repo.list(), hasLength(2));
+      expect(await repo.lastUsed(), {a.id: DateTime.utc(2027)});
+    });
+
+    test('is written over a day that is yet to come', () async {
+      final a = await teach('nbr sw');
+      await repo.markUsed([a.id], at: DateTime.utc(2036));
+      await repo.markUsed([a.id], at: day(1));
       expect(await repo.lastUsed(), {a.id: DateTime.utc(2027)});
     });
 

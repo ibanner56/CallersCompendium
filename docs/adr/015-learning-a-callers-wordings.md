@@ -499,7 +499,9 @@ files, and not to published sources (*the maintainer decided*, §8, question 2).
   a device without lessons.
 - When a lesson last read a line is a record of its own, `wording_lesson_used:<id>`,
   whose value is a date (§8, question 17). It waits for the same capability, and goes
-  with its lesson when that is deleted. A lesson is used when it reads a line that the
+  with its lesson when that is deleted. A first use on another device that hadn't
+  synced by then leaves its date behind, which says nothing of any line and is not
+  used. A lesson is used when it reads a line that the
   caller typed, pasted, imported or re-checked, once that is in the dance; the line it
   was taught for is no use (*author's call*). A re-import of one dance from the
   dance's own page isn't counted, nor is an import that is undone.
@@ -601,7 +603,8 @@ The maintainer answered these on 31 December 2026, after the research of stage 6
     *Author's calls*: nearly full is 900 entries, nine tenths of the limit; the offer
     is a notice on the review screen, which opens a list with nothing selected; and
     lessons whose last use is over a year ago are in it too, since otherwise one early
-    use would keep a lesson out of it for good.
+    use would keep a lesson out of it for good. It has whole entries (question 18),
+    those none of whose lines was used, since only deleting all of an entry makes room.
 17. **When a lesson was last used.** May that be stored? **Answer: yes, shared
     between the caller's own devices.** Of each lesson only the date is kept, with
     no time and no dance, in a record of its own that is written at most once a week
@@ -650,10 +653,10 @@ The maintainer answered these on 31 December 2026, after the research of stage 6
 6. Merging and reducing rules. *The maintainer added this* on 30 December 2026, to
    start with a deeper research pass on how to merge and reduce learned rulesets.
    It led to the choice of §5, item 6 (§8, questions 12 to 14), and to the answers of
-   questions 16 to 24, which are built.
+   questions 16 to 24. What they ask for is built, but for the timing of question 20.
 7. Pasted text, imports, and "Re-check unrecognized figures" with lessons.
 
-All but stage 6 are built. Issue
+All of them are built. Issue
 [#3389](https://github.com/ibanner56/CallersCompendium/issues/3389) has their
 acceptance criteria. Stage 2 came before the prompt because a lesson that is lost
 teaches callers not to bother.

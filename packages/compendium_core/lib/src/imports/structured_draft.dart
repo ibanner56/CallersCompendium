@@ -139,6 +139,7 @@ class StructuredDraft {
     this.difficultyLevelIdIsCanonical = false,
     List<Figure>? labelledFigures,
     this.leftOut = const {},
+    this.lessonIds = const {},
   }) : dance = _withoutEmptyLines(dance),
        quality =
            quality ??
@@ -209,6 +210,9 @@ class StructuredDraft {
   /// none until the person importing says so ([leavingOut]).
   final Set<int> leftOut;
 
+  /// The caller's lessons that read some of the dance's lines ([reparsedBy]).
+  final Set<String> lessonIds;
+
   /// This draft with exactly the [passages] of [repeatedPassages], by index,
   /// left out of the dance's count. Its phrase labels are worked out again,
   /// since a passage left out has a place in the tune of its own (ADR-014 §6,
@@ -277,6 +281,7 @@ class StructuredDraft {
       difficultyLevelLabel: difficultyLevelLabel,
       difficultyLevelIdIsCanonical: difficultyLevelIdIsCanonical,
       labelledFigures: labelled == null ? null : read.figures,
+      lessonIds: {...lessonIds, ...read.lessonIds},
     );
     return draft.leavingOut(const {});
   }
@@ -303,6 +308,7 @@ class StructuredDraft {
         difficultyLevelIdIsCanonical ?? this.difficultyLevelIdIsCanonical,
     labelledFigures: _labelledFigures,
     leftOut: leftOut ?? this.leftOut,
+    lessonIds: lessonIds,
   );
 
   @override

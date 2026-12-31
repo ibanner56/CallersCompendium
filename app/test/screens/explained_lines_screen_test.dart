@@ -36,8 +36,8 @@ class _Lessons extends WordingLessonRepository {
   bool isFull = false;
 
   @override
-  Future<void> delete(String id, {DateTime? at}) =>
-      isFull ? throw StateError('disk full') : super.delete(id, at: at);
+  Future<void> deleteAll(Iterable<String> ids, {DateTime? at}) =>
+      isFull ? throw StateError('disk full') : super.deleteAll(ids, at: at);
 
   @override
   Future<TaughtLesson> teach({

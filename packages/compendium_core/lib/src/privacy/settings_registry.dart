@@ -819,7 +819,8 @@ final Map<String, DataClassification> settingsPrefixClassifications = {
         'a dance, to within a week, and nothing of anyone else. Like the lesson it '
         'is for, it follows them to their other devices and into their backups, '
         'never into a file they share with others (the maintainer\'s decision, '
-        'ADR-015 §8, question 17). Deleted with its lesson; the tombstone keeps '
+        'ADR-015 §8, question 17). Deleted with its lesson, unless another device '
+        'first used that before it knew of the deletion; the tombstone keeps '
         'the date until the record is purged. Held back from peers until every '
         'device advertises wordingLessons.v1.',
   ),

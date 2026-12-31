@@ -539,11 +539,7 @@ class DanceEditorForm extends StatelessWidget {
     final folded = [...figures];
     addContraLine(folded, [facing]);
     if (folded.length != figures.length) return null;
-    final reading = _readingOf(
-      above.line,
-      folded,
-      learned: above.learned,
-    );
+    final reading = _readingOf(above.line, folded, learned: above.learned);
     for (final draft in reading.drafts) {
       draft.uncounted = above.line.uncounted;
     }

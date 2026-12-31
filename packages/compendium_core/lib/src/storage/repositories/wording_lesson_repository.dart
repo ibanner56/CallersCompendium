@@ -20,6 +20,16 @@ const int wordingLessonMaxCount = 1000;
 /// doesn't sync a change for every line.
 const int wordingLessonUsedEveryDays = 7;
 
+/// Whether a use on the day of [now] is to be written over [last]. A day that is
+/// yet to come is from a clock that was wrong, and would hold every later use back.
+bool isWordingLessonUseDue(DateTime? last, DateTime now) {
+  if (last == null) return true;
+  final days = readWordingLessonUsed(
+    wordingLessonUsedValue(now),
+  )!.difference(last).inDays;
+  return days < 0 || days >= wordingLessonUsedEveryDays;
+}
+
 /// Teaching another line would pass [wordingLessonMaxCount].
 final class WordingLessonLimitReached implements Exception {
   const WordingLessonLimitReached();
@@ -175,19 +185,15 @@ class WordingLessonRepository {
   /// more has no use to keep.
   Future<void> markUsed(Iterable<String> ids, {DateTime? at}) =>
       _settings.transaction(() async {
-        final value = wordingLessonUsedValue(at ?? DateTime.now());
-        final today = readWordingLessonUsed(value)!;
+        final now = at ?? DateTime.now();
         for (final id in ids.toSet()) {
           final key = '$wordingLessonUsedKeyPrefix$id';
           final last = readWordingLessonUsed(await _settings.get(key));
-          if (last != null &&
-              today.difference(last).inDays < wordingLessonUsedEveryDays) {
+          if (!isWordingLessonUseDue(last, now) ||
+              await _settings.get('$wordingLessonKeyPrefix$id') == null) {
             continue;
           }
-          if (await _settings.get('$wordingLessonKeyPrefix$id') == null) {
-            continue;
-          }
-          await _settings.set(key, value, at: at);
+          await _settings.set(key, wordingLessonUsedValue(now), at: at);
         }
       });
 
@@ -222,25 +228,23 @@ class WordingLessonRepository {
   /// taught goes with it: every rule is worked out from the lessons. So does
   /// any earlier lesson that it replaced, which another device can have added:
   /// that one was not in use, and would be again.
-  Future<void> delete(String id, {DateTime? at}) =>
-      _settings.transaction(() async {
-        final held = await list();
-        final place = held.indexWhere((stored) => stored.id == id);
-        if (place >= 0) {
-          if (held[place].taught case final taught?) {
-            for (final other in _replacedBy(taught, held.take(place))) {
-              await _remove(other.id, at: at);
-            }
-          }
-        }
-        await _remove(id, at: at);
-      });
+  Future<void> delete(String id, {DateTime? at}) => deleteAll([id], at: at);
 
   /// [delete] for each of [ids], all or none.
   Future<void> deleteAll(Iterable<String> ids, {DateTime? at}) =>
       _settings.transaction(() async {
-        for (final id in ids) {
-          await delete(id, at: at);
+        final given = ids.toSet();
+        final deleted = {...given};
+        final held = await list();
+        for (final (place, stored) in held.indexed) {
+          final taught = stored.taught;
+          if (taught == null || !given.contains(stored.id)) continue;
+          deleted.addAll(
+            _replacedBy(taught, held.take(place)).map((other) => other.id),
+          );
+        }
+        for (final id in deleted) {
+          await _remove(id, at: at);
         }
       });
 

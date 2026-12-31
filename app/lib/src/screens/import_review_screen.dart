@@ -9,8 +9,6 @@ import 'package:flutter/services.dart' show FilteringTextInputFormatter;
 
 import '../../l10n/app_localizations.dart';
 import '../data/user_figures_scope.dart';
-import '../data/wording_lessons_controller.dart' show LessonUses;
-import '../data/wording_lessons_scope.dart';
 import '../data/dialect_library_scope.dart';
 import '../data/show_custom_figures_scope.dart';
 import '../glossary/custom_figures.dart';
@@ -649,9 +647,6 @@ class _ImportReviewScreenState extends State<ImportReviewScreen>
   bool _payloadFromFile = false;
 
   _Phase _phase = _Phase.input;
-
-  /// The learned figures that read lines of the import.
-  LessonUses? _lessonUses;
 
   /// A spreadsheet import's decoded text, once its file has been read
   /// ([decodeCsvBytes]); the map-columns step reads it.
@@ -1583,9 +1578,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen>
     // Organiser file needs both (#2807).
     final venueRecords = VenueEntityModeScope.of(context);
     final locale = payLocaleTag(Localizations.localeOf(context));
-    final uses = WordingLessonsScope.maybeReadOf(context)?.uses();
-    final reparse = lessonsReparserOf(context, uses: uses);
-    _lessonUses = uses;
+    final reparse = lessonsReparserOf(context);
     setState(() {
       _phase = _Phase.planning;
       _planError = null;
@@ -2864,6 +2857,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen>
         );
         return;
       }
+      markLessonsUsed(context, batch: rowBatch, session: session);
       final ccDanceId = committed.first.externalId;
       setState(() {
         _phase = _Phase.review;
@@ -3277,6 +3271,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen>
         setState(() => _phase = _Phase.review);
         final offerLines = unreadLines(result.danceSession);
         final kept = await _showResult(
+          batch: commitBatch,
           session: result.danceSession,
           skipped: skipped,
           onUndo: () => importer.undo(result),
@@ -3335,6 +3330,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen>
         if (!mounted) return;
         final offerLines = unreadLines(result.session);
         final kept = await _showResult(
+          batch: commitBatch,
           session: result.session,
           skipped: skipped,
           onUndo: () => importer.undo(result),
@@ -3385,6 +3381,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen>
         if (!mounted) return;
         final offerLines = unreadLines(result.session);
         final kept = await _showResult(
+          batch: commitBatch,
           session: result.session,
           skipped: skipped,
           onUndo: () => importer.undo(result),
@@ -3428,6 +3425,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen>
         if (!mounted) return;
         setState(() => _phase = _Phase.review);
         await _showResult(
+          batch: commitBatch,
           session: result.session,
           skipped: skipped,
           onUndo: () => pipeline.undo(result.session),
@@ -3453,6 +3451,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen>
         // no indeterminate spinner animates behind it.
         setState(() => _phase = _Phase.review);
         await _showResult(
+          batch: commitBatch,
           session: session,
           skipped: skipped,
           onUndo: () => pipeline.undo(session),
@@ -3791,6 +3790,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen>
     // failed, so a failure in the figures step does not skip them.
     var figuresUndone = figures == null;
     await _showResult(
+      batch: commitBatch,
       session: result.danceSession,
       skipped: skipped,
       onUndo: () async {
@@ -3916,6 +3916,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen>
   /// [figuresAdded] and [figuresFailed] report the shared-figures step.
   /// Completes with whether the import was kept, not undone.
   Future<bool> _showResult({
+    required ImportBatchResult batch,
     required ImportSession session,
     required int skipped,
     required Future<void> Function() onUndo,
@@ -4144,9 +4145,9 @@ class _ImportReviewScreenState extends State<ImportReviewScreen>
       ),
       animationStyle: AppMotion.styleFor(context),
     );
-    // Lines of an import that is undone used nothing.
-    if (!undone) unawaited(_lessonUses?.save());
     if (!mounted) return !undone;
+    // Lines of an import that is undone used nothing.
+    if (!undone) markLessonsUsed(context, batch: batch, session: session);
     if (undone) {
       // Undo reverted the DB; refresh again and stay for another attempt. An
       // archive undo removes imported programs as well as dances; the program

@@ -18,6 +18,7 @@ class FigureReparseOutcome {
   const FigureReparseOutcome({
     required this.figures,
     required this.upgradedCount,
+    this.lessonIds = const {},
   });
 
   /// The figure list after re-parsing. When [upgradedCount] is 0 this is the
@@ -27,6 +28,9 @@ class FigureReparseOutcome {
   /// Number of figures that were import-gap customs at input and are now read,
   /// each counted once however many figures it became.
   final int upgradedCount;
+
+  /// The caller's lessons that read some of those (ADR-015).
+  final Set<String> lessonIds;
 
   bool get changed => upgradedCount > 0;
 }

@@ -33,20 +33,22 @@ class _UnusedLinesScreenState extends State<UnusedLinesScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final lessons = WordingLessonsScope.maybeOf(context);
-    final unused = lessons?.longUnused() ?? const <TaughtLesson>[];
+    final unused = lessons?.longUnused() ?? const <LessonEntry>[];
     final selected = [
-      for (final line in unused)
-        if (_selected.contains(line.id)) line,
+      for (final entry in unused)
+        if (_selected.contains(entry.lesson.id)) entry,
     ];
     final setting = DateFormatScope.of(context);
     final material = MaterialLocalizations.of(context);
-    String since(TaughtLesson line) {
+    String since(LessonEntry entry) {
       String day(DateTime date) =>
           formatEventDate(date, setting, material, l10n);
       // A day, and no moment: it is the same in every time zone.
-      return switch (lessons!.lastUsedOf(line)) {
+      return switch (lessons!.lastUsedOfEntry(entry)) {
         final used? => l10n.unusedLinesLastUsed(day(used)),
-        null => l10n.unusedLinesNeverUsed(day(line.taughtAt.toLocal())),
+        null => l10n.unusedLinesNeverUsed(
+          day(lessons.taughtOnOf(entry).toLocal()),
+        ),
       };
     }
 
@@ -65,23 +67,29 @@ class _UnusedLinesScreenState extends State<UnusedLinesScreen> {
               ),
             );
           }
-          final line = unused[i - 1];
-          final TaughtLesson(:lesson, :form) = line;
+          final entry = unused[i - 1];
+          final TaughtLesson(:id, :lesson, :form) = entry.lesson;
           return CheckboxListTile(
-            key: ValueKey('unused-line-${line.id}'),
+            key: ValueKey('unused-line-$id'),
             controlAffinity: ListTileControlAffinity.leading,
-            value: _selected.contains(line.id),
+            value: _selected.contains(id),
             onChanged: _deleting
                 ? null
                 : (value) => setState(
                     () => value == true
-                        ? _selected.add(line.id)
-                        : _selected.remove(line.id),
+                        ? _selected.add(id)
+                        : _selected.remove(id),
                   ),
             title: Text(lineAsWritten(context, lesson.text, form)),
             subtitle: Text(
-              '${figuresAsWritten(context, lesson.figures, form)}\n'
-              '${since(line)}',
+              [
+                figuresAsWritten(context, lesson.figures, form),
+                for (final added in entry.additions)
+                  l10n.explainedLinesAdded(
+                    lineAsWritten(context, added.words, form),
+                  ),
+                since(entry),
+              ].join('\n'),
             ),
           );
         },
@@ -104,7 +112,7 @@ class _UnusedLinesScreenState extends State<UnusedLinesScreen> {
                               () => selected.length == unused.length
                                   ? _selected.clear()
                                   : _selected.addAll(
-                                      unused.map((line) => line.id),
+                                      unused.map((entry) => entry.lesson.id),
                                     ),
                             ),
                       child: Text(
@@ -133,7 +141,7 @@ class _UnusedLinesScreenState extends State<UnusedLinesScreen> {
   /// Deletes [selected], once the caller has confirmed it, and offers Undo.
   Future<void> _delete(
     WordingLessonsController lessons,
-    List<TaughtLesson> selected,
+    List<LessonEntry> selected,
   ) async {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
@@ -141,16 +149,22 @@ class _UnusedLinesScreenState extends State<UnusedLinesScreen> {
     final confirmed = await confirmDeleteWith(
       context,
       body: l10n.unusedLinesDeleteBody(selected.length),
-      effects: effectsOfDeleting(context, lessons, selected),
+      effects: effectsOfDeleting(context, lessons, [
+        for (final entry in selected) ...entry.lessons,
+      ]),
     );
     if (!confirmed || !mounted) return;
     // A sync may have changed them while the question was open.
-    final ids = {for (final line in selected) line.id};
-    final current = [
-      for (final line in lessons.longUnused())
-        if (ids.contains(line.id)) line,
+    final ids = {
+      for (final entry in selected)
+        for (final line in entry.lessons) line.id,
+    };
+    final entries = [
+      for (final entry in lessons.longUnused())
+        if (entry.lessons.every((line) => ids.contains(line.id))) entry,
     ];
-    if (current.isEmpty) return;
+    if (entries.isEmpty) return;
+    final current = [for (final entry in entries) ...entry.lessons];
     final lastUsed = lessons.lastUsedOfAll(current);
     setState(() => _deleting = true);
     try {
@@ -168,7 +182,7 @@ class _UnusedLinesScreenState extends State<UnusedLinesScreen> {
       actionKey: const ValueKey('unused-lines-undo'),
       // Nothing else brings them back: a later prompt carries this Undo.
       onlyWayBack: true,
-      message: l10n.unusedLinesDeleted(current.length),
+      message: l10n.unusedLinesDeleted(entries.length),
       undoLabel: l10n.commonUndo,
       undoFailedMessage: l10n.commonUndoFailed,
       accessibleNavigation: accessibleNavigation,

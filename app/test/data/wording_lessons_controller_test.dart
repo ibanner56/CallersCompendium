@@ -83,8 +83,8 @@ void main() {
       }
       await controller.load();
       List<String> offered() => [
-        for (final taught in controller.longUnused(now: now))
-          taught.lesson.text,
+        for (final entry in controller.longUnused(now: now))
+          entry.lesson.lesson.text,
       ];
       expect(offered(), ['zork', 'zurk', 'zank']);
       var told = 0;
@@ -95,6 +95,17 @@ void main() {
       expect((await repos.wordingLessons.lastUsed()).keys, hasLength(3));
     },
   );
+
+  test('offers an entry only when none of its lines was used', () async {
+    final (_, _, controller) = await _open();
+    await teach(controller, 'zork the wibble');
+    await teach(controller, 'zork the wibble twice');
+    await teach(controller, 'zonk');
+    expect(controller.held, 2);
+    expect(controller.longUnused(), hasLength(2));
+    await controller.markUsed([controller.taught[1].id]);
+    expect(controller.longUnused().single.lesson.lesson.text, 'zonk');
+  });
 
   test('a lesson taught meanwhile isn\'t used by its own line', () async {
     final (repos, _, controller) = await _open();

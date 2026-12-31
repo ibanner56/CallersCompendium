@@ -14,12 +14,12 @@ import 'unread_lines_screen.dart';
 
 /// Reads the lines that an import left as text with what the caller has taught
 /// the app (ADR-015): `ImportPipeline.plan`'s `reparse`. Null while there is
-/// nothing to read them with. [uses] gets those that do.
-FigureReparser? lessonsReparserOf(BuildContext context, {LessonUses? uses}) {
+/// nothing to read them with.
+FigureReparser? lessonsReparserOf(BuildContext context) {
   final lessons = WordingLessonsScope.maybeReadOf(context);
   return lessons == null || lessons.taught.isEmpty && !lessons.keepRemarks.value
       ? null
-      : _reparser(_dialectsOf(context), lessons.wordingsFor, uses: uses);
+      : _reparser(_dialectsOf(context), lessons.wordingsFor);
 }
 
 DialectsByForm _dialectsOf(BuildContext context) =>
@@ -107,6 +107,24 @@ Future<List<String>> _readAgain(
     unread.addAll(_unreadIn(read.dance, dialects));
   }
   return unread;
+}
+
+/// Keeps that the lessons which read lines of [batch] did so, for the dances that
+/// came in ([session]).
+void markLessonsUsed(
+  BuildContext context, {
+  required ImportBatchResult batch,
+  required ImportSession session,
+}) {
+  final lessons = WordingLessonsScope.maybeReadOf(context);
+  if (lessons == null) return;
+  unawaited(
+    lessons.markUsed([
+      for (final (i, record) in session.records.indexed)
+        if (record.succeeded && record.danceId != null)
+          ...batch.records[i].draft.lessonIds,
+    ]),
+  );
 }
 
 /// Offers the caller the lines that the dances just written have as text, for

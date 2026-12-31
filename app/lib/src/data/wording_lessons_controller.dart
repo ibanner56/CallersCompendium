@@ -140,7 +140,7 @@ class WordingLessonsController extends ChangeNotifier {
     return taught;
   }
 
-  /// How long after its last use a rule may be offered for deletion
+  /// How long after its last use an entry may be offered for deletion
   /// ([longUnused]). One that no later line has used may be at any time.
   static const Duration unusedAfter = Duration(days: 365);
 
@@ -154,15 +154,27 @@ class WordingLessonsController extends ChangeNotifier {
   /// has read no line but the one it was taught for.
   DateTime? lastUsedOf(TaughtLesson taught) => _lastUsed[taught.id];
 
-  /// The lessons [inForce] that no later line has used, or none for [unusedAfter]
-  /// before [now], the longest unused first.
-  List<TaughtLesson> longUnused({DateTime? now}) {
+  /// The day that a line of [entry] was last used on, or null where none was.
+  DateTime? lastUsedOfEntry(LessonEntry entry) =>
+      entry.lessons.map(lastUsedOf).nonNulls.fold(null, _later);
+
+  /// The latest day that a line of [entry] was taught on.
+  DateTime taughtOnOf(LessonEntry entry) =>
+      entry.lessons.map((taught) => taught.taughtAt).reduce(_later);
+
+  static DateTime _later(DateTime? a, DateTime b) =>
+      a != null && a.isAfter(b) ? a : b;
+
+  /// The [entries] none of whose lines a later one has used, or none for
+  /// [unusedAfter] before [now], the longest unused first. Whole entries, since
+  /// that is what makes room: each counts once, whatever its lines.
+  List<LessonEntry> longUnused({DateTime? now}) {
     final since = (now ?? DateTime.now()).subtract(unusedAfter);
-    DateTime usedOrTaught(TaughtLesson taught) =>
-        lastUsedOf(taught) ?? taught.taughtAt;
+    DateTime usedOrTaught(LessonEntry entry) =>
+        lastUsedOfEntry(entry) ?? taughtOnOf(entry);
     return [
-      for (final taught in inForce)
-        if (lastUsedOf(taught)?.isBefore(since) ?? true) taught,
+      for (final entry in entries)
+        if (lastUsedOfEntry(entry)?.isBefore(since) ?? true) entry,
     ]..sort((a, b) => usedOrTaught(a).compareTo(usedOrTaught(b)));
   }
 
@@ -175,9 +187,7 @@ class WordingLessonsController extends ChangeNotifier {
     final taught = {for (final taught in _taught) taught.id};
     final due = [
       for (final id in ids.toSet())
-        if (taught.contains(id) &&
-            now.difference(_lastUsed[id] ?? DateTime(0)).inDays >=
-                wordingLessonUsedEveryDays)
+        if (taught.contains(id) && isWordingLessonUseDue(_lastUsed[id], now))
           id,
     ];
     if (due.isEmpty) return;

@@ -270,6 +270,7 @@ FigureReparseOutcome _reparseImportGapFigures(
   // One of [figures] each, or the several that a lesson makes of one.
   final rewritten = <Figure>[];
   var upgraded = 0;
+  final lessonIds = <String>{};
   // Where the next figure starts, after the earlier ones as re-read.
   final walk = TuneWalk(phraseStructure);
   // The step before this one, as re-read: what a line follows is what was
@@ -318,7 +319,10 @@ FigureReparseOutcome _reparseImportGapFigures(
             dialect: dialect,
             startBeat: startBeat,
             justImported: justImported,
-            onLearned: onLearned,
+            onLearned: (reading) {
+              lessonIds.addAll(reading.lessonIds);
+              onLearned?.call(reading);
+            },
           );
     if (learned != null && learned.isEmpty) {
       place([figure]);
@@ -366,6 +370,7 @@ FigureReparseOutcome _reparseImportGapFigures(
   return FigureReparseOutcome(
     figures: upgraded == 0 ? figures : rewritten,
     upgradedCount: upgraded,
+    lessonIds: lessonIds,
   );
 }
 
@@ -413,7 +418,7 @@ List<Figure>? _readWithLessons(
   required Dialect? dialect,
   required int startBeat,
   required bool justImported,
-  required void Function(LearnedReading reading)? onLearned,
+  required void Function(LearnedReading reading) onLearned,
 }) {
   if (lessons.readsNothing) return null;
   final stored = _storedLine(figure);
@@ -486,7 +491,7 @@ List<Figure>? _readWithLessons(
         (counted != text ? read(counted, dialect) : null);
     if (line == null) continue;
     final (:figures, :learned) = line;
-    if (learned != null) onLearned?.call(learned);
+    if (learned != null) onLearned(learned);
     return [
       for (final (i, read) in figures.indexed)
         // The dance's count adds up what its figures say, so where the line had
