@@ -83,7 +83,8 @@ badge only tells you the app can't search or count beats for that line the way
 it can for a recognized move. Once you rewrite such a figure's text yourself in
 the editor, it is your own wording: the badge goes away, and
 [Re-check unrecognized figures](./authoring.md#fix-figures-an-import-could-not-read)
-leaves it as you wrote it.
+leaves it as you wrote it. You can also
+[create a rule for it](#read-an-import-with-your-rules).
 
 **Your data stays on your device.** Caller's Compendium is local-first: there
 is no account, and nothing you do is sent anywhere for tracking. An online
@@ -1571,6 +1572,31 @@ dance, an online result, **Manage custom fields** or **Recently deleted** in the
 list while the import is open.
 
 ![The import review screen listing each dance with its structured-figure count; each possible match offers to replace the existing dance with this version, import it as a duplicate, or skip it, and a Skip all possible matches button sits at the top](images/import-review.png)
+
+### Read an import with your rules
+
+The [rules you have created](./authoring.md#teach-the-app-your-own-wording) for lines
+you typed are used for imports too. A line that would have stayed an unrecognized
+figure becomes the figure its rule has, and so do lines like it. The review's count of
+structured figures includes them. This goes for everything you bring in except dances
+from ContraDB, The Caller's Box and published collections, whose wording isn't yours.
+
+If you import a spreadsheet, a text file, a Caller's Companion library or a Dance
+Organiser database and some lines still aren't recognized, the app asks whether you
+want to choose figures for them. It asks after you choose **Done** on the summary:
+
+- **Not now** keeps them as text. You can still change them one at a time in the
+  dance editor.
+- **Review lines** opens
+  [**Unrecognized figures**](./authoring.md#go-through-the-lines-that-werent-recognized),
+  with the lines of all the dances you just imported, the most frequent first. You can
+  stop at any point. When you leave the list, the app changes the lines you chose
+  figures for in those dances, and any others it can now read.
+
+The app doesn't ask about dances you brought in with **Import and edit**, or about a
+shared file or a dance code. Older dances don't change: use
+[Re-check unrecognized figures](./authoring.md#fix-figures-an-import-could-not-read)
+for them.
 
 ## Avoiding duplicates
 

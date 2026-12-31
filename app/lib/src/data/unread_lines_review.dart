@@ -97,6 +97,10 @@ class UnreadLinesReview extends ChangeNotifier {
   /// still goes for the lines they were asked about.
   final Map<DanceForm, List<WordingLesson>> _notKept = {};
 
+  /// How many lines of [form] the caller has said the meaning of.
+  int answersFor(DanceForm form) => _turns[form] ?? 0;
+  final Map<DanceForm, int> _turns = {};
+
   bool _disposed = false;
 
   /// What the caller has taught the app about dances of [form], with the answers
@@ -141,6 +145,7 @@ class UnreadLinesReview extends ChangeNotifier {
       figures: figures,
       exactOnly: exactOnly,
     );
+    final turn = _turns[line.form] = (_turns[line.form] ?? 0) + 1;
     // At once: the caller may leave before it is kept.
     (_notKept[line.form] ??= []).add(given);
     _remaining = [..._remaining]..remove(line);
@@ -154,6 +159,9 @@ class UnreadLinesReview extends ChangeNotifier {
     );
     if (kept == LessonKept.kept) _notKept[line.form]!.remove(given);
     final unread = await readAgain(line.form, this);
+    // A later answer reads the lines with this one too, and this doesn't know that
+    // one, whose line would come back to the list.
+    if (turn != _turns[line.form]) return (kept: kept, others: 0);
     final texts = {...unread};
     final others = _remaining
         .where(

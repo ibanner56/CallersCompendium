@@ -12982,6 +12982,10 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get importLinesReadAgainFailed =>
+      'Deine Auswahl wurde gespeichert, aber die importierten Tänze konnten nicht aktualisiert werden. Um sie anzuwenden, öffne in den Einstellungen „Nicht erkannte Figuren erneut prüfen“.';
+
+  @override
   String unreadLinesAskTitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

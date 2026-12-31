@@ -12363,6 +12363,10 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get importLinesReadAgainFailed =>
+      '選択内容は保存されましたが、インポートしたダンスを更新できませんでした。適用するには、設定で「認識できないフィギュアを再確認」を開いてください。';
+
+  @override
   String unreadLinesAskTitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

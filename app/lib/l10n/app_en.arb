@@ -17108,6 +17108,10 @@
       }
     }
   },
+  "importLinesReadAgainFailed": "Your choices were saved, but the imported dances couldn't be updated. To apply them, open \"Re-check unrecognized figures\" in Settings.",
+  "@importLinesReadAgainFailed": {
+    "description": "Error after an import: the caller chose figures for lines that weren't recognized, which are saved as rules, but the dances just imported couldn't be updated with them. \"Re-check unrecognized figures\" is reparseScreenTitle."
+  },
   "unreadLinesAskTitle": "{count, plural, =1{1 line wasn't recognized} other{{count} lines weren't recognized}}",
   "@unreadLinesAskTitle": {
     "description": "Title of the question asked after a caller pastes or imports text with lines the app could not read; count is how many different lines.",

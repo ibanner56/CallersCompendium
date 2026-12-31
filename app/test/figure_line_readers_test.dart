@@ -126,6 +126,10 @@ const Map<String, ({int reads, String because})> _known = {
     reads: 2,
     because: 'figuresCanonicallyIdentical compares steps',
   ),
+  'app/lib/src/screens/import_lessons.dart': (
+    reads: 1,
+    because: 'unreadLineOf asks isStep',
+  ),
   'app/lib/src/screens/import_review_screen.dart': (
     reads: 2,
     because: 'diffFigures compares steps',
@@ -143,8 +147,10 @@ const Map<String, ({int reads, String because})> _known = {
     because: 'diffFigures and figuresCanonicallyIdentical compare steps',
   ),
   'packages/compendium_core/lib/src/imports/structured_draft.dart': (
-    reads: 2,
-    because: 'counts steps, and drops a line that holds nothing',
+    reads: 3,
+    because:
+        'counts steps, drops a line that holds nothing, and hands every line '
+        'to the re-parse, which keeps those that are not steps',
   ),
   'packages/compendium_core/lib/src/search/swap_keep.dart': (
     reads: 2,

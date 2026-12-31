@@ -58,6 +58,7 @@ import '../widgets/notice_card.dart';
 import 'custom_fields_screen.dart' show showCustomFieldSharingNoticeOnce;
 import 'dance_editor_screen.dart';
 import 'dance_reimport_flow.dart' show danceReimportNotice;
+import 'import_lessons.dart';
 import 'import_shorthand_seed_screen.dart';
 import 'published_collection_catalog_screen.dart';
 import '../published_collections/published_collection_manifest.dart';
@@ -1577,6 +1578,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen>
     // Organiser file needs both (#2807).
     final venueRecords = VenueEntityModeScope.of(context);
     final locale = payLocaleTag(Localizations.localeOf(context));
+    final reparse = lessonsReparserOf(context);
     setState(() {
       _phase = _Phase.planning;
       _planError = null;
@@ -1627,6 +1629,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen>
         request,
         index: index,
         preserveCanonicalDifficultyIds: _effectiveSharedBundle != null,
+        reparse: reparse,
         onProgress: (done, total) {
           if (!mounted || total == 0) return;
           final fraction = done / total;
@@ -3162,6 +3165,14 @@ class _ImportReviewScreenState extends State<ImportReviewScreen>
     // spinner with the shared-saving status.
     final sharedBundle = _effectiveSharedBundle;
     widget.onCommitStateChanged?.call(true);
+    // Once: another import can have started by the time this one's lines are read.
+    var isOver = false;
+    void sayOver() {
+      if (isOver) return;
+      isOver = true;
+      widget.onCommitStateChanged?.call(false);
+    }
+
     setState(() {
       // Determinate from the first frame: `0 / total` until the first record
       // lands, instead of a spinner that only turns into a count later.
@@ -3182,6 +3193,17 @@ class _ImportReviewScreenState extends State<ImportReviewScreen>
     // Companion `.USR`, a Dance Organiser database's events, a shared bundle)
     // persist/undo them. A hypothetical future dance-only byte source would
     // fall through to the shared dance path and never touch programs.
+    //
+    // A file of the caller's own (ADR-015 §8, question 2). A dance shared from
+    // this app isn't asked about: its lines are another's, or were asked about
+    // when they were typed.
+    Future<void> Function()? unreadLines(ImportSession session) =>
+        unreadLinesStepFor(
+          context,
+          repos: _repos,
+          batch: commitBatch,
+          session: session,
+        );
     try {
       final publishedEntry = _publishedEntry;
       final publishedBytes = _publishedArchiveBytes;
@@ -3246,7 +3268,8 @@ class _ImportReviewScreenState extends State<ImportReviewScreen>
         );
         if (!mounted) return;
         setState(() => _phase = _Phase.review);
-        await _showResult(
+        final offerLines = unreadLines(result.danceSession);
+        final kept = await _showResult(
           session: result.danceSession,
           skipped: skipped,
           onUndo: () => importer.undo(result),
@@ -3276,6 +3299,10 @@ class _ImportReviewScreenState extends State<ImportReviewScreen>
             source: 'import_review_screen._maybeAddTerms',
           );
         }
+        if (kept && offerLines != null) {
+          sayOver();
+          await offerLines();
+        }
       } else if (adapter is CsvAdapter) {
         final importer = CsvImporter(
           pipeline,
@@ -3299,11 +3326,16 @@ class _ImportReviewScreenState extends State<ImportReviewScreen>
         setState(() => _phase = _Phase.review);
         await _noticeCreatedFields(result.createdFieldIds.isNotEmpty);
         if (!mounted) return;
-        await _showResult(
+        final offerLines = unreadLines(result.session);
+        final kept = await _showResult(
           session: result.session,
           skipped: skipped,
           onUndo: () => importer.undo(result),
         );
+        if (kept && offerLines != null) {
+          sayOver();
+          await offerLines();
+        }
       } else if (adapter is DanceOrganiserAdapter) {
         final importer = _danceOrganiserImporter(pipeline);
         // Read up front: a BuildContext must not be used across an async gap.
@@ -3344,7 +3376,8 @@ class _ImportReviewScreenState extends State<ImportReviewScreen>
         setState(() => _phase = _Phase.review);
         await _noticeCreatedFields(result.createdFieldId != null);
         if (!mounted) return;
-        await _showResult(
+        final offerLines = unreadLines(result.session);
+        final kept = await _showResult(
           session: result.session,
           skipped: skipped,
           onUndo: () => importer.undo(result),
@@ -3356,6 +3389,10 @@ class _ImportReviewScreenState extends State<ImportReviewScreen>
                   issues: result.programIssues,
                 ),
         );
+        if (kept && offerLines != null) {
+          sayOver();
+          await offerLines();
+        }
       } else if (adapter is PublishedCollectionAdapter) {
         final metadata = adapter.metadata;
         final importer = PublishedCollectionImporter(pipeline);
@@ -3429,7 +3466,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen>
         ),
       );
     } finally {
-      widget.onCommitStateChanged?.call(false);
+      sayOver();
     }
   }
 
@@ -3870,7 +3907,8 @@ class _ImportReviewScreenState extends State<ImportReviewScreen>
   /// programs (a Caller's Companion `.USR` or a shared file with programs),
   /// and adds what it did with them; then Undo says it removes them too.
   /// [figuresAdded] and [figuresFailed] report the shared-figures step.
-  Future<void> _showResult({
+  /// Completes with whether the import was kept, not undone.
+  Future<bool> _showResult({
     required ImportSession session,
     required int skipped,
     required Future<void> Function() onUndo,
@@ -4099,7 +4137,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen>
       ),
       animationStyle: AppMotion.styleFor(context),
     );
-    if (!mounted) return;
+    if (!mounted) return !undone;
     if (undone) {
       // Undo reverted the DB; refresh again and stay for another attempt. An
       // archive undo removes imported programs as well as dances; the program
@@ -4127,6 +4165,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen>
         Navigator.of(context).pop();
       }
     }
+    return !undone;
   }
 
   /// Asks before the review is thrown away. True when the user chose to leave.

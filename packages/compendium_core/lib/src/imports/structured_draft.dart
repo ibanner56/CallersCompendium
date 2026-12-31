@@ -6,6 +6,8 @@ import '../model/figure_line.dart';
 import '../model/figure_source.dart';
 import '../model/step_marks.dart';
 import '../model/tune_place.dart' show withNeededPhraseLabels;
+import '../storage/figure_reparse.dart';
+import '../taxonomy/taxonomy_registry.dart';
 import 'raw_record.dart';
 import 'repeated_passages.dart';
 
@@ -241,6 +243,42 @@ class StructuredDraft {
       ),
       leftOut: Set.unmodifiable(passages),
     );
+  }
+
+  /// This draft with its dance's figures read again by [reparse], as
+  /// `DanceRepository`'s reparse methods read a stored dance's. The labels its
+  /// source gives and [repeatedPassages] are worked out again with them, and
+  /// nothing is left out of the count any more.
+  StructuredDraft reparsedBy(FigureReparser reparse) {
+    final labelled = _labelledFigures;
+    final figures =
+        labelled ??
+        switch (dance.figuresSource) {
+          DecodedFigures(:final figures) => figures,
+          UnreadableFigures() => const <Figure>[],
+        };
+    final read = reparse(
+      figures,
+      taxonomy: shippedTaxonomies.forForm(dance.form),
+      meter: dance.meter,
+      phraseStructure: dance.phraseStructure,
+      beatsPerBar: dance.beatsPerBar,
+      source: raw.source,
+      externalId: raw.externalId,
+      formation: dance.formation.shape,
+    );
+    if (read.upgradedCount == 0) return this;
+    final draft = StructuredDraft(
+      dance: dance.copyWith(figures: read.figures),
+      raw: raw,
+      issues: issues,
+      authorNames: authorNames,
+      interpreterNames: interpreterNames,
+      difficultyLevelLabel: difficultyLevelLabel,
+      difficultyLevelIdIsCanonical: difficultyLevelIdIsCanonical,
+      labelledFigures: labelled == null ? null : read.figures,
+    );
+    return draft.leavingOut(const {});
   }
 
   StructuredDraft copyWith({

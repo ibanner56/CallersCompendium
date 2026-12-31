@@ -12,6 +12,7 @@ import '../search/facet_labels.dart';
 import '../theme/app_motion.dart';
 import '../widgets/dirty_dialog_guard.dart';
 import 'dance_detail_screen.dart';
+import 'import_lessons.dart';
 
 enum _ReimportSource { callersBox, contraDb, link, json }
 
@@ -60,9 +61,10 @@ Future<DanceDetailData?> selectReimportDance(
   );
   if (source == null || !context.mounted) return null;
   if (source == _ReimportSource.json) {
+    final reparse = lessonsReparserOf(context);
     final payload = await picker();
     if (payload == null) return null;
-    final plan = await planSingleDanceJson(repos, payload);
+    final plan = await planSingleDanceJson(repos, payload, reparse: reparse);
     return reimportPreviewData(plan.draft.dance, target: target);
   }
 

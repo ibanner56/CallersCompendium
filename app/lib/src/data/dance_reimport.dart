@@ -4,11 +4,12 @@ import '../search/dance_detail_data.dart';
 
 /// Plans exactly one dance from a generic JSON payload without ever committing
 /// its archive-level entities. Program-bearing archives are intentionally not a
-/// valid detail re-import source.
+/// valid detail re-import source. [reparse] is as in [ImportPipeline.plan].
 Future<ImportRecordPlan> planSingleDanceJson(
   CompendiumRepositories repos,
-  String payload,
-) async {
+  String payload, {
+  FigureReparser? reparse,
+}) async {
   final decoded = decodeArchive(payload);
   if (decoded.errors.any(
     (error) =>
@@ -19,11 +20,16 @@ Future<ImportRecordPlan> planSingleDanceJson(
   if (decoded.archive.programs.isNotEmpty) {
     throw const DanceReimportJsonException.programArchive();
   }
-  final batch = await ImportPipeline(
-    repos.dances,
-    repos.choreographers,
-    difficultyLevels: repos.difficultyLevels,
-  ).plan(GenericJsonAdapter(), ImportRequest(payload: payload));
+  final batch =
+      await ImportPipeline(
+        repos.dances,
+        repos.choreographers,
+        difficultyLevels: repos.difficultyLevels,
+      ).plan(
+        GenericJsonAdapter(),
+        ImportRequest(payload: payload),
+        reparse: reparse,
+      );
   if (batch.records.length != 1) {
     throw DanceReimportJsonException.cardinality(batch.records.length);
   }

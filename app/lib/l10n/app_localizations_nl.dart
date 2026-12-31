@@ -12944,6 +12944,10 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get importLinesReadAgainFailed =>
+      'Je keuzes zijn opgeslagen, maar de geïmporteerde dansen konden niet worden bijgewerkt. Open “Niet-herkende figuren opnieuw controleren” in Instellingen om ze toe te passen.';
+
+  @override
   String unreadLinesAskTitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
