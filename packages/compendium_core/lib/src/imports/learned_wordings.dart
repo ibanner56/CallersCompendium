@@ -129,6 +129,34 @@ bool areForSameLine(WordingLesson a, WordingLesson b) {
   return first != null && second != null && first.isForSameLine(second);
 }
 
+/// Which of [lessons], in the order they were taught, say what their line means:
+/// not one that a later one is for the same line as ([areForSameLine]), as two
+/// devices can each have added.
+List<WordingLesson> lessonsInForce(Iterable<WordingLesson> lessons) {
+  final all = lessons.toList();
+  final inForce = {
+    for (final same in _inForce(all).values)
+      for (final taught in same) taught.position,
+  };
+  return [
+    for (final (position, lesson) in all.indexed)
+      if (inForce.contains(position) || _Taught.of(lesson) == null) lesson,
+  ];
+}
+
+/// The [lessonsInForce] that have words to know their line by, by those words.
+Map<String, List<_Taught>> _inForce(Iterable<WordingLesson> lessons) {
+  final byWords = <String, List<_Taught>>{};
+  for (final (position, lesson) in lessons.indexed) {
+    final taught = _Taught.of(lesson, position: position);
+    if (taught == null) continue;
+    (byWords[taught.line.words.join(' ')] ??= [])
+      ..removeWhere(taught.isForSameLine)
+      ..add(taught);
+  }
+  return byWords;
+}
+
 /// The one count of beats that [line] has at its start or end, or null for a
 /// line with none, or with another inside it.
 int? countOfLine(String line) {
@@ -365,20 +393,17 @@ class LearnedWordings {
     required Taxonomy taxonomy,
     @visibleForTesting int buildSteps = _maxBuildSteps,
   }) {
-    final byWords = <String, List<_Taught>>{};
-    for (final (position, lesson) in lessons.indexed) {
-      final taught = _Taught.of(lesson, position: position);
-      if (taught == null) continue;
-      final same = byWords[taught.line.words.join(' ')] ??= [];
-      // One that this version cannot use still replaces the one before it: the
-      // caller has said that it was wrong.
-      same.removeWhere(taught.isForSameLine);
-      if (taught.figures.isNotEmpty &&
-          taught.figures.every((figure) => canBeTaught(figure, taxonomy))) {
-        same.add(taught);
-      }
-    }
-    byWords.removeWhere((_, same) => same.isEmpty);
+    // One that this version cannot use still replaces the one before it: the
+    // caller has said that it was wrong.
+    final byWords = _inForce(lessons)
+      ..forEach(
+        (_, same) => same.removeWhere(
+          (taught) =>
+              taught.figures.isEmpty ||
+              !taught.figures.every((figure) => canBeTaught(figure, taxonomy)),
+        ),
+      )
+      ..removeWhere((_, same) => same.isEmpty);
     // The newest first, in case the work runs out.
     final taught = byWords.values.flattened
         .sortedBy<num>((item) => -item.position)

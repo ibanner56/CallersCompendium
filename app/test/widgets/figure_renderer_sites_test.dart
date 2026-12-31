@@ -14,9 +14,10 @@ import 'package:flutter_test/flutter_test.dart';
 const Map<String, int> _allowed = {
   // The words of a line that the user typed, not a figure (ADR-015).
   'lib/src/editor/line_reading.dart': 1,
-  'lib/src/screens/explain_line_screen.dart': 1,
-  // That line, and the figures it was read as, which are never the user's own
+  'lib/src/screens/explain_line_screen.dart': 2,
+  // Such a line, and the figures it means, which are never the user's own
   // (`canBeTaught`).
+  'lib/src/screens/explained_lines_screen.dart': 1,
   'lib/src/widgets/line_reading_dialog.dart': 1,
   // A fallback for a caller that passes no renderer; every caller passes the
   // live one (`DanceExportActions`, `ProgramExportMenu`; for calling cards,

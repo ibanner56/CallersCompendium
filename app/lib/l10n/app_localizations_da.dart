@@ -12903,6 +12903,87 @@ class AppLocalizationsDa extends AppLocalizations {
   String get lineReadingCorrect => 'Ret…';
 
   @override
+  String get explainLineLessonHelp =>
+      'Dette er den gemte regel for denne figur. Ret det, du vil, og gem.';
+
+  @override
+  String get explainedLinesTitle => 'Lærte figurer';
+
+  @override
+  String get explainedLinesSettingsEmpty =>
+      'Figurer, du har lært appen at forstå';
+
+  @override
+  String explainedLinesSettingsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lærte figurer',
+      one: '1 lært figur',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get explainedLinesIntro =>
+      'Disse linjer, og linjer der ligner, genkendes som de figurer, du har valgt.';
+
+  @override
+  String get explainedLinesEmptyTitle => 'Ingen lærte figurer';
+
+  @override
+  String get explainedLinesEmptyBody =>
+      'Når du skriver en figur, som appen ikke genkender, kan du lære appen at forstå den fremover. Så står reglen her.';
+
+  @override
+  String get explainedLinesActionsTooltip => 'Flere muligheder';
+
+  @override
+  String explainedLinesUnreadable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Denne version af appen kan ikke læse $count definerede figurer eller regler. En nyere version kan måske.',
+      one:
+          'Denne version af appen kan ikke læse 1 defineret figur eller regel. En nyere version kan måske.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get explainedLinesWordsTitle => 'Lærte forkortelser';
+
+  @override
+  String get explainedLinesWordsHelp =>
+      'Disse forkortelser er fundet automatisk ud fra reglerne ovenfor. Ret en af dem ved at redigere den regel, den kommer fra.';
+
+  @override
+  String explainedLinesWordsFrom(String lessons) {
+    return 'Kilde: $lessons';
+  }
+
+  @override
+  String explainedLinesWord(String word, String meaning) {
+    return '„$word“: $meaning';
+  }
+
+  @override
+  String explainedLinesWordsFromMore(String lessons, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Kilde: $lessons og $count linjer til',
+      one: 'Kilde: $lessons og 1 linje til',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get explainedLinesNotChanged =>
+      'Dine ændringer kunne ikke gemmes. Prøv igen.';
+
+  @override
   String get shorthandsCompoundIntro =>
       'Skriver du en af disse kortformer som en hel linje, mens du redigerer en dans, tilføjes en af dine egne figurer med de værdier, der er valgt her.';
 

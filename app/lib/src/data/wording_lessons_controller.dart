@@ -13,12 +13,39 @@ class WordingLessonsController extends ChangeNotifier {
   final WordingLessonRepository _lessons;
 
   List<TaughtLesson> _taught = const [];
+  Map<bool, List<TaughtLesson>>? _heldNow;
+  int _unreadable = 0;
   final Map<DanceForm, LearnedWordings> _wordings = {};
   int _loads = 0;
   bool _disposed = false;
 
   /// The lessons this version can read, in the order they were taught.
   List<TaughtLesson> get taught => _taught;
+
+  /// The [taught] lessons that say what their line means, in the same order: not
+  /// one that a later one replaces, as two devices can each have added, nor one
+  /// that this version can't use ([unreadable]).
+  List<TaughtLesson> get inForce => _held[true] ?? const [];
+
+  /// The [taught] lessons that no later one replaces, by whether this version can
+  /// use them.
+  Map<bool, List<TaughtLesson>> get _held => _heldNow ??= _findHeld();
+
+  Map<bool, List<TaughtLesson>> _findHeld() {
+    final ids = {
+      for (final form in {for (final taught in _taught) taught.form})
+        for (final lesson in lessonsInForce(lessonsFor(form))) lesson.id,
+    };
+    final held = <bool, List<TaughtLesson>>{};
+    for (final taught in _taught) {
+      if (ids.contains(taught.id)) (held[taught.isUsable] ??= []).add(taught);
+    }
+    return held;
+  }
+
+  /// How many lessons this version can't read, or can't use since they have a
+  /// figure or a value it doesn't know.
+  int get unreadable => _unreadable + (_held[false]?.length ?? 0);
 
   /// What the lessons of dances of [form] teach. Built at its first use after a
   /// change, since a caller may have many lessons and never type a line.
@@ -51,13 +78,16 @@ class WordingLessonsController extends ChangeNotifier {
     final stored = await _lessons.list();
     // One started later has the newer lessons.
     if (load != _loads) return false;
-    _show(stored.map((lesson) => lesson.taught).nonNulls);
+    final taught = [...stored.map((lesson) => lesson.taught).nonNulls];
+    _show(taught, unreadable: stored.length - taught.length);
     return true;
   }
 
-  void _show(Iterable<TaughtLesson> lessons) {
+  void _show(Iterable<TaughtLesson> lessons, {int? unreadable}) {
     if (_disposed) return;
+    _unreadable = unreadable ?? _unreadable;
     _taught = List.unmodifiable(lessons);
+    _heldNow = null;
     _wordings.clear();
     notifyListeners();
   }
@@ -77,21 +107,58 @@ class WordingLessonsController extends ChangeNotifier {
       form: form,
       exactOnly: exactOnly,
     );
+    await _reload(
+      'teach',
+      () => [..._taught.where((other) => other.id != taught.id), taught],
+    );
+    return taught;
+  }
+
+  /// Deletes [taught], one of those [inForce], and with it what it taught.
+  Future<void> delete(TaughtLesson taught) async {
+    await _lessons.delete(taught.id);
+    await _reload(
+      'delete',
+      () => _taught.where(
+        (other) =>
+            other.id != taught.id &&
+            // One that it replaced goes with it.
+            (other.form != taught.form ||
+                !areForSameLine(other.lesson, taught.lesson)),
+      ),
+    );
+  }
+
+  /// Puts a lesson back that [delete] deleted.
+  Future<void> restore(TaughtLesson taught) async {
+    await _lessons.save(taught);
+    await _reload(
+      'restore',
+      () =>
+          [..._taught.where((other) => other.id != taught.id), taught]
+            ..sort((a, b) => a.taughtAt.compareTo(b.taughtAt)),
+    );
+  }
+
+  /// Reads the lessons again after [change], or shows [expected] where that
+  /// fails: the change is kept, so this mustn't read as a failure to keep it.
+  /// Also until a read that is still going has the change too.
+  /// [expected] is asked then, since a later read may have shown more by then.
+  Future<void> _reload(
+    String change,
+    Iterable<TaughtLesson> Function() expected,
+  ) async {
     var shown = false;
     try {
       shown = await _load();
     } catch (error, stack) {
-      // It is kept, so this mustn't read as a failure to keep it.
-      logCaughtError(error, stack, source: 'wording lessons: read after teach');
+      logCaughtError(
+        error,
+        stack,
+        source: 'wording lessons: read after $change',
+      );
     }
-    if (!shown) {
-      // Until a read that is still going has it too.
-      _show([
-        ..._taught.where((other) => other.lesson.id != taught.lesson.id),
-        taught,
-      ]);
-    }
-    return taught;
+    if (!shown) _show(expected());
   }
 
   @override

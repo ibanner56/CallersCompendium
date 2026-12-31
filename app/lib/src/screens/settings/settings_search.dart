@@ -7,6 +7,7 @@ import '../../data/event_rules_scope.dart';
 import '../../data/horizontal_top_nav_scope.dart';
 import '../../data/regional_formats.dart';
 import '../../data/shorthand_mappings_scope.dart';
+import '../../data/wording_lessons_scope.dart';
 import '../../data/suggestions_scope.dart';
 import '../../data/user_figures_scope.dart';
 import '../../data/walkthrough_snippet_library_scope.dart';
@@ -892,6 +893,13 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
     (l) => l.settingsDefaultsFigureShorthandsTitle,
     keywords: ['shorthand', 'abbreviations'],
     visible: (context) => ShorthandMappingsScope.maybeOf(context) != null,
+  ),
+  SettingsSearchEntry(
+    'dialect.explainedLines',
+    SettingsSection.dialect,
+    (l) => l.explainedLinesTitle,
+    keywords: ['unrecognized', 'learn', 'teach', 'abbreviations', 'free text'],
+    visible: (context) => WordingLessonsScope.maybeOf(context) != null,
   ),
   SettingsSearchEntry(
     'dialect.walkthroughSnippets',

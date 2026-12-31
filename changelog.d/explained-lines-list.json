@@ -1,0 +1,14 @@
+{
+  "id": "explained-lines-list",
+  "user_visible": true,
+  "app": {
+    "added": [
+      "**Settings ▸ Dialect ▸ Dance details & shorthands ▸ Learned figures** lists the lines you have created a rule for. You can edit a rule, keep it to its exact line, or delete it. The list also shows the abbreviations the app worked out from your rules."
+    ]
+  },
+  "core": {
+    "added": [
+      "`lessonsInForce` gives the lessons that no later one for the same line replaces."
+    ]
+  }
+}

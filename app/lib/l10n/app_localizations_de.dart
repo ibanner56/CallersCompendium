@@ -13013,6 +13013,87 @@ class AppLocalizationsDe extends AppLocalizations {
   String get lineReadingCorrect => 'Korrigieren…';
 
   @override
+  String get explainLineLessonHelp =>
+      'Das ist die gespeicherte Regel für diese Figur. Ändere, was du möchtest, und speichere.';
+
+  @override
+  String get explainedLinesTitle => 'Gelernte Figuren';
+
+  @override
+  String get explainedLinesSettingsEmpty =>
+      'Figuren, die du der App beigebracht hast';
+
+  @override
+  String explainedLinesSettingsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count gelernte Figuren',
+      one: '1 gelernte Figur',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get explainedLinesIntro =>
+      'Diese Zeilen und ähnliche werden als die Figuren erkannt, die du gewählt hast.';
+
+  @override
+  String get explainedLinesEmptyTitle => 'Keine gelernten Figuren';
+
+  @override
+  String get explainedLinesEmptyBody =>
+      'Wenn du eine Figur eingibst, die die App nicht erkennt, kannst du der App beibringen, sie künftig zu verstehen. Die Regel steht dann hier.';
+
+  @override
+  String get explainedLinesActionsTooltip => 'Weitere Optionen';
+
+  @override
+  String explainedLinesUnreadable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Diese Version der App kann $count definierte Figuren oder Regeln nicht lesen. Eine neuere Version kann es vielleicht.',
+      one:
+          'Diese Version der App kann 1 definierte Figur oder Regel nicht lesen. Eine neuere Version kann es vielleicht.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get explainedLinesWordsTitle => 'Gelernte Abkürzungen';
+
+  @override
+  String get explainedLinesWordsHelp =>
+      'Diese Abkürzungen wurden automatisch aus den Regeln oben ermittelt. Um eine zu korrigieren, bearbeite die Regel, aus der sie stammt.';
+
+  @override
+  String explainedLinesWordsFrom(String lessons) {
+    return 'Quelle: $lessons';
+  }
+
+  @override
+  String explainedLinesWord(String word, String meaning) {
+    return '„$word“: $meaning';
+  }
+
+  @override
+  String explainedLinesWordsFromMore(String lessons, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Quelle: $lessons und $count weitere Zeilen',
+      one: 'Quelle: $lessons und 1 weitere Zeile',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get explainedLinesNotChanged =>
+      'Deine Änderungen konnten nicht gespeichert werden. Versuche es noch einmal.';
+
+  @override
   String get shorthandsCompoundIntro =>
       'Das Eintippen einer dieser Abkürzungen als ganze Zeile beim Bearbeiten eines Tanzes fügt eine deiner eigenen Figuren mit den hier gewählten Werten ein.';
 

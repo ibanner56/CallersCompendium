@@ -361,8 +361,8 @@ machine.
 
 ## 5. In the app
 
-The prompt and the reasons are built (§9). The rest of this section is still to
-come.
+The prompt, the reasons and the review screen are built (§9). The rest of this
+section is still to come.
 
 Lessons apply to lines the caller types or pastes and to imports of their own
 files, and not to published sources (*the maintainer decided*, §8, question 2).
@@ -403,9 +403,15 @@ files, and not to published sources (*the maintainer decided*, §8, question 2).
    with the dance, but for wording whose move is changed (as when a move is picked
    on the row). A line with a shorthand in it has no button, since the caller has
    said elsewhere what that means.
-4. **Review.** A screen lists the lessons and the learned words, to edit, limit
-   to their own line, or delete. It lists no rules to edit: a rule is changed by
-   changing a lesson.
+4. **Review.** A screen (`ExplainedLinesScreen`), opened from Settings beside the
+   figure shorthands, lists the lessons, to edit, limit to their own line, or
+   delete with an Undo, and the learned words with the lines each came from. It
+   lists no rules to edit: a rule is changed by changing a lesson. *Author's
+   calls*: a lesson that a later one replaces (§6) isn't listed, since it is not
+   used and goes when the later one does; and those that this version can't read,
+   or whose figures it doesn't know, are only counted, since the app can't say what
+   deleting one would lose. One of those that a later lesson replaces does go with
+   that lesson, as any other does.
 5. **Lines saved before the lesson.** Teaching a lesson changes no line already
    saved, and the app doesn't offer to read any again. "Re-check unrecognized
    figures" uses the lessons when the caller opens it (*the maintainer decided*,
@@ -527,8 +533,7 @@ with them.
    automatically.
 7. Pasted text, imports, and "Re-check unrecognized figures" with lessons.
 
-Stages 1 to 4 are built. Until stage 5 a caller can't see a list of what they
-explained, or delete any of it. Issue
+Stages 1 to 5 are built. Issue
 [#3389](https://github.com/ibanner56/CallersCompendium/issues/3389) tracks the
 rest, with acceptance criteria. Stage 2 came before the prompt because a lesson
 that is lost teaches callers not to bother.

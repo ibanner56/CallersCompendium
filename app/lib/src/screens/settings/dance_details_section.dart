@@ -6,10 +6,12 @@ import '../../data/canonical_discouraged_terms_scope.dart';
 import '../../data/persisted_preference.dart';
 import '../../data/repositories_scope.dart';
 import '../../data/shorthand_mappings_scope.dart';
+import '../../data/wording_lessons_scope.dart';
 import '../../data/show_custom_figures_scope.dart';
 import '../../data/walkthrough_snippet_library_scope.dart';
 import '../../theme/app_spacing.dart';
 import '../../widgets/section_header.dart';
+import '../explained_lines_screen.dart';
 import '../shorthand_mappings_screen.dart';
 import '../walkthrough_snippets_screen.dart';
 
@@ -119,6 +121,7 @@ class _DanceDetailsAndShorthandsSectionState
     _ensureLoaded(context);
     final l10n = AppLocalizations.of(context);
     final shorthandController = ShorthandMappingsScope.maybeOf(context);
+    final lessonsController = WordingLessonsScope.maybeOf(context);
     final walkthroughController = WalkthroughSnippetLibraryScope.maybeOf(
       context,
     );
@@ -178,6 +181,21 @@ class _DanceDetailsAndShorthandsSectionState
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute<void>(
                 builder: (_) => const ShorthandMappingsScreen(),
+              ),
+            ),
+          ),
+        if (lessonsController != null)
+          ListTile(
+            key: const ValueKey('dialect-explained-lines'),
+            title: Text(l10n.explainedLinesTitle),
+            subtitle: Text(switch (lessonsController.inForce.length) {
+              0 => l10n.explainedLinesSettingsEmpty,
+              final count => l10n.explainedLinesSettingsCount(count),
+            }),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const ExplainedLinesScreen(),
               ),
             ),
           ),

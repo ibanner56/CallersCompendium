@@ -751,7 +751,7 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   - A delete whose data can be restored deletes at once and offers Undo:
     dances, programs, tags, authors, sources, venues and custom fields
     (database rows), and shorthands, dialects, custom themes, walkthrough
-    snippets and matrix columns (settings values; Undo writes the removed
+    snippets, learned figures and matrix columns (settings values; Undo writes the removed
     entry back). It asks first only through `confirmDeleteIfEnabled`, when
     *Confirm before delete* is on.
   - A delete nothing can bring back confirms every time through

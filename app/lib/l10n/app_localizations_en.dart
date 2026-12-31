@@ -12853,6 +12853,87 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lineReadingCorrect => 'Correct…';
 
   @override
+  String get explainLineLessonHelp =>
+      'This is the saved rule for this figure. Make any changes, then save.';
+
+  @override
+  String get explainedLinesTitle => 'Learned figures';
+
+  @override
+  String get explainedLinesSettingsEmpty =>
+      'Figures you\'ve taught the app to understand';
+
+  @override
+  String explainedLinesSettingsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count learned figures',
+      one: '1 learned figure',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get explainedLinesIntro =>
+      'These lines, and lines similar to them, are recognized as the figures you chose.';
+
+  @override
+  String get explainedLinesEmptyTitle => 'No learned figures';
+
+  @override
+  String get explainedLinesEmptyBody =>
+      'When you enter a figure that the app doesn\'t recognize, you can teach the app to understand it in the future. The rule then appears here.';
+
+  @override
+  String get explainedLinesActionsTooltip => 'More options';
+
+  @override
+  String explainedLinesUnreadable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'This version of the app can\'t read $count defined figures or rules. A newer version may be able to.',
+      one:
+          'This version of the app can\'t read 1 defined figure or rule. A newer version may be able to.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get explainedLinesWordsTitle => 'Learned abbreviations';
+
+  @override
+  String get explainedLinesWordsHelp =>
+      'These abbreviations were identified automatically from the rules above. To correct one, edit the rule it comes from.';
+
+  @override
+  String explainedLinesWordsFrom(String lessons) {
+    return 'Source: $lessons';
+  }
+
+  @override
+  String explainedLinesWord(String word, String meaning) {
+    return '\"$word\": $meaning';
+  }
+
+  @override
+  String explainedLinesWordsFromMore(String lessons, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Source: $lessons and $count more lines',
+      one: 'Source: $lessons and 1 more line',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get explainedLinesNotChanged =>
+      'Couldn\'t save your changes. Try again.';
+
+  @override
   String get shorthandsCompoundIntro =>
       'Typing one of these as a whole line while you edit a dance adds one of your own figures, with the values chosen here.';
 

@@ -2802,6 +2802,34 @@ void main() {
     });
   });
 
+  test('of two lessons for the same line, the later one is in force', () {
+    WordingLesson lesson(String id, String text, [List<Figure>? figures]) =>
+        WordingLesson(id: id, text: text, figures: figures ?? [_halfHey]);
+    List<String> inForce(List<WordingLesson> lessons) => [
+      for (final lesson in lessonsInForce(lessons)) lesson.id,
+    ];
+    final two = [_swing('neighbors'), _swing('partners')];
+    expect(
+      inForce([
+        lesson('a', 'zork'),
+        lesson('b', 'zonk'),
+        lesson('c', 'Zork!'),
+        // With another count, it is another line.
+        lesson('d', 'zork (8)'),
+        // So it is where it has several figures and is divided elsewhere.
+        lesson('e', 'zork, zonk quux', two),
+        lesson('f', 'zork zonk, quux', two),
+        // One this version can't use replaces one all the same.
+        // invalid-fixture: a move that only a newer version has.
+        lesson('g', 'zonk', [Figure(move: 'no_such_move')]),
+        // One with no words to know it by is for no other's line.
+        lesson('h', '(8)'),
+        lesson('i', '(8)'),
+      ]),
+      ['c', 'd', 'e', 'f', 'g', 'h', 'i'],
+    );
+  });
+
   group('explaining a reading', () {
     List<Object?> explained(LearnedWordings learned, String line) => [
       for (final p in learned.explain(line, learned.read(line).figures))

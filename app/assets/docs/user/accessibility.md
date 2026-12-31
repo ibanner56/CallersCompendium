@@ -351,7 +351,7 @@ A few smaller settings and behaviors round out the experience:
   deletes you can undo: a dance or a program from its **⋮** menu, from its own
   screen, or from Collection's selection mode, and a venue, custom field, tag,
   author, source, shorthand, dialect, custom theme, walkthrough snippet,
-  matrix column, program template or saved search, and an event rule when
+  learned figure, matrix column, program template or saved search, and an event rule when
   Event rules is on under **Settings ▸ Experimental**. It does not cover
   deleting a difficulty level, which is immediate with **Undo** even with this
   setting on (a level used by a live dance cannot be deleted), or the swipe

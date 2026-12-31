@@ -12038,6 +12038,66 @@
   "@lineReadingCorrect": {
     "x-sourceSha256": "8e1a3cc737ae42f1bbcfd9a7a1f13df6b02234e7fe4cb810219216d2cfca5a56"
   },
+  "explainLineLessonHelp": "Das ist die gespeicherte Regel für diese Figur. Ändere, was du möchtest, und speichere.",
+  "@explainLineLessonHelp": {
+    "x-sourceSha256": "3605b1e3fd7a650b8caddc7b1e7a3ff8007dd756526ca8a69c557b9bbb9a4fb1"
+  },
+  "explainedLinesTitle": "Gelernte Figuren",
+  "@explainedLinesTitle": {
+    "x-sourceSha256": "41a2c491fd5c79954f3b625946b593f95d055e9fc72c3edf9bb4db1fa9790302"
+  },
+  "explainedLinesSettingsEmpty": "Figuren, die du der App beigebracht hast",
+  "@explainedLinesSettingsEmpty": {
+    "x-sourceSha256": "bf934f19a6dc3152e3e7963f280168ee1c7e427c2304e4b8f77f0a40536189ee"
+  },
+  "explainedLinesSettingsCount": "{count, plural, =1{1 gelernte Figur} other{{count} gelernte Figuren}}",
+  "@explainedLinesSettingsCount": {
+    "x-sourceSha256": "03ed9f9b526e1e91840205bf0fbde246480c423b342156c76a1323e3a395dac9"
+  },
+  "explainedLinesIntro": "Diese Zeilen und ähnliche werden als die Figuren erkannt, die du gewählt hast.",
+  "@explainedLinesIntro": {
+    "x-sourceSha256": "2d562d1c92e0d81b8d108b6a1e3272667dbe70874806e41c7cc2cbe98655d235"
+  },
+  "explainedLinesEmptyTitle": "Keine gelernten Figuren",
+  "@explainedLinesEmptyTitle": {
+    "x-sourceSha256": "85d3e88a8eec15e07b99f563add1e8c918c44139ec6e276679b4e1c5ca7589fb"
+  },
+  "explainedLinesEmptyBody": "Wenn du eine Figur eingibst, die die App nicht erkennt, kannst du der App beibringen, sie künftig zu verstehen. Die Regel steht dann hier.",
+  "@explainedLinesEmptyBody": {
+    "x-sourceSha256": "0485b0d280cca0d8445948eae98dda683c323243f9f8acdaf305a9b3884596ad"
+  },
+  "explainedLinesActionsTooltip": "Weitere Optionen",
+  "@explainedLinesActionsTooltip": {
+    "x-sourceSha256": "bc79cdffbaa8df096f0ea0dbdf03575b6d4fa3f90f783d3795d01aa9a7a1c926"
+  },
+  "explainedLinesUnreadable": "{count, plural, =1{Diese Version der App kann 1 definierte Figur oder Regel nicht lesen. Eine neuere Version kann es vielleicht.} other{Diese Version der App kann {count} definierte Figuren oder Regeln nicht lesen. Eine neuere Version kann es vielleicht.}}",
+  "@explainedLinesUnreadable": {
+    "x-sourceSha256": "518ea84c4d8f28c05617e7e25f29ac48594628b11b479ec673e25d5c0b02f7d8"
+  },
+  "explainedLinesWordsTitle": "Gelernte Abkürzungen",
+  "@explainedLinesWordsTitle": {
+    "x-sourceSha256": "accb19eb2e333cfc040b26ed6823aec464dc605e4e33f585d48e528c9ea87dd5"
+  },
+  "explainedLinesWordsHelp": "Diese Abkürzungen wurden automatisch aus den Regeln oben ermittelt. Um eine zu korrigieren, bearbeite die Regel, aus der sie stammt.",
+  "@explainedLinesWordsHelp": {
+    "x-sourceSha256": "0926730c5bda63aa4292fa8f96d335c06ba241e167bd553337754d72f6d790be"
+  },
+  "explainedLinesWordsFrom": "Quelle: {lessons}",
+  "@explainedLinesWordsFrom": {
+    "x-sourceSha256": "164f5f2d810de39ec01d3cc16338ff8819ea5611d26d1edb684f2c61c1b66d1f"
+  },
+  "explainedLinesWord": "„{word}“: {meaning}",
+  "@explainedLinesWord": {
+    "x-sourceSha256": "5b6ffd6428df4fd9721b3232ed3ceb96e72ce877e3c1d8879ad5812c4ae21498"
+  },
+  "explainedLinesWordsFromMore": "{count, plural, =1{Quelle: {lessons} und 1 weitere Zeile} other{Quelle: {lessons} und {count} weitere Zeilen}}",
+  "@explainedLinesWordsFromMore": {
+    "x-sourceSha256": "d8b3c0c5ecdde8094f8b93df72b24b0892311984eae7161bc72721b0d65dcb5f"
+  },
+  "explainedLinesNotChanged": "Deine Änderungen konnten nicht gespeichert werden. Versuche es noch einmal.",
+  "@explainedLinesNotChanged": {
+    "x-sourceSha256": "f01c40d7f7970f2b7c9da32625c85c4b1a21c22f65435bc7b704ff6dce40abf7"
+  },
   "shorthandsCompoundIntro": "Das Eintippen einer dieser Abkürzungen als ganze Zeile beim Bearbeiten eines Tanzes fügt eine deiner eigenen Figuren mit den hier gewählten Werten ein.",
   "@shorthandsCompoundIntro": {
     "x-sourceSha256": "c53cdcf5af4be2b71bb3ac7f93db2e64218761f05eb7d4b5217d60022e0901b5"
