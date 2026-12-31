@@ -608,7 +608,11 @@ The maintainer answered these on 31 December 2026, after the research of stage 6
     read. **Answer: say so first, but only when something else would read
     differently.**
 23. **Words for a ricochet.** Should the app know phrases such as `larks ricochet`
-    from the start? **Answer: yes, where they name the dancers.**
+    from the start? **Answer: yes, where they name the dancers.** They are read as
+    part of a hey that the app or a lesson reads without them. *Author's calls*: only
+    in a hey that a role starts and whose length is known, as an import already does;
+    and in one where those dancers meet in the middle twice, only where the line says
+    at which time, for the reason of question 24.
 24. **`with a ricochet` in a full hey**, which doesn't say whether it is once or
     twice. **Answer: it varies, so the app keeps asking.**
 
@@ -623,7 +627,7 @@ The maintainer answered these on 31 December 2026, after the research of stage 6
 6. Merging and reducing rules. *The maintainer added this* on 30 December 2026, to
    start with a deeper research pass on how to merge and reduce learned rulesets.
    It led to the choice of §5, item 6 (§8, questions 12 to 14), and to the answers of
-   questions 16 to 24, of which question 21's is built.
+   questions 16 to 24, of which those of 21 and 23 are built.
 7. Pasted text, imports, and "Re-check unrecognized figures" with lessons.
 
 All but stage 6 are built. Issue

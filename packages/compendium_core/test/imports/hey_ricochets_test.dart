@@ -1,0 +1,133 @@
+import 'package:compendium_core/compendium_core.dart';
+import 'package:compendium_core/src/imports/hey_ricochets.dart';
+import 'package:test/test.dart';
+
+import 'package:compendium_core/testing.dart' show testFigure;
+
+void main() {
+  /// The ricochets of [figure], or its move where it is no hey.
+  String ricochets(Figure figure) => figure.move != 'hey'
+      ? figure.move
+      : [
+          for (var slot = 1; slot <= 4; slot++)
+            if (figure.params['rico$slot'] == true) '$slot',
+        ].join(' ');
+
+  test('a hey the app reads has the ricochets that name the dancers', () {
+    for (final (line, slots) in [
+      ('half hey, robins start right, larks ricochet', '2'),
+      ('half hey, robins start right - robins ricochet', '1'),
+      ('larks start a half hey (with the ladies ricocheting) (8)', '2'),
+      ('robins start full hey right, larks ricochet second time', '4'),
+      ('robins start full hey right, ladies ricochet both times', '1 3'),
+      (
+        'robins start full hey right, larks ricochet the 1st time and '
+            'robins ricochet 2nd time',
+        '2 3',
+      ),
+    ]) {
+      final figure = parseFreeTextFigureEntry(line).single;
+      expect(ricochets(figure), slots, reason: line);
+      expect(figure.note, isNull, reason: line);
+      // A line of the caller's own files is read alike.
+      expect(ricochets(parseFigureLineFanOut(line)!), slots, reason: line);
+    }
+  });
+
+  test('but none that leaves something open or says more', () {
+    for (final line in [
+      // Once or twice?
+      'robins start full hey right, larks ricochet',
+      'robins start a half hey, with a ricochet',
+      'robins start a half hey, partners ricochet',
+      'robins start a half hey, larks ricochet 2nd time',
+      'robins start a half hey, larks ricochet back to partner',
+      'robins start a half hey, larks ricochet, larks ricochet',
+      'swing, larks ricochet',
+    ]) {
+      final figure = parseFreeTextFigureEntry(line).single;
+      expect(ricochets(figure), anyOf('', 'custom', 'swing'), reason: line);
+      // Nor are its words lost.
+      expect(
+        '${figure.note} ${figure.params['text']}',
+        contains('ricochet'),
+        reason: line,
+      );
+    }
+    expect(takeNamedRicochets('larks ricochet'), isNull);
+  });
+
+  group('a lesson for a hey', () {
+    final hey = testFigure(
+      move: 'hey',
+      params: {
+        ...contraTaxonomy.effectiveParams(testFigure(move: 'hey')),
+        'pass1': 'role2s',
+        'length': 'half',
+        'shoulder': 'right',
+      },
+    );
+    LearnedWordings taught({bool exactOnly = false}) => LearnedWordings([
+      WordingLesson(
+        id: 'hey',
+        text: 'robins half hey right',
+        figures: [hey],
+        exactOnly: exactOnly,
+      ),
+    ], taxonomy: contraTaxonomy);
+    ResolvedLine resolve(LearnedWordings lessons, String line) =>
+        lessons.resolve(line, builtIn: parseFreeTextFigureEntry);
+
+    test('reads it with the ricochets too, and says why', () {
+      for (final (line, slots) in [
+        ('robins half hey right, larks ricochet', ['2']),
+        ('robins half hey right with a larks ricochet (8)', ['2']),
+        ('gents half hey left (robins ricochet)', ['2']),
+        ('robins full hey right, larks ricochet 2nd time', ['4']),
+        (
+          '(8) robins half hey right, robins ricochet (8) partner swing',
+          ['1', 'swing'],
+        ),
+      ]) {
+        final read = resolve(taught(), line);
+        expect(read.figures.map(ricochets), slots, reason: line);
+        expect(read.learned!.lessonIds, ['hey'], reason: line);
+        expect(
+          read.learned!.pieces
+              .where((piece) => piece.param == 'rico${slots.first}')
+              .single
+              .words,
+          matches(r'^role[12]s ricochet( 2nd time)?$'),
+          reason: line,
+        );
+      }
+    });
+
+    test('unless it is for that very line, or something is open', () {
+      expect(
+        resolve(
+          taught(exactOnly: true),
+          'robins half hey right, larks ricochet',
+        ).learned,
+        isNull,
+      );
+      for (final line in [
+        'robins half hey right with a ricochet',
+        'robins full hey right, larks ricochet',
+        'robins half hey right, larks ricochet back to partner',
+      ]) {
+        expect(resolve(taught(), line).learned, isNull, reason: line);
+      }
+    });
+  });
+
+  test('the words are matched with the ricochet they set', () {
+    const line = 'half hey, robins start right, larks ricochet';
+    final pieces = LearnedWordings(
+      const [],
+      taxonomy: contraTaxonomy,
+    ).explain(line, parseFreeTextFigureEntry(line));
+    expect(pieces.last.words, 'role1s ricochet');
+    expect(pieces.last.param, 'rico2');
+  });
+}

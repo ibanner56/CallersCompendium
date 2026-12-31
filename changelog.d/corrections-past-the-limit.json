@@ -2,6 +2,9 @@
   "id": "corrections-past-the-limit",
   "user_visible": true,
   "app": {
+    "added": [
+      "The app knows which ricochet you mean when a hey's line names the dancers, as in \"larks ricochet\" or \"robins ricochet second time\". This works for heys it reads by itself and for those you have taught it."
+    ],
     "fixed": [
       "If you correct how a line was read when you have 1,000 learned figures, the app now remembers the correction. It used to fix only that dance, and could make the same mistake again."
     ]

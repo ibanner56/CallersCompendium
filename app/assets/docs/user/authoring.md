@@ -1192,6 +1192,11 @@ full hey, 16 beats, unless you give it a count of 8, as in `(8) hey for four`,
 which makes it a half hey. `hey for 3` is the hey for three, as `hey for three`
 is.
 
+**Ricochets.** A ricochet that names the dancers becomes part of the hey, as in
+`half hey, ladies start by the right, gents ricochet`. In a full hey those dancers
+meet twice, so say when: `gents ricochet second time`, or `both times`. Without that,
+or without the dancers (`with a ricochet`), the app can't tell what you mean.
+
 **Older role words** such as `ravens` are read by what they mean (`ravens chain`
 is the same as `robins chain`), unless your own role terms use that word, in
 which case it means your role.
@@ -1453,7 +1458,8 @@ recognized** and has two buttons:
   [unrecognized figure](#unrecognized-figure) with your text.
 
 The app then reads that line without asking, and lines like it. Once you have
-said what `robins half hey right` means, it also reads `larks full hey left`.
+said what `robins half hey right` means, it also reads `larks full hey left`, and
+`robins half hey right, larks ricochet`.
 Before you save, the screen says which words of the line can change. Turn on
 **Match this exact line only** if lines like it shouldn't be read the same way.
 

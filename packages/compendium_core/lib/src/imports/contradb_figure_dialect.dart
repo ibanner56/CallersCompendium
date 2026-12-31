@@ -1816,7 +1816,7 @@ bool _eatHeyRicochetClause(
   List<int> slots,
 ) {
   // `others`: the display's name for the other pair when no pair inverts the
-  // dancers that start the hey (see [_heyRicochetSlot]).
+  // dancers that start the hey (see [heyRicochetSlot]).
   final who = s.eat('others') ? 'others' : _displaySubject(s);
   if (who == null || !s.eat('ricochet')) return false;
 
@@ -1840,7 +1840,7 @@ bool _eatHeyRicochetClause(
     }
   }
 
-  final slot = _heyRicochetSlot(who, pass1, length, meetingOffset);
+  final slot = heyRicochetSlot(who, pass1, length, meetingOffset);
   if (slot == null ||
       slots.contains(slot) ||
       (slots.isNotEmpty && slot <= slots.last)) {
@@ -1861,7 +1861,10 @@ bool _looksLikeHeyRicochetClause(_Scan s) {
   return result;
 }
 
-int? _heyRicochetSlot(
+/// Which of the ricochet flags `rico1` to `rico4` says that [who] ricochet in a
+/// hey of [length] that [pass1] start: at their first time in the middle, or with
+/// a [meetingOffset] of 2 at their second. Null where none does.
+int? heyRicochetSlot(
   String who,
   String pass1,
   String? length,

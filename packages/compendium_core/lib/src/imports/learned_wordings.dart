@@ -57,6 +57,7 @@ import 'counted_figures.dart'
 import 'ecd_bars.dart' show splitEcdBarRange;
 import 'figure_text_scrub.dart';
 import 'free_text_entry.dart' show maxFreeTextEntryLength;
+import 'hey_ricochets.dart';
 import 'shorthand_mappings.dart'
     show ShorthandMappings, maxShorthandTargetFigures;
 
@@ -367,15 +368,19 @@ class LearnedReading {
         );
 
   /// This reading as [figures], whose last has the line's [remark] as a note.
-  LearnedReading _withNote(List<Figure> figures, String remark) =>
+  LearnedReading _withNote(List<Figure> figures, String remark) => _withPieces(
+    figures,
+    [LearnedPiece(remark, figure: figures.length - 1, isNote: true)],
+  );
+
+  /// This reading as [figures], for which [more] of the line's words say
+  /// something too.
+  LearnedReading _withPieces(List<Figure> figures, List<LearnedPiece> more) =>
       LearnedReading(
         figures: figures,
         kind: kind,
         lessonIds: lessonIds,
-        pieces: [
-          ...pieces,
-          LearnedPiece(remark, figure: figures.length - 1, isNote: true),
-        ],
+        pieces: [...pieces, ...more],
         unstated: unstated,
         taught: taught,
       );
@@ -775,8 +780,69 @@ class LearnedWordings {
         )) {
       return (figures: spelled.figures, learned: spelled);
     }
-    return (figures: own, learned: null);
+    return candidates.isEmpty && likeOthers
+        ? _withRicochets(
+                line,
+                dialect,
+                (line) => _resolveWhole(
+                  line,
+                  dialect,
+                  builtIn,
+                  barsOf: barsOf,
+                  spellOut: spellOut,
+                ),
+              ) ??
+              (figures: own, learned: null)
+        : (figures: own, learned: null);
   }
+
+  /// [line] as [read] reads it without the ricochets that it names the dancers of
+  /// ([takeNamedRicochets]), with them: a lesson for `robins half hey right` says
+  /// all that `robins half hey right, larks ricochet` leaves to know. Null where a
+  /// lesson isn't what reads it, or one for that very line only, or they don't fit
+  /// what it reads.
+  ResolvedLine? _withRicochets(
+    String line,
+    Dialect? dialect,
+    ResolvedLine Function(String line) read,
+  ) {
+    final taken = takeNamedRicochets(line, dialect: dialect);
+    if (taken == null) return null;
+    final (:figures, :learned) = read(taken.rest);
+    if (learned == null ||
+        _byWords.values.flattened.any(
+          (taught) =>
+              taught.lesson.exactOnly &&
+              learned.lessonIds.contains(taught.lesson.id),
+        )) {
+      return null;
+    }
+    final ricocheted = withNamedRicochets(figures, taken.ricochets);
+    if (ricocheted == null) return null;
+    return (
+      figures: ricocheted,
+      learned: learned._likeAnother()._withPieces(
+        ricocheted,
+        _ricochetPieces(figures.single, taken.ricochets, dialect),
+      ),
+    );
+  }
+
+  /// What the words of each of [ricochets] say of [hey].
+  List<LearnedPiece> _ricochetPieces(
+    Figure hey,
+    List<NamedRicochet> ricochets,
+    Dialect? dialect,
+  ) => [
+    if (ricochetParamsOf(hey, ricochets) case final params?)
+      for (final (at, ricochet) in ricochets.indexed)
+        for (final param in params[at])
+          LearnedPiece(
+            canonicalizeText(ricochet.words, dialect ?? Dialect.canonical),
+            param: param,
+            value: true,
+          ),
+  ];
 
   int _totalBeats(List<Figure> figures) =>
       figures.map((figure) => _beatsOf(_taxonomy, figure)).sum;
@@ -966,6 +1032,24 @@ class LearnedWordings {
     Dialect? dialect,
   }) {
     if (line.length > maxFreeTextEntryLength) return const [];
+    final taken = takeNamedRicochets(line, dialect: dialect);
+    if (taken != null && figures.length == 1) {
+      final hey = figures.single;
+      final pieces = _ricochetPieces(
+        hey.copyWith(
+          params: {
+            for (final MapEntry(:key, :value) in hey.params.entries)
+              if (!key.startsWith('rico')) key: value,
+          },
+        ),
+        taken.ricochets,
+        dialect,
+      );
+      if (pieces.isNotEmpty &&
+          pieces.every((piece) => hey.params[piece.param] == true)) {
+        return [...explain(taken.rest, figures, dialect: dialect), ...pieces];
+      }
+    }
     final spelled = _spelledFor(line, figures, dialect);
     final alignment = _Alignment.of(spelled.words, figures, _vocabulary);
     if (alignment == null) return const [];
