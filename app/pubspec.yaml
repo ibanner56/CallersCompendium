@@ -103,7 +103,7 @@ dependencies:
   # old swipe-to-dismiss. Flutter's Dismissible deletes on drag and can't reveal
   # a persistent action, so we use flutter_slidable's Slidable/SlidableAction.
   # 5.x reads its theme from package:material_ui, as the app does (#2702).
-  flutter_slidable: ^5.2.0
+  flutter_slidable: ^5.3.0
   # Brand mark / app icon (issue: new "dancers rising from a book" illustration).
   # The in-app mark (nav rail, empty states, About) renders the committed brand
   # SVGs in app/assets/brand/ so it stays pixel-identical to the launcher icons.
