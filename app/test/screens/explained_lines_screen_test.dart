@@ -642,6 +642,50 @@ void main() {
     expect(_k('explained-lines-unreadable'), findsOneWidget);
   });
 
+  testWidgets('lines that overlap are one entry, each still to change', (
+    tester,
+  ) async {
+    final ricochet = _hey.copyWith(params: {..._hey.params, 'rico2': true});
+    final (_, stored, controller) = await _pump(
+      tester,
+      lessons: [
+        ('robins half hey right', [_hey], DanceForm.contra, false),
+        ('zork', [_swing('neighbors')], DanceForm.contra, false),
+        (
+          'robins half hey right with a ricochet',
+          [ricochet],
+          DanceForm.contra,
+          false,
+        ),
+      ],
+    );
+    expect(controller.entries, hasLength(2));
+    TaughtLesson line(String end) => controller.taught.singleWhere(
+      (taught) => taught.lesson.text.endsWith(end),
+    );
+    // The entry stands where its latest line does, its own line first.
+    final tops = [
+      for (final end in ['right', 'ricochet', 'zork'])
+        tester.getTopLeft(_row(line(end))).dy,
+    ];
+    expect(tops, [...tops]..sort());
+    expect(_texts(tester, _row(line('ricochet'))).first, '+ with a ricochet');
+    expect(
+      find.bySemanticsLabel(
+        RegExp('robins half hey right with a ricochet', caseSensitive: false),
+      ),
+      findsOneWidget,
+    );
+
+    // Its first line can go by itself.
+    await _menu(tester, line('right'), 'Delete');
+    expect(await stored.list(), hasLength(2));
+    expect(
+      _texts(tester, _row(line('ricochet'))).first,
+      'robins half hey right with a ricochet',
+    );
+  });
+
   testWidgets('a delete that changes how other lines read says so first', (
     tester,
   ) async {

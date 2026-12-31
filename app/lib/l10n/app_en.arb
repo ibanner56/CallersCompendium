@@ -17361,6 +17361,16 @@
   "@explainedLinesNotChanged": {
     "description": "Error on the screen of learned figures when what the user changed about a line could not be stored; it stays as it was."
   },
+  "explainedLinesAdded": "+ {words}",
+  "@explainedLinesAdded": {
+    "description": "Title of a row in the list of learned figures for a line that is the line above it with a few words more: just those words, after a plus sign. Shown indented under that line.",
+    "placeholders": {
+      "words": {
+        "type": "String",
+        "example": "with a ricochet"
+      }
+    }
+  },
   "explainedLinesDeleteReadAs": "The app will then read that line as: {figures}.",
   "@explainedLinesDeleteReadAs": {
     "description": "In the question before a learned figure's rule is deleted: what the app makes of its line afterwards, when that is another figure. Follows \"“swing N” will be deleted. You can undo this.\"",

@@ -12150,6 +12150,10 @@
   "@explainedLinesNotChanged": {
     "x-sourceSha256": "f01c40d7f7970f2b7c9da32625c85c4b1a21c22f65435bc7b704ff6dce40abf7"
   },
+  "explainedLinesAdded": "+ {words}",
+  "@explainedLinesAdded": {
+    "x-sourceSha256": "09f6b2d12cee11ee38425c657f5721c4bbe1a83719866c1052c940b99e774b62"
+  },
   "explainedLinesDeleteReadAs": "Appen læser derefter linjen som: {figures}.",
   "@explainedLinesDeleteReadAs": {
     "x-sourceSha256": "8271503773268463323dc8c14d3dd8b6bfa75323cf15b806aa9e7fdb0e32379a"

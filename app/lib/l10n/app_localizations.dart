@@ -18445,6 +18445,12 @@ abstract class AppLocalizations {
   /// **'Couldn\'t save your changes. Try again.'**
   String get explainedLinesNotChanged;
 
+  /// Title of a row in the list of learned figures for a line that is the line above it with a few words more: just those words, after a plus sign. Shown indented under that line.
+  ///
+  /// In en, this message translates to:
+  /// **'+ {words}'**
+  String explainedLinesAdded(String words);
+
   /// In the question before a learned figure's rule is deleted: what the app makes of its line afterwards, when that is another figure. Follows "“swing N” will be deleted. You can undo this."
   ///
   /// In en, this message translates to:

@@ -1498,7 +1498,8 @@ whether you changed the match or not.
 - Dances you [import](./imports.md#read-an-import-with-your-rules) from your own files
   are read with your rules too. Dances from ContraDB and The Caller's Box aren't.
 - The app keeps up to 1,000 learned figures. Each line you explain counts as one,
-  even if it stands for several figures. After that the app still puts your answer
+  even if it stands for several figures, but one that only adds a few words to
+  another [counts with it](#review-your-learned-figures). After that the app still puts your answer
   in the dance, and says that it couldn't save the line. You can
   [delete some](#review-your-learned-figures) to make room. A correction of a line
   that was read is always remembered.
@@ -1554,6 +1555,9 @@ added a facing to (`face partner`).
 **Settings ▸ Dialect ▸ Dance details & shorthands ▸ Learned figures** lists every
 line you have created a rule for, the latest first, with the figures it stands for.
 
+- A line that is another with up to six words added in one place, and means the same
+  kind of figure, is shown under it with just those words, as in **+ with a
+  ricochet**. You can change or delete each by itself.
 - To change a rule, or whether **Match this exact line only** is on, select it. The
   **Edit rule** screen opens.
 - To delete a rule, open its ⋮ menu and select **Delete**. The app no longer reads
@@ -1566,7 +1570,8 @@ line you have created a rule for, the latest first, with the figures it stands f
 
 Dances you already have stay as they are when you change or delete a rule here.
 
-The app keeps up to 1,000 rules. At that limit it can't save a rule for another line
+The app keeps up to 1,000 rules. A line shown under another doesn't count, so you can
+always add those. At that limit it can't save a rule for another line
 until you delete one here. If you correct how a line was read, it still remembers
 that.
 

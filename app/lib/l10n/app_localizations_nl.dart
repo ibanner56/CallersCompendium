@@ -13130,6 +13130,11 @@ class AppLocalizationsNl extends AppLocalizations {
       'Je wijzigingen konden niet worden opgeslagen. Probeer het opnieuw.';
 
   @override
+  String explainedLinesAdded(String words) {
+    return '+ $words';
+  }
+
+  @override
   String explainedLinesDeleteReadAs(String figures) {
     return 'De app leest die regel daarna als: $figures.';
   }

@@ -13168,6 +13168,11 @@ class AppLocalizationsDe extends AppLocalizations {
       'Deine Änderungen konnten nicht gespeichert werden. Versuche es noch einmal.';
 
   @override
+  String explainedLinesAdded(String words) {
+    return '+ $words';
+  }
+
+  @override
   String explainedLinesDeleteReadAs(String figures) {
     return 'Die App liest diese Zeile dann als: $figures.';
   }

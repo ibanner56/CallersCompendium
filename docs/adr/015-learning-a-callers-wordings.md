@@ -477,8 +477,9 @@ files, and not to published sources (*the maintainer decided*, §8, question 2).
   both. The older one would never be used, and would come back if the
   caller deleted the newer. Until one of them is explained again or deleted, the
   newer is used; deleting it deletes the older with it.
-- A device takes no more than 1,000 lessons by explaining lines (*author's
-  call*, which the maintainer confirmed, §8, question 14), since §11 asks for the
+- A device takes no more than 1,000 entries (§8, questions 18 and 19) by
+  explaining lines (*author's call*, which the maintainer confirmed, §8, question
+  14), since §11 asks for the
   cost to be looked at again beyond that. A peer's lessons are never refused, and a
   correction of a line that was read is kept past the limit (§8, question 21). At
   the limit, the message points to the review screen, where lessons can be deleted.
@@ -598,8 +599,14 @@ The maintainer answered these on 31 December 2026, after the research of stage 6
     correction made on another.
 18. **Two overlapping rules as one entry** (`robins half hey right` and `robins half
     hey right with a ricochet`). **Answer: yes**, and each line in it can still be
-    corrected or deleted by itself. Rejected: keeping only the combined rule.
-19. **What the limit counts.** Those entries, or lines? **Answer: entries.**
+    corrected or deleted by itself. Rejected: keeping only the combined rule. Two
+    overlap where they mean the same moves and one line is the other with up to six
+    words more, all in one place. Nothing about it is stored: the lessons stay as
+    they are, and the entries are worked out from them (`lessonEntries`). *Author's
+    call*: a line that only adds to an added one has an entry of its own, so that
+    each row says what it adds to the line at the top.
+19. **What the limit counts.** Those entries, or lines? **Answer: entries.** A line
+    that joins an entry can always be taught.
 20. **Timing on a phone.** The maintainer asked for a Linux build to be timed
     instead, for how one version compares with another.
 21. **Corrections when the list is full.** **Answer: remember them**, even past the
@@ -631,7 +638,7 @@ The maintainer answered these on 31 December 2026, after the research of stage 6
 6. Merging and reducing rules. *The maintainer added this* on 30 December 2026, to
    start with a deeper research pass on how to merge and reduce learned rulesets.
    It led to the choice of §5, item 6 (§8, questions 12 to 14), and to the answers of
-   questions 16 to 24, of which those of 21 to 23 are built.
+   questions 16 to 24, of which those of 18, 19 and 21 to 23 are built.
 7. Pasted text, imports, and "Re-check unrecognized figures" with lessons.
 
 All but stage 6 are built. Issue

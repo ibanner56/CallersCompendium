@@ -12537,6 +12537,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get explainedLinesNotChanged => '変更を保存できませんでした。もう一度お試しください。';
 
   @override
+  String explainedLinesAdded(String words) {
+    return '+ $words';
+  }
+
+  @override
   String explainedLinesDeleteReadAs(String figures) {
     return 'その後、この行は次のように読み取られます：$figures';
   }

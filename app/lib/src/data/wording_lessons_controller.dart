@@ -26,6 +26,7 @@ class WordingLessonsController extends ChangeNotifier {
 
   List<TaughtLesson> _taught = const [];
   Map<bool, List<TaughtLesson>>? _heldNow;
+  List<LessonEntry>? _entries;
   int _unreadable = 0;
   final Map<DanceForm, LearnedWordings> _wordings = {};
   int _loads = 0;
@@ -38,6 +39,10 @@ class WordingLessonsController extends ChangeNotifier {
   /// one that a later one replaces, as two devices can each have added, nor one
   /// that this version can't use ([unreadable]).
   List<TaughtLesson> get inForce => _held[true] ?? const [];
+
+  /// The lessons [inForce] as entries, those that overlap as one, in the order of
+  /// their first lines.
+  List<LessonEntry> get entries => _entries ??= lessonEntries(inForce);
 
   /// The [taught] lessons that no later one replaces, by whether this version can
   /// use them.
@@ -101,6 +106,7 @@ class WordingLessonsController extends ChangeNotifier {
     _unreadable = unreadable ?? _unreadable;
     _taught = List.unmodifiable(lessons);
     _heldNow = null;
+    _entries = null;
     _wordings.clear();
     notifyListeners();
   }

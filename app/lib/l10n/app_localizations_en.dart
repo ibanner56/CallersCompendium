@@ -13008,6 +13008,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Couldn\'t save your changes. Try again.';
 
   @override
+  String explainedLinesAdded(String words) {
+    return '+ $words';
+  }
+
+  @override
   String explainedLinesDeleteReadAs(String figures) {
     return 'The app will then read that line as: $figures.';
   }

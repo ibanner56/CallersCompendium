@@ -13058,6 +13058,11 @@ class AppLocalizationsDa extends AppLocalizations {
       'Dine ændringer kunne ikke gemmes. Prøv igen.';
 
   @override
+  String explainedLinesAdded(String words) {
+    return '+ $words';
+  }
+
+  @override
   String explainedLinesDeleteReadAs(String figures) {
     return 'Appen læser derefter linjen som: $figures.';
   }

@@ -1,3 +1,5 @@
+import 'dart:math' show min;
+
 import 'package:compendium_core/compendium_core.dart';
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:material_ui/material_ui.dart';
@@ -38,6 +40,17 @@ class ExplainedLinesScreen extends StatelessWidget {
     final lessons = WordingLessonsScope.maybeOf(context);
     // The latest first: the caller has just explained it, or come to change it.
     final taught = [...?lessons?.inForce.reversed];
+    // An entry stands where the latest of its lines does.
+    final place = {for (final (at, line) in taught.indexed) line.id: at};
+    final entries = [...?lessons?.entries]
+      ..sort((a, b) => _placeOf(a, place).compareTo(_placeOf(b, place)));
+    final rows = <(TaughtLesson, String?)>[
+      for (final entry in entries) ...[
+        (entry.lesson, null),
+        for (final (:lesson, :words) in entry.additions.reversed)
+          (lesson, words),
+      ],
+    ];
     final forms = {for (final line in taught) line.form};
     final words = [
       for (final form in DanceForm.values)
@@ -116,14 +129,18 @@ class ExplainedLinesScreen extends StatelessWidget {
         slivers: [
           SliverList.list(children: above),
           SliverList.builder(
-            itemCount: taught.length,
-            itemBuilder: (context, i) => _LineRow(
-              key: ValueKey('explained-line-${taught[i].id}'),
-              taught: taught[i],
-              formShown: formShown,
-              onEdit: () => _edit(context, lessons!, taught[i]),
-              onDelete: () => _delete(context, lessons!, taught[i]),
-            ),
+            itemCount: rows.length,
+            itemBuilder: (context, i) {
+              final (line, added) = rows[i];
+              return _LineRow(
+                key: ValueKey('explained-line-${line.id}'),
+                taught: line,
+                added: added,
+                formShown: formShown,
+                onEdit: () => _edit(context, lessons!, line),
+                onDelete: () => _delete(context, lessons!, line),
+              );
+            },
           ),
           SliverList.list(children: between),
           SliverList.builder(
@@ -147,6 +164,11 @@ class ExplainedLinesScreen extends StatelessWidget {
       ),
     );
   }
+
+  static int _placeOf(LessonEntry entry, Map<String, int> place) => [
+    entry.lesson,
+    for (final addition in entry.additions) addition.lesson,
+  ].map((line) => place[line.id]!).reduce(min);
 
   Future<void> _edit(
     BuildContext context,
@@ -340,12 +362,17 @@ class _LineRow extends StatelessWidget {
   const _LineRow({
     super.key,
     required this.taught,
+    required this.added,
     required this.formShown,
     required this.onEdit,
     required this.onDelete,
   });
 
   final TaughtLesson taught;
+
+  /// The words that this adds to the line above it that it is shown under, or
+  /// null for a line of its own.
+  final String? added;
   final bool formShown;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
@@ -358,8 +385,21 @@ class _LineRow extends StatelessWidget {
       if (formShown) danceFormLabel(l10n, form),
       if (lesson.exactOnly) l10n.wordingLessonOnlyThisLine,
     ].join(l10n.commonListSeparator);
+    final line = lineAsWritten(context, lesson.text, form);
     return ListTile(
-      title: Text(lineAsWritten(context, lesson.text, form)),
+      contentPadding: added == null
+          ? null
+          : const EdgeInsetsDirectional.only(
+              start: AppSpacing.xl,
+              end: AppSpacing.lg,
+            ),
+      title: added == null
+          ? Text(line)
+          // Read out in full: what it is shown under isn't at hand then.
+          : Text(
+              l10n.explainedLinesAdded(lineAsWritten(context, added!, form)),
+              semanticsLabel: line,
+            ),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

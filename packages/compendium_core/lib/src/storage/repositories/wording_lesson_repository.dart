@@ -1,17 +1,18 @@
 import '../../imports/learned_wordings.dart'
     show WordingLesson, areForSameLine, figureOfLesson;
+import '../../imports/lesson_entries.dart';
 import '../../imports/taught_lesson.dart';
 import '../../model/enums.dart';
 import '../../model/figure.dart';
 import '../../util/uuid.dart';
 import 'settings_repository.dart';
 
-/// Most lessons [WordingLessonRepository.teach] will let a device hold,
-/// counting every one it can see, those a peer synced and those it can't read.
-/// Each is one synced settings value, and what they teach is worked out again
-/// at every change of them. It limits adding only: reading is never limited, a
-/// peer may hold more, teaching a line again does not count, and a correction is
-/// kept all the same.
+/// Most entries ([lessonEntries]) that [WordingLessonRepository.teach] will let a
+/// device hold, counting every lesson it can see, those a peer synced and, one
+/// each, those it can't read. Each lesson is one synced settings value, and what
+/// they teach is worked out again at every change of them. It limits adding only:
+/// reading is never limited, a peer may hold more, teaching a line again or one
+/// that joins an entry does not count, and a correction is kept all the same.
 const int wordingLessonMaxCount = 1000;
 
 /// Teaching another line would pass [wordingLessonMaxCount].
@@ -128,7 +129,13 @@ class WordingLessonRepository {
     if (!isCorrection &&
         replaced.isEmpty &&
         held.length >= wordingLessonMaxCount) {
-      throw const WordingLessonLimitReached();
+      final readable = [...held.map((stored) => stored.taught).nonNulls];
+      final others = held.length - readable.length;
+      final before = lessonEntries(readable).length + others;
+      final after = lessonEntries([...readable, added]).length + others;
+      if (after > wordingLessonMaxCount && after > before) {
+        throw const WordingLessonLimitReached();
+      }
     }
     final taught = replaced.isEmpty ? added : withId(replaced.first.id);
     await save(taught, at: at);
