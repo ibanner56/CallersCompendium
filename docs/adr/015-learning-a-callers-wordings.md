@@ -362,7 +362,7 @@ machine.
 ## 5. In the app
 
 The prompt, the reasons, the review screen and pasted text are built (§9).
-Imports, and re-checking lines saved before a lesson, are still to come.
+So is re-checking lines saved before a lesson. Imports are still to come.
 
 Lessons apply to lines the caller types or pastes and to imports of their own
 files, and not to published sources (*the maintainer decided*, §8, question 2).
@@ -421,8 +421,14 @@ files, and not to published sources (*the maintainer decided*, §8, question 2).
 5. **Lines saved before the lesson.** Teaching a lesson changes no line already
    saved, and the app doesn't offer to read any again. "Re-check unrecognized
    figures" uses the lessons when the caller opens it (*the maintainer decided*,
-   §8, question 6), but not for a dance that came from a published source: that is
-   the author's reading of question 2.
+   §8, question 6), but not for a dance that came from a published source, even
+   where it arrived in an app file (`GenericJsonAdapter.externalIdFor`): that is
+   the author's reading of question 2. There a lesson is asked in the same order
+   as when a line is typed (§3.3), and one line may become several figures.
+   *Author's calls*: a reading that would change how many beats the stored line
+   takes isn't used, since that count is the caller's too, and a line in a group
+   stays text. Rejected: taking the lesson's count, which would change the length
+   of dances the caller isn't looking at.
 6. **Words in brackets as a note.** The caller can choose that the words in
    brackets that end a line are always kept as a note (*the maintainer decided*,
    §8, question 12). It is off until they turn it on, in the prompt for a line
@@ -578,7 +584,7 @@ where each remark began.
    should count, is still open.
 7. Pasted text, imports, and "Re-check unrecognized figures" with lessons.
 
-Stages 1 to 6 are built, and pasted text of stage 7. Issue
+Stages 1 to 6 are built, and pasted text and Re-check of stage 7. Issue
 [#3389](https://github.com/ibanner56/CallersCompendium/issues/3389) tracks the
 rest, with acceptance criteria. Stage 2 came before the prompt because a lesson
 that is lost teaches callers not to bother.

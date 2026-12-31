@@ -542,6 +542,9 @@ class LearnedWordings {
 
   bool get isEmpty => _byWords.isEmpty;
 
+  /// Whether [resolve] reads every line as the app's own reader does.
+  bool get readsNothing => isEmpty && !_keepRemarks;
+
   /// The caller's abbreviations, in alphabetical order.
   List<LearnedWord> get words =>
       _words.values.sortedBy((word) => word.word).toList();

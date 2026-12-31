@@ -53,6 +53,7 @@ void main() {
       PhraseStructure? phraseStructure,
       int? beatsPerBar,
       ProvenanceSource? source,
+      String? externalId,
       FormationShape? formation,
     }) {
       seen.add(taxonomy!);
@@ -117,6 +118,7 @@ void main() {
       PhraseStructure? phraseStructure,
       int? beatsPerBar,
       ProvenanceSource? source,
+      String? externalId,
       FormationShape? formation,
     }) {
       phrases.add(phraseStructure?.raw);
@@ -155,6 +157,7 @@ void main() {
             phraseStructure,
             beatsPerBar,
             source,
+            externalId,
             formation,
           }) {
             seen.add(taxonomy);
@@ -162,5 +165,45 @@ void main() {
           },
     );
     expect(seen, [same(contraTaxonomy)]);
+  });
+
+  test('is given where a dance came from, its id there included', () async {
+    final db = openTestDatabase();
+    addTearDown(db.close);
+    final repo = DanceRepository(db, contraTaxonomy);
+    await repo.create(
+      sampleDance(
+        id: 'shared',
+        figures: [customFigure('zork', origin: CustomOrigin.importGap)],
+      ).copyWith(
+        provenance: Provenance(
+          source: ProvenanceSource.json,
+          externalId: 'callersbox:457',
+          importedAt: now,
+        ),
+      ),
+    );
+    final seen = <(ProvenanceSource?, String?)>[];
+    FigureReparseOutcome reparse(
+      List<Figure> figures, {
+      Taxonomy? taxonomy,
+      String? meter,
+      PhraseStructure? phraseStructure,
+      int? beatsPerBar,
+      ProvenanceSource? source,
+      String? externalId,
+      FormationShape? formation,
+    }) {
+      seen.add((source, externalId));
+      return FigureReparseOutcome(figures: figures, upgradedCount: 0);
+    }
+
+    await repo.previewImportGapReparse(reparse: reparse);
+    await repo.reparseImportGapFiguresForMany(
+      ['shared'],
+      reparse: reparse,
+      now: now,
+    );
+    expect(seen, List.filled(2, (ProvenanceSource.json, 'callersbox:457')));
   });
 }

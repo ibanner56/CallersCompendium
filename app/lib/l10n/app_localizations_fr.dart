@@ -13552,7 +13552,13 @@ class AppLocalizationsFr extends AppLocalizations {
       other: '$danceCount danses',
       one: '$danceCount danse',
     );
-    return 'La reconnaissance améliorée des figures peut mettre à niveau $_temp0 dans $_temp1. Vérifiez ci-dessous, puis confirmez — rien ne change tant que vous ne le faites pas, et tous vos tags, évaluations et notes sont préservés.';
+    String _temp2 = intl.Intl.pluralLogic(
+      figureCount,
+      locale: localeName,
+      other: 'peuvent maintenant être reconnues',
+      one: 'peut maintenant être reconnue',
+    );
+    return '$_temp0 dans $_temp1 $_temp2. Vérifiez ci-dessous, puis confirmez — rien ne change tant que vous ne le faites pas, et tous vos tags, évaluations et notes sont préservés.';
   }
 
   @override
@@ -13665,7 +13671,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get reparseEmptyBody =>
-      'Aucune de vos figures non reconnues issues d’imports ne peut être reconnue comme mouvement connu pour l’instant. Revenez après une prochaine mise à jour améliorant la reconnaissance des figures.';
+      'Aucune de vos figures non reconnues issues d’imports ne peut être reconnue comme mouvement connu pour l’instant. Revenez après une mise à jour de l’application, ou après avoir ajouté une règle pour une ligne similaire.';
 
   @override
   String get reparseErrorTitle => 'Impossible de vérifier vos figures';

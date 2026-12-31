@@ -12852,7 +12852,7 @@ class AppLocalizationsJa extends AppLocalizations {
       locale: localeName,
       other: '$figureCount件のフィギュア',
     );
-    return 'フィギュア認識の改善により、$_temp0内の$_temp1をアップグレードできます。以下で確認してから承認してください。承認するまで何も変更されず、タグ、評価、ノートはすべて保持されます。';
+    return '$_temp0内の$_temp1を認識できるようになりました。以下で確認してから承認してください。承認するまで何も変更されず、タグ、評価、ノートはすべて保持されます。';
   }
 
   @override
@@ -12951,7 +12951,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get reparseEmptyBody =>
-      '現時点では、インポートされた認識できないフィギュアの中に既知のムーブとして認識できるものはありません。将来のアップデートでフィギュアの認識が改善されたら再確認してください。';
+      '現時点では、インポートされた認識できないフィギュアの中に既知のムーブとして認識できるものはありません。アプリのアップデート後や、似た行のルールを追加したあとに、もう一度確認してください。';
 
   @override
   String get reparseErrorTitle => 'フィギュアを確認できませんでした';

@@ -1,0 +1,14 @@
+{
+  "id": "recheck-uses-explained-lines",
+  "user_visible": true,
+  "app": {
+    "added": [
+      "**Re-check unrecognized figures** also uses the rules you have created. Older lines kept as text, that you typed or imported from your own files, become the figures your rules have for them, and so do lines like them."
+    ]
+  },
+  "core": {
+    "added": [
+      "`reparseImportGapFigures` takes the `LearnedWordings` of the dance's form as `lessons`, and `reparseImportGapFiguresIn` a `lessonsFor` that gives them for each form. A line that they read can become several figures."
+    ]
+  }
+}

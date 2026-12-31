@@ -13469,7 +13469,13 @@ class AppLocalizationsNl extends AppLocalizations {
       other: '$danceCount dansen',
       one: '1 dans',
     );
-    return 'Verbeterde figuurherkenning kan $_temp0 in $_temp1 upgraden. Bekijk ze hieronder en bevestig daarna — er verandert niets voordat je dat doet, en al je tags, beoordelingen en notities blijven bewaard.';
+    String _temp2 = intl.Intl.pluralLogic(
+      figureCount,
+      locale: localeName,
+      other: 'kunnen',
+      one: 'kan',
+    );
+    return '$_temp0 in $_temp1 $_temp2 nu worden herkend. Bekijk ze hieronder en bevestig daarna — er verandert niets voordat je dat doet, en al je tags, beoordelingen en notities blijven bewaard.';
   }
 
   @override
@@ -13582,7 +13588,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get reparseEmptyBody =>
-      'Geen van je niet-herkende figuren uit imports kan momenteel worden herkend als bekende beweging. Kijk nog eens nadat een toekomstige update de figuurherkenning heeft verbeterd.';
+      'Geen van je niet-herkende figuren uit imports kan momenteel worden herkend als bekende beweging. Kijk nog eens na een update van de app, of nadat je een regel voor een vergelijkbare regel tekst hebt toegevoegd.';
 
   @override
   String get reparseErrorTitle => 'Je figuren konden niet worden gecontroleerd';

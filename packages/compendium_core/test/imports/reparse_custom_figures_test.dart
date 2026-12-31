@@ -4,6 +4,8 @@ import 'package:compendium_core/compendium_core.dart';
 import 'package:test/test.dart';
 import 'package:compendium_core/testing.dart';
 
+import '../storage/fixtures.dart';
+
 /// An import-gap custom figure carrying [text] as its stored (scrubbed) source
 /// line — exactly how #398 leaves an unparseable line at import time.
 Figure importGap(String text, {int beats = 0, bool progression = false}) =>
@@ -45,7 +47,343 @@ FigureReparseOutcome recheckCallersBox(List<Figure> figures) =>
       phraseStructure: PhraseStructure.standard,
     );
 
+/// What a caller taught by explaining each of [lines].
+LearnedWordings taught(Map<String, List<Figure>> lines) => LearnedWordings([
+  for (final MapEntry(:key, :value) in lines.entries)
+    WordingLesson(id: key, text: key, figures: value),
+], taxonomy: contraTaxonomy);
+
+Figure swing(String who, {int beats = 8}) =>
+    testFigure(move: 'swing', params: {'who': who, 'beats': beats});
+
 void main() {
+  group("the caller's lessons", () {
+    final halfHey = Figure(
+      move: 'hey',
+      params: const {
+        'pass1': 'role2s',
+        'length': 'half',
+        'shoulder': 'right',
+        'beats': 8,
+      },
+    );
+    final lessons = taught({
+      'robins half hey right': [halfHey],
+      'zork': [swing('partners')],
+      'blat (16)': [swing('partners', beats: 16)],
+      'zork and wibble': [
+        swing('neighbors'),
+        Figure(move: 'long_lines', params: const {'beats': 8}),
+      ],
+    });
+    FigureReparseOutcome recheck(
+      List<Figure> figures, {
+      LearnedWordings? lessons,
+      ProvenanceSource? source,
+      DialectsByForm? dialects,
+    }) => reparseImportGapFigures(
+      figures,
+      taxonomy: contraTaxonomy,
+      phraseStructure: PhraseStructure.standard,
+      lessons: lessons,
+      source: source,
+      dialects: dialects,
+    );
+    List<String> moves(FigureReparseOutcome outcome) => [
+      for (final figure in outcome.figures) figure.move,
+    ];
+
+    test('read the line they explain, and one like it', () {
+      final stored = [importGap('zork'), importGap('larks full hey left')];
+      expect(recheck(stored).changed, isFalse);
+
+      final read = recheck(stored, lessons: lessons);
+      expect(read.upgradedCount, 2);
+      expect(read.figures.first, swing('partners'));
+      final hey = read.figures.last;
+      expect(hey.move, 'hey');
+      expect(hey.params['pass1'], 'role1s');
+      expect(hey.params['length'], 'full');
+      expect(hey.params['shoulder'], 'left');
+      expect(recheck(read.figures, lessons: lessons).changed, isFalse);
+    });
+
+    test('make one line several figures, which share what it had', () {
+      final outcome = recheck([
+        swing('partners'),
+        importGap('zork and wibble')
+            .copyWith(
+              note: 'smoothly',
+              walkthroughOverride: 'Find your neighbor.',
+              progression: true,
+            )
+            .withStepMarks(uncounted: true, phraseLabel: 'A2'),
+        importGap('zork and nothing'),
+      ], lessons: lessons);
+      expect(moves(outcome), ['swing', 'swing', 'long_lines', customMove]);
+      expect(outcome.upgradedCount, 1);
+      final [before, first, second, _] = outcome.figures;
+      expect(before, swing('partners'));
+      expect(
+        [
+          for (final figure in [first, second])
+            (
+              figure.note,
+              figure.walkthroughOverride,
+              figure.progression,
+              figure.isUncounted,
+              figure.phraseLabel,
+            ),
+        ],
+        [
+          ('smoothly', 'Find your neighbor.', false, true, 'A2'),
+          (null, null, true, true, null),
+        ],
+      );
+    });
+
+    test('read a line only with the beats that it has', () {
+      List<int>? beats(String text, int beats) {
+        final outcome = recheck([
+          importGap(text, beats: beats),
+        ], lessons: lessons);
+        return outcome.changed
+            ? [for (final figure in outcome.figures) figure.beats]
+            : null;
+      }
+
+      expect(beats('zork', 8), [8]);
+      expect(beats('zork (8)', 8), [8]);
+      expect(beats('zork and wibble', 16), [8, 8]);
+      expect(beats('zork and wibble', 8), null);
+      expect(beats('zork (8)', 6), null);
+      // An import takes the count off the line, where the lesson has it.
+      expect(beats('blat', 16), [16]);
+      expect(beats('blat', 6), [6]);
+    });
+
+    test('are not for a dance from a published source', () {
+      bool changes(ProvenanceSource? source) => recheck(
+        [importGap('zork')],
+        lessons: lessons,
+        source: source,
+      ).changed;
+      expect(
+        [
+          for (final source in ProvenanceSource.values)
+            if (changes(source)) source,
+        ],
+        unorderedEquals([
+          ProvenanceSource.manual,
+          ProvenanceSource.json,
+          ProvenanceSource.callersCompanion,
+        ]),
+      );
+      expect(changes(null), isTrue);
+    });
+
+    test('are not for one that came from there in an app file', () {
+      final read = reparseImportGapFiguresIn(
+        DialectsByForm.all(Dialect.canonical),
+        lessonsFor: (_) => lessons,
+      );
+      Dance from(ProvenanceSource source, [String? externalId = '457']) =>
+          sampleDance(id: 'own').copyWith(
+            provenance: Provenance(
+              source: source,
+              externalId: externalId,
+              importedAt: DateTime.utc(2026),
+            ),
+          );
+      bool changes(Dance dance) => read(
+        [importGap('zork')],
+        source: ProvenanceSource.json,
+        externalId: GenericJsonAdapter.externalIdFor(dance),
+      ).changed;
+      expect(
+        [
+          for (final source in ProvenanceSource.values)
+            if (changes(from(source))) source,
+        ],
+        unorderedEquals([
+          ProvenanceSource.manual,
+          ProvenanceSource.json,
+          ProvenanceSource.callersCompanion,
+        ]),
+      );
+      // Passed on by another caller, with the id it had for them.
+      expect(changes(from(ProvenanceSource.json, 'contradb:457')), isFalse);
+      expect(changes(from(ProvenanceSource.json, null)), isTrue);
+    });
+
+    test('read a line in the role words of the dialect', () {
+      final stored = [importGap('leads full hey left')];
+      expect(recheck(stored, lessons: lessons).changed, isFalse);
+      final read = recheck(
+        stored,
+        lessons: lessons,
+        dialects: DialectsByForm.all(Dialect.leadsFollows),
+      ).figures.single;
+      expect((read.move, read.params['pass1']), ('hey', 'role1s'));
+      // Taught while those words were not the caller's.
+      expect(
+        moves(
+          recheck(
+            [importGap('leads zork')],
+            lessons: taught({
+              'leads zork': [swing('partners')],
+            }),
+            dialects: DialectsByForm.all(Dialect.leadsFollows),
+          ),
+        ),
+        ['swing'],
+      );
+    });
+
+    test('split no line that they have nothing to say of', () {
+      final outcome = recheck([
+        importGap('partner swing; circle left'),
+      ], lessons: lessons);
+      expect(outcome.changed, isFalse);
+    });
+
+    test('do not make a line a sequence longer than its phrase', () {
+      List<String> sequence({required int beats}) => moves(
+        recheck(
+          [importGap('blit')],
+          lessons: taught({
+            'blit': [
+              Figure.sequence(
+                figures: [swing('partners'), swing('neighbors')],
+                beats: beats,
+              ),
+            ],
+          }),
+        ),
+      );
+      expect(sequence(beats: 16), [sequenceMove]);
+      expect(sequence(beats: 24), [customMove]);
+    });
+
+    test('come before what the app reads a line as, where they correct it', () {
+      final stored = [importGap('partner swing')];
+      expect(recheck(stored).figures.single.params['who'], 'partners');
+      expect(
+        recheck(
+          stored,
+          lessons: taught({
+            'partner swing': [swing('neighbors')],
+          }),
+        ).figures.single.params['who'],
+        'neighbors',
+      );
+      // Others don't change it.
+      expect(
+        recheck(stored, lessons: lessons).figures.single.params['who'],
+        'partners',
+      );
+    });
+
+    test('leave a line that they are in doubt about', () {
+      expect(
+        recheck([importGap('robins hey right')], lessons: lessons).changed,
+        isFalse,
+      );
+      // Nor do they change one that they leave as text.
+      final stored = [importGap('blit')];
+      expect(
+        recheck(stored, lessons: taught({'blit': stored})).changed,
+        isFalse,
+      );
+    });
+
+    test('are only for a line of its own that could not be read', () {
+      final stored = [
+        customFigure('zork', origin: CustomOrigin.userEntered),
+        Figure.meanwhile(
+          figures: [importGap('zork'), swing('neighbors')],
+          beats: 8,
+        ),
+        figureAsLine(importGap('zork'), FigureLineKind.heading),
+      ];
+      final outcome = recheck(stored, lessons: lessons);
+      expect(outcome.figures, same(stored));
+    });
+
+    test('give a line with its bars the beats those have in the dance', () {
+      final set = Figure(move: 'ecd_set', params: const {'beats': 4});
+      final lessons = LearnedWordings([
+        WordingLesson(id: '1', text: '1-4 zork', figures: [set, set]),
+      ], taxonomy: ecdTaxonomy);
+      List<(String, int)> inMeter(String meter, int beats) => [
+        for (final figure in reparseImportGapFigures(
+          [importGap('1-4 zork', beats: beats)],
+          taxonomy: ecdTaxonomy,
+          meter: meter,
+          lessons: lessons,
+        ).figures)
+          (figure.move, figure.beats),
+      ];
+      expect(inMeter('2/2', 8), [('ecd_set', 4), ('ecd_set', 4)]);
+      expect(inMeter('3/2', 12), [('ecd_set', 6), ('ecd_set', 6)]);
+    });
+
+    test('need not be there for remarks that the caller keeps', () {
+      final stored = [importGap('hey for four (to N2)')];
+      FigureReparseOutcome read({required bool keepRemarks}) => recheck(
+        stored,
+        lessons: LearnedWordings(
+          const [],
+          taxonomy: contraTaxonomy,
+          keepRemarks: keepRemarks,
+        ),
+      );
+      expect(read(keepRemarks: false).changed, isFalse);
+      final figure = read(keepRemarks: true).figures.single;
+      expect((figure.move, figure.note), ('hey', 'to N2'));
+    });
+
+    test('leave no figure without its share of the beats the line had', () {
+      List<(String, int)> read(String line, int beats) => [
+        for (final figure in recheck(
+          [importGap(line, beats: beats)],
+          lessons: LearnedWordings(
+            [
+              WordingLesson(
+                id: '1',
+                text: 'zork',
+                figures: [swing('partners')],
+              ),
+            ],
+            taxonomy: contraTaxonomy,
+            keepRemarks: true,
+          ),
+        ).figures)
+          (figure.move, figure.beats),
+      ];
+      expect(read('hey for four (to N2)', 16), [('hey', 16)]);
+      expect(read('zork; partner swing', 16), [('swing', 8), ('swing', 8)]);
+      // It says none where the line had none.
+      expect(read('hey for four (to N2)', 0), [('hey', 0)]);
+    });
+
+    test("are those of the dance's form", () {
+      final asked = <DanceForm>[];
+      final reparse = reparseImportGapFiguresIn(
+        DialectsByForm.defaults,
+        lessonsFor: (form) {
+          asked.add(form);
+          return lessons;
+        },
+      );
+      expect(moves(reparse([importGap('zork')], taxonomy: contraTaxonomy)), [
+        'swing',
+      ]);
+      reparse([importGap('zork')], taxonomy: ecdTaxonomy);
+      expect(asked, [DanceForm.contra, DanceForm.ecd]);
+    });
+  });
+
   group("stored text in the caller's dialect", () {
     // Dance 2659's line as this app exports it in Leads/Follows. A sheet
     // imported by an older version kept both sides as text.

@@ -18844,7 +18844,7 @@ abstract class AppLocalizations {
   /// Intro paragraph on the re-check custom figures screen.
   ///
   /// In en, this message translates to:
-  /// **'Improved figure recognition can upgrade {figureCount, plural, =1{1 figure} other{{figureCount} figures}} in {danceCount, plural, =1{1 dance} other{{danceCount} dances}}. Review below, then confirm — nothing changes until you do, and all your tags, ratings, and notes are preserved.'**
+  /// **'{figureCount, plural, =1{1 figure} other{{figureCount} figures}} in {danceCount, plural, =1{1 dance} other{{danceCount} dances}} can now be recognized. Review below, then confirm — nothing changes until you do, and all your tags, ratings, and notes are preserved.'**
   String reparseIntro(int figureCount, int danceCount);
 
   /// Per-dance preview label showing how many figures would be upgraded.
@@ -18940,7 +18940,7 @@ abstract class AppLocalizations {
   /// Body of the empty state when no custom figures can be upgraded.
   ///
   /// In en, this message translates to:
-  /// **'None of your unrecognized figures from imports can be recognized as a known move right now. Check back after a future update improves figure recognition.'**
+  /// **'None of your unrecognized figures from imports can be recognized as a known move right now. Check back after an app update, or after you add a rule for a similar line.'**
   String get reparseEmptyBody;
 
   /// Title of the error state when scanning for upgradable figures fails.

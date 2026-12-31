@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/app_localizations.dart';
 import '../data/active_dialect_scope.dart';
 import '../data/repositories_scope.dart';
+import '../data/wording_lessons_scope.dart';
 import '../diagnostics/error_log.dart';
 import '../theme/app_motion.dart';
 import '../theme/app_spacing.dart';
@@ -30,8 +31,9 @@ typedef ReparseApplier =
 /// Re-runs the current figure parser locally over the stored text of every
 /// *import-gap* custom figure (customs that only exist because the parser
 /// couldn't map them at import time, flagged by #398) and upgrades any that now
-/// map to a structured taxonomy move — without deleting and re-importing, so
-/// every tag, rating, note, tune, custom field, and link is preserved.
+/// map to a structured taxonomy move, or that the lines the caller has explained
+/// say the meaning of (ADR-015) — without deleting and re-importing, so every
+/// tag, rating, note, tune, custom field, and link is preserved.
 ///
 /// It also lists the imported lines that read as headings (`Part 2`,
 /// [readsAsHeading], ADR-014 §7), each with a checkbox, and makes the checked
@@ -83,9 +85,9 @@ class _ReparseCustomFiguresScreenState
   bool _loadRequested = false;
   bool _applying = false;
 
-  /// The dialects the scan read stored text in, so that applying it reads the
-  /// same.
-  DialectsByForm _dialects = DialectsByForm.defaults;
+  /// How the scan read stored text: in the caller's dialects, and with the
+  /// lines they have explained (ADR-015). Applying it reads the same way.
+  FigureReparser _reparse = reparseImportGapFigures;
 
   void _ensurePreviewLoaded() {
     if (_loadRequested) return;
@@ -95,11 +97,18 @@ class _ReparseCustomFiguresScreenState
 
   void _load() {
     final repos = RepositoriesScope.of(context);
-    _dialects = ActiveDialectScope.maybeOf(context) ?? DialectsByForm.defaults;
+    final lessons = WordingLessonsScope.maybeReadOf(context);
+    final wordings = <DanceForm, LearnedWordings>{};
+    _reparse = reparseImportGapFiguresIn(
+      ActiveDialectScope.maybeOf(context) ?? DialectsByForm.defaults,
+      lessonsFor: lessons == null
+          ? null
+          : (form) => wordings[form] ??= lessons.wordingsFor(form),
+    );
     final loader =
         widget.previewLoader ??
         (r) => r.dances.previewImportGapReparse(
-          reparse: reparseImportGapFiguresIn(_dialects),
+          reparse: _reparse,
           isHeading: readsAsHeading,
         );
     loader(repos)
@@ -212,7 +221,7 @@ class _ReparseCustomFiguresScreenState
         (r, upgrade, headings) => r.dances.applyImportRecheck(
           upgrade: upgrade,
           headings: headings,
-          reparse: reparseImportGapFiguresIn(_dialects),
+          reparse: _reparse,
           now: DateTime.now().toUtc(),
         );
     final ({int upgradedDances, int headings}) changed;

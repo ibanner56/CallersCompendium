@@ -1487,7 +1487,8 @@ whether you changed the match or not.
   about again when the bars differ. Its figures last those bars, so they have more
   beats in a dance with more beats to the bar. A count at the end, such as `(8)`,
   can differ.
-- Lines already in your dances don't change.
+- Lines already in your dances don't change. To read them with your rules,
+  [re-check them](#fix-figures-an-import-could-not-read).
 - Lines you [import](./imports.md) are read without what you have taught the app,
   and you aren't asked about them.
 - The app keeps up to 1,000 learned figures. Each line you explain counts as one,
@@ -2036,6 +2037,13 @@ happen.
 Your tags, ratings, notes, and everything else on each dance are kept exactly as
 they are — only figures that now recognize a known move, and the lines you make
 headings, are replaced. If there is nothing to upgrade, the app tells you that and leaves your collection alone.
+
+Re-check also uses the [rules you have created](#review-your-learned-figures).
+A line kept as plain text becomes the figure or figures that the rule for it has, or
+the rule for a line like it. It keeps its beats: a line that would come out longer or
+shorter than it is now stays as it is. So does a line in a [group](#group-figures).
+In a dance from The Caller's Box, ContraDB or a published collection the wording is
+someone else's, so your rules aren't used there.
 
 The scan also lists **Lines that read as headings**: imported lines that say
 only the name of a part, such as `Part 2`, `First figure` or `Chorus`, in

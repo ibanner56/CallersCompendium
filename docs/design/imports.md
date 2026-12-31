@@ -1883,7 +1883,8 @@ merge is lossless:
     figure of the app's (`anyCountedFigure`). An import keeps the figures that
     read and leaves the others as text with their counts, as it does for an
     English line. Re-check changes one stored figure into one figure, so it does
-    not split a line.
+    not split a line, except one that needs a line the caller has explained
+    (ADR-015).
   - Contra and square lines of a spreadsheet, and a square dance's lines, aren't
     split. A line of up to 300 characters and 8 figures is, which is more than a
     line of a card holds.

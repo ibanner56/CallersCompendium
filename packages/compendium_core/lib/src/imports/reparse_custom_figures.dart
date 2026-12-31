@@ -10,9 +10,11 @@ import '../model/phrase_structure.dart';
 import '../model/step_marks.dart';
 import '../model/tune_place.dart';
 import '../storage/figure_reparse.dart';
+import '../taxonomy/contra_taxonomy.dart' show contraTaxonomy;
 import '../taxonomy/dance_formation_context.dart';
 import '../taxonomy/figure_counterparts.dart';
 import '../taxonomy/form_figures.dart';
+import '../taxonomy/param_change_rules.dart' show canonicalBeatsFor;
 import '../taxonomy/taxonomy.dart';
 import '../taxonomy/taxonomy_registry.dart' show TaxonomyRegistry;
 import 'beat_implied_balance.dart';
@@ -35,6 +37,7 @@ import 'while_container.dart' show forwardAndBackSide, parseMeanwhileSide;
 import 'ecd_figure_parser.dart';
 import 'figure_front_end_fan_out.dart';
 import 'free_text_entry.dart';
+import 'learned_wordings.dart';
 import 'square_name_reader.dart';
 import '../taxonomy/user_figure_use.dart';
 
@@ -153,6 +156,15 @@ const int maxReparseTextLength = 2000;
 /// own, then each lender's. An import keeps an unread line in the words it was
 /// given; the editor stores canonical ones.
 ///
+/// [lessons], what the caller has taught the app about the dance's form
+/// (ADR-015), are asked before all of that, as when a line is typed: a line they
+/// read ([LearnedWordings.resolve]) becomes the figures they give it, which can
+/// be several ([_readWithLessons]). They are for the caller's own lines, so not
+/// for those of a dance from a published [source], which [externalId] still names
+/// where the dance came in an app file, and not for a side of a
+/// meanwhile or a step of a sequence, which the app asks nobody to explain
+/// *(author's calls)*.
+///
 /// [counterparts] is the shipped counterparts ([shippedCounterparts]) unless
 /// a test gives others: which forms lend to the dance, in what order, and
 /// which of their figures it shadows.
@@ -163,9 +175,11 @@ FigureReparseOutcome reparseImportGapFigures(
   PhraseStructure? phraseStructure,
   int? beatsPerBar,
   ProvenanceSource? source,
+  String? externalId,
   FormationShape? formation,
   FigureCounterparts? counterparts,
   DialectsByForm? dialects,
+  LearnedWordings? lessons,
 }) {
   FigureReparseOutcome reparse() => _reparseImportGapFigures(
     figures,
@@ -176,6 +190,9 @@ FigureReparseOutcome reparseImportGapFigures(
     beatsPerBar: beatsPerBar,
     source: source,
     dialect: dialects?.forForm(taxonomy?.form ?? DanceForm.contra),
+    lessons: _hasCallersOwnLines(source, externalId: externalId)
+        ? lessons
+        : null,
   );
   return source == ProvenanceSource.callersbox && formation != null
       ? withDanceFormation(formation, reparse)
@@ -183,8 +200,12 @@ FigureReparseOutcome reparseImportGapFigures(
 }
 
 /// [reparseImportGapFigures] reading each dance's stored text in its form's
-/// dialect of [dialects] too, for `DanceRepository`'s reparse methods.
-FigureReparser reparseImportGapFiguresIn(DialectsByForm dialects) =>
+/// dialect of [dialects] too, and with the lessons of [lessonsFor] its form, for
+/// `DanceRepository`'s reparse methods.
+FigureReparser reparseImportGapFiguresIn(
+  DialectsByForm dialects, {
+  LearnedWordings Function(DanceForm form)? lessonsFor,
+}) =>
     (
       figures, {
       taxonomy,
@@ -192,6 +213,7 @@ FigureReparser reparseImportGapFiguresIn(DialectsByForm dialects) =>
       phraseStructure,
       beatsPerBar,
       source,
+      externalId,
       formation,
     }) => reparseImportGapFigures(
       figures,
@@ -200,8 +222,10 @@ FigureReparser reparseImportGapFiguresIn(DialectsByForm dialects) =>
       phraseStructure: phraseStructure,
       beatsPerBar: beatsPerBar,
       source: source,
+      externalId: externalId,
       formation: formation,
       dialects: dialects,
+      lessons: lessonsFor?.call(taxonomy?.form ?? DanceForm.contra),
     );
 
 FigureReparseOutcome _reparseImportGapFigures(
@@ -213,6 +237,7 @@ FigureReparseOutcome _reparseImportGapFigures(
   ProvenanceSource? source,
   Dialect? dialect,
   FigureCounterparts? counterparts,
+  LearnedWordings? lessons,
 }) {
   final borrowFor = taxonomy?.form;
   BarTiming? timing;
@@ -223,13 +248,24 @@ FigureReparseOutcome _reparseImportGapFigures(
       meter = ecdMeterForBars(meter, phraseStructure, beatsPerBar: beatsPerBar);
     }
   }
-  List<Figure>? rewritten;
+  // One of [figures] each, or the several that a lesson makes of one.
+  final rewritten = <Figure>[];
   var upgraded = 0;
   // Where the next figure starts, after the earlier ones as re-read.
   final walk = TuneWalk(phraseStructure);
   // The step before this one, as re-read: what a line follows is what was
   // danced, whatever heading or comment stands between.
   Figure? previous;
+  void place(List<Figure> steps) {
+    for (final step in steps) {
+      walk.step(
+        step.beats,
+        phraseLabel: step.phraseLabel,
+        uncounted: step.isUncounted,
+      );
+      rewritten.add(previous = step);
+    }
+  }
 
   for (var i = 0; i < figures.length; i++) {
     final figure = figures[i];
@@ -237,6 +273,7 @@ FigureReparseOutcome _reparseImportGapFigures(
     // it is never read as one, whatever origin it was stored with.
     if (!figure.isStep) {
       walk.line(endsPassage: figure.lineKind != FigureLineKind.diagram);
+      rewritten.add(figure);
       continue;
     }
     final startBeat = walk
@@ -249,6 +286,24 @@ FigureReparseOutcome _reparseImportGapFigures(
       previous: previous,
       next: figures.skip(i + 1).where((f) => f.isStep).firstOrNull,
     );
+    final learned = lessons == null
+        ? null
+        : _readWithLessons(
+            figure,
+            lessons,
+            taxonomy: taxonomy,
+            counterparts: counterparts,
+            meter: meter,
+            timing: timing,
+            phraseStructure: phraseStructure,
+            dialect: dialect,
+            startBeat: startBeat,
+          );
+    if (learned != null) {
+      place(withMarksOfReplaced(learned, figure));
+      upgraded++;
+      continue;
+    }
     final result = figure.isContainer
         ? _tryUpgradeContainer(
             figure,
@@ -277,23 +332,179 @@ FigureReparseOutcome _reparseImportGapFigures(
             dialect: dialect,
             startBeat: startBeat,
           );
-    final replacement = result?.figure.withMarksOf(figure);
-    final read = previous = replacement ?? figure;
-    walk.step(
-      read.beats,
-      phraseLabel: figure.phraseLabel,
-      uncounted: figure.isUncounted,
-    );
-    if (replacement == null) continue;
-    rewritten ??= List<Figure>.of(figures);
-    rewritten[i] = replacement;
-    upgraded += result!.count;
+    place([result?.figure.withMarksOf(figure) ?? figure]);
+    upgraded += result?.count ?? 0;
   }
 
   return FigureReparseOutcome(
-    figures: rewritten ?? figures,
+    figures: upgraded == 0 ? figures : rewritten,
     upgradedCount: upgraded,
   );
+}
+
+/// Whether a dance from [source] has lines the caller wrote, or had in a file of
+/// their own: their lessons are not for another's wording (ADR-015 §8, question
+/// 2). A dance that came in an app file from a published source still says so in its
+/// [externalId] (`GenericJsonAdapter.externalIdFor`). One that another caller wrote
+/// counts *(author's call: nothing stored tells it from the caller's own)*.
+bool _hasCallersOwnLines(ProvenanceSource? source, {String? externalId}) =>
+    switch (source) {
+      ProvenanceSource.callersbox ||
+      ProvenanceSource.contradb ||
+      ProvenanceSource.publishedCollection => false,
+      ProvenanceSource.json => !_publishedIds.any(
+        (prefix) => externalId?.startsWith(prefix) ?? false,
+      ),
+      ProvenanceSource.manual ||
+      ProvenanceSource.callersCompanion ||
+      null => true,
+    };
+
+final List<String> _publishedIds = [
+  for (final source in ProvenanceSource.values)
+    if (source != ProvenanceSource.json && !_hasCallersOwnLines(source))
+      '${source.name}:',
+];
+
+/// The figures the caller's [lessons] make of the line that [figure] was kept
+/// from, with what it has beside its line, or null where they don't read it.
+///
+/// Null too where they make it another length than it has now: its beats are
+/// part of what the caller said, whether in the line or in the editor. A lesson
+/// that reads it with that count is taken.
+List<Figure>? _readWithLessons(
+  Figure figure,
+  LearnedWordings lessons, {
+  required Taxonomy? taxonomy,
+  required FigureCounterparts? counterparts,
+  required String? meter,
+  required BarTiming? timing,
+  required PhraseStructure? phraseStructure,
+  required Dialect? dialect,
+  required int startBeat,
+}) {
+  if (lessons.readsNothing) return null;
+  final stored = _storedLine(figure);
+  if (stored == null) return null;
+  final (:text, :beats) = stored;
+  final own = taxonomy ?? contraTaxonomy;
+  // A line is asked for several times, and reading one takes a while.
+  final readings = <(String, Dialect?), List<Figure>>{};
+  List<Figure>? read(String line, Dialect? dialect) {
+    List<Figure> builtIn(String line) =>
+        readings[(line, dialect)] ??= parseFreeTextFigureEntry(
+          line,
+          taxonomy: taxonomy,
+          danceForm: own.form,
+          dialect: dialect,
+          meter: meter,
+          timing: timing,
+          startBeat: startBeat,
+          counterparts: counterparts,
+        );
+    final (:figures, :learned) = lessons.resolve(
+      line,
+      dialect: dialect,
+      builtIn: builtIn,
+      barsOf: own.form != DanceForm.ecd
+          ? null
+          : (line) => ecdBarBeats(
+              line,
+              meter: meter,
+              timing: timing,
+              startBeat: startBeat,
+            ),
+    );
+    if (leavesLineUnread(figures) ||
+        // Without a remark that the caller has chosen to keep, the app's own
+        // reader may read the line too.
+        learned == null && !leavesLineUnread(builtIn(line))) {
+      return null;
+    }
+    var length = 0;
+    for (final figure in figures) {
+      if (!_fitsPhrase(figure, phraseStructure, startBeat + length)) {
+        return null;
+      }
+      length += _lengthOf(own, figure);
+    }
+    return beats > 0 && length != beats ? null : figures;
+  }
+
+  // As stored, then in the words of the caller's dialect ([_tryUpgrade]), where
+  // that makes a difference.
+  for (final dialect in {
+    null,
+    if (dialect != null && canonicalizeText(text, dialect) != text) dialect,
+  }) {
+    final figures =
+        read(text, dialect) ??
+        (beats > 0 ? read('$text ($beats)', dialect) : null);
+    if (figures == null) continue;
+    return [
+      for (final (i, read) in figures.indexed)
+        // The dance's count adds up what its figures say, so where the line had
+        // beats each says its own.
+        read.copyWith(
+          params: beats == 0 || read.beats > 0
+              ? null
+              : {
+                  ...read.params,
+                  if (_lengthOf(own, read) case final length when length > 0)
+                    'beats': length,
+                },
+          note: i == 0 ? _mergeNotes(figure.note, read.note) : read.note,
+          walkthroughOverride: i == 0
+              ? figure.walkthroughOverride
+              : read.walkthroughOverride,
+          progression:
+              read.progression || figure.progression && i == figures.length - 1,
+        ),
+    ];
+  }
+  return null;
+}
+
+/// How many beats [figure] lasts: its own, or its move's default.
+int _lengthOf(Taxonomy taxonomy, Figure figure) => figure.beats > 0
+    ? figure.beats
+    : canonicalBeatsFor(taxonomy, figure.move, figure.params) ?? 0;
+
+/// Whether [figure], read from one line, can stand in a dance at [startBeat]: a
+/// sequence must fit the phrase it starts in, as the Caller's Box importer
+/// requires and the editor will not hold a longer one. With no [phraseStructure]
+/// it cannot be checked *(agent's call, 2026-12-11: the fail-safe; the app's
+/// Re-check always passes the dance's own)*.
+bool _fitsPhrase(
+  Figure figure,
+  PhraseStructure? phraseStructure,
+  int startBeat,
+) =>
+    !figure.isSequence ||
+    phraseStructure != null &&
+        figure.beats <= phraseStructure.phraseBeatsAt(startBeat);
+
+/// The line that [figure] was kept from and the beats it has, 0 for none, where
+/// it is one an import or free-text entry couldn't read; else null.
+({String text, int beats})? _storedLine(Figure figure) {
+  if (!figure.isCustom || figure.customOrigin != CustomOrigin.importGap) {
+    return null;
+  }
+  // A use of a figure of your own (#1023) is never an import gap, whatever
+  // its origin says: re-parsing its line would drop the reference.
+  if (hasUserFigureReferenceKeys(figure)) return null;
+
+  final rawText = figure.params['text'];
+  if (rawText is! String) return null;
+  // Reject an oversized raw string BEFORE trimming/copying it: `trim()` on a
+  // multi-megabyte malformed value would already do the unbounded work we want
+  // to avoid. Guard on the raw length first, then normalise.
+  if (rawText.length > maxReparseTextLength) return null;
+  final text = rawText.trim();
+  if (text.isEmpty) return null;
+
+  final rawBeats = figure.params['beats'];
+  return (text: text, beats: rawBeats is int && rawBeats > 0 ? rawBeats : 0);
 }
 
 /// Recurses into any structural container, calling [_tryUpgrade] on each
@@ -547,26 +758,10 @@ Figure? _tryUpgrade(
   Dialect? dialect,
   int startBeat = 0,
 }) {
-  if (!figure.isCustom || figure.customOrigin != CustomOrigin.importGap) {
-    return null;
-  }
-  // A use of a figure of your own (#1023) is never an import gap, whatever
-  // its origin says: re-parsing its line would drop the reference.
-  if (hasUserFigureReferenceKeys(figure)) return null;
+  final stored = _storedLine(figure);
+  if (stored == null) return null;
 
-  final rawText = figure.params['text'];
-  if (rawText is! String) return null;
-  // Reject an oversized raw string BEFORE trimming/copying it: `trim()` on a
-  // multi-megabyte malformed value would already do the unbounded work we want
-  // to avoid. Guard on the raw length first, then normalise.
-  if (rawText.length > maxReparseTextLength) return null;
-  final text = rawText.trim();
-  if (text.isEmpty) return null;
-
-  final rawBeats = figure.params['beats'];
-  final beats = rawBeats is int && rawBeats > 0 ? rawBeats : 0;
-
-  final line = splitForReparse(text, beats);
+  final line = splitForReparse(stored.text, stored.beats);
   if (line == null) return null;
 
   Figure? readLine(({String text, int beats}) line, Taxonomy? taxonomy) {
@@ -780,16 +975,8 @@ Figure? _upgradeFromLine(
   // as it is, and [_tryUpgrade] passes it to the contra lender (one that is
   // a square call's name was read before this, by [_tryUpgrade]).
   if (taxonomy != null && !figureFitsForm(parsed, taxonomy.form)) return null;
-  // A sequence read from one line (a grand right and left or weave the ring)
-  // must fit the phrase it starts in, as the Caller's Box importer requires
-  // and the editor will not hold a longer one. With no [phraseStructure] it
-  // cannot be checked, so the line stays custom *(agent's call, 2026-12-11:
-  // the fail-safe; the app's Re-check always passes the dance's own)*.
-  if (parsed.isSequence &&
-      (phraseStructure == null ||
-          parsed.beats > phraseStructure.phraseBeatsAt(startBeat))) {
-    return null;
-  }
+  // A grand right and left or a weave the ring reads as a sequence.
+  if (!_fitsPhrase(parsed, phraseStructure, startBeat)) return null;
 
   // Carry the authored per-figure walkthrough snippet across the upgrade: the
   // editor persists one for a custom figure, and an "upgrade" must not discard

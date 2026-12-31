@@ -3995,16 +3995,29 @@ class DanceRepository {
     // source this build does not know leaves the line custom rather than
     // aborting the scan.
     final sourceByName = ProvenanceSource.values.asNameMap();
-    final sources = <String, ProvenanceSource>{
-      for (final r in await (_db.selectOnly(
-        _db.provenance,
-      )..addColumns([_db.provenance.danceId, _db.provenance.source])).get())
-        r.read(_db.provenance.danceId)!:
-            ?sourceByName[r.read(_db.provenance.source)],
+    final sources = {
+      for (final r
+          in await (_db.selectOnly(_db.provenance)..addColumns([
+                _db.provenance.danceId,
+                _db.provenance.source,
+                _db.provenance.externalId,
+              ]))
+              .get())
+        r.read(_db.provenance.danceId)!: (
+          source: sourceByName[r.read(_db.provenance.source)],
+          externalId: r.read(_db.provenance.externalId),
+        ),
     };
 
     final previews = <CustomReparsePreview>[];
+    // Reading a large collection takes a while, so a frame can be drawn between
+    // two dances.
+    final slice = Stopwatch()..start();
     for (final row in rows) {
+      if (slice.elapsedMilliseconds >= 12) {
+        await Future<void>.delayed(Duration.zero);
+        slice.reset();
+      }
       // Routed through [_figureSourceFor] rather than a local try/catch so this
       // site inherits the measured exception surface (`FormatException` *and*
       // `ArgumentError`) instead of restating it, and so a third
@@ -4032,7 +4045,8 @@ class DanceRepository {
           row,
           row.readWithConverter(_db.dances.form)!,
         ),
-        source: sources[id],
+        source: sources[id]?.source,
+        externalId: sources[id]?.externalId,
         // What a Caller's Box trail buddy is (#2907).
         formation: row.readWithConverter(_db.dances.formationShape),
       );
@@ -4099,6 +4113,7 @@ class DanceRepository {
           phraseStructure: dance.phraseStructure,
           beatsPerBar: dance.beatsPerBar,
           source: dance.provenance?.source,
+          externalId: dance.provenance?.externalId,
           formation: dance.formation.shape,
         );
         if (outcome.upgradedCount == 0) return null;

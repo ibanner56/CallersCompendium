@@ -13395,7 +13395,7 @@ class AppLocalizationsDa extends AppLocalizations {
       other: '$danceCount danse',
       one: '1 dans',
     );
-    return 'Forbedret figurgenkendelse kan opgradere $_temp0 i $_temp1. Gennemse nedenfor, og bekræft derefter – intet ændres før du gør det, og alle dine tags, vurderinger og noter bevares.';
+    return '$_temp0 i $_temp1 kan nu genkendes. Gennemse nedenfor, og bekræft derefter – intet ændres før du gør det, og alle dine tags, vurderinger og noter bevares.';
   }
 
   @override
@@ -13502,7 +13502,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get reparseEmptyBody =>
-      'Ingen af dine ukendte figurer fra importer kan genkendes som en kendt bevægelse lige nu. Tjek igen efter en kommende opdatering, der forbedrer genkendelsen af figurer.';
+      'Ingen af dine ukendte figurer fra importer kan genkendes som en kendt bevægelse lige nu. Tjek igen efter en opdatering af appen, eller når du har tilføjet en regel for en lignende linje.';
 
   @override
   String get reparseErrorTitle => 'Kunne ikke tjekke dine figurer';
