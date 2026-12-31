@@ -642,6 +642,47 @@ void main() {
     expect(_k('explained-lines-unreadable'), findsOneWidget);
   });
 
+  testWidgets('a delete that changes how other lines read says so first', (
+    tester,
+  ) async {
+    final (_, stored, controller) = await _pump(
+      tester,
+      lessons: [
+        ('zork neighbors', [_swing('neighbors')], DanceForm.contra, false),
+        ('zork partners', [_hey], DanceForm.contra, false),
+        ('blip', [_hey], DanceForm.contra, false),
+      ],
+    );
+    TaughtLesson line(String text) =>
+        controller.taught.singleWhere((taught) => taught.lesson.text == text);
+
+    // Nothing else is read otherwise: no question.
+    await _menu(tester, line('blip'), 'Delete');
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(controller.taught, hasLength(2));
+
+    await _menu(tester, line('zork partners'), 'Delete');
+    expect(
+      tester
+          .widget<Text>(
+            find.descendant(
+              of: _k('confirm-delete-dialog'),
+              matching: find.textContaining('will be deleted'),
+            ),
+          )
+          .data,
+      '"zork partners" will be deleted. You can undo this.\n\n'
+      'The app will then read that line as: partner swing.\n\n'
+      'The rule for "zork neighbors" will match different lines than it does '
+      'now.',
+    );
+    await _tap(tester, _k('confirm-delete-cancel'));
+    expect(await stored.list(), hasLength(2));
+    await _menu(tester, line('zork partners'), 'Delete');
+    await _tap(tester, _k('confirm-delete-confirm'));
+    expect(await stored.list(), hasLength(1));
+  });
+
   testWidgets('a deleted line comes back with Undo', (tester) async {
     final (_, stored, controller) = await _pump(
       tester,

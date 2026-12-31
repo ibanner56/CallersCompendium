@@ -5,11 +5,17 @@
     "added": [
       "The app knows which ricochet you mean when a hey's line names the dancers, as in \"larks ricochet\" or \"robins ricochet second time\". This works for heys it reads by itself and for those you have taught it."
     ],
+    "changed": [
+      "If deleting a learned figure changes how the app reads other lines, it now tells you what changes and asks first."
+    ],
     "fixed": [
       "If you correct how a line was read when you have 1,000 learned figures, the app now remembers the correction. It used to fix only that dance, and could make the same mistake again."
     ]
   },
   "core": {
+    "added": [
+      "`LearnedWordings.effectOfRemoving` says what else deleting a lesson changes."
+    ],
     "changed": [
       "`WordingLessonRepository.teach` takes `isCorrection`, which keeps a lesson past `wordingLessonMaxCount`."
     ]

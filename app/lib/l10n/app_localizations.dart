@@ -18445,6 +18445,24 @@ abstract class AppLocalizations {
   /// **'Couldn\'t save your changes. Try again.'**
   String get explainedLinesNotChanged;
 
+  /// In the question before a learned figure's rule is deleted: what the app makes of its line afterwards, when that is another figure. Follows "“swing N” will be deleted. You can undo this."
+  ///
+  /// In en, this message translates to:
+  /// **'The app will then read that line as: {figures}.'**
+  String explainedLinesDeleteReadAs(String figures);
+
+  /// In the question before a learned figure's rule is deleted: other rules that then cover other lines, since the app learned from the deleted one what can vary in them. {lines} is the lines of those rules, already in quotation marks and joined with commas, a few at most; {count} is how many rules there are.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{The rule for {lines} will match different lines than it does now.} other{The rules for {lines} will match different lines than they do now.}}'**
+  String explainedLinesDeleteRules(int count, String lines);
+
+  /// In the question before a learned figure's rule is deleted: an abbreviation the app worked out from it, and what that stands for until then.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{word}\" will no longer stand for \"{meaning}\".'**
+  String explainedLinesDeleteWord(String word, String meaning);
+
   /// Explains the compound shorthands section.
   ///
   /// In en, this message translates to:

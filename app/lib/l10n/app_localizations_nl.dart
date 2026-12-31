@@ -13130,6 +13130,29 @@ class AppLocalizationsNl extends AppLocalizations {
       'Je wijzigingen konden niet worden opgeslagen. Probeer het opnieuw.';
 
   @override
+  String explainedLinesDeleteReadAs(String figures) {
+    return 'De app leest die regel daarna als: $figures.';
+  }
+
+  @override
+  String explainedLinesDeleteRules(int count, String lines) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'De herkenningsregels voor $lines gelden dan voor andere regels dan nu.',
+      one:
+          'De herkenningsregel voor $lines geldt dan voor andere regels dan nu.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String explainedLinesDeleteWord(String word, String meaning) {
+    return '“$word” staat dan niet meer voor “$meaning”.';
+  }
+
+  @override
   String get shorthandsCompoundIntro =>
       'Het typen van een van deze afkortingen als hele regel tijdens het bewerken van een dans voegt een van je eigen figuren toe, met de waarden die hier zijn gekozen.';
 

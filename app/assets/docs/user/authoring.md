@@ -1557,7 +1557,9 @@ line you have created a rule for, the latest first, with the figures it stands f
 - To change a rule, or whether **Match this exact line only** is on, select it. The
   **Edit rule** screen opens.
 - To delete a rule, open its ⋮ menu and select **Delete**. The app no longer reads
-  that line, or lines like it, the way you said. **Undo** brings it back.
+  that line, or lines like it, the way you said. If that changes how other lines are
+  read, or the app would then read the line as another figure, it says so and asks
+  first. **Undo** brings the rule back.
 - **Learned abbreviations** lists the short words the app has worked out from your
   rules, such as `swg` for `swing`, and which lines each came from. To correct one,
   edit or delete those rules.

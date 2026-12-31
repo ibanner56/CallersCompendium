@@ -13058,6 +13058,27 @@ class AppLocalizationsDa extends AppLocalizations {
       'Dine ændringer kunne ikke gemmes. Prøv igen.';
 
   @override
+  String explainedLinesDeleteReadAs(String figures) {
+    return 'Appen læser derefter linjen som: $figures.';
+  }
+
+  @override
+  String explainedLinesDeleteRules(int count, String lines) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Reglerne for $lines vil gælde for andre linjer end nu.',
+      one: 'Reglen for $lines vil gælde for andre linjer end nu.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String explainedLinesDeleteWord(String word, String meaning) {
+    return '„$word“ vil ikke længere betyde „$meaning“.';
+  }
+
+  @override
   String get shorthandsCompoundIntro =>
       'Skriver du en af disse kortformer som en hel linje, mens du redigerer en dans, tilføjes en af dine egne figurer med de værdier, der er valgt her.';
 

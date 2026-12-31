@@ -17361,6 +17361,44 @@
   "@explainedLinesNotChanged": {
     "description": "Error on the screen of learned figures when what the user changed about a line could not be stored; it stays as it was."
   },
+  "explainedLinesDeleteReadAs": "The app will then read that line as: {figures}.",
+  "@explainedLinesDeleteReadAs": {
+    "description": "In the question before a learned figure's rule is deleted: what the app makes of its line afterwards, when that is another figure. Follows \"“swing N” will be deleted. You can undo this.\"",
+    "placeholders": {
+      "figures": {
+        "type": "String",
+        "example": "neighbors swing"
+      }
+    }
+  },
+  "explainedLinesDeleteRules": "{count, plural, =1{The rule for {lines} will match different lines than it does now.} other{The rules for {lines} will match different lines than they do now.}}",
+  "@explainedLinesDeleteRules": {
+    "description": "In the question before a learned figure's rule is deleted: other rules that then cover other lines, since the app learned from the deleted one what can vary in them. {lines} is the lines of those rules, already in quotation marks and joined with commas, a few at most; {count} is how many rules there are.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "1"
+      },
+      "lines": {
+        "type": "String",
+        "example": "“swing N”"
+      }
+    }
+  },
+  "explainedLinesDeleteWord": "\"{word}\" will no longer stand for \"{meaning}\".",
+  "@explainedLinesDeleteWord": {
+    "description": "In the question before a learned figure's rule is deleted: an abbreviation the app worked out from it, and what that stands for until then.",
+    "placeholders": {
+      "word": {
+        "type": "String",
+        "example": "nbr"
+      },
+      "meaning": {
+        "type": "String",
+        "example": "neighbors"
+      }
+    }
+  },
   "shorthandsCompoundIntro": "Typing one of these as a whole line while you edit a dance adds one of your own figures, with the values chosen here.",
   "@shorthandsCompoundIntro": {
     "description": "Explains the compound shorthands section."

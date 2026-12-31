@@ -202,8 +202,54 @@ class ExplainedLinesScreen extends StatelessWidget {
     TaughtLesson taught,
   ) => lessons.inForce.where((other) => other.id == taught.id).firstOrNull;
 
+  /// What deleting [taught] changes that the caller can't see here, a sentence
+  /// each.
+  List<String> _effectsOfDeleting(
+    BuildContext context,
+    WordingLessonsController lessons,
+    TaughtLesson taught,
+  ) {
+    final l10n = AppLocalizations.of(context);
+    final form = taught.form;
+    final effect = lessons
+        .wordingsFor(form)
+        .effectOfRemoving(
+          taught.id,
+          builtIn: (line) => parseFreeTextFigureEntry(
+            line,
+            taxonomy: shippedTaxonomies.forForm(form),
+            danceForm: form,
+          ),
+        );
+    String few(Iterable<String> all) => [
+      ...all.take(_maxSources),
+      if (all.length > _maxSources) '…',
+    ].join(l10n.commonListSeparator);
+    final rules = [
+      for (final line in lessons.inForce)
+        if (effect.lessonIds.contains(line.id))
+          l10n.explainLineWord(
+            shortenedLine(lineAsWritten(context, line.lesson.text, form)),
+          ),
+    ];
+    return [
+      if (effect.readAs.isNotEmpty)
+        l10n.explainedLinesDeleteReadAs(
+          _figuresAsWritten(context, effect.readAs, form),
+        ),
+      if (rules.isNotEmpty)
+        l10n.explainedLinesDeleteRules(rules.length, few(rules)),
+      for (final word in effect.words)
+        l10n.explainedLinesDeleteWord(
+          word.word,
+          lineAsWritten(context, word.meaning, form),
+        ),
+    ];
+  }
+
   /// Deletes [taught] at once and offers Undo, asking first only when "Confirm
-  /// before delete" is on (see `confirm_delete.dart`).
+  /// before delete" is on (see `confirm_delete.dart`), or when other lines read
+  /// differently then.
   Future<void> _delete(
     BuildContext context,
     WordingLessonsController lessons,
@@ -213,7 +259,12 @@ class ExplainedLinesScreen extends StatelessWidget {
     final label = shortenedLine(
       lineAsWritten(context, taught.lesson.text, taught.form),
     );
-    if (!await confirmDeleteIfEnabled(context, itemLabel: label)) return;
+    final confirmed = await confirmDeleteIfEnabled(
+      context,
+      itemLabel: label,
+      effects: _effectsOfDeleting(context, lessons, taught),
+    );
+    if (!confirmed) return;
     if (!context.mounted) return;
     // A sync may have changed or replaced it while the confirmation was open.
     final current = _current(lessons, taught);
@@ -244,6 +295,46 @@ class ExplainedLinesScreen extends StatelessWidget {
   }
 }
 
+/// [figures], of a dance of [form], in one line of text.
+String _figuresAsWritten(
+  BuildContext context,
+  List<Figure> figures,
+  DanceForm form,
+) {
+  final l10n = AppLocalizations.of(context);
+  // A rule can have another type of dance's figures (ADR-010).
+  final renderer = FigureRenderer(shippedCounterparts.figureTaxonomy(form));
+  final dialects = ActiveDialectScope.of(context);
+  return [
+    for (final figure in figures)
+      [
+        renderFigureSummary(
+          context,
+          renderer,
+          figure,
+          dialects.wordingFor(form),
+        ),
+        ?_ownBeats(l10n, renderer.taxonomy, figure),
+        if (figure.note case final note? when note.trim().isNotEmpty)
+          l10n.danceFigureNote(
+            renderer.renderFreeText(note, dialects.forForm(form)),
+          ),
+      ].join(' · '),
+  ].join(' → ');
+}
+
+/// The beats of [figure] where they aren't the usual ones for it.
+String? _ownBeats(AppLocalizations l10n, Taxonomy taxonomy, Figure figure) {
+  final beats = figure.params['beats'];
+  if (beats is! int) return null;
+  final usual = figure.isContainer
+      ? null
+      : taxonomy.effectiveParams(
+          figure.copyWith(params: {...figure.params}..remove('beats')),
+        )['beats'];
+  return beats == usual ? null : l10n.danceFigureBeats(beats);
+}
+
 /// One line, the figures it means, and a menu to change or delete it.
 class _LineRow extends StatelessWidget {
   const _LineRow({
@@ -259,25 +350,10 @@ class _LineRow extends StatelessWidget {
   final VoidCallback onEdit;
   final VoidCallback onDelete;
 
-  /// The beats of [figure] where they aren't the usual ones for it.
-  String? _ownBeats(AppLocalizations l10n, Taxonomy taxonomy, Figure figure) {
-    final beats = figure.params['beats'];
-    if (beats is! int) return null;
-    final usual = figure.isContainer
-        ? null
-        : taxonomy.effectiveParams(
-            figure.copyWith(params: {...figure.params}..remove('beats')),
-          )['beats'];
-    return beats == usual ? null : l10n.danceFigureBeats(beats);
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final TaughtLesson(:lesson, :form) = taught;
-    // A rule can have another type of dance's figures (ADR-010).
-    final renderer = FigureRenderer(shippedCounterparts.figureTaxonomy(form));
-    final dialects = ActiveDialectScope.of(context);
     final about = [
       if (formShown) danceFormLabel(l10n, form),
       if (lesson.exactOnly) l10n.wordingLessonOnlyThisLine,
@@ -287,24 +363,7 @@ class _LineRow extends StatelessWidget {
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            [
-              for (final figure in lesson.figures)
-                [
-                  renderFigureSummary(
-                    context,
-                    renderer,
-                    figure,
-                    dialects.wordingFor(form),
-                  ),
-                  ?_ownBeats(l10n, renderer.taxonomy, figure),
-                  if (figure.note case final note? when note.trim().isNotEmpty)
-                    l10n.danceFigureNote(
-                      renderer.renderFreeText(note, dialects.forForm(form)),
-                    ),
-                ].join(' · '),
-            ].join(' → '),
-          ),
+          Text(_figuresAsWritten(context, lesson.figures, form)),
           if (about.isNotEmpty) Text(about),
         ],
       ),

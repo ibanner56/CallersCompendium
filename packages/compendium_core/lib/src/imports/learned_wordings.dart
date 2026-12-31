@@ -412,6 +412,30 @@ typedef UnstatedValue = ({int figure, String param});
 /// ([LearnedWordings.resolve]).
 typedef ResolvedLine = ({List<Figure> figures, LearnedReading? learned});
 
+/// What deleting a lesson changes, beside that its line and those like it are no
+/// longer read as it says ([LearnedWordings.effectOfRemoving]).
+@immutable
+class RemovalEffect {
+  const RemovalEffect({
+    this.readAs = const [],
+    this.lessonIds = const [],
+    this.words = const [],
+  });
+
+  /// What its line is read as then, where that is something else and not left
+  /// unread.
+  final List<Figure> readAs;
+
+  /// The other lessons that then read other lines than they do now: a second
+  /// lesson can show that a word may vary in the first, or that it may not.
+  final List<String> lessonIds;
+
+  /// The abbreviations that are then unknown, or stand for something else.
+  final List<LearnedWord> words;
+
+  bool get isEmpty => readAs.isEmpty && lessonIds.isEmpty && words.isEmpty;
+}
+
 /// One word the caller's lessons explain on its own, for the list of what the
 /// app has learned.
 @immutable
@@ -553,6 +577,49 @@ class LearnedWordings {
   /// The caller's abbreviations, in alphabetical order.
   List<LearnedWord> get words =>
       _words.values.sortedBy((word) => word.word).toList();
+
+  /// What deleting the lesson [id] would change for other lines, and for its own
+  /// where something else reads that then. A lesson that isn't in force changes
+  /// nothing.
+  RemovalEffect effectOfRemoving(
+    String id, {
+    required List<Figure> Function(String line) builtIn,
+  }) {
+    final lessons = _byWords.values.flattened
+        .sortedBy<num>((taught) => taught.position)
+        .map((taught) => taught.lesson);
+    final removed = lessons.firstWhereOrNull((lesson) => lesson.id == id);
+    if (removed == null) return const RemovalEffect();
+    final after = LearnedWordings(
+      lessons.where((lesson) => lesson.id != id),
+      taxonomy: _taxonomy,
+      keepRemarks: _keepRemarks,
+    );
+    final read = after.resolve(removed.text, builtIn: builtIn);
+    final reach = {
+      for (final pattern in _patterns) pattern.taught.lesson.id: pattern.reach,
+    }..remove(id);
+    final reachAfter = {
+      for (final pattern in after._patterns)
+        pattern.taught.lesson.id: pattern.reach,
+    };
+    return RemovalEffect(
+      readAs:
+          read.figures.isEmpty ||
+              leavesLineUnread(read.figures) ||
+              _sameMeaning(_taxonomy, read.figures, removed.figures)
+          ? const []
+          : read.figures,
+      lessonIds: [
+        for (final other in {...reach.keys, ...reachAfter.keys})
+          if (!_deep.equals(reach[other], reachAfter[other])) other,
+      ],
+      words: [
+        for (final word in words)
+          if (after._words[word.word]?.meaning != word.meaning) word,
+      ],
+    );
+  }
 
   /// Reads [line] with the app's own reader, [builtIn], and the lessons.
   ///
@@ -2674,6 +2741,10 @@ class _Pattern {
   final Map<_Key, Set<String>> _free = {};
 
   late List<_Place> _places;
+
+  /// What decides which lines this reads, beside the lesson: all that others
+  /// showed.
+  Object get reach => [_fixed, _sets, _free];
 
   /// What the figures of a line that matches as [match] say that the line does
   /// not settle.

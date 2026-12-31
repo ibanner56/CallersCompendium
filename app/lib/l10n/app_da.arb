@@ -12150,6 +12150,18 @@
   "@explainedLinesNotChanged": {
     "x-sourceSha256": "f01c40d7f7970f2b7c9da32625c85c4b1a21c22f65435bc7b704ff6dce40abf7"
   },
+  "explainedLinesDeleteReadAs": "Appen læser derefter linjen som: {figures}.",
+  "@explainedLinesDeleteReadAs": {
+    "x-sourceSha256": "8271503773268463323dc8c14d3dd8b6bfa75323cf15b806aa9e7fdb0e32379a"
+  },
+  "explainedLinesDeleteRules": "{count, plural, =1{Reglen for {lines} vil gælde for andre linjer end nu.} other{Reglerne for {lines} vil gælde for andre linjer end nu.}}",
+  "@explainedLinesDeleteRules": {
+    "x-sourceSha256": "dbd2f89c182e4d80f637fcd426818293fe5f7cb4d9db5da62aa59b4e5e36a121"
+  },
+  "explainedLinesDeleteWord": "„{word}“ vil ikke længere betyde „{meaning}“.",
+  "@explainedLinesDeleteWord": {
+    "x-sourceSha256": "6b29f743555920e8c303b4ad026aed21e782780dd36efe807c53f5aabe531e59"
+  },
   "shorthandsCompoundIntro": "Skriver du en af disse kortformer som en hel linje, mens du redigerer en dans, tilføjes en af dine egne figurer med de værdier, der er valgt her.",
   "@shorthandsCompoundIntro": {
     "x-sourceSha256": "c53cdcf5af4be2b71bb3ac7f93db2e64218761f05eb7d4b5217d60022e0901b5"

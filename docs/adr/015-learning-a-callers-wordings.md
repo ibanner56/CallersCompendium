@@ -606,7 +606,11 @@ The maintainer answered these on 31 December 2026, after the research of stage 6
     limit.
 22. **What a deletion changes.** Deleting a lesson can change how other lines are
     read. **Answer: say so first, but only when something else would read
-    differently.**
+    differently.** The app asks before the delete, naming what the line is read as
+    then, the other rules that read other lines, and the abbreviations it no longer
+    knows (`LearnedWordings.effectOfRemoving`). *Author's call*: lines like the
+    deleted one that are then not read at all aren't mentioned, since that is what
+    deleting it means; nor is a change of what the app would only suggest.
 23. **Words for a ricochet.** Should the app know phrases such as `larks ricochet`
     from the start? **Answer: yes, where they name the dancers.** They are read as
     part of a hey that the app or a lesson reads without them. *Author's calls*: only
@@ -627,7 +631,7 @@ The maintainer answered these on 31 December 2026, after the research of stage 6
 6. Merging and reducing rules. *The maintainer added this* on 30 December 2026, to
    start with a deeper research pass on how to merge and reduce learned rulesets.
    It led to the choice of §5, item 6 (§8, questions 12 to 14), and to the answers of
-   questions 16 to 24, of which those of 21 and 23 are built.
+   questions 16 to 24, of which those of 21 to 23 are built.
 7. Pasted text, imports, and "Re-check unrecognized figures" with lessons.
 
 All but stage 6 are built. Issue

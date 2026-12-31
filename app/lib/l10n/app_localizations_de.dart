@@ -13168,6 +13168,27 @@ class AppLocalizationsDe extends AppLocalizations {
       'Deine Änderungen konnten nicht gespeichert werden. Versuche es noch einmal.';
 
   @override
+  String explainedLinesDeleteReadAs(String figures) {
+    return 'Die App liest diese Zeile dann als: $figures.';
+  }
+
+  @override
+  String explainedLinesDeleteRules(int count, String lines) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Die Regeln für $lines gelten dann für andere Zeilen als jetzt.',
+      one: 'Die Regel für $lines gilt dann für andere Zeilen als jetzt.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String explainedLinesDeleteWord(String word, String meaning) {
+    return '„$word“ steht dann nicht mehr für „$meaning“.';
+  }
+
+  @override
   String get shorthandsCompoundIntro =>
       'Das Eintippen einer dieser Abkürzungen als ganze Zeile beim Bearbeiten eines Tanzes fügt eine deiner eigenen Figuren mit den hier gewählten Werten ein.';
 
