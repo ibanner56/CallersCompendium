@@ -59,7 +59,7 @@ final RegExp bracketedAmount = RegExp(
   r'[(\[]\s*('
   r'(?:[12](?:\s+(?:and|&)\s+|[\s-]+))?\d/\d|'
   r'(?:[12](?:\s+(?:and|&)\s+|[\s-]*))?[½¼¾]|[0-2]\.\d{1,2}|\d{1,2}x|'
-  r'half(?:way)?|full|once|twice|'
+  r'half(?:\s?way)?|full|once|twice|'
   r'(?:once|one|1)\s+(?:and|&)\s+'
   r'(?:a\s+half|a\s+quarter|(?:a\s+)?three\s+quarters)'
   r')x?\s*[)\]]',
@@ -181,7 +181,7 @@ String _typedKey(String text) => _nameKey(text)
 /// which is the phrasing that has it first (`half hey for four`).
 final RegExp _lengthAfterHey = RegExp(
   r'\b(?<!half |full )(hey(?: for (?:four|4))?)'
-  r' (?:\(\s*(half(?:way)?|1/2|½|full)\s*\)|(half(?:way)?|1/2|½|full))$',
+  r' (?:\(\s*(half(?:\s?way)?|1/2|½|full)\s*\)|(half(?:\s?way)?|1/2|½|full))$',
 );
 
 /// The dancers a line may start with, each mapped to the canonical set it

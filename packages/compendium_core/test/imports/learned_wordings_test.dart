@@ -3436,4 +3436,30 @@ void main() {
     after.leaves('larks full hey left');
     expect(_taught({}).words, isEmpty);
   });
+
+  test('a line with a right and left through that says with whom is read', () {
+    final learned = _taught({
+      'wobble': [Figure(move: 'long_lines')],
+    });
+    for (final (line, moves) in [
+      (
+        'wobble; right and left through with neighbor',
+        ['long_lines', 'right_left_through'],
+      ),
+      (
+        'right and left through with neighbor; wobble',
+        ['right_left_through', 'long_lines'],
+      ),
+      (
+        '(8) wobble (8) right and left through with partner',
+        ['long_lines', 'right_left_through'],
+      ),
+    ]) {
+      expect(
+        [for (final figure in learned.read(line).figures) figure.move],
+        moves,
+        reason: line,
+      );
+    }
+  });
 }

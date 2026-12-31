@@ -3,7 +3,7 @@
   "user_visible": true,
   "app": {
     "fixed": [
-      "`half` after a hey or a poussette, in brackets or not (`hey for four (half)`), is how far it goes. The line wasn't recognized, or kept `half` as a note.",
+      "`half` after a hey or a poussette, in brackets or not (`hey for four (half)`), is how far it goes. The line wasn't recognized, or kept `half` as a note. Imports read a poussette so too, also one like `Partner half poussette CW`.",
       "A line with an amount in words and a remark in brackets (`neighbor allemande left once and a half (smile)`) is read with both. It wasn't recognized, or was read as once around.",
       "`right and left through with neighbor`, typed or in a file of your own, keeps `with neighbor` as its note instead of dropping it.",
       "A shorthand is found with punctuation after it, so `hey for four, (slowly)` no longer reads as the app's own hey if `hey for four` is your shorthand.",

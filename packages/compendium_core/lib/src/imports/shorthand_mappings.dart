@@ -134,6 +134,10 @@ class ShorthandMappings {
   /// The empty store — the shipped default (no built-in mappings).
   static final ShorthandMappings empty = ShorthandMappings(const []);
 
+  /// Whether one of them has [token], ignoring case and surrounding space only.
+  bool hasToken(String token) =>
+      _byNormalizedToken.containsKey(normalizeShorthandToken(token));
+
   /// Whether there are no mappings.
   bool get isEmpty => mappings.isEmpty;
 

@@ -1,4 +1,5 @@
 import 'package:compendium_core/compendium_core.dart';
+import 'package:compendium_core/src/imports/callers_companion_comma_split.dart';
 import 'package:test/test.dart';
 
 /// #1975: a Caller's Companion body line that names several figures
@@ -14,6 +15,17 @@ void main() {
       expect(figures.map((f) => f.move), ['slide_along_set', 'circle']);
       expect(figures.map((f) => f.params['beats']), [2, 6]);
       expect(figures.last.params['places'], 3);
+    });
+
+    test('a right and left through may say with whom', () {
+      expect(
+        splitCallersCompanionCommaLine(
+          'On left diagonal, right and left through with partner, '
+          'partner swing',
+          beats: 16,
+        )?.map((f) => (f.move, f.note)),
+        [('right_left_through', 'with partner'), ('swing', null)],
+      );
     });
 
     test('three figures share the line in order', () async {

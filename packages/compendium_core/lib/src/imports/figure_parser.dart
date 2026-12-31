@@ -3396,8 +3396,9 @@ _Match? _poussette(List<String> w) {
   if (amount != null) {
     frac = 'other';
   } else if (_consumePhrase(w, ['1/2']) ||
-      _consumePhrase(w, ['half']) ||
-      _consumePhrase(w, ['halfway'])) {
+      _consumePhrase(w, ['half', 'way']) ||
+      _consumePhrase(w, ['halfway']) ||
+      _consumePhrase(w, ['half'])) {
     frac = 'half';
   } else if (_consumePhrase(w, ['full']) || _consumePhrase(w, ['1'])) {
     frac = 'full';

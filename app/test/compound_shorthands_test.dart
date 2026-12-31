@@ -754,6 +754,27 @@ void main() {
       await typeLine(tester, '16 grl');
       expect((await saved(tester, repos)).single.move, 'swing');
     });
+
+    testWidgets('one whose token ends in punctuation wins over a figure '
+        'shorthand without it', (tester) async {
+      final repos = await pump(tester, compounds: [shorthand(token: 'grl.')]);
+      final controller = ShorthandMappingsScope.controllerOf(
+        tester.element(find.byType(DanceEditorScreen)),
+      );
+      await tester.runAsync(
+        () => controller.upsert(
+          ShorthandMapping(token: 'grl', figures: [swing()]),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await typeLine(tester, 'grl.');
+      await typeLine(tester, 'grl,');
+      expect(
+        [for (final figure in await saved(tester, repos)) figure.move],
+        // The compound's four, then the shorthand's.
+        ['pull_by', 'pull_by', 'pull_by', 'pull_by', 'swing'],
+      );
+    });
   });
 
   group('the shorthands screen', () {

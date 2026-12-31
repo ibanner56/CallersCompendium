@@ -88,6 +88,10 @@ class CompoundShorthands {
 
   static final CompoundShorthands empty = CompoundShorthands(const []);
 
+  /// Whether one of them has [token], ignoring case and surrounding space only.
+  bool hasToken(String token) =>
+      _byToken.containsKey(normalizeShorthandToken(token));
+
   bool get isEmpty => shorthands.isEmpty;
 
   /// The shorthand whose token is the whole of [line], ignoring case,

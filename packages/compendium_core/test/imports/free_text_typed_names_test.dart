@@ -322,7 +322,15 @@ void main() {
 
     test('half after a hey or a poussette is how far it goes, in brackets or '
         'not', () {
-      for (final amount in ['half', '(half)', 'halfway', '(1/2)', '(½)']) {
+      for (final amount in [
+        'half',
+        '(half)',
+        'halfway',
+        'half way',
+        '(half way)',
+        '(1/2)',
+        '(½)',
+      ]) {
         for (final hey in ['hey for four', 'Hey for 4', 'hey']) {
           expect(parseFreeTextFigureEntry('$hey $amount').single.params, {
             'length': 'half',
@@ -363,6 +371,15 @@ void main() {
           'with neighbor; smile',
         ),
         ('right and left through with larks', 'with role1s'),
+        ('right and left through, with neighbor', 'with neighbor'),
+        (
+          'right and left through (across) with neighbor',
+          'with neighbor; across',
+        ),
+        (
+          'right and left through with neighbor (with a smile)',
+          'with neighbor; with a smile',
+        ),
         ('right and left through with partner N2', 'with partner N2'),
         // Kept so already.
         ('right and left through with neighbor N2', 'with N2'),
@@ -389,6 +406,34 @@ void main() {
       const line = 'right and left through with neighbor';
       expect(parseFigureLineFanOut(line)!.note, 'with neighbor');
       expect(parseFigureLinesFanOut(line).single.note, 'with neighbor');
+      expect(
+        parseTypedFigureLine('$line; face down')?.note,
+        'with neighbor; face down',
+      );
+    });
+
+    test('whom it is danced with is no leftover, so a line of several figures '
+        'is still split', () {
+      List<String> read(String line) => [
+        for (final f in parseFreeTextFigureEntry(line))
+          '${f.move} ${f.params['beats']} ${f.note}',
+      ];
+      for (final whom in ['neighbor', 'your partner', 'N', 'neighbor N2']) {
+        final note = whom == 'neighbor N2' ? 'with N2' : 'with $whom';
+        expect(
+          read('(8) right and left through with $whom (8) partner swing'),
+          ['right_left_through 8 $note', 'swing 8 null'],
+        );
+        expect(read('(8) circle left (8) right and left through with $whom'), [
+          'circle 8 null',
+          'right_left_through 8 $note',
+        ]);
+      }
+      // Words that are left over still are.
+      expect(
+        read('(8) circle left (8) right and left through with a wobble'),
+        isNot(hasLength(2)),
+      );
     });
 
     test('an amount in brackets is the figure\'s, not a note', () {

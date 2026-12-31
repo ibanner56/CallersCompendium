@@ -866,10 +866,8 @@ List<Figure> _withWhomKept(String line, List<Figure> figures) {
         )
       else if (f.move == 'right_left_through')
         switch (clauses[at++].group(1)) {
-          final whom? when !(f.note?.contains('with ') ?? false) => f.copyWith(
-            note: combineFigureNotes(scrubFigureText(whom), f.note),
-          ),
-          _ => f,
+          final whom? => _withWhom(f, scrubFigureText(whom)),
+          null => f,
         }
       else
         f,
@@ -877,10 +875,42 @@ List<Figure> _withWhomKept(String line, List<Figure> figures) {
   return noted(figures);
 }
 
+/// [figure] with [whom] in its note, unless the note says it already, as it does
+/// for a neighbor with a number (`with N2`).
+Figure _withWhom(Figure figure, String whom) {
+  final note = figure.note?.toLowerCase() ?? '';
+  return note.contains(whom.toLowerCase()) || _withNumber.hasMatch(note)
+      ? figure
+      : figure.copyWith(note: combineFigureNotes(whom, figure.note));
+}
+
+final RegExp _withNumber = RegExp(r'\bwith n\d', caseSensitive: false);
+
+/// The note of [figure] without the words that say with whom a right and left
+/// through is danced: what its reader left over of the line, or found beside the
+/// figure. Null when that is nothing.
+String? leftoverNote(Figure figure) {
+  final note = figure.note;
+  if (note == null || figure.move != 'right_left_through') return note;
+  final parts = note.split('; ');
+  final whom = parts.first.toLowerCase();
+  if (!whom.startsWith('with ') ||
+      resolveDancerSetPhrase(
+            whom.substring(5).replaceFirst(_numberAfter, ''),
+          ) ==
+          null) {
+    return note;
+  }
+  return parts.length == 1 ? null : parts.skip(1).join('; ');
+}
+
+final RegExp _numberAfter = RegExp(r'\s+n\d+$');
+
 /// A right and left through, and with whom.
 final RegExp _rightLeftThrough = RegExp(
   r'\b(?:left|r\s*&\s*l)[\s-]+thr(?:ough|u)\b'
-  r"(?:(?:\s+(?:across|along))?\s+(with(?:\s+(?!\d|whiles?\b)[\w'’-]+)+))?",
+  r'(?:(?:,?\s+(?:across|along|\([^()]*\)))?,?\s+'
+  r"(with(?:\s+(?!\d|whiles?\b)[\w'’-]+)+))?",
   caseSensitive: false,
 );
 
@@ -922,7 +952,7 @@ Figure? parseTypedFigureLine(
     progression: progression,
   );
   return withFacings.isNotEmpty
-      ? withFacings.single
+      ? _withWhomKept(text, withFacings).single
       : parseFigureLineFanOut(
           text,
           beats: beats,
