@@ -70,6 +70,66 @@ String _then(before.LearnedReading? read) => read == null
         read.taught,
       ].join(' | ');
 
+/// Checks that [OwnReadings] gives a line what the app's own reader does, for
+/// dances of any form, meter and phrases.
+void _compareReadings(
+  Random random,
+  void Function(String what, String then, String now) check,
+) {
+  final readings = OwnReadings(limit: 300);
+  const lines = [
+    '1-4 partners set and turn single',
+    '1-2 lead up a double',
+    '3-4 circle left halfway',
+    '1-8 hey',
+    'circle left 3/4 (8)',
+    'circle left 3/4',
+    'larks allemande left 1 1/2',
+    'follows allemande left 1 1/2',
+    'neighbor zork',
+    'siding',
+  ];
+  T pick<T>(List<T> from) => from[random.nextInt(from.length)];
+  for (var i = 0; i < 2000; i++) {
+    final line = pick(lines);
+    final form = shippedTaxonomies.forForm(
+      pick([DanceForm.contra, DanceForm.ecd]),
+    );
+    final meter = pick([null, '4/4', '3/2', '6/8']);
+    final structure = pick(['', 'A:2*4*3 + B:1*8*2', '2*8*3 + 2*8*2']);
+    final timing = structure.isEmpty
+        ? null
+        : BarTiming.byPhrase(PhraseStructure.parse(structure));
+    final words = pick([null, Dialect.larksRobins, Dialect.leadsFollows]);
+    final startBeat = pick([0, 8, 20, 24, 32]);
+    check(
+      '"$line" as ${form.form} $meter $structure at $startBeat',
+      _figures(
+        parseFreeTextFigureEntry(
+          line,
+          taxonomy: form,
+          danceForm: form.form,
+          dialect: words,
+          meter: meter,
+          timing: timing,
+          startBeat: startBeat,
+        ),
+      ),
+      _figures(
+        readings.of(
+          line,
+          taxonomy: form,
+          dialect: words,
+          meter: meter,
+          timing: timing,
+          startBeat: startBeat,
+          counterparts: null,
+        ),
+      ),
+    );
+  }
+}
+
 void main(List<String> arguments) {
   int option(String name, int usual) {
     final at = arguments.indexOf('--$name');
@@ -108,8 +168,21 @@ void main(List<String> arguments) {
     );
     if (set.isOdd) items = [...items]..shuffle(random);
     final keepRemarks = random.nextBool();
-    // Now and then the work runs out before every lesson is compared.
-    final steps = random.nextInt(5) == 0 ? random.nextInt(20000) : 5000000;
+    // Often the work runs out before every lesson is compared, or nearly does,
+    // so that a change of the lessons makes the difference.
+    var steps = 5000000;
+    if (random.nextInt(3) == 0) {
+      before.LearnedWordings([
+        for (final item in items)
+          before.WordingLesson(
+            id: item.id,
+            text: item.text,
+            figures: item.figures,
+            exactOnly: item.exactOnly,
+          ),
+      ], taxonomy: taxonomy);
+      steps = before.lastBuildSteps * (90 + random.nextInt(40)) ~/ 100;
+    }
     final read = <(String, bool), List<Figure>>{};
     List<Figure> own(String line, bool splitCounts) =>
         read[(line, splitCounts)] ??= splitCounts
@@ -123,11 +196,31 @@ void main(List<String> arguments) {
           );
 
     LearnedWordings? now;
+    var wordsBefore = '';
     // Lessons come and go one at a time after the first.
     for (var change = 0; change < changes; change++) {
       if (change > 0) {
         items = [...items];
-        switch (random.nextInt(5)) {
+        switch (random.nextInt(6)) {
+          case 5:
+            // A word of the caller's own, which the lines of others may have.
+            final (word, who) = corpus.pick([
+              ('nbr', 'neighbors'),
+              ('ptr', 'partners'),
+              ('shad', 'shadows'),
+              ('nbr', 'partners'),
+            ]);
+            items.add((
+              id: 'w$change',
+              text: '$word swing ${corpus.invented()}',
+              figures: [
+                Figure(
+                  move: 'swing',
+                  params: {...taxonomy.entryParams('swing'), 'who': who},
+                ),
+              ],
+              exactOnly: false,
+            ));
           case 0 when items.length > 1:
             items.removeAt(random.nextInt(items.length));
           case 1 when items.isNotEmpty:
@@ -168,6 +261,10 @@ void main(List<String> arguments) {
         keepRemarks: keepRemarks,
         buildSteps: steps,
       );
+      if (before.lastBuildSteps >= steps) count('builds whose work ran out');
+      final words = then.words.map((w) => '${w.word} ${w.meaning}').join();
+      if (change > 0 && words != wordsBefore) count('changes of the words');
+      wordsBefore = words;
       now = LearnedWordings(
         [
           for (final item in items)
@@ -271,8 +368,8 @@ void main(List<String> arguments) {
         }
       }
     }
-    if (steps < before.lastBuildSteps + 1) count('sets whose work ran out');
   }
+  _compareReadings(Random(seed), check);
   stdout.writeln('seed $seed: $differences differ; $counts');
   exit(differences == 0 ? 0 : 1);
 }
