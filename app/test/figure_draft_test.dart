@@ -217,6 +217,18 @@ void main() {
       expect(more.map((r) => r.walkthroughOverride), [null, 'round', null]);
     });
 
+    test('but the phrase label stays on the first', () {
+      final old = FigureDraft(move: 'swing')
+        ..markReadFrom(reading)
+        ..phraseLabel = 'B1';
+      final rows = [
+        for (final move in ['balance', 'swing'])
+          FigureDraft(move: move)..markReadFrom(reading),
+      ];
+      FigureDraft.carryLineExtras([old], rows);
+      expect(rows.map((r) => r.phraseLabel), ['B1', null]);
+    });
+
     test('or the last row, when there are fewer now', () {
       final old = [
         row('one'),

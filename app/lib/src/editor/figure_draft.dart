@@ -409,7 +409,12 @@ class FigureDraft {
           .._id = row.id
           ..uncounted = row.uncounted && !to.isLine;
       }
-      if (place != null || i == 0) to.phraseLabel ??= row.phraseLabel;
+      // A label is where the line starts, whatever figure is first now.
+      if (i == 0) {
+        rows.first.phraseLabel ??= row.phraseLabel;
+      } else if (place != null) {
+        to.phraseLabel ??= row.phraseLabel;
+      }
     }
     if (replaced.every((row) => row.uncounted)) {
       for (final row in rows) {

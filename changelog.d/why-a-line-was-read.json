@@ -8,5 +8,10 @@
     "changed": [
       "Typing a new line over a figure in the dance editor no longer keeps words that the app had put in its note from the line before, until you save the dance. A note you wrote yourself still stays."
     ]
+  },
+  "core": {
+    "changed": [
+      "`LearnedWordings.explain` leaves out the bars or the total count that a line starts with, and an `and`, a `then` or a count in brackets alone between figures."
+    ]
   }
 }
