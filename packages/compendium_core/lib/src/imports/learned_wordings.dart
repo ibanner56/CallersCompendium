@@ -788,11 +788,16 @@ class LearnedWordings {
     }
     // The app's own reading of the line knows nothing of what the caller said
     // that one of the figures means.
-    final corrected = lines.any((line) {
-      final part = resolveWhole(line, spellOut: false);
-      return part.learned != null &&
-          !_sameMeaning(_taxonomy, part.figures, spelled(line));
-    });
+    var corrected = false;
+    for (final part in lines) {
+      final read = resolveWhole(part, spellOut: false);
+      final own = spelled(part);
+      if (leavesLineUnread(read.figures) && !leavesLineUnread(own)) {
+        return _asked(line);
+      }
+      corrected |=
+          read.learned != null && !_sameMeaning(_taxonomy, read.figures, own);
+    }
     return corrected ? whole : resolveWhole(line, likeOthers: !hasShorthand);
   }
 
@@ -913,18 +918,23 @@ class LearnedWordings {
         _sameMeaning(_taxonomy, plain.figures, builtIn(taken.rest))) {
       return null;
     }
+    return _withRicochets(line, dialect, read) ?? _asked(line);
+  }
+
+  /// [line] left unread, though the app's own reader reads it, since it does so in
+  /// a way that the caller has corrected.
+  ResolvedLine _asked(String line) {
     final counted = _splitCount(line);
-    return _withRicochets(line, dialect, read) ??
-        (
-          figures: [
-            customFigure(
-              counted.text,
-              beats: counted.beats,
-              origin: CustomOrigin.importGap,
-            ),
-          ],
-          learned: null,
-        );
+    return (
+      figures: [
+        customFigure(
+          counted.text,
+          beats: counted.beats,
+          origin: CustomOrigin.importGap,
+        ),
+      ],
+      learned: null,
+    );
   }
 
   /// Whether a lesson for one line only is among those of [reading].

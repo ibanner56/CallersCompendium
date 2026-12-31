@@ -11,8 +11,9 @@ typedef NamedRicochet = ({String words, String who, Set<int>? times});
 /// [line] without the ricochets that it names the dancers of (`…, larks
 /// ricochet`, `(robins ricochet second time)`), and those. Null when it has none,
 /// or one that says more than who and when (`larks ricochet back to partner`),
-/// also in the brackets it is in (`(no larks ricochet)`): taken for a note, what
-/// is left of those would no longer say what it did.
+/// also in the brackets it is in or that stand beside those (`(no larks
+/// ricochet)`, `(no) (larks ricochet)`): taken for a note, what is left of them
+/// would no longer say what it did.
 ({String rest, List<NamedRicochet> ricochets})? takeNamedRicochets(
   String line, {
   Dialect? dialect,
@@ -56,13 +57,15 @@ typedef NamedRicochet = ({String words, String who, Set<int>? times});
   }
   rest.write(line.substring(from));
   // Brackets around nothing else go with them.
-  final outside = rest.toString().replaceAll(_emptied, '');
-  if (_brackets
-      .allMatches(outside)
-      .any((bracket) => bracket.group(0)!.contains(_taken))) {
+  final outside = rest.toString().replaceAll(_emptied, _gone);
+  if (_besideGone.hasMatch(outside) ||
+      _brackets
+          .allMatches(outside)
+          .map((bracket) => bracket.group(0)!)
+          .any((held) => held.contains(_taken) || held.contains(_gone))) {
     return null;
   }
-  final text = outside.replaceAll(_taken, '').trim();
+  final text = outside.replaceAll(_taken, '').replaceAll(_gone, '').trim();
   return text.isEmpty ? null : (rest: text, ricochets: ricochets);
 }
 
@@ -143,11 +146,18 @@ final RegExp _leadIn = RegExp(
 );
 final RegExp _separatorAtEnd = RegExp(r'\s*[,;:–—-]?\s*$');
 
-/// Stands where a ricochet was.
+/// Stands where a ricochet was, and where brackets that held only those were.
 const String _taken = '\uE000';
+const String _gone = '\uE001';
 
 /// Brackets that held only ricochets, and any brackets, closed or not.
 final RegExp _emptied = RegExp(
   '\\s*[(\\[](?:[\\s,;.]*$_taken)+[\\s,;.]*[)\\]]',
 );
 final RegExp _brackets = RegExp(r'[(\[][^)\]]*');
+
+/// Other brackets right before or after those, unless they hold a count.
+final RegExp _besideGone = RegExp(
+  '$_otherBracket[^()\\[\\]]*[)\\]]\\s*$_gone|$_gone\\s*$_otherBracket',
+);
+const String _otherBracket = r'[(\[](?!\s*\d+\s*(?:beats?|counts?)?\s*[)\]])';

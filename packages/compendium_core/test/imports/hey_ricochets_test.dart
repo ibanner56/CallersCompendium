@@ -70,6 +70,26 @@ void main() {
     );
   });
 
+  test('also in brackets around or beside its own', () {
+    const line = 'robins start half hey right';
+    for (final remark in [
+      '(no (larks ricochet))',
+      '(no) (larks ricochet)',
+      '(larks ricochet) (optional)',
+    ]) {
+      final figure = parseFreeTextFigureEntry('$line $remark').single;
+      expect(ricochets(figure), anyOf('', 'custom'), reason: remark);
+    }
+    for (final remark in [
+      '(8) (larks ricochet)',
+      '(larks ricochet) (8)',
+      '(larks ricochet) (8 beats)',
+    ]) {
+      final figure = parseFreeTextFigureEntry('$line $remark').single;
+      expect(ricochets(figure), '2', reason: remark);
+    }
+  });
+
   test('but none that leaves something open or says more', () {
     for (final line in [
       // Once or twice?
@@ -186,6 +206,27 @@ void main() {
     expect(asked.figures.single.customOrigin, CustomOrigin.importGap);
     expect(asked.figures.single.params['beats'], 8);
     expect(asked.learned, isNull);
+    // Also where it is one figure of several, and when it is read again.
+    final lessons = LearnedWordings([
+      WordingLesson(id: 'hey', text: line, figures: [swing]),
+    ], taxonomy: contraTaxonomy);
+    for (final several in [
+      '$line, larks ricochet; partner swing',
+      '$line, larks ricochet (8) partner swing (8)',
+      'neighbor swing; $line, larks ricochet',
+    ]) {
+      final figures = resolve([swing], several).figures;
+      expect(figures.single.customOrigin, CustomOrigin.importGap);
+      final again = reparseImportGapFigures(figures, lessons: lessons);
+      expect(again.upgradedCount, 0, reason: several);
+      expect(again.figures, figures, reason: several);
+    }
+    // Without the correction the app reads this.
+    expect(reparseImportGapFigures(asked.figures).upgradedCount, 1);
+    expect(
+      reparseImportGapFigures(asked.figures, lessons: lessons).figures,
+      asked.figures,
+    );
     // Nothing was corrected here.
     final same = resolve(
       parseFreeTextFigureEntry(line),

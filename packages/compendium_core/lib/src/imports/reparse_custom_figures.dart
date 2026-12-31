@@ -313,6 +313,10 @@ FigureReparseOutcome _reparseImportGapFigures(
             startBeat: startBeat,
             justImported: justImported,
           );
+    if (learned != null && learned.isEmpty) {
+      place([figure]);
+      continue;
+    }
     if (learned != null) {
       place(withMarksOfReplaced(learned, figure));
       upgraded++;
@@ -383,7 +387,9 @@ final List<String> _publishedIds = [
 ];
 
 /// The figures the caller's [lessons] make of the line that [figure] was kept
-/// from, with what it has beside its line, or null where they don't read it.
+/// from, with what it has beside its line, or null where they don't read it. None
+/// where it is to stay unread: the app's own reader would read it in a way that the
+/// caller has corrected.
 ///
 /// Null too where they make it another length than it has now: its beats are
 /// part of what the caller said, whether in the line or in the editor. A lesson
@@ -408,6 +414,7 @@ List<Figure>? _readWithLessons(
   final own = taxonomy ?? contraTaxonomy;
   // A line is asked for several times, and reading one takes a while.
   final readings = <(String, Dialect?), List<Figure>>{};
+  var staysUnread = false;
   List<Figure>? read(String line, Dialect? dialect) {
     List<Figure> builtIn(String line) =>
         readings[(line, dialect)] ??= parseFreeTextFigureEntry(
@@ -433,10 +440,14 @@ List<Figure>? _readWithLessons(
               startBeat: startBeat,
             ),
     );
-    if (leavesLineUnread(figures) ||
-        // Without a remark that the caller has chosen to keep, the app's own
-        // reader may read the line too.
-        learned == null && !leavesLineUnread(builtIn(line))) {
+    if (leavesLineUnread(figures)) {
+      staysUnread |= !leavesLineUnread(builtIn(line));
+      return null;
+    }
+    if (
+    // Without a remark that the caller has chosen to keep, the app's own
+    // reader may read the line too.
+    learned == null && !leavesLineUnread(builtIn(line))) {
       return null;
     }
     var length = 0;
@@ -487,7 +498,7 @@ List<Figure>? _readWithLessons(
         ),
     ];
   }
-  return null;
+  return staysUnread ? const [] : null;
 }
 
 /// How many beats [figure] lasts: its own, or its move's default.
