@@ -462,7 +462,7 @@ class LearnedWordings {
     final taught = byWords.values.flattened
         .sortedBy<num>((item) => -item.position)
         .toList();
-    final vocabulary = _Vocabulary(taxonomy);
+    final vocabulary = _Vocabulary.of(taxonomy);
     final work = _Work(buildSteps);
     final words = _learnWords(taught, vocabulary, work);
     final patterns = <_Pattern>[];
@@ -489,6 +489,10 @@ class LearnedWordings {
         ..agreeWith(rarest, work);
       return !work.isSpent;
     });
+    for (final item in taught) {
+      item.spelled.words.forgetValues();
+      item.spelled.parted.forgetValues();
+    }
     return LearnedWordings._(vocabulary, byWords, words, patterns, keepRemarks);
   }
 
@@ -940,9 +944,9 @@ class LearnedWordings {
     final found = <_Candidate>[];
     for (final pattern in _patternsFor(spelled)) {
       final words = spelled.forFigures(pattern.taught.figures.length);
-      final match = pattern.match(words.words);
+      final match = pattern.match(words);
       if (match == null) continue;
-      final read = pattern.figuresFor(match);
+      final read = pattern.figuresFor(match)?.figures;
       if (read == null) continue;
       final counted = _recount(
         read,
@@ -1412,9 +1416,36 @@ class _Taught {
   /// [line] with every learned abbreviation spelled out.
   late _SpelledLine spelled;
 
+  List<Map<String, Object?>>? _values;
+
+  /// What every parameter of each of [figures] is, stated or not.
+  List<Map<String, Object?>> valuesIn(Taxonomy taxonomy) => _values ??= [
+    for (final figure in figures) taxonomy.effectiveParams(figure),
+  ];
+
   /// Where a line of several figures is divided is part of what it says: `alle
   /// left 1, 1/2 hey` is not `alle left 1 1/2, hey`.
   bool get isParted => figures.length > 1;
+
+  List<String>? _alignedWords;
+  late ({_Alignment? alignment, int steps}) _aligned;
+
+  /// [_Alignment.of] [words] with [figures], as is asked twice of a lesson: with
+  /// its own words and with those spelled out, which are mostly the same.
+  _Alignment? align(List<String> words, _Vocabulary vocabulary, _Work work) {
+    if (words.length > maxLearnedWords ||
+        figures.length > _maxPatternFigures ||
+        work.isSpent) {
+      return null;
+    }
+    if (_alignedWords == null ||
+        !const ListEquality<String>().equals(words, _alignedWords)) {
+      _aligned = _Alignment._of(words, figures, vocabulary);
+      _alignedWords = words;
+    }
+    work.left -= _aligned.steps;
+    return _aligned.alignment;
+  }
 
   /// Whether the two lessons are for one line ([areForSameLine]).
   bool isForSameLine(_Taught other) =>
@@ -1731,6 +1762,28 @@ class _Spelled {
   final List<String> words;
   final List<int> _from;
 
+  late final Set<String> _set = words.toSet();
+
+  bool containsAll(List<String> others) => others.every(_set.contains);
+
+  final Map<(String, ParamSpec, int), List<_ValueAt>> _values = {};
+
+  /// The values of [spec] that the words state at [at], but for those that are
+  /// part of a longer one's name ([_Vocabulary.isCutShort]). Many patterns ask
+  /// this of a line.
+  List<_ValueAt> valuesAt(
+    _Vocabulary vocabulary,
+    String param,
+    ParamSpec spec,
+    int at,
+  ) => _values[(param, spec, at)] ??= [
+    for (final v in vocabulary.valuesAt(param, spec, words, at))
+      if (!vocabulary.isCutShort(param, spec, words, at, at + v.length)) v,
+  ];
+
+  /// Frees what [valuesAt] remembers.
+  void forgetValues() => _values.clear();
+
   List<LearnedPiece> describe(
     List<_Piece> pieces, {
     List<_Piece> names = const [],
@@ -1877,7 +1930,13 @@ const Set<String> _placeUnits = {'place', 'places'};
 
 /// The app's own words for the moves and values of one taxonomy.
 class _Vocabulary {
-  _Vocabulary(this.taxonomy);
+  _Vocabulary._(this.taxonomy);
+
+  /// The vocabulary of [taxonomy], which is worked out once.
+  factory _Vocabulary.of(Taxonomy taxonomy) =>
+      _known[taxonomy] ??= _Vocabulary._(taxonomy);
+
+  static final Expando<_Vocabulary> _known = Expando();
 
   final Taxonomy taxonomy;
   final Map<(String, ParamSpec), Map<String, Object>> _phrases = {};
@@ -1913,8 +1972,12 @@ class _Vocabulary {
       _plainWords.contains(word) ||
       !_startsWithLetter.hasMatch(word);
 
+  final Map<String, List<List<String>>> _names = {};
+
   /// The names of the move [id], each as words, longest first.
-  List<List<String>> namesOf(String id) {
+  List<List<String>> namesOf(String id) => _names[id] ??= _namesOf(id);
+
+  List<List<String>> _namesOf(String id) {
     final target = taxonomy.resolve(id)?.id;
     final alias = taxonomy.aliases[id];
     final names = <String>{
@@ -2102,15 +2165,16 @@ Map<String, LearnedWord> _learnWords(
   // In the order they were taught, for the lists of lessons.
   for (final item in taught.reversed) {
     final words = item.line.words;
-    final alignment = _Alignment.of(words, item.figures, vocabulary, work);
+    final alignment = item.align(words, vocabulary, work);
     if (alignment == null) continue;
+    late final unsaid = alignment.unsaid(vocabulary).toSet();
     for (var i = 0; i < words.length; i++) {
       final word = words[i];
       if (word.length < 2 || alignment.covered(i) || vocabulary.knows(word)) {
         continue;
       }
       final found = {
-        for (final phrase in alignment.unsaid(vocabulary))
+        for (final phrase in unsaid)
           if (_abbreviates(word, phrase)) phrase,
       };
       final meaning = _onlyMeaning(found);
@@ -2231,6 +2295,17 @@ class _Alignment {
         (work?.isSpent ?? false)) {
       return null;
     }
+    final (:alignment, :steps) = _of(words, figures, vocabulary);
+    work?.left -= steps;
+    return alignment;
+  }
+
+  /// [of] without its bounds, and the steps it took.
+  static ({_Alignment? alignment, int steps}) _of(
+    List<String> words,
+    List<Figure> figures,
+    _Vocabulary vocabulary,
+  ) {
     final taxonomy = vocabulary.taxonomy;
     final values = <_Key, Object?>{};
     final specs = <_Key, ParamSpec>{};
@@ -2244,7 +2319,7 @@ class _Alignment {
           figure.isCustom ||
           figure.wordingOverride != null ||
           figure.walkthroughOverride != null) {
-        return null;
+        return (alignment: null, steps: 0);
       }
       final effective = taxonomy.effectiveParams(figure);
       for (final MapEntry(key: param, value: spec) in def.params.entries) {
@@ -2339,8 +2414,8 @@ class _Alignment {
     }
 
     place(0);
-    work?.left -= steps + words.length;
-    if (steps > _maxSteps) return null;
+    final took = steps + words.length;
+    if (steps > _maxSteps) return (alignment: null, steps: took);
     final result = _Alignment._(words, figures, values, names, best);
     // A figure's own text that repeats a value (`larks in front`) would no
     // longer be true with another.
@@ -2452,7 +2527,7 @@ class _Alignment {
         result.doubtful[piece.key!] = rivals;
       }
     }
-    return result;
+    return (alignment: result, steps: took);
   }
 
   /// The parameters the figure editor gives [move] when the values of [stated]
@@ -2610,6 +2685,9 @@ class _Match {
   };
 }
 
+/// The figures that a pattern gives a line, and what every parameter of each is.
+typedef _Reading = ({List<Figure> figures, List<Map<String, Object?>> values});
+
 /// What a lesson's line says about lines like it.
 class _Pattern {
   _Pattern._(this.taught, this._alignment, this._vocabulary)
@@ -2685,7 +2763,7 @@ class _Pattern {
         taught.figures.length > 1 && words.contains('after')) {
       return null;
     }
-    final alignment = _Alignment.of(words, taught.figures, vocabulary, work);
+    final alignment = taught.align(words, vocabulary, work);
     if (alignment == null || !alignment.isInOrder) return null;
     final pattern = _Pattern._(taught, alignment, vocabulary);
     // With no word of its own a pattern would read any line of values.
@@ -2764,13 +2842,27 @@ class _Pattern {
   }
 
   /// [other]'s line as this pattern reads lines.
-  List<String> _wordsOfLesson(_Taught other) =>
-      other.spelled.forFigures(taught.figures.length).words;
+  _Spelled _wordsOfLesson(_Taught other) =>
+      other.spelled.forFigures(taught.figures.length);
 
   /// Whether [read] is what [other] says of its line. A note is its own line's,
   /// so it makes no difference.
-  bool _agree(List<Figure> read, _Taught other) =>
-      _sameMeaning(_taxonomy, read, other.figures, notes: false);
+  bool _agree(_Reading read, _Taught other) {
+    final figures = read.figures;
+    if (figures.length != other.figures.length) return false;
+    final values = other.valuesIn(_taxonomy);
+    for (final (i, figure) in figures.indexed) {
+      final theirs = other.figures[i];
+      if (figure.isContainer || theirs.isContainer) {
+        if (figure != theirs) return false;
+      } else if (_taxonomy.resolvedMoveId(figure) !=
+              _taxonomy.resolvedMoveId(theirs) ||
+          !_sameValues(read.values[i], values[i])) {
+        return false;
+      }
+    }
+    return true;
+  }
 
   /// Narrows the pattern until it says the same as every lesson it reads. A
   /// lesson that disagrees shows that what differs between the two lines is
@@ -2798,11 +2890,12 @@ class _Pattern {
   /// values that start at one word the longer is meant
   /// ([_Vocabulary.isCutShort]). When a value is left out, a word that would do
   /// for two places is taken for the first.
-  _Match? match(List<String> words, [_Work? work]) {
+  _Match? match(_Spelled line, [_Work? work]) {
+    final words = line.words;
     work?.left -= 1;
     if (work?.isSpent ?? false) return null;
     if (words.length > maxLearnedWords ||
-        !_places.every((place) => place.words.every(words.contains))) {
+        !_places.every((place) => line.containsAll(place.words))) {
       return null;
     }
     _Match? found;
@@ -2841,10 +2934,9 @@ class _Pattern {
       }
       final spec = spot.spec!;
       if (at < words.length) {
-        for (final v in _vocabulary.valuesAt(key.param, spec, words, at)) {
+        for (final v in line.valuesAt(_vocabulary, key.param, spec, at)) {
           final end = at + v.length;
-          if (v.style == spot.style &&
-              !_vocabulary.isCutShort(key.param, spec, words, at, end)) {
+          if (v.style == spot.style) {
             take(_Piece(at, end, key: key, value: v.value, style: v.style));
           }
         }
@@ -2864,7 +2956,7 @@ class _Pattern {
   /// editor applies it, and their usual beats. Null when they do not say what
   /// the line does: when one value rules out another, or when a count inside
   /// the line is not of the beats they have.
-  List<Figure>? figuresFor(_Match match, [_Work? work]) {
+  _Reading? figuresFor(_Match match, [_Work? work]) {
     work?.left -= _stepsPerFigure * taught.figures.length;
     final figures = <Figure>[];
     for (final (f, figure) in taught.figures.indexed) {
@@ -2926,7 +3018,7 @@ class _Pattern {
                       _beatsOf(_taxonomy, f.$2) ==
                       _beatsOf(_taxonomy, taught.figures[f.$1]),
                 ))
-        ? figures
+        ? (figures: figures, values: read)
         : null;
   }
 }
@@ -2975,6 +3067,21 @@ Figure _withBeats(Taxonomy taxonomy, Figure figure) => figure.copyWith(
   params: {...figure.params, 'beats': _beatsOf(taxonomy, figure)},
 );
 
+/// Whether [a] and [b] have the same values, whatever the beats.
+bool _sameValues(Map<String, Object?> a, Map<String, Object?> b) {
+  int others(Map<String, Object?> values) =>
+      values.length - (values.containsKey('beats') ? 1 : 0);
+  if (others(a) != others(b)) return false;
+  for (final MapEntry(:key, :value) in a.entries) {
+    if (key == 'beats') continue;
+    final other = b[key];
+    if (other == null && !b.containsKey(key)) return false;
+    // Most are words or numbers.
+    if (value != other && !_deep.equals(value, other)) return false;
+  }
+  return true;
+}
+
 /// Whether two readings are the same dancing: the same moves with the same
 /// values, stated or by default, and the same [notes]. Beats don't count, since
 /// a lesson's own stay with its line.
@@ -2985,8 +3092,6 @@ bool _sameMeaning(
   bool notes = true,
 }) {
   if (a.length != b.length) return false;
-  Map<String, Object?> values(Figure figure) =>
-      {...taxonomy.effectiveParams(figure)}..remove('beats');
   for (var i = 0; i < a.length; i++) {
     if (a[i].isContainer || b[i].isContainer) {
       if (a[i] != b[i]) return false;
@@ -2994,7 +3099,10 @@ bool _sameMeaning(
     }
     if (taxonomy.resolvedMoveId(a[i]) != taxonomy.resolvedMoveId(b[i]) ||
         (notes && (a[i].note ?? '') != (b[i].note ?? '')) ||
-        !_deep.equals(values(a[i]), values(b[i]))) {
+        !_sameValues(
+          taxonomy.effectiveParams(a[i]),
+          taxonomy.effectiveParams(b[i]),
+        )) {
       return false;
     }
   }
