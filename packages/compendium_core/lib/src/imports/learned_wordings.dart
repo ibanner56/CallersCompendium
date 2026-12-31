@@ -1511,6 +1511,23 @@ String _bareWord(String raw) {
   return raw.substring(start, end);
 }
 
+/// Whether [line] has the count [beats] at its start or end.
+bool lineHasCount(String line, int beats) {
+  final (:text, beats: count) = _splitCount(line);
+  // One at each end leaves the first in the text.
+  return count == beats || count != 0 && _splitCount(text).beats == beats;
+}
+
+/// [line], which was kept with the count [beats] (0 for none), with that count
+/// in it: at its end, or in front of a line with another count, since that is
+/// where an import takes one off such a line (`(8) zork the wibble (12) swing`).
+String lineWithCount(String line, int beats) =>
+    beats == 0 || lineHasCount(line, beats)
+    ? line
+    : _anyCount.hasMatch(line)
+    ? '($beats) $line'
+    : '$line ($beats)';
+
 /// [line] and the count at its end or start, or 0 for none. Another count stays
 /// in the line, where no value is read from it, unless it is the same one again
 /// (`(8) circle left (8)`).

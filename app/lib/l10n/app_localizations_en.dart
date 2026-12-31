@@ -12822,6 +12822,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get importLinesReadAgainFailed =>
+      'Your choices were saved, but the imported dances couldn\'t be updated. To apply them, open \"Re-check unrecognized figures\" in Settings.';
+
+  @override
   String unreadLinesAskTitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

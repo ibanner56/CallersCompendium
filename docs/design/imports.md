@@ -62,6 +62,14 @@ fetch → RawRecord → parse → StructuredDraft → canonicalize → dedupe �
 Adapters implement a small interface (`discover() / fetch() / parse()`) in the
 pure-Dart core → each adapter unit-tested against fixture files.
 
+Between **parse** and **canonicalize**, `ImportPipeline.plan`'s `reparse` reads the
+lines a draft has as `importGap` customs again (`StructuredDraft.reparsedBy`). The
+app passes what the caller has taught it
+([ADR-015](../adr/015-learning-a-callers-wordings.md) §5), which is asked about
+those lines only and never for a published source (`hasCallersOwnLines`). The
+draft's labels, repeated passages and quality score are those of the figures it
+has then, so the review counts them as structured, and dedupe compares them.
+
 ## Author resolution (resolve-or-create seam)
 
 Free-text sources (CallersBox, ContraDB — JSON and HTML — and Caller's Companion

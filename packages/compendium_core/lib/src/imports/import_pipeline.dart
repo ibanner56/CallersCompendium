@@ -8,6 +8,7 @@ import '../model/dance_link.dart';
 import '../model/difficulty_level.dart';
 import '../model/enums.dart';
 import '../model/provenance.dart';
+import '../storage/figure_reparse.dart';
 import '../storage/repositories/choreographer_repository.dart';
 import '../storage/repositories/dance_repository.dart';
 import '../storage/repositories/difficulty_level_repository.dart';
@@ -330,6 +331,11 @@ class ImportPipeline {
   /// [index] should be a fresh [buildDedupeIndex] snapshot; if omitted, one is
   /// built automatically.
   ///
+  /// With [reparse], each parsed dance's figures are read again by it before the
+  /// dance is compared with the collection or reviewed
+  /// ([StructuredDraft.reparsedBy]): the app reads them with what the caller has
+  /// taught it (ADR-015).
+  ///
   /// Parsing and deduping are CPU-bound and their awaits complete without
   /// waiting on anything, so on a large batch (a ~20,000-dance `.USR` is ~40 s
   /// of parsing, then a scan of every record against the whole collection) the
@@ -346,6 +352,7 @@ class ImportPipeline {
     DedupeIndex? index,
     double threshold = DedupeIndex.defaultThreshold,
     bool preserveCanonicalDifficultyIds = false,
+    FigureReparser? reparse,
     void Function(int processed, int total)? onProgress,
     Duration yieldInterval = const Duration(milliseconds: 25),
   }) async {
@@ -430,6 +437,7 @@ class ImportPipeline {
       StructuredDraft draft;
       try {
         draft = adapter.parse(raw);
+        if (reparse != null) draft = draft.reparsedBy(reparse);
         if (_difficultyLevels != null) {
           draft = _resolveConfiguredDifficulty(
             draft,

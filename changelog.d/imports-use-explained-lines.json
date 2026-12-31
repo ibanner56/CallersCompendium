@@ -1,0 +1,14 @@
+{
+  "id": "imports-use-explained-lines",
+  "user_visible": true,
+  "app": {
+    "added": [
+      "Imports of your own files are read with the rules you have created. If a spreadsheet, a text file, a Caller's Companion library or a Dance Organiser database still has lines the app doesn't recognize, it asks after the import whether you want to choose figures for them, and then changes those lines in all the dances you just imported."
+    ]
+  },
+  "core": {
+    "added": [
+      "`ImportPipeline.plan` takes a `reparse` that reads the lines each draft has as text again (`StructuredDraft.reparsedBy`). `reparseImportGapFigures` and `reparseImportGapFiguresIn` take `justImported`, `unreadLineOf` gives the line that a figure was kept from, and `hasCallersOwnLines` says whether a source's wording is the caller's own."
+    ]
+  }
+}

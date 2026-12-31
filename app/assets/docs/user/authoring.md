@@ -1489,8 +1489,8 @@ whether you changed the match or not.
   can differ.
 - Lines already in your dances don't change. To read them with your rules,
   [re-check them](#fix-figures-an-import-could-not-read).
-- Lines you [import](./imports.md) are read without what you have taught the app,
-  and you aren't asked about them.
+- Dances you [import](./imports.md#read-an-import-with-your-rules) from your own files
+  are read with your rules too. Dances from ContraDB and The Caller's Box aren't.
 - The app keeps up to 1,000 learned figures. Each line you explain counts as one,
   even if it stands for several figures. After that the app still puts your answer
   in the dance, and says that it couldn't save the line. You can
@@ -1501,7 +1501,8 @@ whether you changed the match or not.
 
 #### Go through the lines that weren't recognized
 
-When you [add several figures at once](#add-several-figures-at-once) and some of the
+When you [add several figures at once](#add-several-figures-at-once), or
+[import your own files](./imports.md#read-an-import-with-your-rules), and some of the
 lines aren't recognized, the app asks whether you want to choose figures for them:
 
 - **Not now** keeps them as text.
@@ -1512,9 +1513,9 @@ Select a line to choose its figure, as for a line you type. The app saves a rule
 it, and any other line it can now read leaves the list too. You don't have to do
 them all: select **Done** when you have had enough, and the rest stay as text.
 
-The figures you choose take the place of their lines in the dance when you close the
-list. That is a step of its own, so one **Undo** brings the text back. The rules you
-saved stay.
+The figures you choose take the place of their lines when you close the list. In the
+dance editor that is a step of its own, so one **Undo** brings the text back. The rules
+you saved stay.
 
 #### See why a line was read that way
 

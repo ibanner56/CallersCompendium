@@ -12002,6 +12002,10 @@
   "@unreadLinesAlsoRead": {
     "x-sourceSha256": "16ecb1ca3d2a83e0b17ccaa7dba03b85681f84d8f73b3ae3c254b5a60ee956b8"
   },
+  "importLinesReadAgainFailed": "Vos choix ont été enregistrés, mais les danses importées n’ont pas pu être mises à jour. Pour les appliquer, ouvrez « Revérifier les figures non reconnues » dans les Paramètres.",
+  "@importLinesReadAgainFailed": {
+    "x-sourceSha256": "0691529acc7d94f907f914b5fe5d871c6bce3dc551a224edef683110f08f7f58"
+  },
   "unreadLinesAskTitle": "{count, plural, =1{{count} ligne n’a pas été reconnue} other{{count} lignes n’ont pas été reconnues}}",
   "@unreadLinesAskTitle": {
     "x-sourceSha256": "23690759c6d98709009baaa6d90e28ef9987ca822d963c41c9799bfaf7369006"

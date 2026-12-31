@@ -361,8 +361,7 @@ machine.
 
 ## 5. In the app
 
-The prompt, the reasons, the review screen and pasted text are built (§9).
-So is re-checking lines saved before a lesson. Imports are still to come.
+All of this is built (§9).
 
 Lessons apply to lines the caller types or pastes and to imports of their own
 files, and not to published sources (*the maintainer decided*, §8, question 2).
@@ -394,6 +393,19 @@ files, and not to published sources (*the maintainer decided*, §8, question 2).
    rows don't ask again one by one, since the caller has just said no to that; and a
    contra dance's line that only says which way the dancers face isn't asked about,
    since it is part of the figure above it.
+
+   An import is read with the lessons before it is reviewed
+   (`ImportPipeline.plan`'s `reparse`), so the review counts what they read, and
+   its unread lines are offered once the dances are saved (`unreadLinesStepFor`).
+   The dances are then read again with the answers. *Author's calls*: the question
+   comes after the import's result and not in the review, so that an import can be
+   finished, or undone, without it; it is asked for a spreadsheet, a text
+   document, a Caller's Companion library and a Dance Organiser database, but not
+   for a dance or program another caller shared, whose words are theirs, though
+   lessons do read one; it isn't asked for a dance that was opened in the
+   editor from the review; and, as in pasted text, a contra dance's line that only
+   says which way the dancers face isn't asked about, though an import leaves it as
+   text.
 3. **Why.** A row read from a typed or pasted line has a button until the dance being
    edited is saved. Its tooltip says what read the line: the app's own reader, or
    which rules. A tap also shows what each word was taken for
@@ -422,13 +434,16 @@ files, and not to published sources (*the maintainer decided*, §8, question 2).
    saved, and the app doesn't offer to read any again. "Re-check unrecognized
    figures" uses the lessons when the caller opens it (*the maintainer decided*,
    §8, question 6), but not for a dance that came from a published source, even
-   where it arrived in an app file (`GenericJsonAdapter.externalIdFor`): that is
+   where it arrived in an app file, if its id there names the source
+   (`GenericJsonAdapter.externalIdFor`; older ones may not): that is
    the author's reading of question 2. There a lesson is asked in the same order
    as when a line is typed (§3.3), and one line may become several figures.
    *Author's calls*: a reading that would change how many beats the stored line
    takes isn't used, since that count is the caller's too, and a line in a group
    stays text. Rejected: taking the lesson's count, which would change the length
-   of dances the caller isn't looking at.
+   of dances the caller isn't looking at. A dance that is just being imported has
+   one exception (`justImported`): a line that was explained with that very count
+   takes the beats the caller gave it then, as it does when it is typed.
 6. **Words in brackets as a note.** The caller can choose that the words in
    brackets that end a line are always kept as a note (*the maintainer decided*,
    §8, question 12). It is off until they turn it on, in the prompt for a line
@@ -584,10 +599,10 @@ where each remark began.
    should count, is still open.
 7. Pasted text, imports, and "Re-check unrecognized figures" with lessons.
 
-Stages 1 to 6 are built, and pasted text and Re-check of stage 7. Issue
-[#3389](https://github.com/ibanner56/CallersCompendium/issues/3389) tracks the
-rest, with acceptance criteria. Stage 2 came before the prompt because a lesson
-that is lost teaches callers not to bother.
+All seven are built. Issue
+[#3389](https://github.com/ibanner56/CallersCompendium/issues/3389) has their
+acceptance criteria. Stage 2 came before the prompt because a lesson that is lost
+teaches callers not to bother.
 
 ## 10. Consequences
 

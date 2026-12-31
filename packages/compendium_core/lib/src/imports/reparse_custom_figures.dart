@@ -36,6 +36,7 @@ import 'ecd_bars.dart';
 import 'while_container.dart' show forwardAndBackSide, parseMeanwhileSide;
 import 'ecd_figure_parser.dart';
 import 'figure_front_end_fan_out.dart';
+import 'heading_lines.dart';
 import 'free_text_entry.dart';
 import 'learned_wordings.dart';
 import 'square_name_reader.dart';
@@ -167,6 +168,11 @@ const int maxReparseTextLength = 2000;
 /// meanwhile or a step of a sequence, which the app asks nobody to explain
 /// *(author's calls)*.
 ///
+/// With [justImported], for figures that an import has just read, nothing but the
+/// lessons is asked. A line that the caller explained with its very count then has
+/// the beats they gave it, as when it is typed; Re-check goes through dances they
+/// aren't looking at, so there it keeps its own *(author's call)*.
+///
 /// [counterparts] is the shipped counterparts ([shippedCounterparts]) unless
 /// a test gives others: which forms lend to the dance, in what order, and
 /// which of their figures it shadows.
@@ -182,6 +188,7 @@ FigureReparseOutcome reparseImportGapFigures(
   FigureCounterparts? counterparts,
   DialectsByForm? dialects,
   LearnedWordings? lessons,
+  bool justImported = false,
 }) {
   FigureReparseOutcome reparse() => _reparseImportGapFigures(
     figures,
@@ -192,9 +199,10 @@ FigureReparseOutcome reparseImportGapFigures(
     beatsPerBar: beatsPerBar,
     source: source,
     dialect: dialects?.forForm(taxonomy?.form ?? DanceForm.contra),
-    lessons: _hasCallersOwnLines(source, externalId: externalId)
+    lessons: hasCallersOwnLines(source, externalId: externalId)
         ? lessons
         : null,
+    justImported: justImported,
   );
   return source == ProvenanceSource.callersbox && formation != null
       ? withDanceFormation(formation, reparse)
@@ -207,6 +215,7 @@ FigureReparseOutcome reparseImportGapFigures(
 FigureReparser reparseImportGapFiguresIn(
   DialectsByForm dialects, {
   LearnedWordings Function(DanceForm form)? lessonsFor,
+  bool justImported = false,
 }) =>
     (
       figures, {
@@ -228,6 +237,7 @@ FigureReparser reparseImportGapFiguresIn(
       formation: formation,
       dialects: dialects,
       lessons: lessonsFor?.call(taxonomy?.form ?? DanceForm.contra),
+      justImported: justImported,
     );
 
 FigureReparseOutcome _reparseImportGapFigures(
@@ -240,6 +250,7 @@ FigureReparseOutcome _reparseImportGapFigures(
   Dialect? dialect,
   FigureCounterparts? counterparts,
   LearnedWordings? lessons,
+  required bool justImported,
 }) {
   final borrowFor = taxonomy?.form;
   BarTiming? timing;
@@ -300,13 +311,16 @@ FigureReparseOutcome _reparseImportGapFigures(
             phraseStructure: phraseStructure,
             dialect: dialect,
             startBeat: startBeat,
+            justImported: justImported,
           );
     if (learned != null) {
       place(withMarksOfReplaced(learned, figure));
       upgraded++;
       continue;
     }
-    final result = figure.isContainer
+    final result = justImported
+        ? null
+        : figure.isContainer
         ? _tryUpgradeContainer(
             figure,
             taxonomy,
@@ -349,7 +363,7 @@ FigureReparseOutcome _reparseImportGapFigures(
 /// 2). A dance that came in an app file from a published source still says so in its
 /// [externalId] (`GenericJsonAdapter.externalIdFor`). One that another caller wrote
 /// counts *(author's call: nothing stored tells it from the caller's own)*.
-bool _hasCallersOwnLines(ProvenanceSource? source, {String? externalId}) =>
+bool hasCallersOwnLines(ProvenanceSource? source, {String? externalId}) =>
     switch (source) {
       ProvenanceSource.callersbox ||
       ProvenanceSource.contradb ||
@@ -364,7 +378,7 @@ bool _hasCallersOwnLines(ProvenanceSource? source, {String? externalId}) =>
 
 final List<String> _publishedIds = [
   for (final source in ProvenanceSource.values)
-    if (source != ProvenanceSource.json && !_hasCallersOwnLines(source))
+    if (source != ProvenanceSource.json && !hasCallersOwnLines(source))
       '${source.name}:',
 ];
 
@@ -373,7 +387,8 @@ final List<String> _publishedIds = [
 ///
 /// Null too where they make it another length than it has now: its beats are
 /// part of what the caller said, whether in the line or in the editor. A lesson
-/// that reads it with that count is taken.
+/// that reads it with that count is taken, and with [justImported] one for the line
+/// with that very count, whatever beats it gives.
 List<Figure>? _readWithLessons(
   Figure figure,
   LearnedWordings lessons, {
@@ -384,6 +399,7 @@ List<Figure>? _readWithLessons(
   required PhraseStructure? phraseStructure,
   required Dialect? dialect,
   required int startBeat,
+  required bool justImported,
 }) {
   if (lessons.readsNothing) return null;
   final stored = _storedLine(figure);
@@ -430,7 +446,13 @@ List<Figure>? _readWithLessons(
       }
       length += _lengthOf(own, figure);
     }
-    return beats > 0 && length != beats ? null : figures;
+    final keepsBeats =
+        beats == 0 ||
+        length == beats ||
+        justImported &&
+            learned?.kind == LearnedReadingKind.exact &&
+            lineHasCount(line, beats);
+    return keepsBeats ? figures : null;
   }
 
   // As stored, then in the words of the caller's dialect ([_tryUpgrade]), where
@@ -439,9 +461,10 @@ List<Figure>? _readWithLessons(
     null,
     if (dialect != null && canonicalizeText(text, dialect) != text) dialect,
   }) {
+    final counted = lineWithCount(text, beats);
     final figures =
         read(text, dialect) ??
-        (beats > 0 ? read('$text ($beats)', dialect) : null);
+        (counted != text ? read(counted, dialect) : null);
     if (figures == null) continue;
     return [
       for (final (i, read) in figures.indexed)
@@ -485,6 +508,18 @@ bool _fitsPhrase(
     !figure.isSequence ||
     phraseStructure != null &&
         figure.beats <= phraseStructure.phraseBeatsAt(startBeat);
+
+/// The line to ask the caller about for [figure], an entry of a dance's own list,
+/// with the count it has: one that an import or free-text entry couldn't read
+/// (ADR-015). Null for any other, and for one that reads as a heading
+/// ([readsAsHeading]), which is no figure to choose.
+String? unreadLineOf(Figure figure) {
+  if (!figure.isStep || readsAsHeading(figure)) return null;
+  final stored = _storedLine(figure);
+  if (stored == null) return null;
+  final (:text, :beats) = stored;
+  return lineWithCount(text, beats);
+}
 
 /// The line that [figure] was kept from and the beats it has, 0 for none, where
 /// it is one an import or free-text entry couldn't read; else null.

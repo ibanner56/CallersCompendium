@@ -1,6 +1,8 @@
 // The lines that the app could not read, as the caller goes through them
 // (ADR-015): the order they are in, and what an answer does to the others, also
 // when it can't be kept.
+import 'dart:async';
+
 import 'package:compendium_app/src/data/unread_lines_review.dart';
 import 'package:compendium_app/src/data/wording_lessons_controller.dart';
 import 'package:compendium_core/compendium_core.dart';
@@ -101,6 +103,35 @@ void main() {
       expect(states.map((s) => s.length), [3, 2]);
       // Now that it is kept, it is there once.
       expect(review.lessonsFor(DanceForm.contra), hasLength(1));
+    },
+  );
+
+  test(
+    'an answer given while the lines are still read again for the one before '
+    'it keeps its line off the list',
+    () async {
+      final lessons = WordingLessonsController(
+        openTestRepositories().wordingLessons,
+      );
+      addTearDown(lessons.dispose);
+      final reads = <Completer<Iterable<String>>>[];
+      final review = UnreadLinesReview(lessons, {
+        DanceForm.contra: ['zork', 'blit', 'frob'],
+      }, readAgain: (_, _) => (reads..add(Completer())).last.future);
+      addTearDown(review.dispose);
+      Future<void> answer() =>
+          review.answer(review.remaining.first, [_swing], exactOnly: false);
+      final first = answer();
+      final second = answer();
+      await pumpEventQueue();
+      expect(reads, hasLength(2));
+      // As the lines were before the second answer.
+      reads.first.complete(['blit', 'frob']);
+      await first;
+      expect(_texts(review), ['frob']);
+      reads.last.complete(['frob']);
+      await second;
+      expect(_texts(review), ['frob']);
     },
   );
 
