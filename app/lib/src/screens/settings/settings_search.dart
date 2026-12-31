@@ -898,7 +898,15 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
     'dialect.explainedLines',
     SettingsSection.dialect,
     (l) => l.explainedLinesTitle,
-    keywords: ['unrecognized', 'learn', 'teach', 'abbreviations', 'free text'],
+    keywords: [
+      'unrecognized',
+      'learn',
+      'teach',
+      'abbreviations',
+      'free text',
+      'brackets',
+      'note',
+    ],
     visible: (context) => WordingLessonsScope.maybeOf(context) != null,
   ),
   SettingsSearchEntry(

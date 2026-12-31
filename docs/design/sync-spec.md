@@ -5830,7 +5830,9 @@ first client build that advertises `weekendsAndSeries.v1` (§7.2).
 **`wordingLessons.v1`.** Gates every settings key that starts with
 `wording_lesson:`, tombstones included: one lesson, a line the user explained to
 the app and the figures it means, is one setting record
-([ADR-015](../adr/015-learning-a-callers-wordings.md) §6, added 2026-12-30). A
+([ADR-015](../adr/015-learning-a-callers-wordings.md) §6, added 2026-12-30). It
+also gates `keep_bracketed_remarks` (added 2026-12-31), whether the user keeps the
+words in brackets that end a line as a note, which only matters with lessons. A
 build that does not know the prefix keeps such a record whole (ADR-004) but
 reads no line with it, so they wait for every device to advertise the
 capability. Two devices that each explain the same line while offline hold two
@@ -5842,8 +5844,9 @@ advertises the capability from the change that lets a user explain a line, so it
 is subject to *Rollout*: a device on a build that lists every other capability
 but this one holds it closed and is named for it, while what the others gate
 publishes past it. The server validates the prefix through the registry it is
-built from, so it MUST be deployed before the first client build that advertises
-`wordingLessons.v1` (§7.2).
+built from, so it MUST be deployed, with the prefix and `keep_bracketed_remarks`,
+before the first client build that advertises `wordingLessons.v1` and has them
+(§7.2). A server that was deployed with the prefix alone refuses the setting.
 
 **Server.** The server needs no code for the gate. It validates settings keys
 and record kinds through the registry it is built from, so it MUST be deployed

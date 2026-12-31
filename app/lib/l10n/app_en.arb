@@ -17046,7 +17046,7 @@
   "@explainLineNotRemembered": {
     "description": "Error after the user said what a line means: the answer is used where it was asked, but storing the line failed (ADR-015)."
   },
-  "explainLineLimitReached": "The figure was added, but this line couldn't be saved: you've reached the limit of {count} learned figures.",
+  "explainLineLimitReached": "The figure was added, but this line couldn't be saved: you've reached the limit of {count} learned figures. To make room, delete some under Learned figures in Settings.",
   "@explainLineLimitReached": {
     "description": "Error after the user said what a line means: the answer is used where it was asked, but the app holds the most lines it can (ADR-015). {count} is that number.",
     "placeholders": {
@@ -17056,6 +17056,32 @@
         "example": "1000"
       }
     }
+  },
+  "explainLineRuleLimitReached": "The rule couldn't be saved: you've reached the limit of {count} learned figures. To make room, delete some under Learned figures in Settings.",
+  "@explainLineRuleLimitReached": {
+    "description": "Shown when a rule can't be saved because the caller has as many as the app keeps. Learned figures is explainedLinesTitle.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "explainLineKeepRemarks": "Always keep words in brackets as a note",
+  "@explainLineKeepRemarks": {
+    "description": "Checkbox on the screen where the caller creates a rule, for a line that ends in words in brackets. The same choice as keepRemarksTitle, from now on and for every line."
+  },
+  "explainLineKeepRemarksHelp": "The app won't ask about them again at the end of a line, even if they change the figure, as \"(no balance)\" does. You can turn this off under Learned figures in Settings.",
+  "@explainLineKeepRemarksHelp": {
+    "description": "Under explainLineKeepRemarks. Learned figures is explainedLinesTitle."
+  },
+  "keepRemarksTitle": "Keep words in brackets as a note",
+  "@keepRemarksTitle": {
+    "description": "Switch on the Learned figures screen, and the setting's name where a sync names it."
+  },
+  "keepRemarksHelp": "When a line ends in words in brackets, as in \"hey for four (to a new neighbor)\", the app reads the rest and keeps those words as the figure's note without asking, even if they change the figure, as \"(no balance)\" does.",
+  "@keepRemarksHelp": {
+    "description": "Under keepRemarksTitle. The example is a line as a caller types it."
   },
   "explainLineOwnFigures": "Your own figures aren't available here. To type one by name, add a shorthand for it in Settings.",
   "@explainLineOwnFigures": {

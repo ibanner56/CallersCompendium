@@ -11966,9 +11966,29 @@
   "@explainLineNotRemembered": {
     "x-sourceSha256": "261e73b71a56934daa15a234248055aef664eff9bd559d9f7c920236961f421e"
   },
-  "explainLineLimitReached": "La figure a été ajoutée, mais cette ligne n’a pas pu être enregistrée : vous avez atteint la limite de {count} figures apprises.",
+  "explainLineLimitReached": "La figure a été ajoutée, mais cette ligne n’a pas pu être enregistrée : vous avez atteint la limite de {count} figures apprises. Pour faire de la place, supprimez-en sous « Figures apprises » dans les Paramètres.",
   "@explainLineLimitReached": {
-    "x-sourceSha256": "d04a35ed3f07d40dec86eb17206b6e946c5884444d4b19f071bcece144599481"
+    "x-sourceSha256": "7824766b8dff9e08e00c8db94a111cf13dc7d66bf87a4c2af10f8ce8fc5db053"
+  },
+  "explainLineRuleLimitReached": "La règle n’a pas pu être enregistrée : vous avez atteint la limite de {count} figures apprises. Pour faire de la place, supprimez-en sous « Figures apprises » dans les Paramètres.",
+  "@explainLineRuleLimitReached": {
+    "x-sourceSha256": "1317177c5f3140bcbb6751520f6da9e19c5b124b12d248c996a8f2155ceb0c16"
+  },
+  "explainLineKeepRemarks": "Toujours garder les mots entre parenthèses comme note",
+  "@explainLineKeepRemarks": {
+    "x-sourceSha256": "83f5bb19afa57c6720009c046a4c15cfdcc9996b2c429d3fe6098a13e4bb1240"
+  },
+  "explainLineKeepRemarksHelp": "L’application ne vous interrogera plus à leur sujet en fin de ligne, même s’ils modifient la figure, comme « (no balance) ». Vous pouvez désactiver cette option sous « Figures apprises » dans les Paramètres.",
+  "@explainLineKeepRemarksHelp": {
+    "x-sourceSha256": "327c292d27c8374942266b0b7b283315e27ddbe9cc1b165bded539e630fb58c3"
+  },
+  "keepRemarksTitle": "Garder les mots entre parenthèses comme note",
+  "@keepRemarksTitle": {
+    "x-sourceSha256": "196aef438576d1b24c0627a76546c6893b55c6018c7217b1e7556afee84d1097"
+  },
+  "keepRemarksHelp": "Lorsqu’une ligne se termine par des mots entre parenthèses, comme « hey for four (to a new neighbor) », l’application lit le reste et garde ces mots comme note de la figure sans vous demander, même s’ils modifient la figure, comme « (no balance) ».",
+  "@keepRemarksHelp": {
+    "x-sourceSha256": "6c3e335650cc126c770b6983b3fd1ef8e0508869c81a7a94c21266fb831add57"
   },
   "explainLineOwnFigures": "Vos propres figures ne sont pas disponibles ici. Pour en taper une, ajoutez-lui une abréviation dans les Paramètres.",
   "@explainLineOwnFigures": {

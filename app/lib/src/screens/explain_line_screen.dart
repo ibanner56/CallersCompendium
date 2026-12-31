@@ -7,9 +7,12 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/app_localizations.dart';
 import '../data/active_dialect_scope.dart';
 import '../data/display_defaults.dart';
+import '../data/keep_remarks.dart';
 import '../data/repositories_scope.dart';
 import '../data/show_custom_figures_scope.dart';
 import '../data/unread_lines_review.dart' show LessonKept;
+import '../data/wording_lessons_controller.dart';
+import '../data/wording_lessons_scope.dart';
 import '../editor/draft_text.dart';
 import '../editor/figure_draft.dart';
 import '../editor/figure_entry_controller.dart';
@@ -37,6 +40,9 @@ String lessonKeptMessage(
   required bool isPlaced,
 }) => switch (kept) {
   LessonKept.kept => l10n.explainLineRemembered(shortenedLine(line)),
+  LessonKept.limitReached when !isPlaced => l10n.explainLineRuleLimitReached(
+    wordingLessonMaxCount,
+  ),
   _ when !isPlaced => l10n.eventRuleSaveFailed,
   LessonKept.limitReached => l10n.explainLineLimitReached(
     wordingLessonMaxCount,
@@ -290,6 +296,7 @@ class _ExplainLineScreenState extends State<ExplainLineScreen> {
     markEnteredNew(_drafts);
     convertDraftText(_drafts, _shown);
     _countedMove = _drafts.singleOrNull?.move;
+    if (_withoutRemark.isEmpty) _giveRemark();
     _initialFigures = _figures();
     _startedIncomplete = _isIncomplete;
     _relearn(_initialFigures);
@@ -308,6 +315,80 @@ class _ExplainLineScreenState extends State<ExplainLineScreen> {
   /// [text], stored with canonical role words, in those of the dialect.
   String _shown(String text) =>
       _proseRenderer.renderFreeText(text, widget.dialect);
+
+  /// The words in brackets that end the line, or null.
+  late final String? _remark = remarkOf(widget.line);
+
+  /// The caller's lessons, or null where there are none to change what the app
+  /// does with [_remark].
+  late final WordingLessonsController? _lessons = _remark == null
+      ? null
+      : WordingLessonsScope.maybeReadOf(context);
+
+  /// Whether to offer to keep words in brackets as a note from now on: for a line
+  /// that has some, until the caller has chosen that.
+  late final bool _offersToKeep = !(_lessons?.keepRemarks.value ?? true);
+
+  /// Whether they are to be kept.
+  late bool _keepsRemark = _lessons?.keepRemarks.value ?? false;
+
+  /// The figure whose note is [_remark], once one has been given it or had it.
+  FigureDraft? _remarked;
+
+  /// Whether that note was there already, and not given by [_giveRemark].
+  bool _hadRemark = false;
+
+  /// The figures the screen opened with when the last had no such note: that is
+  /// what the caller said the line means, `(no balance)` included, so while any of
+  /// them is here no figure is given one.
+  late final Set<FigureDraft> _withoutRemark = {
+    if (_remark != null && !_isRemark(_drafts.lastOrNull?.note ?? ''))
+      ..._drafts,
+  };
+
+  /// Whether [note] is [_remark], which the line may have in other capitals.
+  bool _isRemark(String note) {
+    String said(String text) =>
+        canonicalizeText(text.trim(), widget.dialect).toLowerCase();
+    return said(note) == said(_remark!);
+  }
+
+  /// Gives the last figure [_remark] as its note where they are to be kept, once
+  /// it has a move, unless it has a note: the note is that of the whole line, so it
+  /// moves on when another figure becomes the last. A lesson with that note says
+  /// what the line means without them too.
+  void _giveRemark() {
+    final last = _drafts.lastOrNull;
+    if (!_keepsRemark ||
+        last == null ||
+        last.move == null && !last.isContainerDraft ||
+        _drafts.any(_withoutRemark.contains)) {
+      return;
+    }
+    final given = _remarked;
+    // The caller may have changed the note, or removed it.
+    if (last == given || given != null && !_isRemark(given.note)) return;
+    // A copy of the figure that has it comes with it.
+    if (_isRemark(last.note)) {
+      _hadRemark = given == null || _hadRemark;
+    } else if (last.note.trim().isNotEmpty) {
+      return;
+    }
+    given?.note = '';
+    last.note = _remark!.trim();
+    _remarked = last;
+  }
+
+  /// Whether [_remark] is to be kept, as the caller chose here.
+  void _setKeepsRemark(bool value) => _changed(() {
+    _keepsRemark = value;
+    if (value) return;
+    // The note that this gave goes again, unless the caller has changed it.
+    if (_remarked case final draft? when !_hadRemark && _isRemark(draft.note)) {
+      draft.note = '';
+    }
+    _remarked = null;
+  });
 
   /// The figures as a lesson keeps them, without the rows that have no move.
   List<Figure> _figures() => [
@@ -331,6 +412,7 @@ class _ExplainLineScreenState extends State<ExplainLineScreen> {
     change?.call();
     _figuresError = null;
     _giveCount();
+    _giveRemark();
     final figures = _figures();
     _relearning?.cancel();
     // All the caller's lessons are gone through for this, so not at each letter
@@ -431,6 +513,9 @@ class _ExplainLineScreenState extends State<ExplainLineScreen> {
       scrollToError(context, _figuresErrorKey);
       return;
     }
+    if (_offersToKeep && _keepsRemark) {
+      unawaited(setKeepRemarks(context, value: true));
+    }
     Navigator.of(context).pop((figures: figures, exactOnly: _exactOnly));
   }
 
@@ -472,6 +557,7 @@ class _ExplainLineScreenState extends State<ExplainLineScreen> {
     return DiscardChangesGuard(
       dirty:
           _exactOnly != widget.exactOnly ||
+          _offersToKeep && _keepsRemark ||
           _isIncomplete && !_startedIncomplete ||
           !listEquals(figures, _initialFigures),
       child: Scaffold(
@@ -611,6 +697,16 @@ class _ExplainLineScreenState extends State<ExplainLineScreen> {
               value: _exactOnly,
               onChanged: (value) => setState(() => _exactOnly = value ?? false),
             ),
+            if (_offersToKeep)
+              CheckboxListTile(
+                key: const ValueKey('explain-line-keep-remarks'),
+                contentPadding: EdgeInsets.zero,
+                controlAffinity: ListTileControlAffinity.leading,
+                title: Text(l10n.explainLineKeepRemarks),
+                subtitle: Text(l10n.explainLineKeepRemarksHelp),
+                value: _keepsRemark,
+                onChanged: (value) => _setKeepsRemark(value ?? false),
+              ),
             if (figures.isNotEmpty) ...[
               const SizedBox(height: AppSpacing.xs),
               NoticeCard(

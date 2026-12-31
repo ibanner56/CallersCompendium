@@ -12970,8 +12970,32 @@ class AppLocalizationsFr extends AppLocalizations {
         intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
-    return 'La figure a été ajoutée, mais cette ligne n’a pas pu être enregistrée : vous avez atteint la limite de $countString figures apprises.';
+    return 'La figure a été ajoutée, mais cette ligne n’a pas pu être enregistrée : vous avez atteint la limite de $countString figures apprises. Pour faire de la place, supprimez-en sous « Figures apprises » dans les Paramètres.';
   }
+
+  @override
+  String explainLineRuleLimitReached(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'La règle n’a pas pu être enregistrée : vous avez atteint la limite de $countString figures apprises. Pour faire de la place, supprimez-en sous « Figures apprises » dans les Paramètres.';
+  }
+
+  @override
+  String get explainLineKeepRemarks =>
+      'Toujours garder les mots entre parenthèses comme note';
+
+  @override
+  String get explainLineKeepRemarksHelp =>
+      'L’application ne vous interrogera plus à leur sujet en fin de ligne, même s’ils modifient la figure, comme « (no balance) ». Vous pouvez désactiver cette option sous « Figures apprises » dans les Paramètres.';
+
+  @override
+  String get keepRemarksTitle => 'Garder les mots entre parenthèses comme note';
+
+  @override
+  String get keepRemarksHelp =>
+      'Lorsqu’une ligne se termine par des mots entre parenthèses, comme « hey for four (to a new neighbor) », l’application lit le reste et garde ces mots comme note de la figure sans vous demander, même s’ils modifient la figure, comme « (no balance) ».';
 
   @override
   String get explainLineOwnFigures =>

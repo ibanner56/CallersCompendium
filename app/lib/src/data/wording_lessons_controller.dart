@@ -8,9 +8,21 @@ import '../diagnostics/error_log.dart';
 /// Backed by [WordingLessonRepository]. A change made here is written before it
 /// is shown, and [load] picks up those that a sync or a restore made.
 class WordingLessonsController extends ChangeNotifier {
-  WordingLessonsController(this._lessons);
+  WordingLessonsController(this._lessons, {ValueNotifier<bool>? keepRemarks})
+    : keepRemarks = keepRemarks ?? ValueNotifier(false) {
+    this.keepRemarks.addListener(_keepRemarksChanged);
+  }
 
   final WordingLessonRepository _lessons;
+
+  /// Whether words in brackets that end a line are kept as a note without asking
+  /// ([LearnedWordings]), as the caller may choose.
+  final ValueNotifier<bool> keepRemarks;
+
+  void _keepRemarksChanged() {
+    _wordings.clear();
+    notifyListeners();
+  }
 
   List<TaughtLesson> _taught = const [];
   Map<bool, List<TaughtLesson>>? _heldNow;
@@ -53,6 +65,7 @@ class WordingLessonsController extends ChangeNotifier {
       _wordings[form] ??= LearnedWordings(
         lessonsFor(form),
         taxonomy: shippedTaxonomies.forForm(form),
+        keepRemarks: keepRemarks.value,
       );
 
   /// The [taught] lessons of dances of [form].
@@ -164,6 +177,7 @@ class WordingLessonsController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    keepRemarks.removeListener(_keepRemarksChanged);
     super.dispose();
   }
 }

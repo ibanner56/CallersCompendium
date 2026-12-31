@@ -144,6 +144,14 @@ void main() {
       },
     );
 
+    test('whether words in brackets are kept as a note waits on '
+        'wordingLessons.v1, as the lessons do (#3389)', () {
+      expect(
+        build.capabilityFor(SyncRecordKind.setting, 'keep_bracketed_remarks'),
+        SyncCapabilities.wordingLessonsV1,
+      );
+    });
+
     test('the Weekends and series toggle waits on weekendsAndSeries.v1 '
         '(#2349)', () {
       expect(

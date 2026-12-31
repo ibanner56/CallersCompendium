@@ -1555,6 +1555,30 @@ line you have created a rule for, the latest first, with the figures it stands f
 
 Dances you already have stay as they are when you change or delete a rule here.
 
+The app keeps up to 1,000 rules. At that limit it can't save another until you
+delete one here.
+
+#### Keep words in brackets as a note
+
+Lines often end in a remark, as in `neighbor zork (to a new neighbor)`. When the app
+knows a line only without its remark, it asks, since a remark can change the figure,
+as `(no balance)` does. If yours seldom do, you can have such words kept as the
+figure's note without being asked:
+
+- When you create a rule for a line that ends in words in brackets, select **Always
+  keep words in brackets as a note**. The app does so from then on.
+- Or turn on **Keep words in brackets as a note** in **Learned figures**. Turn it off
+  there to be asked again.
+
+While this is on, a figure you choose for such a line gets the words as its note. If
+you leave them there, the rule also covers the line without them, and with others in
+their place, where the app can't read it by itself. If a remark does change the
+figure, choose the figure it makes and remove the note.
+
+Words in brackets that have a count or an amount, such as `(12 beats)` or
+`(left 1 1/2)`, aren't covered: that is part of the figure, so the app still asks about
+a line that it can't read with them.
+
 ### Figure shorthands
 
 If you type the same run of figures over and over, teach it to the app once as

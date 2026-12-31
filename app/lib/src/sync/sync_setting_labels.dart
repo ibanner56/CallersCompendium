@@ -140,6 +140,7 @@ String? syncSettingLabel(AppLocalizations l10n, String key) => switch (key) {
   'shorthand_mappings' => l10n.settingsDefaultsFigureShorthandsTitle,
   'compound_shorthands' => l10n.shorthandsCompoundTitle,
   'user_figure_shorthands' => l10n.shorthandsUserFigureSyncLabel,
+  'keep_bracketed_remarks' => l10n.keepRemarksTitle,
   'show_glossary' => l10n.settingsExperimentalShowGlossaryTitle,
   'show_custom_figures' => l10n.settingsExperimentalShowCustomFiguresTitle,
   'show_repertoire_dashboard' => l10n.settingsExperimentalShowRepertoireTitle,

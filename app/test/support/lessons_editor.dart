@@ -3,6 +3,7 @@
 import 'dart:convert';
 
 import 'package:compendium_app/src/data/active_dialect_scope.dart';
+import 'package:compendium_app/src/data/keep_remarks.dart';
 import 'package:compendium_app/src/data/repositories_scope.dart';
 import 'package:compendium_app/src/data/display_defaults.dart';
 import 'package:compendium_app/src/data/shorthand_mappings_controller.dart';
@@ -21,7 +22,7 @@ import 'test_repositories.dart';
 /// Lessons that can't be kept: [teach] fails with [error], unless it is null, and
 /// waits for [after] first.
 class UnkeptLessons extends WordingLessonsController {
-  UnkeptLessons(super.repository, this.error, {this.after});
+  UnkeptLessons(super.repository, this.error, {this.after, super.keepRemarks});
 
   final Object? error;
   final Future<void>? after;
@@ -56,6 +57,7 @@ Future<CompendiumRepositories> pumpLessonsEditor(
   String phraseStructure = '',
   Object? keepError,
   Future<void>? keepAfter,
+  bool keepRemarks = false,
   Dialect? dialect,
   ShorthandMapping? shorthand,
   String? ownToken,
@@ -84,6 +86,7 @@ Future<CompendiumRepositories> pumpLessonsEditor(
     repos.wordingLessons,
     keepError,
     after: keepAfter,
+    keepRemarks: ValueNotifier(keepRemarks),
   );
   addTearDown(controller.dispose);
   for (final MapEntry(key: text, value: figures) in lessons.entries) {
@@ -136,7 +139,13 @@ Future<CompendiumRepositories> pumpLessonsEditor(
             child: ShorthandMappingsScope(
               controller: shorthands,
               child: scope
-                  ? WordingLessonsScope(controller: controller, child: child!)
+                  ? KeepRemarksScope(
+                      notifier: controller.keepRemarks,
+                      child: WordingLessonsScope(
+                        controller: controller,
+                        child: child!,
+                      ),
+                    )
                   : child!,
             ),
           ),

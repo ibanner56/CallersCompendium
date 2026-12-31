@@ -543,7 +543,7 @@ fvm dart run packages/compendium_core/tool/generate_data_classification_doc.dart
 
 Declared as a `const String …Key` in `app/lib` or a `packages/*/lib` library; classified here so the catalogue has one source of truth. `settings.value_json` is `deviceLocal` at the column level so a blanket sync cannot happen by accident — these entries decide what actually travels.
 
-**162 settings keys**: 103 shareable, 16 device-local, 41 device-scoped, 1 protocol-identifier, 1 store-address. 5 personal data by category.
+**163 settings keys**: 104 shareable, 16 device-local, 41 device-scoped, 1 protocol-identifier, 1 store-address. 5 personal data by category.
 
 | Key | Category | Subject | Egress | Why |
 | --- | --- | --- | --- | --- |
@@ -645,6 +645,7 @@ Declared as a `const String …Key` in `app/lib` or a `packages/*/lib` library; 
 | `history_order_ignore_unperformed` | `dpv:NonPersonalData` | app user | shareable |  |
 | `horizontal_top_nav` | `dpv:NonPersonalData` | app user | shareable |  |
 | `horizontal_top_nav_size` | `dpv:NonPersonalData` | app user | shareable |  |
+| `keep_bracketed_remarks` | `dpv:NonPersonalData` | app user | shareable |  |
 | `last_backup_at` | `dpv:NonPersonalData` | — | device-scoped | Belongs to this installation, not the user. Applying it on another device would be wrong rather than merely useless. |
 | `last_used_collection_sort` | `dpv:NonPersonalData` | app user | shareable |  |
 | `last_used_collection_sort_direction` | `dpv:NonPersonalData` | app user | shareable |  |

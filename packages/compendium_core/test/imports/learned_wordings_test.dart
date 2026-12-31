@@ -1,8 +1,6 @@
 import 'package:compendium_core/compendium_core.dart';
 import 'package:compendium_core/src/imports/counted_figures.dart'
     show maxCountedFigures;
-import 'package:compendium_core/src/imports/borrowed_figure_reading.dart'
-    show leavesLineUnread;
 import 'package:compendium_core/testing.dart';
 import 'package:test/test.dart';
 
@@ -2699,6 +2697,198 @@ void main() {
     ]) {
       expect(countOfLine(line), count, reason: line);
     }
+  });
+
+  group('with remarks kept as notes', () {
+    LearnedWordings keeping(
+      Map<String, List<Figure>> lessons, {
+      Set<String> exactOnly = const {},
+    }) => LearnedWordings(
+      [
+        for (final MapEntry(:key, :value) in lessons.entries)
+          _lesson(key, value, exactOnly: exactOnly.contains(key)),
+      ],
+      taxonomy: contraTaxonomy,
+      keepRemarks: true,
+    );
+    final swing = _swing('partners');
+    final toNew = {
+      'partner zork (to N2)': [swing.copyWith(note: 'to N2')],
+    };
+
+    test('a line reads without its remark, which is its note', () {
+      final wordings = keeping({
+        'robins half hey right': [_halfHey],
+      });
+      final read = wordings.read('larks full hey left (to new N) (12)');
+      final figure = read.figures.single;
+      expect(figure.note, 'to new N');
+      expect(figure.params['pass1'], 'role1s');
+      expect(figure.params['beats'], 12);
+      expect(read.learned!.unstated, isEmpty);
+      expect(read.learned!.lessonIds, ['robins half hey right']);
+      // Nothing about one that a lesson leaves open, or that no lesson reads.
+      wordings.leaves('half hey left (to new N)');
+      const unread = 'blit (to new N)';
+      expect(wordings.read(unread).figures, _builtIn(unread));
+    });
+
+    test('a lesson whose note is its remark is learned without it', () {
+      final wordings = keeping(toNew);
+      expect(wordings.figure('neighbor zork (and smile)').note, 'and smile');
+      expect(wordings.figure('neighbor zork').note, isNull);
+      expect(
+        wordings.figure('partner zork (to N2)'),
+        toNew.values.single.single,
+      );
+      // Of another line than the lesson's own.
+      expect(
+        wordings.read('partner zork').learned!.kind,
+        LearnedReadingKind.pattern,
+      );
+      // Only if they are kept.
+      _taught(toNew).leaves('partner zork (to N3)');
+    });
+
+    test('but not where the remark may say something of the figure', () {
+      for (final figure in [swing, swing.copyWith(note: 'smile')]) {
+        final wordings = keeping({
+          'partner zork (to N2)': [figure],
+        });
+        wordings.leaves('partner zork (to N3)');
+        wordings.leaves('partner zork');
+      }
+    });
+
+    test('an amount is not a remark, but part of what the line says', () {
+      final wordings = keeping(toNew);
+      const amounts = [
+        ...['3 places', '1x', '1 1/2x', '¾ round', 'x2', 'X 3', 'twice'],
+        ...['half', 'once and a half', 'all the way around', '3/4'],
+        ...['two times', '2nd time', 'only 3 places', '4 bars', '1–4'],
+        ...['4 changes', '3 passes', 'repeat 3 times', 'x3 total', '8 cts'],
+        ...['nine times', '3 times through', '2 to 3 places', '4 measures'],
+        // Whatever it is that there are so many of.
+        ...['2 zorks', 'two whole zorks', '12ct', '1/2way', '¾way'],
+        ...['fifteen beats', 'a few times', 'on count 4', 'full circle'],
+        ...[
+          'left 1 1/2',
+          'left 1½',
+          'go once and a half',
+          'just the first half',
+        ],
+        ...['robins pass right, 1/2', 'ring 3', 'by right .75', 'half as slow'],
+        ...[
+          'full hey',
+          'whole hey',
+          'go full',
+          'left three',
+          'go x2',
+          'go two',
+        ],
+        ...['left all the way', 'left a third', 'around seven eighths'],
+      ];
+      expect([
+        for (final amount in amounts) ?remarkOf('zork ($amount)'),
+      ], isEmpty);
+      for (final amount in amounts) {
+        wordings.leaves('partner zork ($amount)');
+      }
+      // Nor of a line that the app's own reader leaves for its amount.
+      for (final line in [
+        'partner allemande left (3 places)',
+        'robins chain (twice)',
+        'petronella (x3)',
+        'long lines forward and back (¾ round)',
+      ]) {
+        expect(leavesLineUnread(_builtIn(line)), isTrue, reason: line);
+        wordings.leaves(line);
+      }
+      expect(remarkOf('zork (all of it)'), 'all of it');
+      expect(remarkOf('zork (to N2)'), 'to N2');
+      expect(remarkOf('zork (2nd neighbor)'), '2nd neighbor');
+      expect(remarkOf('zork (1s cross)'), '1s cross');
+      expect(remarkOf('zork (third neighbor)'), 'third neighbor');
+      expect(remarkOf('zork (four ladies pass)'), 'four ladies pass');
+      expect(remarkOf('zork (step back, turn away)'), 'step back, turn away');
+    });
+
+    test('a count beside a remark, or in the place of one, is the count', () {
+      final wordings = keeping(toNew);
+      for (final (line, note) in [
+        ('partner zork (12 beats)', null),
+        ('partner zork (12beats)', null),
+        ('partner zork (to N3) (12 beats)', 'to N3'),
+        ('partner zork (to N3) 12 beats', 'to N3'),
+        ('partner zork 12 beats', null),
+      ]) {
+        final figure = wordings.figure(line);
+        expect((figure.beats, figure.note), (12, note), reason: line);
+      }
+    });
+
+    test('they are kept for a suggestion too', () {
+      final wordings = keeping({
+        'half zork right (to N2)': [_halfHey.copyWith(note: 'to N2')],
+      });
+      final guess = wordings.candidates('half zork (and smile)').single;
+      expect(guess.figures.single.note, 'and smile');
+    });
+
+    test('nor for a lesson for its own line only', () {
+      keeping(toNew, exactOnly: {toNew.keys.single}).leaves('partner zork');
+    });
+
+    test('nor where two such lessons disagree', () {
+      final wordings = keeping({
+        ...toNew,
+        'partner zork (slowly)': [
+          _allemande('partners', 'left').copyWith(note: 'slowly'),
+        ],
+      });
+      wordings.leaves('partner zork (to N3)');
+      wordings.leaves('partner zork');
+    });
+
+    test('and a lesson for the line itself comes first', () {
+      final wordings = keeping({
+        'partner zork': [_allemande('partners', 'left')],
+        ...toNew,
+      });
+      expect(wordings.figure('partner zork (to N3)').move, 'allemande');
+    });
+
+    test('a count or an amount in brackets is no remark', () {
+      final wordings = keeping(toNew);
+      wordings.leaves('partner zork (3/4)');
+      expect(withoutRemark('zork (8)'), isNull);
+      expect(withoutRemark('zork (to N2) (8)'), 'zork (8)');
+      expect(withoutRemark('zork (to N2).'), 'zork');
+      expect(withoutRemark('(to N2)'), isNull);
+      expect(remarkOf('zork (to N2) (8)'), 'to N2');
+    });
+
+    test('a line that the caller or the app reads whole keeps its reading', () {
+      final wordings = keeping({
+        'robins half hey right': [_halfHey],
+        'robins half hey right (zork)': [swing],
+      });
+      expect(wordings.figure('robins half hey right (zork)').move, 'swing');
+      const own = 'partner swing (to new neighbor)';
+      expect(wordings.read(own).figures, _builtIn(own));
+    });
+
+    test('a line with a shorthand that this reader can\'t tell stays', () {
+      final read =
+          keeping({
+            'robins half hey right': [_halfHey],
+          }).resolve(
+            'robins half hey right (to new N)',
+            builtIn: _builtIn,
+            inParts: false,
+          );
+      expect(read.learned, isNull);
+    });
   });
 
   group('a remark in brackets that ends a line', () {

@@ -426,9 +426,16 @@ typedef _WaitingLine = ({
 
   /// What the beats of the line's bars depend on.
   (BarTiming?, String?, int) bars,
-  LearnedReading? learned,
+
+  /// What the line reads as, or null while no lesson reads it. It may need none,
+  /// once the remark that ends it is kept as a note.
+  ResolvedLine? read,
   LearnedReading? guess,
 });
+
+extension on _WaitingLine {
+  bool get hasGuess => guess != null || read != null;
+}
 
 class _FigureListEditorState extends State<FigureListEditor> {
   /// The id of the draft currently "cut" (awaiting a paste destination), or
@@ -926,13 +933,19 @@ class _FigureListEditorState extends State<FigureListEditor> {
     if (last != null && identical(last.lessons, lessons) && last.bars == bars) {
       return last;
     }
-    final learned = index == -1
+    final read = index == -1
         ? null
-        : _readLine(index, reading.shownIn(_dialect)).learned;
+        : _readLine(index, reading.shownIn(_dialect));
+    final learned = read?.learned;
+    final isRead =
+        learned != null ||
+        read != null &&
+            WordingLessonsScope.maybeReadOf(context)!.keepRemarks.value &&
+            !leavesLineUnread(read.figures);
     return _waitingLines[reading] = (
       lessons: lessons,
       bars: bars,
-      learned: learned,
+      read: isRead ? read : null,
       // A suggestion knows nothing of a shorthand that the line has for one of
       // its figures.
       guess:
@@ -960,7 +973,7 @@ class _FigureListEditorState extends State<FigureListEditor> {
   )) {
     null => announcement,
     final reading =>
-      '$announcement ${UnreadLineNotice.message(_l10n, hasGuess: _waitingLine(reading).guess != null)}',
+      '$announcement ${UnreadLineNotice.message(_l10n, hasGuess: _waitingLine(reading).hasGuess)}',
   };
 
   /// The beats that the app takes the unread [line] at [index] to state in a way
@@ -1083,13 +1096,21 @@ class _FigureListEditorState extends State<FigureListEditor> {
     final l10n = _l10n;
     final line = reading.shownIn(_dialect);
     final index = _indexOf(reading);
-    final guess = toCorrect == null ? _waitingLine(reading).guess : null;
+    final waiting = toCorrect == null ? _waitingLine(reading) : null;
+    final guess = waiting?.guess;
     final timing = context
         .getInheritedWidgetOfExactType<BarTimingScope>()
         ?.timing;
     final count = index == -1 ? null : _countOf(index, line);
     final startBeat = timing == null || index == -1 ? 0 : _startBeatOf(index);
     final rule = lessons.lessonFor(reading.line, form);
+    // Those that can be read before this answer, which the caller may have undone.
+    final readable = {
+      for (final draft in widget.drafts)
+        if (_unreadLineOf(draft) case final other?
+            when _waitingLine(other).read != null)
+          other,
+    };
     final answer = await Navigator.of(context).push<ExplainedLine>(
       MaterialPageRoute(
         builder: (_) => ExplainLineScreen(
@@ -1100,7 +1121,8 @@ class _FigureListEditorState extends State<FigureListEditor> {
           mixer: widget.mixer,
           formationShape: widget.formationShape,
           moveParamDefaults: widget.moveParamDefaults,
-          guess: toCorrect ?? guess?.figures ?? const [],
+          guess:
+              toCorrect ?? guess?.figures ?? waiting?.read?.figures ?? const [],
           guessTaught: toCorrect == null
               ? guess?.taught ?? const {}
               : {for (final (i, _) in toCorrect.indexed) i},
@@ -1116,12 +1138,11 @@ class _FigureListEditorState extends State<FigureListEditor> {
       ),
     );
     if (answer == null) return;
-    // Not one that could be read before, which the caller may have undone.
     final others = {
       if (mounted)
         for (final draft in widget.drafts)
           if (_unreadLineOf(draft) case final other?
-              when other != reading && _waitingLine(other).learned == null)
+              when other != reading && !readable.contains(other))
             other,
     };
     var placed = 0;
@@ -1156,12 +1177,10 @@ class _FigureListEditorState extends State<FigureListEditor> {
       exactOnly: answer.exactOnly,
     );
     var read = 0;
-    if (kept == LessonKept.kept) {
-      answered?.hasReason = true;
-      if (mounted) {
-        setState(() {});
-        read = _readWaitingLines(others);
-      }
+    if (kept == LessonKept.kept) answered?.hasReason = true;
+    if (mounted) {
+      setState(() {});
+      read = _readWaitingLines(others);
     }
     messenger.showSnackBar(
       SnackBar(
@@ -1175,19 +1194,16 @@ class _FigureListEditorState extends State<FigureListEditor> {
     );
   }
 
-  /// Puts the figures of those [lines] that the caller's lessons read by now in
-  /// the place of their rows, and returns how many lines that is. It is an edit
-  /// of its own, so that undoing it leaves the answer that led to it.
+  /// Puts the figures of those [lines] that can be read by now in the place of
+  /// their rows, and returns how many lines that is. It is an edit of its own, so
+  /// that undoing it leaves the answer that led to it.
   int _readWaitingLines(Set<LineReading> lines) {
     final readings = {
       for (final (index, draft) in widget.drafts.indexed)
         if (_unreadLineOf(draft) case final reading?
             when lines.contains(reading))
-          if (_waitingLine(reading).learned case final learned?)
-            draft: _readingFor(index, reading.shownIn(_dialect), (
-              figures: learned.figures,
-              learned: learned,
-            )),
+          if (_waitingLine(reading).read case final read?)
+            draft: _readingFor(index, reading.shownIn(_dialect), read),
     };
     final placed = widget.onReplaceWithReadings?.call(readings) ?? 0;
     return placed > 0 ? readings.length : 0;
@@ -1289,12 +1305,15 @@ class _FigureListEditorState extends State<FigureListEditor> {
   ResolvedLine _readLine(int index, String line, {bool shorthands = true}) {
     final form = BorrowedFiguresScope.danceFormReadOf(context);
     // The reader would take the words of such a shorthand for the app's own.
-    final splitCounts = !anyCountedFigure(
+    bool hasCounted(String line) => anyCountedFigure(
       line,
       (words) => widget.isOwnShorthandToken?.call(words) ?? false,
     );
-    final inParts =
-        splitCounts && !splitTopLevel(line, ';').any(_isOwnShorthand);
+    bool hasOwn(String line) =>
+        hasCounted(line) || splitTopLevel(line, ';').any(_isOwnShorthand);
+    final splitCounts = !hasCounted(line);
+    final inParts = !hasOwn(line);
+    final bare = withoutRemark(line);
     List<Figure> builtIn(String line) => _builtInReading(
       index,
       line,
@@ -1314,6 +1333,7 @@ class _FigureListEditorState extends State<FigureListEditor> {
                 dialect: _dialect,
                 splitCounts: splitCounts,
                 inParts: inParts,
+                mayKeepRemark: bare == null || !hasOwn(bare),
               );
   }
 
@@ -1668,7 +1688,7 @@ class _FigureListEditorState extends State<FigureListEditor> {
             ? null
             : UnreadLineNotice(
                 key: _key('unread-${draft.id}'),
-                hasGuess: _waitingLine(unread).guess != null,
+                hasGuess: _waitingLine(unread).hasGuess,
                 onChoose: () => _explainLine(unread),
                 onSkip: () => _skipUnread(draft, unread),
               ),

@@ -18172,8 +18172,38 @@ abstract class AppLocalizations {
   /// Error after the user said what a line means: the answer is used where it was asked, but the app holds the most lines it can (ADR-015). {count} is that number.
   ///
   /// In en, this message translates to:
-  /// **'The figure was added, but this line couldn\'t be saved: you\'ve reached the limit of {count} learned figures.'**
+  /// **'The figure was added, but this line couldn\'t be saved: you\'ve reached the limit of {count} learned figures. To make room, delete some under Learned figures in Settings.'**
   String explainLineLimitReached(int count);
+
+  /// Shown when a rule can't be saved because the caller has as many as the app keeps. Learned figures is explainedLinesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The rule couldn\'t be saved: you\'ve reached the limit of {count} learned figures. To make room, delete some under Learned figures in Settings.'**
+  String explainLineRuleLimitReached(int count);
+
+  /// Checkbox on the screen where the caller creates a rule, for a line that ends in words in brackets. The same choice as keepRemarksTitle, from now on and for every line.
+  ///
+  /// In en, this message translates to:
+  /// **'Always keep words in brackets as a note'**
+  String get explainLineKeepRemarks;
+
+  /// Under explainLineKeepRemarks. Learned figures is explainedLinesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The app won\'t ask about them again at the end of a line, even if they change the figure, as \"(no balance)\" does. You can turn this off under Learned figures in Settings.'**
+  String get explainLineKeepRemarksHelp;
+
+  /// Switch on the Learned figures screen, and the setting's name where a sync names it.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep words in brackets as a note'**
+  String get keepRemarksTitle;
+
+  /// Under keepRemarksTitle. The example is a line as a caller types it.
+  ///
+  /// In en, this message translates to:
+  /// **'When a line ends in words in brackets, as in \"hey for four (to a new neighbor)\", the app reads the rest and keeps those words as the figure\'s note without asking, even if they change the figure, as \"(no balance)\" does.'**
+  String get keepRemarksHelp;
 
   /// On the screen where the user chooses the figures a line of text means, when they have made figures of their own (shorthandsCompoundTitle): why those are not offered, and what they can do.
   ///

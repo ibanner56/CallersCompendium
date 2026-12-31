@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/app_localizations.dart';
 import '../data/active_dialect_scope.dart';
 import '../data/figure_summary.dart';
+import '../data/keep_remarks.dart';
 import '../data/wording_lessons_controller.dart';
 import '../data/wording_lessons_scope.dart';
 import '../diagnostics/error_log.dart';
@@ -60,6 +61,14 @@ class ExplainedLinesScreen extends StatelessWidget {
           icon: EmptyState.glyph(context, Icons.lightbulb_outline),
           title: l10n.explainedLinesEmptyTitle,
           body: l10n.explainedLinesEmptyBody,
+        ),
+      if (lessons != null)
+        SwitchListTile(
+          key: const ValueKey('explained-lines-keep-remarks'),
+          title: Text(l10n.keepRemarksTitle),
+          subtitle: Text(l10n.keepRemarksHelp),
+          value: lessons.keepRemarks.value,
+          onChanged: (value) => setKeepRemarks(context, value: value),
         ),
     ];
     final between = <Widget>[

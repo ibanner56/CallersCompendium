@@ -38,8 +38,6 @@ import 'dart:math';
 
 import 'package:collection/collection.dart';
 import 'package:compendium_core/compendium_core.dart';
-import 'package:compendium_core/src/imports/borrowed_figure_reading.dart'
-    show leavesLineUnread;
 
 const _corpus = 'test/imports/fixtures/figure_text_corpus_golden.jsonl';
 final _taxonomy = contraTaxonomy;

@@ -746,7 +746,8 @@ customizing them.
   type them in a figure's **Move** box. See
   [Figure shorthands](./authoring.md#figure-shorthands).
 - **Learned figures** — the lines you have created a rule for, to change or delete,
-  and the abbreviations the app worked out from them. See
+  and the abbreviations the app worked out from them. **Keep words in brackets as a
+  note** is here too. See
   [Review your learned figures](./authoring.md#review-your-learned-figures).
 - **Walkthrough snippets** — your saved per-figure walkthrough wording.
   Review and edit the defaults reused by matching figures here. The first
