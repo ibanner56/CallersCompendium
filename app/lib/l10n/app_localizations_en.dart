@@ -12768,8 +12768,32 @@ class AppLocalizationsEn extends AppLocalizations {
         intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
-    return 'The figure was added, but this line couldn\'t be saved: you\'ve reached the limit of $countString learned figures.';
+    return 'The figure was added, but this line couldn\'t be saved: you\'ve reached the limit of $countString learned figures. To make room, delete some under Learned figures in Settings.';
   }
+
+  @override
+  String explainLineRuleLimitReached(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'The rule couldn\'t be saved: you\'ve reached the limit of $countString learned figures. To make room, delete some under Learned figures in Settings.';
+  }
+
+  @override
+  String get explainLineKeepRemarks =>
+      'Always keep words in brackets as a note';
+
+  @override
+  String get explainLineKeepRemarksHelp =>
+      'The app won\'t ask about them again at the end of a line, even if they change the figure, as \"(no balance)\" does. You can turn this off under Learned figures in Settings.';
+
+  @override
+  String get keepRemarksTitle => 'Keep words in brackets as a note';
+
+  @override
+  String get keepRemarksHelp =>
+      'When a line ends in words in brackets, as in \"hey for four (to a new neighbor)\", the app reads the rest and keeps those words as the figure\'s note without asking, even if they change the figure, as \"(no balance)\" does.';
 
   @override
   String get explainLineOwnFigures =>

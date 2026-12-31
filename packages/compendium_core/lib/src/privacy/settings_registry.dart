@@ -203,6 +203,7 @@ final Map<String, DataClassification> settingsClassifications = {
         'peers and backups, which still use it, round-trip it unchanged.',
   ),
   'aggressive_beats_update': _preference,
+  'keep_bracketed_remarks': _preference,
   'canonical_figure_text': _preference,
   'canonical_discouraged_terms': _preference,
 

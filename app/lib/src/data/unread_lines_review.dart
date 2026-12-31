@@ -106,6 +106,7 @@ class UnreadLinesReview extends ChangeNotifier {
       : LearnedWordings(
           lessonsFor(form),
           taxonomy: shippedTaxonomies.forForm(form),
+          keepRemarks: lessons.keepRemarks.value,
         );
 
   /// The ids of those [lessonsFor] dances of [form] that aren't kept: no saved rule

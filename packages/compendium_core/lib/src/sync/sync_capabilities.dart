@@ -185,8 +185,9 @@ final class SyncCapabilityPolicy {
   /// series toggle, and this build advertises it.
   ///
   /// [SyncCapabilities.wordingLessonsV1] (#3389) gates the caller's lessons
-  /// (every `wording_lesson:` key), and this build advertises it. The sync
-  /// server must already accept the prefix: deploy it before the first build
+  /// (every `wording_lesson:` key) and whether they keep words in brackets as a
+  /// note, and this build advertises it. The sync server must already accept the
+  /// prefix and that setting's key: deploy it, with both, before the first build
   /// that advertises this (sync-spec §6.15).
   static const SyncCapabilityPolicy build = SyncCapabilityPolicy(
     advertised: {
@@ -219,6 +220,7 @@ final class SyncCapabilityPolicy {
       'event_rule_order': SyncCapabilities.eventRulesV1,
       'event_rules_check_perform_swap': SyncCapabilities.eventRulesV1,
       'weekends_and_series_enabled': SyncCapabilities.weekendsAndSeriesV1,
+      'keep_bracketed_remarks': SyncCapabilities.wordingLessonsV1,
     },
     gatedSettingKeyPrefixes: {
       'program_template:': SyncCapabilities.programTemplatesV1,

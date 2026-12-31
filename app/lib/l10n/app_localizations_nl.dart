@@ -12890,8 +12890,32 @@ class AppLocalizationsNl extends AppLocalizations {
         intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
-    return 'De figuur is toegevoegd, maar deze regel kon niet worden opgeslagen: je hebt de limiet van $countString geleerde figuren bereikt.';
+    return 'De figuur is toegevoegd, maar deze regel kon niet worden opgeslagen: je hebt de limiet van $countString geleerde figuren bereikt. Verwijder er een paar onder Geleerde figuren in Instellingen om ruimte te maken.';
   }
+
+  @override
+  String explainLineRuleLimitReached(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'De regel kon niet worden opgeslagen: je hebt de limiet van $countString geleerde figuren bereikt. Verwijder er een paar onder Geleerde figuren in Instellingen om ruimte te maken.';
+  }
+
+  @override
+  String get explainLineKeepRemarks =>
+      'Woorden tussen haakjes altijd als notitie bewaren';
+
+  @override
+  String get explainLineKeepRemarksHelp =>
+      'De app vraagt er aan het einde van een regel niet meer naar, ook niet als ze de figuur veranderen, zoals “(no balance)”. Je kunt dit uitzetten onder Geleerde figuren in Instellingen.';
+
+  @override
+  String get keepRemarksTitle => 'Woorden tussen haakjes als notitie bewaren';
+
+  @override
+  String get keepRemarksHelp =>
+      'Als een regel eindigt met woorden tussen haakjes, zoals “hey for four (to a new neighbor)”, leest de app de rest en bewaart die woorden zonder te vragen als notitie van de figuur, ook als ze de figuur veranderen, zoals “(no balance)”.';
 
   @override
   String get explainLineOwnFigures =>

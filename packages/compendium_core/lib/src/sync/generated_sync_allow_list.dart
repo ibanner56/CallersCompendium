@@ -248,6 +248,7 @@ const Set<String> generatedShareableSettingsKeys = {
   'history_order_ignore_unperformed',
   'horizontal_top_nav',
   'horizontal_top_nav_size',
+  'keep_bracketed_remarks',
   'last_used_collection_sort',
   'last_used_collection_sort_direction',
   'last_used_dance_form',

@@ -15,6 +15,7 @@ import 'package:sqlite3/sqlite3.dart' as sql;
 
 import 'package:compendium_app/l10n/app_localizations.dart';
 import 'package:compendium_app/main.dart';
+import 'package:compendium_app/src/data/keep_remarks.dart';
 import 'package:compendium_app/src/data/set_list_share_scope.dart';
 import 'package:compendium_app/src/data/calling_card_settings_scope.dart';
 import 'package:compendium_app/src/data/app_database.dart';
@@ -90,6 +91,7 @@ import 'package:compendium_app/src/sync/sync_scope.dart';
 import 'package:compendium_app/src/sync/sync_http_client.dart';
 import 'package:compendium_app/src/sync/sync_network.dart';
 import 'package:compendium_app/src/data/window_service.dart';
+import 'package:compendium_app/src/data/wording_lessons_scope.dart';
 import 'package:compendium_app/src/diagnostics/crash_reporter.dart';
 import 'package:compendium_app/src/diagnostics/error_log.dart';
 import 'package:compendium_app/src/screens/app_shell.dart';
@@ -2861,6 +2863,12 @@ void main() {
           (
             key: kAggressiveBeatsUpdateKey,
             read: AggressiveBeatsUpdateScope.of,
+            defaultValue: false,
+          ),
+          (
+            key: kKeepBracketedRemarksKey,
+            read: (context) =>
+                WordingLessonsScope.maybeOf(context)!.keepRemarks.value,
             defaultValue: false,
           ),
           (

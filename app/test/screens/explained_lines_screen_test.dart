@@ -1,13 +1,18 @@
 // The list of the lines a caller has explained (ADR-015), to change or delete,
 // and the abbreviations worked out from them.
+import 'package:compendium_app/l10n/app_localizations.dart';
 import 'package:compendium_app/src/data/active_dialect_scope.dart';
 import 'package:compendium_app/src/data/confirm_before_delete_scope.dart';
 import 'package:compendium_app/src/data/display_defaults.dart';
+import 'package:compendium_app/src/data/keep_remarks.dart';
 import 'package:compendium_app/src/data/repositories_scope.dart';
+import 'package:compendium_app/src/data/unread_lines_review.dart';
 import 'package:compendium_app/src/data/wording_lessons_controller.dart';
 import 'package:compendium_app/src/data/wording_lessons_scope.dart';
+import 'package:compendium_app/src/editor/figure_draft.dart';
 import 'package:compendium_app/src/screens/explain_line_screen.dart';
 import 'package:compendium_app/src/screens/explained_lines_screen.dart';
+import 'package:compendium_app/src/widgets/figure_list_editor.dart';
 import 'package:compendium_core/compendium_core.dart';
 import 'package:compendium_core/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -95,7 +100,10 @@ Future<(CompendiumRepositories, _Lessons, WordingLessonsController)> _pump(
           dialects: dialects ?? standard,
           child: ConfirmBeforeDeleteScope(
             notifier: _asksFirst,
-            child: WordingLessonsScope(controller: controller, child: child!),
+            child: KeepRemarksScope(
+              notifier: controller.keepRemarks,
+              child: WordingLessonsScope(controller: controller, child: child!),
+            ),
           ),
         ),
       ),
@@ -145,6 +153,110 @@ Future<void> _menu(
 }
 
 void main() {
+  testWidgets('words in brackets are kept as a note once that is on', (
+    tester,
+  ) async {
+    final (repos, _, controller) = await _pump(
+      tester,
+      lessons: [
+        ('zork the wibble', [_swing('neighbors')], DanceForm.contra, false),
+      ],
+    );
+    String? note() => controller
+        .wordingsFor(DanceForm.contra)
+        .resolve('zork the wibble (to N2)', builtIn: parseFreeTextFigureEntry)
+        .learned
+        ?.figures
+        .single
+        .note;
+    final keeps = _k('explained-lines-keep-remarks');
+    expect(tester.widget<SwitchListTile>(keeps).value, isFalse);
+    expect(note(), isNull);
+    await _tap(tester, keeps);
+    expect(tester.widget<SwitchListTile>(keeps).value, isTrue);
+    expect(note(), 'to N2');
+    expect(await repos.settings.get(kKeepBracketedRemarksKey), isTrue);
+    await _tap(tester, keeps);
+    expect(note(), isNull);
+    expect(await repos.settings.get(kKeepBracketedRemarksKey), isFalse);
+  });
+
+  for (final isOn in [true, false]) {
+    testWidgets('a rule whose figure has no such note gets none by being '
+        'changed, ${isOn ? 'with the choice on' : 'or by making the choice'}', (
+      tester,
+    ) async {
+      final (_, _, controller) = await _pump(
+        tester,
+        lessons: [
+          ('zork (no balance)', [_swing('neighbors')], DanceForm.contra, false),
+        ],
+      );
+      controller.keepRemarks.value = isOn;
+      await _tap(tester, _row(controller.taught.single));
+      final list = tester.widget<FigureListEditor>(
+        find.byType(FigureListEditor),
+      );
+      list.drafts.single.params['beats'] = 12;
+      list.onChanged();
+      await tester.pumpAndSettle();
+      if (!isOn) await _tap(tester, _k('explain-line-keep-remarks'));
+      await _tap(tester, _k('explain-line-save'));
+      expect(controller.keepRemarks.value, isTrue);
+      final figure = controller.taught.single.lesson.figures.single;
+      expect((figure.params['beats'], figure.note), (12, null));
+    });
+  }
+
+  testWidgets('the words that a rule keeps are those of its last figure', (
+    tester,
+  ) async {
+    final (_, _, controller) = await _pump(
+      tester,
+      lessons: [
+        (
+          'zork (to N2)',
+          [_swing('neighbors'), _swing('partners').copyWith(note: 'to N2')],
+          DanceForm.contra,
+          false,
+        ),
+      ],
+    );
+    controller.keepRemarks.value = true;
+    Future<List<String?>> edit(void Function(List<FigureDraft>) change) async {
+      await _tap(tester, _row(controller.taught.single));
+      final list = tester.widget<FigureListEditor>(
+        find.byType(FigureListEditor),
+      );
+      change(list.drafts);
+      list.onChanged();
+      await tester.pumpAndSettle();
+      await _tap(tester, _k('explain-line-save'));
+      return [
+        for (final figure in controller.taught.single.lesson.figures)
+          figure.note,
+      ];
+    }
+
+    expect(await edit((drafts) => drafts.insert(0, drafts.removeLast())), [
+      null,
+      'to N2',
+    ]);
+    expect(await edit((drafts) => drafts.removeLast()), ['to N2']);
+  });
+
+  test('at the limit it says what to do, for a rule with no figure placed', () {
+    final l10n = lookupAppLocalizations(const Locale('en'));
+    String message({required bool isPlaced}) => lessonKeptMessage(
+      l10n,
+      LessonKept.limitReached,
+      'zork',
+      isPlaced: isPlaced,
+    );
+    expect(message(isPlaced: false), l10n.explainLineRuleLimitReached(1000));
+    expect(message(isPlaced: true), l10n.explainLineLimitReached(1000));
+  });
+
   testWidgets('it says how to get a line when there is none', (tester) async {
     await _pump(tester);
     expect(_k('explained-lines-empty'), findsOneWidget);

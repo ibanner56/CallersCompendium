@@ -51,6 +51,7 @@ import 'src/data/formation_colors_scope.dart';
 import 'src/data/import_error_labels.dart';
 import 'src/data/import_io.dart';
 import 'src/data/incoming_file_channel.dart';
+import 'src/data/keep_remarks.dart';
 import 'src/data/locale_scope.dart';
 import 'src/data/migration_error_labels.dart';
 import 'src/data/migration_guard.dart';
@@ -811,6 +812,12 @@ class _CompendiumAppState extends State<CompendiumApp>
     decode: CallingCardSettings.fromJson,
     encode: (v) => v.toJson(),
   );
+  final _keepRemarksNotifier = PreferenceNotifier<bool>(
+    key: kKeepBracketedRemarksKey,
+    defaultValue: false,
+    decode: (Object? v) => v is bool ? v : false,
+    encode: (v) => v,
+  );
   final _aggressiveBeatsUpdateNotifier = PreferenceNotifier<bool>(
     key: kAggressiveBeatsUpdateKey,
     defaultValue: false,
@@ -1235,6 +1242,7 @@ class _CompendiumAppState extends State<CompendiumApp>
     );
     _wordingLessons = WordingLessonsController(
       _appData.repositories.wordingLessons,
+      keepRemarks: _keepRemarksNotifier,
     );
     _userFigures = UserFiguresController(_appData.repositories.userGlossary);
     _walkthroughSnippets = WalkthroughSnippetLibraryController(
@@ -1540,6 +1548,7 @@ class _CompendiumAppState extends State<CompendiumApp>
     _suggestionSettingsNotifier,
     _callingCardSettingsNotifier,
     _aggressiveBeatsUpdateNotifier,
+    _keepRemarksNotifier,
     _confirmBeforeDeleteNotifier,
     _undoPromptSecondsNotifier,
     _venueEntityModeNotifier,
@@ -2695,6 +2704,7 @@ class _CompendiumAppState extends State<CompendiumApp>
     _suggestionSettingsNotifier.dispose();
     _callingCardSettingsNotifier.dispose();
     _aggressiveBeatsUpdateNotifier.dispose();
+    _keepRemarksNotifier.dispose();
     _confirmBeforeDeleteNotifier.dispose();
     _undoPromptSecondsNotifier.dispose();
     _venueEntityModeNotifier.dispose();
@@ -3444,6 +3454,7 @@ class _CompendiumAppState extends State<CompendiumApp>
       notifier: _callingCardSettingsNotifier,
       child: child,
     ),
+    (child) => KeepRemarksScope(notifier: _keepRemarksNotifier, child: child),
     (child) => AggressiveBeatsUpdateScope(
       notifier: _aggressiveBeatsUpdateNotifier,
       child: child,

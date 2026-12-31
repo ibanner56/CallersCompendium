@@ -610,9 +610,12 @@ class DanceEditorForm extends StatelessWidget {
       bool shorthands = true,
     }) {
       // The reader would take a figure's words for the app's own.
-      final divides =
-          splitCounts &&
-          !(ownShorthands && anyCountedFigure(text, _isOwnShorthandToken));
+      bool hasCounted(String text) =>
+          ownShorthands && anyCountedFigure(text, _isOwnShorthandToken);
+      bool hasOwn(String text) =>
+          ownShorthands && splitTopLevel(text, ';').any(_isCountedOwnShorthand);
+      final divides = splitCounts && !hasCounted(text);
+      final bare = withoutRemark(text);
       List<Figure> own(String text) =>
           builtIn(text, splitCounts: divides, shorthands: shorthands);
       return lessons == null
@@ -624,9 +627,8 @@ class DanceEditorForm extends StatelessWidget {
               shorthands: shorthands ? shorthandMappings : null,
               dialect: dialect,
               splitCounts: divides,
-              inParts:
-                  !ownShorthands ||
-                  !splitTopLevel(text, ';').any(_isCountedOwnShorthand),
+              inParts: !hasOwn(text),
+              mayKeepRemark: bare == null || !hasCounted(bare) && !hasOwn(bare),
             );
     }
 

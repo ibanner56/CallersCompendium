@@ -12312,8 +12312,31 @@ class AppLocalizationsJa extends AppLocalizations {
         intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
-    return 'フィギュアは追加されましたが、この行は保存できませんでした。学習したフィギュアの上限（$countString件）に達しています。';
+    return 'フィギュアは追加されましたが、この行は保存できませんでした。学習したフィギュアの上限（$countString件）に達しています。空きを作るには、設定の「学習したフィギュア」でいくつか削除してください。';
   }
+
+  @override
+  String explainLineRuleLimitReached(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'ルールを保存できませんでした。学習したフィギュアの上限（$countString件）に達しています。空きを作るには、設定の「学習したフィギュア」でいくつか削除してください。';
+  }
+
+  @override
+  String get explainLineKeepRemarks => 'かっこ内の言葉を常にノートとして残す';
+
+  @override
+  String get explainLineKeepRemarksHelp =>
+      '行の終わりにある場合、「(no balance)」のようにフィギュアの意味を変える言葉でも、アプリは確認しなくなります。設定の「学習したフィギュア」でオフにできます。';
+
+  @override
+  String get keepRemarksTitle => 'かっこ内の言葉をノートとして残す';
+
+  @override
+  String get keepRemarksHelp =>
+      '「hey for four (to a new neighbor)」のように、行の終わりのかっこ内に言葉がある場合、アプリは残りを読み取り、その言葉を確認なしでフィギュアのノートとして残します。「(no balance)」のようにフィギュアの意味を変える言葉でも同じです。';
 
   @override
   String get explainLineOwnFigures =>

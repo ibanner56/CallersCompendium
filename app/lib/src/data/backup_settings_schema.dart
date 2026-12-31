@@ -93,6 +93,7 @@ import 'program_templates.dart'
         tryDecodeProgramTemplate,
         tryDecodeProgramTemplateDefault,
         tryDecodeProgramTemplateOrder;
+import 'keep_remarks.dart' show kKeepBracketedRemarksKey;
 import 'locale_scope.dart' show kLocaleKey;
 import 'mark_all_sets_status_scope.dart' show kMarkAllSetsStatusKey;
 import 'set_list_share_scope.dart'
@@ -170,6 +171,7 @@ final Map<String, bool Function(Object?)> _backupSettingValidators = {
     // backup from an older version, which reads it, round-trips it.
     kFreeTextEntryKey,
     kAggressiveBeatsUpdateKey,
+    kKeepBracketedRemarksKey,
     kReduceMotionKey,
     kVerboseFigureRenderingKey,
     kDecimalTurnsKey,

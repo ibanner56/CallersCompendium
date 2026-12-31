@@ -12818,8 +12818,32 @@ class AppLocalizationsDa extends AppLocalizations {
         intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
-    return 'Figuren blev tilføjet, men linjen kunne ikke gemmes: Du har nået grænsen på $countString lærte figurer.';
+    return 'Figuren blev tilføjet, men linjen kunne ikke gemmes: Du har nået grænsen på $countString lærte figurer. Slet nogle under Lærte figurer i Indstillinger for at få plads.';
   }
+
+  @override
+  String explainLineRuleLimitReached(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Reglen kunne ikke gemmes: Du har nået grænsen på $countString lærte figurer. Slet nogle under Lærte figurer i Indstillinger for at få plads.';
+  }
+
+  @override
+  String get explainLineKeepRemarks =>
+      'Behold altid ord i parentes som en note';
+
+  @override
+  String get explainLineKeepRemarksHelp =>
+      'Appen spørger ikke om dem igen, når de står sidst på en linje, heller ikke hvis de ændrer figuren, som \"(no balance)\" gør. Du kan slå det fra under Lærte figurer i Indstillinger.';
+
+  @override
+  String get keepRemarksTitle => 'Behold ord i parentes som en note';
+
+  @override
+  String get keepRemarksHelp =>
+      'Når en linje slutter med ord i parentes, som i \"hey for four (to a new neighbor)\", læser appen resten og beholder ordene som figurens note uden at spørge, også hvis de ændrer figuren, som \"(no balance)\" gør.';
 
   @override
   String get explainLineOwnFigures =>

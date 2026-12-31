@@ -8035,6 +8035,7 @@ void main() {
         'event_rule_order': SyncCapabilities.eventRulesV1,
         'event_rules_check_perform_swap': SyncCapabilities.eventRulesV1,
         'weekends_and_series_enabled': SyncCapabilities.weekendsAndSeriesV1,
+        'keep_bracketed_remarks': SyncCapabilities.wordingLessonsV1,
       });
       expect(SyncCapabilityPolicy.build.gatedGlossaryEntryKinds, {
         'term': SyncCapabilities.glossaryV2,

@@ -12928,8 +12928,32 @@ class AppLocalizationsDe extends AppLocalizations {
         intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
-    return 'Die Figur wurde hinzugefügt, aber diese Zeile konnte nicht gespeichert werden: Du hast das Limit von $countString gelernten Figuren erreicht.';
+    return 'Die Figur wurde hinzugefügt, aber diese Zeile konnte nicht gespeichert werden: Du hast das Limit von $countString gelernten Figuren erreicht. Lösche in den Einstellungen unter „Gelernte Figuren“ einige, um Platz zu schaffen.';
   }
+
+  @override
+  String explainLineRuleLimitReached(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Die Regel konnte nicht gespeichert werden: Du hast das Limit von $countString gelernten Figuren erreicht. Lösche in den Einstellungen unter „Gelernte Figuren“ einige, um Platz zu schaffen.';
+  }
+
+  @override
+  String get explainLineKeepRemarks =>
+      'Wörter in Klammern immer als Notiz behalten';
+
+  @override
+  String get explainLineKeepRemarksHelp =>
+      'Die App fragt am Ende einer Zeile nicht mehr danach, auch wenn sie die Figur verändern, wie „(no balance)“. Du kannst das in den Einstellungen unter „Gelernte Figuren“ ausschalten.';
+
+  @override
+  String get keepRemarksTitle => 'Wörter in Klammern als Notiz behalten';
+
+  @override
+  String get keepRemarksHelp =>
+      'Endet eine Zeile mit Wörtern in Klammern, wie „hey for four (to a new neighbor)“, liest die App den Rest und behält diese Wörter ohne Rückfrage als Notiz der Figur, auch wenn sie die Figur verändern, wie „(no balance)“.';
 
   @override
   String get explainLineOwnFigures =>

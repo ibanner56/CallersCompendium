@@ -353,6 +353,33 @@ class LearnedReading {
     taught: taught,
   );
 
+  /// This reading, of another line than its lesson's: a [LearnedReadingKind.exact]
+  /// one is of the lesson's very line.
+  LearnedReading _likeAnother() => kind != LearnedReadingKind.exact
+      ? this
+      : LearnedReading(
+          figures: figures,
+          kind: LearnedReadingKind.pattern,
+          lessonIds: lessonIds,
+          pieces: pieces,
+          unstated: unstated,
+          taught: taught,
+        );
+
+  /// This reading as [figures], whose last has the line's [remark] as a note.
+  LearnedReading _withNote(List<Figure> figures, String remark) =>
+      LearnedReading(
+        figures: figures,
+        kind: kind,
+        lessonIds: lessonIds,
+        pieces: [
+          ...pieces,
+          LearnedPiece(remark, figure: figures.length - 1, isNote: true),
+        ],
+        unstated: unstated,
+        taught: taught,
+      );
+
   LearnedReading _withRemark(String remark) {
     final last = figures.length - 1;
     return LearnedReading(
@@ -412,10 +439,12 @@ typedef _ValueAt = ({int length, Object value, String style});
 class LearnedWordings {
   /// [lessons] in the order they were taught: of two for the same line, the
   /// later one holds. [taxonomy] is the one lines of the dance's form are read
-  /// with (`shippedTaxonomies.forForm`).
+  /// with (`shippedTaxonomies.forForm`). With [keepRemarks], words in brackets at
+  /// the end of a line are kept as a note without asking ([withoutRemark]).
   factory LearnedWordings(
     Iterable<WordingLesson> lessons, {
     required Taxonomy taxonomy,
+    bool keepRemarks = false,
     @visibleForTesting int buildSteps = _maxBuildSteps,
   }) {
     // One that this version cannot use still replaces the one before it: the
@@ -460,7 +489,7 @@ class LearnedWordings {
         ..agreeWith(rarest, work);
       return !work.isSpent;
     });
-    return LearnedWordings._(vocabulary, byWords, words, patterns);
+    return LearnedWordings._(vocabulary, byWords, words, patterns, keepRemarks);
   }
 
   LearnedWordings._(
@@ -468,6 +497,7 @@ class LearnedWordings {
     this._byWords,
     this._words,
     this._patterns,
+    this._keepRemarks,
   );
 
   final _Vocabulary _vocabulary;
@@ -477,6 +507,36 @@ class LearnedWordings {
   final Map<String, List<_Taught>> _byWords;
   final Map<String, LearnedWord> _words;
   final List<_Pattern> _patterns;
+  final bool _keepRemarks;
+
+  /// These lessons and what they say of their lines without the remark
+  /// ([_lessonWithoutRemark]), for reading lines without theirs. The caller's own
+  /// lesson for such a line comes first, and two that disagree say nothing.
+  late final LearnedWordings _withoutRemarks = () {
+    final lessons = _byWords.values.flattened.sortedBy<num>(
+      (taught) => taught.position,
+    );
+    final without = <String, List<_Taught>>{};
+    final disagreeing = <WordingLesson>{};
+    for (final taught in lessons) {
+      final lesson = _lessonWithoutRemark(taught.lesson);
+      final bare = lesson == null ? null : _Taught.of(lesson);
+      if (bare == null) continue;
+      final same = without[bare.line.words.join(' ')] ??= [];
+      final other = same.firstWhereOrNull(bare.isForSameLine);
+      if (other == null) {
+        same.add(bare);
+      } else if (!_sameMeaning(_taxonomy, other.figures, bare.figures)) {
+        disagreeing.add(other.lesson);
+      }
+    }
+    return LearnedWordings([
+      // Of two for one line the later holds.
+      for (final taught in without.values.flattened)
+        if (!disagreeing.contains(taught.lesson)) taught.lesson,
+      for (final taught in lessons) taught.lesson,
+    ], taxonomy: _taxonomy);
+  }();
 
   Taxonomy get _taxonomy => _vocabulary.taxonomy;
 
@@ -517,7 +577,54 @@ class LearnedWordings {
   /// With [inParts] false only a lesson for that very line reads it: for one
   /// that has a shorthand neither [builtIn] nor [shorthands] knows, whose words
   /// they would take for the app's own.
+  ///
+  /// Where the caller has chosen to keep remarks, a line that none of this reads
+  /// is read without the words in brackets that end it ([withoutRemark]), which
+  /// are the last figure's note then. A lesson whose note is its line's own remark
+  /// says what the rest of the line means too. With [mayKeepRemark] false it isn't
+  /// read so: for a line that is such a shorthand once its remark is gone.
   ResolvedLine resolve(
+    String line, {
+    required List<Figure> Function(String line) builtIn,
+    int? Function(String line)? barsOf,
+    ShorthandMappings? shorthands,
+    Dialect? dialect,
+    bool splitCounts = true,
+    bool inParts = true,
+    bool mayKeepRemark = true,
+  }) {
+    ResolvedLine read(LearnedWordings lessons, String line) => lessons._resolve(
+      line,
+      builtIn: builtIn,
+      barsOf: barsOf,
+      shorthands: shorthands,
+      dialect: dialect,
+      splitCounts: splitCounts,
+      inParts: inParts,
+    );
+    final whole = read(this, line);
+    if (!_keepRemarks ||
+        !inParts ||
+        !mayKeepRemark ||
+        line.length > maxFreeTextEntryLength ||
+        !leavesLineUnread(whole.figures)) {
+      return whole;
+    }
+    final split = _remarkOf(line);
+    final rest = read(_withoutRemarks, split?.before ?? line);
+    if (rest.figures.isEmpty || leavesLineUnread(rest.figures)) return whole;
+    if (split == null) {
+      return (figures: rest.figures, learned: rest.learned?._likeAnother());
+    }
+    final remark = canonicalizeText(split.remark, dialect ?? Dialect.canonical);
+    final figures = _withNote(rest.figures, remark);
+    return (
+      figures: figures,
+      learned: rest.learned?._likeAnother()._withNote(figures, remark),
+    );
+  }
+
+  ResolvedLine _resolve(
     String line, {
     required List<Figure> Function(String line) builtIn,
     int? Function(String line)? barsOf,
@@ -785,10 +892,11 @@ class LearnedWordings {
         : (text: split.before, beats: counted.beats);
     final note = canonicalizeText(split.remark, dialect ?? Dialect.canonical);
     return [
-      for (final candidate in _candidates(
-        _Line.of(before.text, dialect),
-        before.beats,
-      ))
+      for (final candidate
+          in (_keepRemarks ? _withoutRemarks : this)._candidates(
+            _Line.of(before.text, dialect),
+            before.beats,
+          ))
         candidate.reading._withRemark(note),
     ];
   }
@@ -1434,6 +1542,135 @@ String _bareWord(String raw) {
   return remark.isEmpty || remark.contains(')')
       ? null
       : (before: before, remark: remark);
+}
+
+/// [_splitRemark] of [line] where the remark isn't an amount, with the amounts that
+/// the line may have after it left where they were.
+({String before, String remark})? _remarkOf(String line) {
+  // `zork (smile) 12 beats`, the one count that isn't in brackets.
+  final count = _trailingCount.firstMatch(line);
+  if (count?[2] case final beats?) {
+    final split = _remarkOf(line.substring(0, count!.start));
+    return split == null
+        ? null
+        : (before: '${split.before} ($beats)', remark: split.remark);
+  }
+  final split = _splitRemark(line);
+  if (split == null || split.before.isEmpty) return null;
+  if (!_isAmount(split.remark)) return split;
+  final before = _remarkOf(split.before);
+  return before == null
+      ? null
+      : (before: '${before.before} (${split.remark})', remark: before.remark);
+}
+
+/// Whether [remark] has a count, or says how much or how often a figure is danced:
+/// `8 beats`, `left 1 1/2`, `go twice`, `all the way around`. That is part of what
+/// the line means, so a line isn't read without it. Whatever may be one is taken
+/// for one, since asking loses nothing.
+bool _isAmount(String remark) {
+  final words = [
+    for (final word in remark.toLowerCase().split(_betweenWords))
+      if (word.isNotEmpty) word,
+  ];
+  bool numbersDancer(int i) =>
+      i + 1 < words.length && _dancerWord.hasMatch(words[i + 1]);
+  return words.join(' ').contains('all the way') ||
+      words.indexed.any(
+        (word) =>
+            _amountWord.hasMatch(word.$2) ||
+            _numberWord.hasMatch(word.$2) && !numbersDancer(word.$1),
+      ) ||
+      words.every(
+        (word) => _amountUnit.hasMatch(word) || _amountFiller.contains(word),
+      );
+}
+
+final RegExp _betweenWords = RegExp(r'[^\p{L}\p{N}]+', unicode: true);
+
+/// A number in figures, with a word run into it (`12beats`, `x2`) but not a
+/// dancer's (`2nd`, `1s`, `n2`), or another word that is an amount wherever it is.
+final RegExp _amountWord = RegExp(
+  r'^(?:x?\p{N}+(?!\p{N}|(?:st|nd|rd|th|s)$).*|half|halves|halfway|full|whole'
+  r'|(?:quarter|eighth|beat|count|place|time)s?|thirds|fourths'
+  r'|once|twice|thrice)$',
+  unicode: true,
+);
+
+/// A number in words, which may be a dancer's too (`third neighbor`).
+final RegExp _numberWord = RegExp(
+  r'^(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve'
+  r'|sixteen|third|fourth)$',
+);
+
+final RegExp _dancerWord = RegExp(
+  r'^(?:(?:neighbou?r|partner|shadow|corner|couple|lark|robin|gent|role\d)s?'
+  r'|lad(?:y|ies)|wom[ae]n|m[ae]n)$',
+);
+
+/// Words that are an amount only with nothing else beside them.
+final RegExp _amountUnit = RegExp(
+  r'^(?:\p{N}+(?:st|nd|rd|th)|x|(?:bar|wall|degree|measure|change|turn|step)s?'
+  r'|(?:revolution|rotation)s?|pass(?:es)?|cts?)$',
+  unicode: true,
+);
+
+/// Other words that an amount may have, or be: `all the way around`.
+const Set<String> _amountFiller = {
+  ...{'a', 'an', 'and', 'of', 'the', 'all', 'way', 'around', 'round'},
+  ...{'about', 'almost', 'just', 'nearly', 'only', 'more', 'in', 'for'},
+  ...{'or', 'to', 'per', 'each', 'total', 'repeat', 'through', 'circle'},
+};
+
+/// [line] without the words in brackets that end it, or null where it has none.
+/// They are a remark, which can change what the rest means: `(no balance)`.
+String? withoutRemark(String line) => _remarkOf(line)?.before;
+
+/// The words in brackets that end [line], or null.
+String? remarkOf(String line) => _remarkOf(line)?.remark;
+
+/// [figures] with [note] added to the last one's.
+List<Figure> _withNote(List<Figure> figures, String note) => [
+  ...figures.take(figures.length - 1),
+  figures.last.copyWith(
+    note: switch (figures.last.note?.trim()) {
+      null || '' => note,
+      final own => '$own; $note',
+    },
+  ),
+];
+
+Figure _withoutNote(Figure figure) => Figure(
+  schemaVersion: figure.schemaVersion,
+  move: figure.move,
+  params: figure.params,
+  progression: figure.progression,
+  customOrigin: figure.customOrigin,
+  assumedSubject: figure.assumedSubject,
+  walkthroughOverride: figure.walkthroughOverride,
+  wordingOverride: figure.wordingOverride,
+);
+
+/// What [lesson] says of its line without the remark that ends it: the same
+/// figures without that note. Null where the note isn't just that remark, so that
+/// the caller may have taken the remark to say something of the figure, and for a
+/// lesson that is for its own line only.
+WordingLesson? _lessonWithoutRemark(WordingLesson lesson) {
+  final split = _remarkOf(lesson.text);
+  final note = lesson.figures.lastOrNull?.note;
+  if (split == null || note == null || lesson.exactOnly) return null;
+  List<String> words(String text) => _Line.of(text, Dialect.canonical).words;
+  if (!const ListEquality<String>().equals(words(note), words(split.remark))) {
+    return null;
+  }
+  return WordingLesson(
+    id: lesson.id,
+    text: split.before,
+    figures: [
+      ...lesson.figures.take(lesson.figures.length - 1),
+      _withoutNote(lesson.figures.last),
+    ],
+  );
 }
 
 /// A line with the caller's abbreviations spelled out, and which typed word

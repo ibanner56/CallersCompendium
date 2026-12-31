@@ -1,0 +1,17 @@
+{
+  "id": "keep-words-in-brackets",
+  "user_visible": true,
+  "app": {
+    "added": [
+      "You can have words in brackets at the end of a line, as in `neighbor zork (to a new neighbor)`, kept as the figure's note without being asked about each one. It is off at first: turn it on when you create a rule for such a line, or with **Keep words in brackets as a note** in **Learned figures**."
+    ],
+    "changed": [
+      "When you reach the limit of 1,000 learned figures, the message now says where to delete some."
+    ]
+  },
+  "core": {
+    "added": [
+      "`LearnedWordings` takes `keepRemarks`, with which `resolve` keeps words in brackets that end a line as the last figure's note where nothing else reads the line. `withoutRemark` and `remarkOf` give such a line without the words, and the words. The setting `keep_bracketed_remarks` is classified, and waits for `wordingLessons.v1` in sync."
+    ]
+  }
+}

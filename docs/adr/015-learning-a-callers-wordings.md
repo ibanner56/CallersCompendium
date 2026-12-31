@@ -257,7 +257,7 @@ A wrong reading that nobody is told about is worse than a question. So:
   as the figure's note. *Author's call*: the alternative, reading it when the
   remark seems harmless, was tried, and every version let through remarks that
   weren't. The app's own reader does keep such words as a note and reads the
-  rest, as it did before.
+  rest, as it did before. The caller can choose not to be asked (§5, item 6).
 - **A number that could be something else** is left alone: `(4)` is a count and
   never an amount, and the `2` of `2 hand turn` is no count. `circle left 3` can
   only be three places, but a `1` is once around and a `2` could be either, so a
@@ -423,6 +423,22 @@ files, and not to published sources (*the maintainer decided*, §8, question 2).
    figures" uses the lessons when the caller opens it (*the maintainer decided*,
    §8, question 6), but not for a dance that came from a published source: that is
    the author's reading of question 2.
+6. **Words in brackets as a note.** The caller can choose that the words in
+   brackets that end a line are always kept as a note (*the maintainer decided*,
+   §8, question 12). It is off until they turn it on, in the prompt for a line
+   that has some or on the review screen, where it can be turned off again. A
+   line that nothing else reads is then read without those words, by the app's own
+   reader or a lesson. A lesson whose note is its line's own remark also says what
+   the line means without it, and one where they differ doesn't, since the caller
+   may have taken the remark to say something of the figure. *Author's calls*:
+   with the choice on, the last figure chosen for such a line starts with the
+   words as its note, but a rule that has no such note gets none by being changed;
+   a remark with a count or an amount in it, as in `(12 beats)` or `(left 1 1/2)`,
+   isn't one that the choice covers, since the line would lose what it says; nor
+   does it cover a line that is a shorthand for one of the caller's own figures or
+   compounds without its remark, which only they can read; only words that end the
+   line count, not those after an earlier figure of it; and the text beside the choice says that such words are kept even when
+   they change the figure, as `(no balance)` does, since nothing can tell (§3.4).
 
 ## 6. Storage, sync and backup
 
@@ -441,8 +457,9 @@ files, and not to published sources (*the maintainer decided*, §8, question 2).
   caller deleted the newer. Until one of them is explained again or deleted, the
   newer is used; deleting it deletes the older with it.
 - A device takes no more than 1,000 lessons by explaining lines (*author's
-  call*), since §11 asks for the cost to be looked at again beyond that. A
-  peer's lessons are never refused.
+  call*, which the maintainer confirmed, §8, question 14), since §11 asks for the
+  cost to be looked at again beyond that. A peer's lessons are never refused. At
+  the limit, the message points to the review screen, where lessons can be deleted.
 - A lesson that a newer version of the app wrote, in a form that this one could
   not write back whole, is kept and not used, also by a restore of a backup
   (*author's call*). Rejected: refusing it there, as a saved search from a newer
@@ -453,6 +470,10 @@ files, and not to published sources (*the maintainer decided*, §8, question 2).
   attached device can read them (sync specification §6.15). The app advertises it
   from the change that adds the prompt. The server has to be deployed before a
   client that advertises it.
+- Whether words in brackets are kept (§5, item 6) is a setting of its own,
+  `keep_bracketed_remarks`. It is classified as any other preference is, and waits
+  for the same sync capability (*author's call*): alone it would change nothing on
+  a device without lessons.
 - Records under the prefix are among the backup's validated settings, so an
   export holds them.
 - Privacy: the line is text the caller typed, so it could contain a name. *The
@@ -525,6 +546,23 @@ with them.
 11. **Tracking.** One issue for all the remaining steps? **Answer: yes**
     ([#3389](https://github.com/ibanner56/CallersCompendium/issues/3389)).
 
+The maintainer answered these on 31 December 2026, after the research pass that
+stage 6 of §9 asked for. It took two real libraries and simulated a caller who
+explains the lines of one half: 318 and 165 lessons, of which none was
+redundant. Many were for a figure already known, with a remark not seen before.
+With remarks kept without asking, 95 and 84 lessons were enough, and read more
+of the lines in the other half. That is the best case, since the simulation knew
+where each remark began.
+
+12. **A known figure with a remark not seen before.** Keep asking, but offer to
+    always keep the extra words in brackets as a note, off until the caller turns
+    it on; keep them without asking; or leave it as it was? **Answer: the first.**
+13. **Rules that others make redundant.** Leave them alone, with none removed or
+    merged by the app? **Answer: yes.**
+14. **The limit of 1,000 rules.** Keep it, and point to the list of learned
+    figures in the message that says it is reached? **Answer: yes.**
+15. **Order.** May pasted text start before stage 6? **Answer: yes.**
+
 ## 9. Stages
 
 1. The learner, its tests and the measurements
@@ -535,12 +573,12 @@ with them.
 5. The review screen.
 6. Merging and reducing rules. *The maintainer added this* on 30 December 2026, to
    start with a deeper research pass on how to merge and reduce learned rulesets.
-   Nothing about the approach is settled, including whether rules are merged
-   automatically.
+   It led to the choice of §5, item 6 (§8, questions 12 to 14). Whether to combine
+   rules that overlap without one making another redundant, and what the limit
+   should count, is still open.
 7. Pasted text, imports, and "Re-check unrecognized figures" with lessons.
 
-Stages 1 to 5 are built, and pasted text of stage 7, which the maintainer agreed
-on 31 December 2026 to start before stage 6. Issue
+Stages 1 to 6 are built, and pasted text of stage 7. Issue
 [#3389](https://github.com/ibanner56/CallersCompendium/issues/3389) tracks the
 rest, with acceptance criteria. Stage 2 came before the prompt because a lesson
 that is lost teaches callers not to bother.
