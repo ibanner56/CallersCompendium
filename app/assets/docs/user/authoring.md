@@ -1192,6 +1192,11 @@ full hey, 16 beats, unless you give it a count of 8, as in `(8) hey for four`,
 which makes it a half hey. `hey for 3` is the hey for three, as `hey for three`
 is.
 
+**Ricochets.** A ricochet that names the dancers becomes part of the hey, as in
+`half hey, ladies start by the right, gents ricochet`. In a full hey those dancers
+meet twice, so say when: `gents ricochet second time`, or `both times`. Without that,
+or without the dancers (`with a ricochet`), the app can't tell what you mean.
+
 **Older role words** such as `ravens` are read by what they mean (`ravens chain`
 is the same as `robins chain`), unless your own role terms use that word, in
 which case it means your role.
@@ -1453,7 +1458,8 @@ recognized** and has two buttons:
   [unrecognized figure](#unrecognized-figure) with your text.
 
 The app then reads that line without asking, and lines like it. Once you have
-said what `robins half hey right` means, it also reads `larks full hey left`.
+said what `robins half hey right` means, it also reads `larks full hey left`, and
+`robins half hey right, larks ricochet`.
 Before you save, the screen says which words of the line can change. Turn on
 **Match this exact line only** if lines like it shouldn't be read the same way.
 
@@ -1492,9 +1498,11 @@ whether you changed the match or not.
 - Dances you [import](./imports.md#read-an-import-with-your-rules) from your own files
   are read with your rules too. Dances from ContraDB and The Caller's Box aren't.
 - The app keeps up to 1,000 learned figures. Each line you explain counts as one,
-  even if it stands for several figures. After that the app still puts your answer
+  even if it stands for several figures, but one that only adds a few words to
+  another [counts with it](#review-your-learned-figures). After that the app still puts your answer
   in the dance, and says that it couldn't save the line. You can
-  [delete some](#review-your-learned-figures) to make room.
+  [delete some](#review-your-learned-figures) to make room. A correction of a line
+  that was read is always remembered.
 - What you have taught the app is in your
   [backups](./backup-portability.md) and syncs with
   [Device Sync](./device-sync.md). It is never in a dance or program you share.
@@ -1547,18 +1555,27 @@ added a facing to (`face partner`).
 **Settings ▸ Dialect ▸ Dance details & shorthands ▸ Learned figures** lists every
 line you have created a rule for, the latest first, with the figures it stands for.
 
+- A line that is another with up to six words added in one place, and means the same
+  kind of figure, is shown under it with just those words, as in **+ with a
+  ricochet**. You can change or delete each by itself.
 - To change a rule, or whether **Match this exact line only** is on, select it. The
   **Edit rule** screen opens.
 - To delete a rule, open its ⋮ menu and select **Delete**. The app no longer reads
-  that line, or lines like it, the way you said. **Undo** brings it back.
+  that line, or lines like it, the way you said. If that changes how other lines are
+  read, or the app would then read the line as another figure, it says so and asks
+  first. **Undo** brings the rule back.
 - **Learned abbreviations** lists the short words the app has worked out from your
   rules, such as `swg` for `swing`, and which lines each came from. To correct one,
   edit or delete those rules.
 
 Dances you already have stay as they are when you change or delete a rule here.
 
-The app keeps up to 1,000 rules. At that limit it can't save another until you
-delete one here.
+The app keeps up to 1,000 rules. A line shown under another doesn't count, so you can
+always add those. At that limit it can't save a rule for another line
+until you delete one here, with any shown under it: deleting only a line shown under
+another makes no room, and if you delete only the line at the top, those under it
+count by themselves. If you correct how a line was read, it still remembers
+that.
 
 #### Keep words in brackets as a note
 

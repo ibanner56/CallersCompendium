@@ -188,7 +188,7 @@ class _DanceDetailsAndShorthandsSectionState
           ListTile(
             key: const ValueKey('dialect-explained-lines'),
             title: Text(l10n.explainedLinesTitle),
-            subtitle: Text(switch (lessonsController.inForce.length) {
+            subtitle: Text(switch (lessonsController.entries.length) {
               0 => l10n.explainedLinesSettingsEmpty,
               final count => l10n.explainedLinesSettingsCount(count),
             }),

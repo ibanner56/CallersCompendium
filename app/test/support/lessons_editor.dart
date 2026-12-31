@@ -33,6 +33,7 @@ class UnkeptLessons extends WordingLessonsController {
     required List<Figure> figures,
     required DanceForm form,
     bool exactOnly = false,
+    bool isCorrection = false,
   }) async {
     await after;
     if (error case final error?) throw error;
@@ -41,6 +42,7 @@ class UnkeptLessons extends WordingLessonsController {
       figures: figures,
       form: form,
       exactOnly: exactOnly,
+      isCorrection: isCorrection,
     );
   }
 }

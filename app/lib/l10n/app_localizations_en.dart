@@ -13008,6 +13008,33 @@ class AppLocalizationsEn extends AppLocalizations {
       'Couldn\'t save your changes. Try again.';
 
   @override
+  String explainedLinesAdded(String words) {
+    return '+ $words';
+  }
+
+  @override
+  String explainedLinesDeleteReadAs(String figures) {
+    return 'The app will then read that line as: $figures.';
+  }
+
+  @override
+  String explainedLinesDeleteRules(int count, String lines) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'The rules for $lines will match different lines than they do now.',
+      one: 'The rule for $lines will match different lines than it does now.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String explainedLinesDeleteWord(String word, String meaning) {
+    return '\"$word\" will no longer stand for \"$meaning\".';
+  }
+
+  @override
   String get shorthandsCompoundIntro =>
       'Typing one of these as a whole line while you edit a dance adds one of your own figures, with the values chosen here.';
 

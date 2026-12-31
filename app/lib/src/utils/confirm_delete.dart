@@ -33,12 +33,18 @@ import '../theme/destructive_button_style.dart';
 ///
 /// [itemLabel] is a short human name of the thing being deleted (e.g. a dance or
 /// program title) used in the dialog body.
+///
+/// [effects] are sentences on what else the delete changes. With any it asks
+/// whatever the setting says, since the caller can't see those on the screen (the
+/// maintainer, 31 December 2026, for learned figures).
 Future<bool> confirmDeleteIfEnabled(
   BuildContext context, {
   required String itemLabel,
+  List<String> effects = const [],
 }) => _confirmDeleteIfEnabled(
   context,
-  (l10n) => l10n.confirmDeleteBody(itemLabel),
+  (l10n) => [l10n.confirmDeleteBody(itemLabel), ...effects].join('\n\n'),
+  always: effects.isNotEmpty,
 );
 
 /// [confirmDeleteIfEnabled] for [count] dances deleted at once from
@@ -114,9 +120,10 @@ Future<bool> confirmDeleteProgramIfEnabled(
 
 Future<bool> _confirmDeleteIfEnabled(
   BuildContext context,
-  String Function(AppLocalizations l10n) body,
-) async {
-  if (!ConfirmBeforeDeleteScope.of(context)) return true;
+  String Function(AppLocalizations l10n) body, {
+  bool always = false,
+}) async {
+  if (!always && !ConfirmBeforeDeleteScope.of(context)) return true;
 
   final l10n = AppLocalizations.of(context);
   final confirmed = await showDialog<bool>(
@@ -124,7 +131,7 @@ Future<bool> _confirmDeleteIfEnabled(
     builder: (ctx) => AlertDialog(
       key: const ValueKey('confirm-delete-dialog'),
       title: Text(l10n.confirmDeleteTitle),
-      content: Text(body(l10n)),
+      content: SingleChildScrollView(child: Text(body(l10n))),
       actions: [
         TextButton(
           key: const ValueKey('confirm-delete-cancel'),

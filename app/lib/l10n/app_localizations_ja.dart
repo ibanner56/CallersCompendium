@@ -12537,6 +12537,31 @@ class AppLocalizationsJa extends AppLocalizations {
   String get explainedLinesNotChanged => '変更を保存できませんでした。もう一度お試しください。';
 
   @override
+  String explainedLinesAdded(String words) {
+    return '+ $words';
+  }
+
+  @override
+  String explainedLinesDeleteReadAs(String figures) {
+    return 'その後、この行は次のように読み取られます：$figures';
+  }
+
+  @override
+  String explainedLinesDeleteRules(int count, String lines) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$linesのルールが当てはまる行が変わります。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String explainedLinesDeleteWord(String word, String meaning) {
+    return '「$word」は「$meaning」の略語として扱われなくなります。';
+  }
+
+  @override
   String get shorthandsCompoundIntro =>
       'ダンスの編集中にこれらのいずれかを1行全体として入力すると、ここで選んだ値で自分のフィギュアが追加されます。';
 

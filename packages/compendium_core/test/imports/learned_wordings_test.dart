@@ -3462,4 +3462,71 @@ void main() {
       );
     }
   });
+
+  group('what deleting a lesson changes', () {
+    RemovalEffect without(String id, Map<String, List<Figure>> lessons) =>
+        _taught(lessons).effectOfRemoving(id, builtIn: _builtIn);
+
+    test('is nothing where only lines like it go', () {
+      final lessons = {
+        'robins half hey right': [_halfHey],
+        'zork neighbor': [_swing('neighbors')],
+      };
+      for (final id in [...lessons.keys, 'not a lesson']) {
+        expect(without(id, lessons).isEmpty, isTrue, reason: id);
+      }
+      // Nor where another lesson reads the line alike.
+      expect(
+        without('zork partner', {
+          'zork neighbor': [_swing('neighbors')],
+          'zork partner': [_swing('partners')],
+        }).isEmpty,
+        isTrue,
+      );
+    });
+
+    test('is what its line is read as then', () {
+      final lessons = {
+        'zork neighbor': [_swing('neighbors')],
+        'zork partner': [_allemande('partners', 'left')],
+      };
+      final effect = without('zork partner', lessons);
+      expect(effect.readAs.single.move, 'swing');
+      expect(effect.readAs.single.params['who'], 'partners');
+      // The other lesson was held to its own dancers by this one.
+      expect(effect.lessonIds, ['zork neighbor']);
+      // The app's own reading counts too.
+      final own = without('partner swing', {
+        'partner swing': [_allemande('partners', 'left')],
+      });
+      expect(own.readAs.single.move, 'swing');
+    });
+
+    test('is the rules it helped to understand', () {
+      final lessons = {
+        for (final who in ['partner', 'neighbor'])
+          '$who shoulder round and swing': [
+            _picked('shoulder_round', {'who': '${who}s'}),
+            _swing('${who}s'),
+          ],
+      };
+      final effect = without('neighbor shoulder round and swing', lessons);
+      expect(effect.lessonIds, ['partner shoulder round and swing']);
+      expect(effect.readAs, isEmpty);
+    });
+
+    test('is the abbreviations that only it explains', () {
+      final lessons = {
+        'nbr zork': [_swing('neighbors')],
+      };
+      expect(without('nbr zork', lessons).words.single.word, 'nbr');
+      expect(
+        without('nbr zork', {
+          ...lessons,
+          'nbr wobble': [_allemande('neighbors', 'left')],
+        }).words,
+        isEmpty,
+      );
+    });
+  });
 }

@@ -1,0 +1,14 @@
+{
+  "id": "overlapping-learned-figures",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "In Learned figures, a line that only adds a few words to another, such as \"+ with a ricochet\", is now shown under it. The limit of 1,000 counts the two as one."
+    ]
+  },
+  "core": {
+    "added": [
+      "`lessonEntries` groups lessons whose lines overlap, and `WordingLessonRepository.teach` counts those entries toward `wordingLessonMaxCount`."
+    ]
+  }
+}

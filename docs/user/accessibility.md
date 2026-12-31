@@ -357,7 +357,8 @@ A few smaller settings and behaviors round out the experience:
   setting on (a level used by a live dance cannot be deleted), or the swipe
   shortcut: swiping a row in the Collection or Programs list reveals a
   **Delete** button, and tapping that
-  button deletes straight away. If you want a dance or program delete to ask
+  button deletes straight away. Deleting a learned figure asks even with this
+  setting off when it changes how other lines are read. If you want a dance or program delete to ask
   first, use the **⋮** menu rather than the swipe. Regardless of this setting, those deletes
   offer **Undo**, so a slip is recoverable either way. A delete that can't be
   undone (permanently deleting from **Recently deleted**, or deleting one of

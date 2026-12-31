@@ -1,3 +1,5 @@
+import 'dart:math' show min;
+
 import 'package:compendium_core/compendium_core.dart';
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:material_ui/material_ui.dart';
@@ -38,6 +40,17 @@ class ExplainedLinesScreen extends StatelessWidget {
     final lessons = WordingLessonsScope.maybeOf(context);
     // The latest first: the caller has just explained it, or come to change it.
     final taught = [...?lessons?.inForce.reversed];
+    // An entry stands where the latest of its lines does.
+    final place = {for (final (at, line) in taught.indexed) line.id: at};
+    final entries = [...?lessons?.entries]
+      ..sort((a, b) => _placeOf(a, place).compareTo(_placeOf(b, place)));
+    final rows = <(TaughtLesson, String?)>[
+      for (final entry in entries) ...[
+        (entry.lesson, null),
+        for (final (:lesson, :words) in entry.additions.reversed)
+          (lesson, words),
+      ],
+    ];
     final forms = {for (final line in taught) line.form};
     final words = [
       for (final form in DanceForm.values)
@@ -116,14 +129,18 @@ class ExplainedLinesScreen extends StatelessWidget {
         slivers: [
           SliverList.list(children: above),
           SliverList.builder(
-            itemCount: taught.length,
-            itemBuilder: (context, i) => _LineRow(
-              key: ValueKey('explained-line-${taught[i].id}'),
-              taught: taught[i],
-              formShown: formShown,
-              onEdit: () => _edit(context, lessons!, taught[i]),
-              onDelete: () => _delete(context, lessons!, taught[i]),
-            ),
+            itemCount: rows.length,
+            itemBuilder: (context, i) {
+              final (line, added) = rows[i];
+              return _LineRow(
+                key: ValueKey('explained-line-${line.id}'),
+                taught: line,
+                added: added,
+                formShown: formShown,
+                onEdit: () => _edit(context, lessons!, line),
+                onDelete: () => _delete(context, lessons!, line),
+              );
+            },
           ),
           SliverList.list(children: between),
           SliverList.builder(
@@ -147,6 +164,11 @@ class ExplainedLinesScreen extends StatelessWidget {
       ),
     );
   }
+
+  static int _placeOf(LessonEntry entry, Map<String, int> place) => [
+    entry.lesson,
+    for (final addition in entry.additions) addition.lesson,
+  ].map((line) => place[line.id]!).reduce(min);
 
   Future<void> _edit(
     BuildContext context,
@@ -202,8 +224,54 @@ class ExplainedLinesScreen extends StatelessWidget {
     TaughtLesson taught,
   ) => lessons.inForce.where((other) => other.id == taught.id).firstOrNull;
 
+  /// What deleting [taught] changes that the caller can't see here, a sentence
+  /// each.
+  List<String> _effectsOfDeleting(
+    BuildContext context,
+    WordingLessonsController lessons,
+    TaughtLesson taught,
+  ) {
+    final l10n = AppLocalizations.of(context);
+    final form = taught.form;
+    final effect = lessons
+        .wordingsFor(form)
+        .effectOfRemoving(
+          taught.id,
+          builtIn: (line) => parseFreeTextFigureEntry(
+            line,
+            taxonomy: shippedTaxonomies.forForm(form),
+            danceForm: form,
+          ),
+        );
+    String few(Iterable<String> all) => [
+      ...all.take(_maxSources),
+      if (all.length > _maxSources) '…',
+    ].join(l10n.commonListSeparator);
+    final rules = [
+      for (final line in lessons.inForce)
+        if (effect.lessonIds.contains(line.id))
+          l10n.explainLineWord(
+            shortenedLine(lineAsWritten(context, line.lesson.text, form)),
+          ),
+    ];
+    return [
+      if (effect.readAs.isNotEmpty)
+        l10n.explainedLinesDeleteReadAs(
+          _figuresAsWritten(context, effect.readAs, form),
+        ),
+      if (rules.isNotEmpty)
+        l10n.explainedLinesDeleteRules(rules.length, few(rules)),
+      for (final word in effect.words)
+        l10n.explainedLinesDeleteWord(
+          word.word,
+          lineAsWritten(context, word.meaning, form),
+        ),
+    ];
+  }
+
   /// Deletes [taught] at once and offers Undo, asking first only when "Confirm
-  /// before delete" is on (see `confirm_delete.dart`).
+  /// before delete" is on (see `confirm_delete.dart`), or when other lines read
+  /// differently then.
   Future<void> _delete(
     BuildContext context,
     WordingLessonsController lessons,
@@ -213,7 +281,12 @@ class ExplainedLinesScreen extends StatelessWidget {
     final label = shortenedLine(
       lineAsWritten(context, taught.lesson.text, taught.form),
     );
-    if (!await confirmDeleteIfEnabled(context, itemLabel: label)) return;
+    final confirmed = await confirmDeleteIfEnabled(
+      context,
+      itemLabel: label,
+      effects: _effectsOfDeleting(context, lessons, taught),
+    );
+    if (!confirmed) return;
     if (!context.mounted) return;
     // A sync may have changed or replaced it while the confirmation was open.
     final current = _current(lessons, taught);
@@ -244,67 +317,93 @@ class ExplainedLinesScreen extends StatelessWidget {
   }
 }
 
+/// [figures], of a dance of [form], in one line of text.
+String _figuresAsWritten(
+  BuildContext context,
+  List<Figure> figures,
+  DanceForm form,
+) {
+  final l10n = AppLocalizations.of(context);
+  // A rule can have another type of dance's figures (ADR-010).
+  final renderer = FigureRenderer(shippedCounterparts.figureTaxonomy(form));
+  final dialects = ActiveDialectScope.of(context);
+  return [
+    for (final figure in figures)
+      [
+        renderFigureSummary(
+          context,
+          renderer,
+          figure,
+          dialects.wordingFor(form),
+        ),
+        ?_ownBeats(l10n, renderer.taxonomy, figure),
+        if (figure.note case final note? when note.trim().isNotEmpty)
+          l10n.danceFigureNote(
+            renderer.renderFreeText(note, dialects.forForm(form)),
+          ),
+      ].join(' · '),
+  ].join(' → ');
+}
+
+/// The beats of [figure] where they aren't the usual ones for it.
+String? _ownBeats(AppLocalizations l10n, Taxonomy taxonomy, Figure figure) {
+  final beats = figure.params['beats'];
+  if (beats is! int) return null;
+  final usual = figure.isContainer
+      ? null
+      : taxonomy.effectiveParams(
+          figure.copyWith(params: {...figure.params}..remove('beats')),
+        )['beats'];
+  return beats == usual ? null : l10n.danceFigureBeats(beats);
+}
+
 /// One line, the figures it means, and a menu to change or delete it.
 class _LineRow extends StatelessWidget {
   const _LineRow({
     super.key,
     required this.taught,
+    required this.added,
     required this.formShown,
     required this.onEdit,
     required this.onDelete,
   });
 
   final TaughtLesson taught;
+
+  /// The words that this adds to the line above it that it is shown under, or
+  /// null for a line of its own.
+  final String? added;
   final bool formShown;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
-
-  /// The beats of [figure] where they aren't the usual ones for it.
-  String? _ownBeats(AppLocalizations l10n, Taxonomy taxonomy, Figure figure) {
-    final beats = figure.params['beats'];
-    if (beats is! int) return null;
-    final usual = figure.isContainer
-        ? null
-        : taxonomy.effectiveParams(
-            figure.copyWith(params: {...figure.params}..remove('beats')),
-          )['beats'];
-    return beats == usual ? null : l10n.danceFigureBeats(beats);
-  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final TaughtLesson(:lesson, :form) = taught;
-    // A rule can have another type of dance's figures (ADR-010).
-    final renderer = FigureRenderer(shippedCounterparts.figureTaxonomy(form));
-    final dialects = ActiveDialectScope.of(context);
     final about = [
       if (formShown) danceFormLabel(l10n, form),
       if (lesson.exactOnly) l10n.wordingLessonOnlyThisLine,
     ].join(l10n.commonListSeparator);
+    final line = lineAsWritten(context, lesson.text, form);
     return ListTile(
-      title: Text(lineAsWritten(context, lesson.text, form)),
+      contentPadding: added == null
+          ? null
+          : const EdgeInsetsDirectional.only(
+              start: AppSpacing.xl,
+              end: AppSpacing.lg,
+            ),
+      title: added == null
+          ? Text(line)
+          // Read out in full: what it is shown under isn't at hand then.
+          : Text(
+              l10n.explainedLinesAdded(lineAsWritten(context, added!, form)),
+              semanticsLabel: line,
+            ),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            [
-              for (final figure in lesson.figures)
-                [
-                  renderFigureSummary(
-                    context,
-                    renderer,
-                    figure,
-                    dialects.wordingFor(form),
-                  ),
-                  ?_ownBeats(l10n, renderer.taxonomy, figure),
-                  if (figure.note case final note? when note.trim().isNotEmpty)
-                    l10n.danceFigureNote(
-                      renderer.renderFreeText(note, dialects.forForm(form)),
-                    ),
-                ].join(' · '),
-            ].join(' → '),
-          ),
+          Text(_figuresAsWritten(context, lesson.figures, form)),
           if (about.isNotEmpty) Text(about),
         ],
       ),

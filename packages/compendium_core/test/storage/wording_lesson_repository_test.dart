@@ -284,8 +284,42 @@ void main() {
       expect(await settings.all(), before);
     });
 
+    test('no line that joins an entry, however full it is', () async {
+      await db.transaction(() async {
+        for (var i = 0; i < wordingLessonMaxCount - 1; i++) {
+          await putRaw('u$i', {'v': 2});
+        }
+      });
+      await teach('nbr sw');
+      await teach('nbr sw with a twirl');
+      await teach('fast nbr sw');
+      expect(
+        (await lines()).where((line) => line != '<unreadable>'),
+        hasLength(3),
+      );
+      await expectLater(
+        teach('one more'),
+        throwsA(isA<WordingLessonLimitReached>()),
+      );
+    });
+
+    test('nor one that overlaps others and parts two of them', () async {
+      await db.transaction(() async {
+        for (var i = 0; i < wordingLessonMaxCount - 1; i++) {
+          await putRaw('u$i', {'v': 2});
+        }
+      });
+      await teach('nbr sw twirl');
+      await teach('fast nbr sw twirl');
+      await teach('nbr sw');
+      expect(
+        (await lines()).where((line) => line != '<unreadable>'),
+        hasLength(3),
+      );
+    });
+
     test('one lesson more than the most a device holds, but not one for a '
-        'line that has one', () async {
+        'line that has one, nor a correction', () async {
       await db.transaction(() async {
         for (var i = 0; i < wordingLessonMaxCount - 1; i++) {
           // One it can't read counts too: it is a value it keeps.
@@ -301,6 +335,17 @@ void main() {
       expect(
         await settings.keysWithPrefix(wordingLessonKeyPrefix),
         hasLength(wordingLessonMaxCount),
+      );
+      await repo.teach(
+        text: 'read wrongly',
+        figures: [read('half hey')],
+        form: DanceForm.contra,
+        isCorrection: true,
+      );
+      expect(await lines(), contains('read wrongly'));
+      await expectLater(
+        teach('one more'),
+        throwsA(isA<WordingLessonLimitReached>()),
       );
     });
   });

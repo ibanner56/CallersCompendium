@@ -145,7 +145,8 @@ deleted, Import, and Backup & restore.
   search or event rule. Difficulty levels delete immediately with **Undo**,
   even with this setting on; a level used by a live dance cannot be deleted.
   Swiping a row reveals **Delete**; tapping it deletes without another prompt.
-  A delete that can't be undone always asks, whatever this says. When you
+  A delete that can't be undone always asks, whatever this says, and so does
+  deleting a learned figure that changes how other lines are read. When you
   delete a program, the question also says how many dances lose
   it from their calling history. See
   [Motion, deleting, and other comforts](./accessibility.md#motion-deleting-and-other-comforts).

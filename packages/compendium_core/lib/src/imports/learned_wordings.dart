@@ -57,8 +57,10 @@ import 'counted_figures.dart'
 import 'ecd_bars.dart' show splitEcdBarRange;
 import 'figure_text_scrub.dart';
 import 'free_text_entry.dart' show maxFreeTextEntryLength;
+import 'hey_ricochets.dart';
 import 'shorthand_mappings.dart'
     show ShorthandMappings, maxShorthandTargetFigures;
+import 'structured_draft.dart' show customFigure;
 
 /// Most words of a line, or of a stretch of one between counts, that lessons
 /// are matched against, where punctuation between two figures counts as one. A
@@ -367,15 +369,19 @@ class LearnedReading {
         );
 
   /// This reading as [figures], whose last has the line's [remark] as a note.
-  LearnedReading _withNote(List<Figure> figures, String remark) =>
+  LearnedReading _withNote(List<Figure> figures, String remark) => _withPieces(
+    figures,
+    [LearnedPiece(remark, figure: figures.length - 1, isNote: true)],
+  );
+
+  /// This reading as [figures], for which [more] of the line's words say
+  /// something too.
+  LearnedReading _withPieces(List<Figure> figures, List<LearnedPiece> more) =>
       LearnedReading(
         figures: figures,
         kind: kind,
         lessonIds: lessonIds,
-        pieces: [
-          ...pieces,
-          LearnedPiece(remark, figure: figures.length - 1, isNote: true),
-        ],
+        pieces: [...pieces, ...more],
         unstated: unstated,
         taught: taught,
       );
@@ -406,6 +412,30 @@ typedef UnstatedValue = ({int figure, String param});
 /// The outcome of reading a line with the app's own reader and the lessons
 /// ([LearnedWordings.resolve]).
 typedef ResolvedLine = ({List<Figure> figures, LearnedReading? learned});
+
+/// What deleting a lesson changes, beside that its line and those like it are no
+/// longer read as it says ([LearnedWordings.effectOfRemoving]).
+@immutable
+class RemovalEffect {
+  const RemovalEffect({
+    this.readAs = const [],
+    this.lessonIds = const [],
+    this.words = const [],
+  });
+
+  /// What its line is read as then, where that is something else and not left
+  /// unread.
+  final List<Figure> readAs;
+
+  /// The other lessons that then read other lines than they do now: a second
+  /// lesson can show that a word may vary in the first, or that it may not.
+  final List<String> lessonIds;
+
+  /// The abbreviations that are then unknown, or stand for something else.
+  final List<LearnedWord> words;
+
+  bool get isEmpty => readAs.isEmpty && lessonIds.isEmpty && words.isEmpty;
+}
 
 /// One word the caller's lessons explain on its own, for the list of what the
 /// app has learned.
@@ -548,6 +578,49 @@ class LearnedWordings {
   /// The caller's abbreviations, in alphabetical order.
   List<LearnedWord> get words =>
       _words.values.sortedBy((word) => word.word).toList();
+
+  /// What deleting the lesson [id] would change for other lines, and for its own
+  /// where something else reads that then. A lesson that isn't in force changes
+  /// nothing.
+  RemovalEffect effectOfRemoving(
+    String id, {
+    required List<Figure> Function(String line) builtIn,
+  }) {
+    final lessons = _byWords.values.flattened
+        .sortedBy<num>((taught) => taught.position)
+        .map((taught) => taught.lesson);
+    final removed = lessons.firstWhereOrNull((lesson) => lesson.id == id);
+    if (removed == null) return const RemovalEffect();
+    final after = LearnedWordings(
+      lessons.where((lesson) => lesson.id != id),
+      taxonomy: _taxonomy,
+      keepRemarks: _keepRemarks,
+    );
+    final read = after.resolve(removed.text, builtIn: builtIn);
+    final reach = {
+      for (final pattern in _patterns) pattern.taught.lesson.id: pattern.reach,
+    }..remove(id);
+    final reachAfter = {
+      for (final pattern in after._patterns)
+        pattern.taught.lesson.id: pattern.reach,
+    };
+    return RemovalEffect(
+      readAs:
+          read.figures.isEmpty ||
+              leavesLineUnread(read.figures) ||
+              _sameMeaning(_taxonomy, read.figures, removed.figures)
+          ? const []
+          : read.figures,
+      lessonIds: [
+        for (final other in {...reach.keys, ...reachAfter.keys})
+          if (!_deep.equals(reach[other], reachAfter[other])) other,
+      ],
+      words: [
+        for (final word in words)
+          if (after._words[word.word]?.meaning != word.meaning) word,
+      ],
+    );
+  }
 
   /// Reads [line] with the app's own reader, [builtIn], and the lessons.
   ///
@@ -715,11 +788,16 @@ class LearnedWordings {
     }
     // The app's own reading of the line knows nothing of what the caller said
     // that one of the figures means.
-    final corrected = lines.any((line) {
-      final part = resolveWhole(line, spellOut: false);
-      return part.learned != null &&
-          !_sameMeaning(_taxonomy, part.figures, spelled(line));
-    });
+    var corrected = false;
+    for (final part in lines) {
+      final read = resolveWhole(part, spellOut: false);
+      final own = spelled(part);
+      if (leavesLineUnread(read.figures) && !leavesLineUnread(own)) {
+        return _asked(line);
+      }
+      corrected |=
+          read.learned != null && !_sameMeaning(_taxonomy, read.figures, own);
+    }
     return corrected ? whole : resolveWhole(line, likeOthers: !hasShorthand);
   }
 
@@ -758,7 +836,12 @@ class LearnedWordings {
           ? (figures: own, learned: null)
           : (figures: read.figures, learned: read);
     }
-    if (!leavesLineUnread(own)) return (figures: own, learned: null);
+    if (!leavesLineUnread(own)) {
+      return likeOthers
+          ? _correctedButForRicochets(line, dialect, builtIn, barsOf: barsOf) ??
+                (figures: own, learned: null)
+          : (figures: own, learned: null);
+    }
     final spelled = spellOut ? _readSpelledOut(line, dialect, builtIn) : null;
     if (spelled != null &&
         // Not over a doubt that a lesson leaves: only over what its line says
@@ -775,8 +858,106 @@ class LearnedWordings {
         )) {
       return (figures: spelled.figures, learned: spelled);
     }
-    return (figures: own, learned: null);
+    return candidates.isEmpty && likeOthers
+        ? _withRicochets(
+                line,
+                dialect,
+                (line) => _resolveWhole(
+                  line,
+                  dialect,
+                  builtIn,
+                  barsOf: barsOf,
+                  spellOut: spellOut,
+                ),
+              ) ??
+              (figures: own, learned: null)
+        : (figures: own, learned: null);
   }
+
+  /// [line] as [read] reads it without the ricochets that it names the dancers of
+  /// ([takeNamedRicochets]), with them: a lesson for `robins half hey right` says
+  /// all that `robins half hey right, larks ricochet` leaves to know. Null where a
+  /// lesson isn't what reads it, or one for that very line only, or they don't fit
+  /// what it reads.
+  ResolvedLine? _withRicochets(
+    String line,
+    Dialect? dialect,
+    ResolvedLine Function(String line) read,
+  ) {
+    final taken = takeNamedRicochets(line, dialect: dialect);
+    if (taken == null) return null;
+    final (:figures, :learned) = read(taken.rest);
+    if (learned == null || _isForLineOnly(learned)) return null;
+    final ricocheted = withNamedRicochets(figures, taken.ricochets);
+    if (ricocheted == null) return null;
+    return (
+      figures: ricocheted,
+      learned: learned._likeAnother()._withPieces(
+        ricocheted,
+        _ricochetPieces(figures.single, taken.ricochets, dialect),
+      ),
+    );
+  }
+
+  /// What [line], which the app's own reader reads, says where the caller has
+  /// corrected how that reads it without its ricochets: the hey of the correction
+  /// with them, or else nothing, so that they are asked. Null where they have not.
+  ResolvedLine? _correctedButForRicochets(
+    String line,
+    Dialect? dialect,
+    List<Figure> Function(String line) builtIn, {
+    int? Function(String line)? barsOf,
+  }) {
+    final taken = takeNamedRicochets(line, dialect: dialect);
+    if (taken == null) return null;
+    ResolvedLine read(String line) =>
+        _resolveWhole(line, dialect, builtIn, barsOf: barsOf);
+    final plain = read(taken.rest);
+    if (plain.learned == null ||
+        _isForLineOnly(plain.learned!) ||
+        _sameMeaning(_taxonomy, plain.figures, builtIn(taken.rest))) {
+      return null;
+    }
+    return _withRicochets(line, dialect, read) ?? _asked(line);
+  }
+
+  /// [line] left unread, though the app's own reader reads it, since it does so in
+  /// a way that the caller has corrected.
+  ResolvedLine _asked(String line) {
+    final counted = _splitCount(line);
+    return (
+      figures: [
+        customFigure(
+          counted.text,
+          beats: counted.beats,
+          origin: CustomOrigin.importGap,
+        ),
+      ],
+      learned: null,
+    );
+  }
+
+  /// Whether a lesson for one line only is among those of [reading].
+  bool _isForLineOnly(LearnedReading reading) => _byWords.values.flattened.any(
+    (taught) =>
+        taught.lesson.exactOnly && reading.lessonIds.contains(taught.lesson.id),
+  );
+
+  /// What the words of each of [ricochets] say of [hey].
+  List<LearnedPiece> _ricochetPieces(
+    Figure hey,
+    List<NamedRicochet> ricochets,
+    Dialect? dialect,
+  ) => [
+    if (ricochetParamsOf(hey, ricochets) case final params?)
+      for (final (at, ricochet) in ricochets.indexed)
+        for (final param in params[at])
+          LearnedPiece(
+            canonicalizeText(ricochet.words, dialect ?? Dialect.canonical),
+            param: param,
+            value: true,
+          ),
+  ];
 
   int _totalBeats(List<Figure> figures) =>
       figures.map((figure) => _beatsOf(_taxonomy, figure)).sum;
@@ -966,6 +1147,24 @@ class LearnedWordings {
     Dialect? dialect,
   }) {
     if (line.length > maxFreeTextEntryLength) return const [];
+    final taken = takeNamedRicochets(line, dialect: dialect);
+    if (taken != null && figures.length == 1) {
+      final hey = figures.single;
+      final pieces = _ricochetPieces(
+        hey.copyWith(
+          params: {
+            for (final MapEntry(:key, :value) in hey.params.entries)
+              if (!key.startsWith('rico')) key: value,
+          },
+        ),
+        taken.ricochets,
+        dialect,
+      );
+      if (pieces.isNotEmpty &&
+          pieces.every((piece) => hey.params[piece.param] == true)) {
+        return [...explain(taken.rest, figures, dialect: dialect), ...pieces];
+      }
+    }
     final spelled = _spelledFor(line, figures, dialect);
     final alignment = _Alignment.of(spelled.words, figures, _vocabulary);
     if (alignment == null) return const [];
@@ -2590,6 +2789,10 @@ class _Pattern {
   final Map<_Key, Set<String>> _free = {};
 
   late List<_Place> _places;
+
+  /// What decides which lines this reads, beside the lesson: all that others
+  /// showed.
+  Object get reach => [_fixed, _sets, _free];
 
   /// What the figures of a line that matches as [match] say that the line does
   /// not settle.

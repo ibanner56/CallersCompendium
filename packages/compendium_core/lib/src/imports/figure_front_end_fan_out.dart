@@ -11,6 +11,7 @@ import 'callersbox_wave_balance.dart';
 import 'contradb_figure_dialect.dart';
 import 'figure_parser.dart';
 import 'figure_text_scrub.dart';
+import 'hey_ricochets.dart';
 import 'structured_draft.dart';
 
 /// The source front-ends the local free-text consumers fan OUT across, in
@@ -820,23 +821,43 @@ Figure? parseFigureLineFanOut(
   List<FigureFrontEnd>? frontEnds,
   bool demoteNoteTails = false,
 }) {
-  final read = _withCountsAfter(
+  final read = _withRicochets(
     rawText,
-    (text, beats) {
-      final figure = _lineFanOut(
-        text,
-        beats: beats,
-        progression: progression,
-        taxonomy: taxonomy,
-        frontEnds: frontEnds,
-        demoteNoteTails: demoteNoteTails,
-      );
-      return figure == null ? const [] : [figure];
-    },
-    beats: beats,
-    progression: progression,
+    (line) => _withCountsAfter(
+      line,
+      (text, beats) {
+        final figure = _lineFanOut(
+          text,
+          beats: beats,
+          progression: progression,
+          taxonomy: taxonomy,
+          frontEnds: frontEnds,
+          demoteNoteTails: demoteNoteTails,
+        );
+        return figure == null ? const [] : [figure];
+      },
+      beats: beats,
+      progression: progression,
+    ),
   );
   return read.isEmpty ? null : _withWhomKept(rawText, read).single;
+}
+
+/// [line] as [read] reads it, or a hey in it with the ricochets that the line
+/// names the dancers of, where [read] leaves those in its words or a note.
+List<Figure> _withRicochets(
+  String line,
+  List<Figure> Function(String line) read,
+) {
+  final figures = read(line);
+  if (figures.length != 1 ||
+      !(figures.single.isCustom ||
+          (figures.single.note?.toLowerCase().contains('ricochet') ?? false))) {
+    return figures;
+  }
+  final taken = takeNamedRicochets(line);
+  if (taken == null) return figures;
+  return withNamedRicochets(read(taken.rest), taken.ricochets) ?? figures;
 }
 
 /// [figures], read from [line], with whom a right and left through is danced
@@ -1272,20 +1293,23 @@ List<Figure> parseFigureLinesFanOut(
   bool laterClausesShareLineCount = false,
   bool keepAsides = true,
 }) {
-  final figures = _withCountsAfter(
+  final figures = _withRicochets(
     rawText,
-    (text, beats) => _linesFanOut(
-      text,
+    (line) => _withCountsAfter(
+      line,
+      (text, beats) => _linesFanOut(
+        text,
+        beats: beats,
+        progression: progression,
+        taxonomy: taxonomy,
+        frontEnds: frontEnds,
+        demoteNoteTails: demoteNoteTails,
+        laterClausesShareLineCount: laterClausesShareLineCount,
+      ),
       beats: beats,
       progression: progression,
-      taxonomy: taxonomy,
-      frontEnds: frontEnds,
-      demoteNoteTails: demoteNoteTails,
-      laterClausesShareLineCount: laterClausesShareLineCount,
+      keepAsides: keepAsides,
     ),
-    beats: beats,
-    progression: progression,
-    keepAsides: keepAsides,
   );
   return keepAsides ? _withWhomKept(rawText, figures) : figures;
 }

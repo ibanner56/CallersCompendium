@@ -13211,6 +13211,34 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible d’enregistrer vos modifications. Réessayez.';
 
   @override
+  String explainedLinesAdded(String words) {
+    return '+ $words';
+  }
+
+  @override
+  String explainedLinesDeleteReadAs(String figures) {
+    return 'L’application lira alors cette ligne ainsi : $figures.';
+  }
+
+  @override
+  String explainedLinesDeleteRules(int count, String lines) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Les règles pour $lines s’appliqueront à d’autres lignes qu’actuellement.',
+      one:
+          'La règle pour $lines s’appliquera à d’autres lignes qu’actuellement.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String explainedLinesDeleteWord(String word, String meaning) {
+    return '« $word » ne signifiera plus « $meaning ».';
+  }
+
+  @override
   String get shorthandsCompoundIntro =>
       'Taper l’une de ces abréviations seule sur une ligne pendant que vous modifiez une danse ajoute l’une de vos propres figures, avec les valeurs choisies ici.';
 
