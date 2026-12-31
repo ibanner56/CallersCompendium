@@ -1591,7 +1591,8 @@ the figures it stands for.
 2. Choose **New shorthand**.
 3. In **Shorthand**, type the exact line (or the exact part of a `;` list) you
    will type. It is matched without regard to capitals, so `NBS` and `nbs` are
-   the same shorthand. It can be up to 64 characters long.
+   the same shorthand, and punctuation after it (`nbs,`) makes no difference. It
+   can be up to 64 characters long.
 4. Under **Expands to**, add the figure or figures it inserts, in order, up to
    64 figures. You build them as you build a figure in a dance, with
    the same options and the same checks, except that a whole figure line typed

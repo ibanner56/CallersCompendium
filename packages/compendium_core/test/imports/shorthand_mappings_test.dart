@@ -60,6 +60,25 @@ void main() {
       expect(mappings.resolve('Bns'), hasLength(1));
     });
 
+    test(
+      'punctuation that ends the line is ignored, unless a token has it',
+      () {
+        final mappings = ShorthandMappings([
+          ShorthandMapping(token: 'bns', figures: [_swing()]),
+          ShorthandMapping(token: 'bns!', figures: [_swing(), _swing()]),
+          ShorthandMapping(token: '...', figures: [_swing()]),
+        ]);
+        for (final line in ['bns,', 'bns.', 'BnS ;', 'bns ...', 'bns!!']) {
+          expect(mappings.resolve(line), hasLength(1), reason: line);
+        }
+        expect(mappings.resolve('bns!'), hasLength(2));
+        expect(mappings.resolve('...'), hasLength(1));
+        for (final line in ['bns?', ',bns', 'bns, bns', ',']) {
+          expect(mappings.resolve(line), isNull, reason: line);
+        }
+      },
+    );
+
     test('a miss returns null', () {
       final mappings = ShorthandMappings([
         ShorthandMapping(token: 'bns', figures: [_swing()]),

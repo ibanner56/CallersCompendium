@@ -124,7 +124,7 @@ bool noteSwallowsPieces(String text, List<Figure> figures) {
   if (pieces.length < 2) return false;
   final last = scrubFigureText(pieces.last).toLowerCase();
   return figures.any(
-    (f) => f.note != null && f.note!.toLowerCase().contains(last),
+    (f) => leftoverNote(f)?.toLowerCase().contains(last) ?? false,
   );
 }
 
@@ -186,7 +186,7 @@ class _Unit {
     if (read.length != 1) continue;
     final f = read.single;
     if (f.isCustom || f.isContainer) continue;
-    if (end - start > 1 && f.note != null) continue;
+    if (end - start > 1 && leftoverNote(f) != null) continue;
     return (unit: _Unit(f), next: end);
   }
   return null;

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:compendium_core/compendium_core.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -6,6 +8,7 @@ import '../data/active_dialect_scope.dart';
 import '../data/unread_lines_review.dart';
 import '../data/wording_lessons_scope.dart';
 import '../diagnostics/error_log.dart';
+import '../widgets/app_snack_bar_action.dart';
 import 'unread_lines_screen.dart';
 
 /// Reads the lines that an import left as text with what the caller has taught
@@ -133,8 +136,18 @@ Future<void> Function()? unreadLinesStepFor(
   final navigator = Navigator.of(context);
   final messenger = ScaffoldMessenger.of(context);
   final l10n = AppLocalizations.of(context);
-  void say(String message) =>
-      messenger.showSnackBar(SnackBar(content: Text(message)));
+  void say(String message, {VoidCallback? onTryAgain}) =>
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(message),
+          action: onTryAgain == null
+              ? null
+              : AppSnackBarAction(
+                  label: l10n.commonTryAgain,
+                  onPressed: onTryAgain,
+                ),
+        ),
+      );
   return () async {
     final lines = <DanceForm, List<String>>{};
     for (final StructuredDraft(:dance) in drafts.values) {
@@ -153,40 +166,49 @@ Future<void> Function()? unreadLinesStepFor(
         );
       },
     );
+    final wordings = <DanceForm, LearnedWordings>{};
+    // Trying again is the only way to give some dances the answers: Re-check
+    // leaves a dance from a published source as it is, and has no answer that
+    // couldn't be kept.
+    Future<void> update() async {
+      try {
+        final reparse = _reparser(
+          dialects,
+          (form) => wordings[form] ??= review.wordingsFor(form),
+        );
+        // Most dances have none of the lines, and the write below reads all those it
+        // is given at one go.
+        final affected = <StructuredDraft>{
+          await for (final (draft, read) in _reparsed(drafts.values, reparse))
+            if (!identical(read, draft)) draft,
+        };
+        final changed = await repos.dances.reparseImportGapFiguresForMany(
+          [
+            for (final MapEntry(key: id, value: draft) in drafts.entries)
+              if (affected.contains(draft)) id,
+          ],
+          reparse: _asOwn(reparse),
+          now: DateTime.now().toUtc(),
+        );
+        say(
+          changed == 0
+              ? l10n.reparseNothingChangedSnack
+              : l10n.reparseUpgradedSnack(changed),
+        );
+      } on Object catch (error, stack) {
+        logCaughtError(error, stack, source: 'import: read unread lines again');
+        say(
+          DanceForm.values.any((form) => review.notKeptFor(form).isNotEmpty)
+              ? l10n.reparseFailed
+              : l10n.importLinesReadAgainFailed,
+          onTryAgain: () => unawaited(update()),
+        );
+      }
+    }
+
     try {
       await offerUnreadLines(navigator, review);
-      if (!review.hasAnswers) return;
-      final wordings = <DanceForm, LearnedWordings>{};
-      final reparse = _reparser(
-        dialects,
-        (form) => wordings[form] ??= review.wordingsFor(form),
-      );
-      // Most dances have none of the lines, and the write below reads all those it
-      // is given at one go.
-      final affected = <StructuredDraft>{
-        await for (final (draft, read) in _reparsed(drafts.values, reparse))
-          if (!identical(read, draft)) draft,
-      };
-      final changed = await repos.dances.reparseImportGapFiguresForMany(
-        [
-          for (final MapEntry(key: id, value: draft) in drafts.entries)
-            if (affected.contains(draft)) id,
-        ],
-        reparse: _asOwn(reparse),
-        now: DateTime.now().toUtc(),
-      );
-      say(
-        changed == 0
-            ? l10n.reparseNothingChangedSnack
-            : l10n.reparseUpgradedSnack(changed),
-      );
-    } on Object catch (error, stack) {
-      logCaughtError(error, stack, source: 'import: read unread lines again');
-      say(
-        DanceForm.values.any((form) => review.notKeptFor(form).isNotEmpty)
-            ? l10n.reparseFailed
-            : l10n.importLinesReadAgainFailed,
-      );
+      if (review.hasAnswers) await update();
     } finally {
       review.dispose();
     }

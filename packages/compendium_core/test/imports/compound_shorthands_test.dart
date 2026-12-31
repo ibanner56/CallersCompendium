@@ -82,9 +82,12 @@ void main() {
     });
   });
 
-  test('resolves a whole line, ignoring case and surrounding space', () {
+  test('resolves a whole line, ignoring case, surrounding space and the '
+      'punctuation that ends it', () {
     final store = CompoundShorthands.decode([entry()]);
     expect(store.resolve('  grl ')?.compoundId, 'grl');
+    expect(store.resolve('grl,')?.compoundId, 'grl');
+    expect(store.resolve('grl?'), isNull);
     expect(store.resolve('grl twice'), isNull);
     expect(store.resolve(''), isNull);
   });

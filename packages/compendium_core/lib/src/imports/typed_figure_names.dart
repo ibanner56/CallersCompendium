@@ -59,7 +59,7 @@ final RegExp bracketedAmount = RegExp(
   r'[(\[]\s*('
   r'(?:[12](?:\s+(?:and|&)\s+|[\s-]+))?\d/\d|'
   r'(?:[12](?:\s+(?:and|&)\s+|[\s-]*))?[½¼¾]|[0-2]\.\d{1,2}|\d{1,2}x|'
-  r'half(?:way)?|full|once|twice|'
+  r'half(?:\s?way)?|full|once|twice|'
   r'(?:once|one|1)\s+(?:and|&)\s+'
   r'(?:a\s+half|a\s+quarter|(?:a\s+)?three\s+quarters)'
   r')x?\s*[)\]]',
@@ -167,10 +167,22 @@ _Named? _dialectName(String key, Dialect dialect, Taxonomy taxonomy) {
 final RegExp _trailingPunctuation = RegExp(r'[\s.,;:!]+$');
 
 /// The key of a typed line: [_nameKey] without the punctuation that ends it
-/// (`hey.`, `mad robin!`, `hey ...`). Only the end of the line is trimmed, so
+/// (`hey.`, `mad robin!`, `hey ...`), and with the length of a hey before it
+/// ([_lengthAfterHey]). Only the end of the line is trimmed, so
 /// a question mark, a quote or punctuation inside the line is still a miss.
-String _typedKey(String text) =>
-    _nameKey(text).replaceFirst(_trailingPunctuation, '');
+String _typedKey(String text) => _nameKey(text)
+    .replaceFirst(_trailingPunctuation, '')
+    .replaceFirstMapped(_lengthAfterHey, (hey) {
+      final length = hey[2] ?? hey[3]!;
+      return '${length == 'full' ? 'full' : 'half'} ${hey[1]}';
+    });
+
+/// A hey with its length after it, in brackets or not (`hey for four (half)`),
+/// which is the phrasing that has it first (`half hey for four`).
+final RegExp _lengthAfterHey = RegExp(
+  r'\b(?<!half |full )(hey(?: for (?:four|4))?)'
+  r' (?:\(\s*(half(?:\s?way)?|1/2|½|full)\s*\)|(half(?:\s?way)?|1/2|½|full))$',
+);
 
 /// The dancers a line may start with, each mapped to the canonical set it
 /// names, longest phrase first. The single words are a subset of

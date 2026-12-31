@@ -3251,6 +3251,13 @@ class DanceEditorController extends ChangeNotifier {
     }
   }
 
+  /// Has the rows read from [reading] say why they are what they are, now that
+  /// the rule they were read with is kept.
+  void giveReason(LineReading reading) {
+    reading.hasReason = true;
+    _notify();
+  }
+
   /// Puts new rows in the place of others, and returns how many; 0, changing
   /// nothing, when there are none for some, or one to replace is no longer in the
   /// list.

@@ -18223,10 +18223,10 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 other line was also recognized.} other{{count} other lines were also recognized.}}'**
   String unreadLinesAlsoRead(int count);
 
-  /// Error after an import: the caller chose figures for lines that weren't recognized, which are saved as rules, but the dances just imported couldn't be updated with them. "Re-check unrecognized figures" is reparseScreenTitle.
+  /// Error after an import: the caller chose figures for lines that weren't recognized, which are saved as rules, but the dances just imported couldn't be updated with them. A "Try again" button (commonTryAgain) follows it.
   ///
   /// In en, this message translates to:
-  /// **'Your choices were saved, but the imported dances couldn\'t be updated. To apply them, open \"Re-check unrecognized figures\" in Settings.'**
+  /// **'Your choices were saved, but the imported dances couldn\'t be updated.'**
   String get importLinesReadAgainFailed;
 
   /// Title of the question asked after a caller pastes or imports text with lines the app could not read; count is how many different lines.

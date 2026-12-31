@@ -59,7 +59,7 @@ const double _setupOpenWhenNewMinWidth = 600;
 typedef _TextLessons = ({
   LearnedWordings wordings,
   List<WordingLesson> all,
-  Set<String> notKept,
+  Map<String, Future<bool>> notKept,
 });
 
 /// The setup panel's controller ([DanceEditorForm._buildSetup]), which also
@@ -210,7 +210,7 @@ class DanceEditorForm extends StatelessWidget {
     }
     return (replacing, line) {
       // A plain shorthand that is the whole line wins before any split.
-      if (shorthandMappings?.resolve(line) != null) return 0;
+      if (_isPlainShorthand(line)) return 0;
       final draft = _shorthandDraft(line);
       if (draft != null) {
         return controller.placeShorthandDrafts([draft], replacing: replacing)
@@ -219,6 +219,16 @@ class DanceEditorForm extends StatelessWidget {
       }
       return _insertShorthandClauses(line, replacing);
     };
+  }
+
+  /// Whether [token] is a plain shorthand's: not when it is one only without the
+  /// punctuation that ends it, and another kind has it with that.
+  bool _isPlainShorthand(String token) {
+    final mappings = shorthandMappings;
+    return mappings?.resolve(token) != null &&
+        (mappings!.hasToken(token) ||
+            !(compoundShorthands?.hasToken(token) ?? false) &&
+                !(userFigureShorthands?.hasToken(token) ?? false));
   }
 
   /// Whether [token] is a usable compound or own-figure shorthand's token,
@@ -253,11 +263,15 @@ class DanceEditorForm extends StatelessWidget {
   FigureDraft? _draftForToken(String token, int? beats, {String? unread}) {
     // Tokens are kept unique, but two devices can each add one before they
     // sync, and then the plain shorthand wins.
-    if (shorthandMappings?.resolve(token) != null) return null;
-    if (compoundShorthands?.resolve(token) case final shorthand?) {
-      return controller.compoundShorthandDraft(shorthand);
+    if (_isPlainShorthand(token)) return null;
+    final own = userFigureShorthands;
+    final compound = compoundShorthands?.resolve(token);
+    if (compound != null &&
+        (compoundShorthands!.hasToken(token) ||
+            !(own?.hasToken(token) ?? false))) {
+      return controller.compoundShorthandDraft(compound);
     }
-    final mine = userFigureShorthands?.resolve(token);
+    final mine = own?.resolve(token);
     if (mine == null) return null;
     final counted = beats != null && beats > 0;
     if (counted &&
@@ -562,9 +576,7 @@ class DanceEditorForm extends StatelessWidget {
   }) {
     final text = line.text;
     final mayBeOwn =
-        line.line == null &&
-        ownShorthands &&
-        shorthandMappings?.resolve(text) == null;
+        line.line == null && ownShorthands && !_isPlainShorthand(text);
     // As [_shorthandSubmit]: a plain shorthand that is the whole line wins
     // before the compound and own-figure shorthands.
     if (mayBeOwn) {
@@ -684,9 +696,20 @@ class DanceEditorForm extends StatelessWidget {
                         shorthands: false,
                       ).figures,
               );
-              // There is no rule to name then.
-              if (learned?.lessonIds.any(lessons.notKept.contains) ?? false) {
+              final awaited = [
+                for (final id in learned?.lessonIds ?? const <String>{})
+                  ?lessons.notKept[id],
+              ];
+              // There is no rule to name until each is kept.
+              if (from.hasReason && awaited.isNotEmpty) {
                 from.hasReason = false;
+                unawaited(
+                  Future.wait(awaited).then((kept) {
+                    if (kept.every((kept) => kept)) {
+                      controller.giveReason(from);
+                    }
+                  }),
+                );
               }
               return from;
             },

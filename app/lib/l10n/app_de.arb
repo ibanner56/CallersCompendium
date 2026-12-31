@@ -12002,9 +12002,9 @@
   "@unreadLinesAlsoRead": {
     "x-sourceSha256": "16ecb1ca3d2a83e0b17ccaa7dba03b85681f84d8f73b3ae3c254b5a60ee956b8"
   },
-  "importLinesReadAgainFailed": "Deine Auswahl wurde gespeichert, aber die importierten Tänze konnten nicht aktualisiert werden. Um sie anzuwenden, öffne in den Einstellungen „Nicht erkannte Figuren erneut prüfen“.",
+  "importLinesReadAgainFailed": "Deine Auswahl wurde gespeichert, aber die importierten Tänze konnten nicht aktualisiert werden.",
   "@importLinesReadAgainFailed": {
-    "x-sourceSha256": "0691529acc7d94f907f914b5fe5d871c6bce3dc551a224edef683110f08f7f58"
+    "x-sourceSha256": "8dd77d728266ce9172d1d302a589f5dfab61bee85a2d20b522d8287016ad09dc"
   },
   "unreadLinesAskTitle": "{count, plural, =1{1 Zeile wurde nicht erkannt} other{{count} Zeilen wurden nicht erkannt}}",
   "@unreadLinesAskTitle": {

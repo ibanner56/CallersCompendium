@@ -13025,7 +13025,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get importLinesReadAgainFailed =>
-      'Vos choix ont été enregistrés, mais les danses importées n’ont pas pu être mises à jour. Pour les appliquer, ouvrez « Revérifier les figures non reconnues » dans les Paramètres.';
+      'Vos choix ont été enregistrés, mais les danses importées n’ont pas pu être mises à jour.';
 
   @override
   String unreadLinesAskTitle(int count) {

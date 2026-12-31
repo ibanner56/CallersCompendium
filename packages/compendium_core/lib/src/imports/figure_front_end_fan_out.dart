@@ -2,6 +2,7 @@ import 'package:collection/collection.dart';
 
 import '../model/figure.dart';
 import '../taxonomy/contra_taxonomy.dart';
+import '../taxonomy/dance_formation_context.dart' show trailBuddyPhrases;
 import '../taxonomy/param_types.dart';
 import '../taxonomy/taxonomy.dart';
 import 'callers_companion_mapping.dart';
@@ -835,8 +836,86 @@ Figure? parseFigureLineFanOut(
     beats: beats,
     progression: progression,
   );
-  return read.isEmpty ? null : read.single;
+  return read.isEmpty ? null : _withWhomKept(rawText, read).single;
 }
+
+/// [figures], read from [line], with whom a right and left through is danced
+/// with as its note (`right and left through with neighbor`). The figure has no
+/// value for it, so the grammar reads past it. The Caller's Box names someone on
+/// every such line, and its import, which doesn't read through here, keeps none.
+List<Figure> _withWhomKept(String line, List<Figure> figures) {
+  final clauses = _rightLeftThrough.allMatches(line).toList();
+  if (clauses.every((clause) => clause.group(1) == null)) return figures;
+  int countIn(List<Figure> figures) => figures.fold(
+    0,
+    (count, f) =>
+        count +
+        (f.move == 'right_left_through' ? 1 : 0) +
+        (f.isContainer ? countIn(f.subFigures) : 0),
+  );
+  // One of them may be in the words of a custom figure or a note.
+  if (countIn(figures) != clauses.length) return figures;
+  var at = 0;
+  List<Figure> noted(List<Figure> figures) => [
+    for (final f in figures)
+      if (f.isContainer)
+        f.copyWith(
+          params: {
+            ...f.params,
+            'figures': List<Figure>.unmodifiable(noted(f.subFigures)),
+          },
+        )
+      else if (f.move == 'right_left_through')
+        switch (clauses[at++].group(1)) {
+          final whom? => _withWhom(f, scrubFigureText(whom)),
+          null => f,
+        }
+      else
+        f,
+  ];
+  return noted(figures);
+}
+
+/// [figure] with [whom] in its note, unless the note says it already, as it does
+/// for a neighbor with a number (`with N2`).
+Figure _withWhom(Figure figure, String whom) {
+  final said = (figure.note?.toLowerCase() ?? '').split('; ');
+  return said.any(
+        (part) => part == whom.toLowerCase() || _withNumber.hasMatch(part),
+      )
+      ? figure
+      : figure.copyWith(note: combineFigureNotes(whom, figure.note));
+}
+
+final RegExp _withNumber = RegExp(r'^with n\d+$');
+
+/// The note of [figure] without the words that say with whom a right and left
+/// through is danced: what its reader left over of the line, or found beside the
+/// figure. Null when that is nothing.
+String? leftoverNote(Figure figure) {
+  final note = figure.note;
+  if (note == null || figure.move != 'right_left_through') return note;
+  final parts = note.split('; ');
+  final whom = parts.first.toLowerCase();
+  if (!whom.startsWith('with ')) return note;
+  final dancer = whom.substring(5).replaceFirst(_numberAfter, '');
+  // Whose trail buddy it is depends on the formation, which isn't at hand.
+  if (!trailBuddyPhrases.any(dancer.endsWith) &&
+      resolveDancerSetPhrase(dancer) == null) {
+    return note;
+  }
+  return parts.length == 1 ? null : parts.skip(1).join('; ');
+}
+
+final RegExp _numberAfter = RegExp(r'\s+n\d+$');
+
+/// A right and left through, and with whom.
+final RegExp _rightLeftThrough = RegExp(
+  r'\b(?:left|r\s*&\s*l)[\s-]+thr(?:ough|u)\b'
+  r'(?:(?:\s*,?\s+(?:across|along|\([^()]*\)|\[[^\[\]]*\]))?\s*,?\s+'
+  r"(with(?:\s+(?!\d|whiles?\b)[\w'’-]+)+))?",
+  caseSensitive: false,
+);
 
 /// [text] as one figure, read with typed entry's rules, for a reader that keeps
 /// one figure for a line (Re-check, and the ContraDB import for a custom move's
@@ -876,7 +955,7 @@ Figure? parseTypedFigureLine(
     progression: progression,
   );
   return withFacings.isNotEmpty
-      ? withFacings.single
+      ? _withWhomKept(text, withFacings).single
       : parseFigureLineFanOut(
           text,
           beats: beats,
@@ -1009,7 +1088,7 @@ List<Figure> withAsidesReadPast(
   required bool progression,
 }) {
   final figures = read(rawText);
-  final asides = _bracketedAside.allMatches(rawText).toList();
+  final asides = bracketedAside.allMatches(rawText).toList();
   if (asides.isEmpty || figures.isEmpty) return figures;
   if (asides.length > _maxAsides) {
     return [_demotedCustom(rawText, beats, progression)];
@@ -1059,7 +1138,7 @@ List<Figure> withAsidesReadPast(
 const int _maxAsides = 8;
 
 /// A bracketed aside, round or square, with any brackets inside it.
-final RegExp _bracketedAside = RegExp(
+final RegExp bracketedAside = RegExp(
   r'\((?:[^()\[\]]|\([^()]*\)|\[[^\[\]]*\])*\)'
   r'|\[(?:[^()\[\]]|\([^()]*\)|\[[^\[\]]*\])*\]',
 );
@@ -1192,21 +1271,24 @@ List<Figure> parseFigureLinesFanOut(
   bool demoteNoteTails = false,
   bool laterClausesShareLineCount = false,
   bool keepAsides = true,
-}) => _withCountsAfter(
-  rawText,
-  (text, beats) => _linesFanOut(
-    text,
+}) {
+  final figures = _withCountsAfter(
+    rawText,
+    (text, beats) => _linesFanOut(
+      text,
+      beats: beats,
+      progression: progression,
+      taxonomy: taxonomy,
+      frontEnds: frontEnds,
+      demoteNoteTails: demoteNoteTails,
+      laterClausesShareLineCount: laterClausesShareLineCount,
+    ),
     beats: beats,
     progression: progression,
-    taxonomy: taxonomy,
-    frontEnds: frontEnds,
-    demoteNoteTails: demoteNoteTails,
-    laterClausesShareLineCount: laterClausesShareLineCount,
-  ),
-  beats: beats,
-  progression: progression,
-  keepAsides: keepAsides,
-);
+    keepAsides: keepAsides,
+  );
+  return keepAsides ? _withWhomKept(rawText, figures) : figures;
+}
 
 List<Figure> _linesFanOut(
   String rawText, {

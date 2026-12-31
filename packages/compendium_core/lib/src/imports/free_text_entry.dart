@@ -660,7 +660,7 @@ List<Figure> _parseFreeTextFigureEntry(
   if (trimmed.isEmpty || trimmed.length > maxFreeTextEntryLength) {
     return const [];
   }
-  // Shorthand resolution runs FIRST (issue #420): a whole-line exact-token hit
+  // Shorthand resolution runs FIRST (issue #420): a hit for the whole line
   // expands to the mapped figure(s) and short-circuits the parser. Failing
   // that, a counted or `;`-separated shorthand expands (#1827). Otherwise (or
   // with no store) the line goes to the normal #419 recognition below.
@@ -1359,6 +1359,23 @@ List<Figure> _parseSplit(
     final read = attempt(rewritten, keepAsides: false);
     if (!_nothingRead(read) && !_anyNote(read)) return attempt(rewritten);
   }
+  // With words in brackets on the line, which would be a note, the rest of it is
+  // what is to be accounted for, if the amount is there.
+  String unbracketed(String text) =>
+      text.replaceAll(bracketedAside, ' ').trim();
+  final outside = unbracketed(split.text);
+  final spelledOutside =
+      outside.length != split.text.length &&
+      !identical(rewriteTypedSpellings(outside), outside);
+  List<Figure>? pastBrackets(String text) {
+    if (!spelledOutside) return null;
+    final bare = attempt(unbracketed(text), keepAsides: false);
+    if (bare.isEmpty || !_readsWholeLine(bare)) return null;
+    final read = attempt(text);
+    return read.length == bare.length && !_anyCustom(read) ? read : null;
+  }
+
+  if (pastBrackets(rewritten) case final read?) return read;
   final raw = attempt(split.text);
   if (raw.isEmpty) return raw;
   // Retries: the dialect's role words, then the built-in discouraged role
@@ -1382,6 +1399,7 @@ List<Figure> _parseSplit(
       dialect ?? Dialect.canonical,
     );
     if (readsWhole(retry)) return attempt(retry);
+    if (pastBrackets(retry) case final read?) return read;
   }
   final tried = {split.text};
   final readTexts = <String>[];

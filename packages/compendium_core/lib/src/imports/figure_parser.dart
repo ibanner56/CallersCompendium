@@ -2857,7 +2857,8 @@ _Match? _rightLeftThrough(List<String> w) {
     }
   }
   // TCB writes "...right and left through with partner/neighbor" exclusively;
-  // consume the trailing "with <dancer>" qualifier (no structured slot), plus
+  // consume the trailing "with <dancer>" qualifier (no structured slot; a line
+  // of the caller's own keeps it as a note, see parseFigureLinesFanOut), plus
   // an optional numeric neighbor tag ("with neighbor N2"). The tag is kept as
   // a `with N2` note, in the bracket notes' spelling: it is the only place the
   // line says which neighbours are met, which is where a Caller's Box dance
@@ -3394,7 +3395,10 @@ _Match? _poussette(List<String> w) {
   String? frac;
   if (amount != null) {
     frac = 'other';
-  } else if (_consumePhrase(w, ['1/2'])) {
+  } else if (_consumePhrase(w, ['1/2']) ||
+      _consumePhrase(w, ['half', 'way']) ||
+      _consumePhrase(w, ['halfway']) ||
+      _consumePhrase(w, ['half'])) {
     frac = 'half';
   } else if (_consumePhrase(w, ['full']) || _consumePhrase(w, ['1'])) {
     frac = 'full';

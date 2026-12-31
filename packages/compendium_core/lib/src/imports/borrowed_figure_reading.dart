@@ -10,6 +10,7 @@ import '../taxonomy/form_figures.dart' show figureFitsForm;
 import '../taxonomy/taxonomy.dart';
 import '../taxonomy/user_figure_use.dart' show hasUserFigureReferenceKeys;
 import 'callersbox_figure_dialect.dart' show isPassListSequence;
+import 'figure_front_end_fan_out.dart' show leftoverNote;
 
 /// Whether [figures] holds a line its reader did not read: a custom line
 /// the reader made of it ([CustomOrigin.importGap]), at any depth. A custom
@@ -21,9 +22,10 @@ bool leavesLineUnread(Iterable<Figure> figures) => figures.any(
 );
 
 /// Whether [figures] keeps words of its line that its reader left over, in a
-/// note, at any depth.
+/// note, at any depth ([leftoverNote]).
 bool leavesWordsOver(Iterable<Figure> figures) => figures.any(
-  (f) => f.note != null || f.isContainer && leavesWordsOver(f.subFigures),
+  (f) =>
+      leftoverNote(f) != null || f.isContainer && leavesWordsOver(f.subFigures),
 );
 
 /// Whether a dance of [danceForm] takes [figures], a line's reading with

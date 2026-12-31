@@ -293,11 +293,162 @@ void main() {
         expect(noted.params['travel'], 1.0, reason: role);
         expect(noted.note, 'and a half to neighbor', reason: role);
         final smile = read('allemande left once and a half (smile)').single;
-        expect(smile.note, 'and a half (smile)', reason: role);
+        expect(smile.params['travel'], 1.5, reason: role);
+        expect(smile.note, 'smile', reason: role);
         final chain = read('chain once and a half (across)').single;
         expect(chain.move, 'chain', reason: role);
         expect(chain.note, 'once and a half (across)', reason: role);
       }
+    });
+
+    test('an amount in words is read with a remark in brackets after it', () {
+      for (final (line, param, amount) in [
+        ('neighbor allemande left once and a half (smile)', 'travel', 1.5),
+        ('neighbor do si do once and a quarter [smile]', 'travel', 1.25),
+        ('circle left once and a half (smile)', 'places', 6),
+      ]) {
+        final f = parseFreeTextFigureEntry(line).single;
+        expect(f.params[param], amount, reason: line);
+        expect(f.note, 'smile', reason: line);
+      }
+      // One in the remark is the caller's words.
+      expect(
+        parseFreeTextFigureEntry(
+          'neighbor swing (and once and a half more)',
+        ).single.note,
+        'and once and a half more',
+      );
+    });
+
+    test('half after a hey or a poussette is how far it goes, in brackets or '
+        'not', () {
+      for (final amount in [
+        'half',
+        '(half)',
+        'halfway',
+        'half way',
+        '(half way)',
+        '(1/2)',
+        '(½)',
+      ]) {
+        for (final hey in ['hey for four', 'Hey for 4', 'hey']) {
+          expect(parseFreeTextFigureEntry('$hey $amount').single.params, {
+            'length': 'half',
+          }, reason: '$hey $amount');
+        }
+        expect(
+          parseFreeTextFigureEntry('partner poussette $amount').single.params,
+          {'who': 'partners', 'fraction': 'half'},
+          reason: amount,
+        );
+      }
+      expect(parseFreeTextFigureEntry('hey for four (full)').single.params, {
+        'length': 'full',
+      });
+      expect(
+        parseFreeTextFigureEntry('(8) hey for four (half)').single.params,
+        {'length': 'half', 'beats': 8},
+      );
+      // Two lengths are no length.
+      expect(
+        parseFreeTextFigureEntry('full hey (half)').single.isCustom,
+        isTrue,
+      );
+    });
+
+    test('whom a right and left through is danced with is its note', () {
+      List<String?> notes(String line) => [
+        for (final f in parseFreeTextFigureEntry(line))
+          for (final part in f.isContainer ? f.subFigures : [f])
+            '${part.move}: ${part.note}',
+      ];
+      for (final (line, whom) in [
+        ('right and left through with neighbor', 'with neighbor'),
+        ('Right & left thru across with your partner (8)', 'with your partner'),
+        ('R&L thru with neighbor', 'with neighbor'),
+        (
+          'right and left through with neighbor (smile)',
+          'with neighbor; smile',
+        ),
+        ('right and left through with larks', 'with role1s'),
+        ('right and left through, with neighbor', 'with neighbor'),
+        (
+          'right and left through (across) with neighbor',
+          'with neighbor; across',
+        ),
+        ('right and left through , with neighbor', 'with neighbor'),
+        (
+          'right and left through [across] with neighbor',
+          'with neighbor; across',
+        ),
+        (
+          'right and left through with partner (with N2 watching)',
+          'with partner; with N2 watching',
+        ),
+        (
+          'right and left through with neighbor (with a smile)',
+          'with neighbor; with a smile',
+        ),
+        ('right and left through with partner N2', 'with partner N2'),
+        // Kept so already.
+        ('right and left through with neighbor N2', 'with N2'),
+        ('right and left through', null),
+      ]) {
+        expect(notes(line), ['right_left_through: $whom'], reason: line);
+      }
+      expect(
+        notes(
+          'right and left through; right and left through with partner; '
+          'neighbor swing',
+        ),
+        [
+          'right_left_through: null',
+          'right_left_through: with partner',
+          'swing: null',
+        ],
+      );
+      expect(notes('right and left through with neighbor while ones swing'), [
+        'right_left_through: with neighbor',
+        'swing: null',
+      ]);
+      // So do the readers of the caller's own files; the Caller's Box's doesn't.
+      const line = 'right and left through with neighbor';
+      expect(parseFigureLineFanOut(line)!.note, 'with neighbor');
+      expect(parseFigureLinesFanOut(line).single.note, 'with neighbor');
+      expect(
+        parseTypedFigureLine('$line; face down')?.note,
+        'with neighbor; face down',
+      );
+    });
+
+    test('whom it is danced with is no leftover, so a line of several figures '
+        'is still split', () {
+      List<String> read(String line) => [
+        for (final f in parseFreeTextFigureEntry(line))
+          '${f.move} ${f.params['beats']} ${f.note}',
+      ];
+      for (final whom in [
+        'neighbor',
+        'your partner',
+        'N',
+        'neighbor N2',
+        'trail buddy',
+      ]) {
+        final note = whom == 'neighbor N2' ? 'with N2' : 'with $whom';
+        expect(
+          read('(8) right and left through with $whom (8) partner swing'),
+          ['right_left_through 8 $note', 'swing 8 null'],
+        );
+        expect(read('(8) circle left (8) right and left through with $whom'), [
+          'circle 8 null',
+          'right_left_through 8 $note',
+        ]);
+      }
+      // Words that are left over still are.
+      expect(
+        read('(8) circle left (8) right and left through with a wobble'),
+        isNot(hasLength(2)),
+      );
     });
 
     test('an amount in brackets is the figure\'s, not a note', () {

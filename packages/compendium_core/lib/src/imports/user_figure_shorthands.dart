@@ -8,7 +8,7 @@ import '../sync/canonical_json.dart';
 import '../taxonomy/user_figure_definition.dart' show maxUserFigureDefaultBeats;
 import '../taxonomy/user_figure_use.dart';
 import 'shorthand_mappings.dart'
-    show maxShorthandTokenLength, normalizeShorthandToken;
+    show maxShorthandTokenLength, normalizeShorthandToken, shorthandFor;
 
 /// The settings key of the user's shorthands for their own new figures
 /// (#1023): a JSON array of `{token, figure, name, args, beats?}` objects (see
@@ -93,17 +93,19 @@ class UserFigureShorthands {
 
   static final UserFigureShorthands empty = UserFigureShorthands(const []);
 
+  /// Whether one of them has [token], ignoring case and surrounding space only.
+  bool hasToken(String token) =>
+      _byToken.containsKey(normalizeShorthandToken(token));
+
   bool get isEmpty => shorthands.isEmpty;
 
-  /// The shorthand whose token is the whole of [line], ignoring case and
-  /// surrounding space, or null. A beat count typed with the token is not
+  /// The shorthand whose token is the whole of [line], ignoring case,
+  /// surrounding space and the punctuation that ends it ([shorthandFor]), or
+  /// null. A beat count typed with the token is not
   /// handled here: the caller splits it off first ([splitShorthandCount]).
   /// When two share a token the first wins, as
   /// [decode] keeps.
-  UserFigureShorthand? resolve(String line) {
-    final key = normalizeShorthandToken(line);
-    return key.isEmpty ? null : _byToken[key];
-  }
+  UserFigureShorthand? resolve(String line) => shorthandFor(line, _byToken);
 
   List<Object?> toJson() => [for (final s in shorthands) s.toJson()];
 

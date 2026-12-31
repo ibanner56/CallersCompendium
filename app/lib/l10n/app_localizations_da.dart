@@ -12873,7 +12873,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get importLinesReadAgainFailed =>
-      'Dine valg blev gemt, men de importerede danse kunne ikke opdateres. Åbn \"Genkontrollér ukendte figurer\" i Indstillinger for at bruge dem.';
+      'Dine valg blev gemt, men de importerede danse kunne ikke opdateres.';
 
   @override
   String unreadLinesAskTitle(int count) {
