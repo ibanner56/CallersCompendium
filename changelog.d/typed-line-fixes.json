@@ -10,5 +10,15 @@
       "Figures added from text say why they were read as they were, even if you choose Done while a new rule is still being saved.",
       "If imported dances can't be updated with the figures you chose for unrecognized lines, the message has a Try again button. It used to suggest Re-check, which couldn't always help."
     ]
+  },
+  "core": {
+    "added": [
+      "`hasToken` on `ShorthandMappings`, `CompoundShorthands` and `UserFigureShorthands`, and the helpers `shorthandFor`, `leftoverNote` and `bracketedAside`."
+    ],
+    "fixed": [
+      "`parseFigureLinesFanOut` and `parseFigureLineFanOut` keep with whom a right and left through is danced as its note, and read `half`, `half way` and `halfway` of a poussette.",
+      "`parseFreeTextFigureEntry` does so too, and reads `half` after a hey, and a line with an amount in words and a remark in brackets.",
+      "The `resolve` methods of `ShorthandMappings`, `CompoundShorthands` and `UserFigureShorthands` find a shorthand with punctuation after it."
+    ]
   }
 }
