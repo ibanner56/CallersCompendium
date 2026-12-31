@@ -2,7 +2,7 @@
 // invented lessons of `corpus.dart`. From `packages/compendium_core/`:
 //
 //     dart run benchmark/learned_wordings/speed.dart [--sizes 100,500,1000,2000]
-//         [--repeat 5] [--only build,line,answer,recheck] [--json out.json]
+//         [--repeat 5] [--only build,add,line,answer,recheck] [--json out.json]
 //         [--kinds alike,varied] [--dances 200]
 //
 // The app ships compiled code, so measure that too:
@@ -80,7 +80,10 @@ void main(List<String> arguments) {
     ...option('sizes', '100,500,1000,2000').split(',').map(int.parse),
   ];
   final repeat = int.parse(option('repeat', '5'));
-  final only = option('only', 'build,line,answer,recheck').split(',').toSet();
+  final only = option(
+    'only',
+    'build,add,line,answer,recheck',
+  ).split(',').toSet();
   final danceCount = int.parse(option('dances', '200'));
   for (final kind in option('kinds', 'alike,varied').split(',')) {
     for (final size in sizes) {
@@ -95,6 +98,40 @@ void main(List<String> arguments) {
       final prefix = '$kind $size';
       if (only.contains('build')) {
         measure('$prefix build', repeat, () => build(lessons));
+      }
+
+      final answer = corpus.write(corpus.pick(templates));
+      final more = [
+        ...lessons,
+        WordingLesson(
+          id: 'answer',
+          text: 'frumble ${canonicalizeText(answer.text, dialect)}',
+          figures: answer.figures,
+        ),
+      ];
+      final alike = [
+        ...lessons,
+        WordingLesson(
+          id: 'answer',
+          text: canonicalizeText(answer.text, dialect),
+          figures: answer.figures,
+        ),
+      ];
+      if (only.contains('add')) {
+        measure('$prefix add a lesson', repeat, () {
+          LearnedWordings(more, taxonomy: taxonomy, previous: learned);
+        });
+        measure('$prefix add one like others', repeat, () {
+          LearnedWordings(alike, taxonomy: taxonomy, previous: learned);
+        });
+        // As the app reads its lessons again after each change.
+        measure('$prefix add one, all read from storage', repeat, () {
+          LearnedWordings(
+            [...lessonsOf(items), more.last],
+            taxonomy: taxonomy,
+            previous: learned,
+          );
+        });
       }
 
       // Lines by how they come to be read.
@@ -162,20 +199,15 @@ void main(List<String> arguments) {
             learned.resolve(line, builtIn: ownReading, dialect: dialect);
           }
         });
-        final answer = corpus.write(corpus.pick(templates));
-        final more = [
-          ...lessons,
-          WordingLesson(
-            id: 'answer',
-            text: 'frumble ${canonicalizeText(answer.text, dialect)}',
-            figures: answer.figures,
-          ),
-        ];
         // What the app does for an answer: finds the guess with the lessons it
         // has, builds from one more, and reads the text again.
         measure('$prefix 200 lines, one answer', repeat, warmUp: 1, () {
           learned.candidates(unread.first);
-          final next = build(more);
+          final next = LearnedWordings(
+            more,
+            taxonomy: taxonomy,
+            previous: learned,
+          );
           for (final line in unread) {
             next.resolve(line, builtIn: ownReading, dialect: dialect);
           }

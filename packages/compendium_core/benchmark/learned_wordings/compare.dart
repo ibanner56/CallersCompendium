@@ -77,6 +77,7 @@ void main(List<String> arguments) {
 
   final seed = option('seed', 1);
   final sets = option('sets', 60);
+  final changes = option('changes', 6);
   final counts = <String, int>{};
   void count(String what, [int n = 1]) =>
       counts[what] = (counts[what] ?? 0) + n;
@@ -121,7 +122,7 @@ void main(List<String> arguments) {
 
     LearnedWordings? now;
     // Lessons come and go one at a time after the first.
-    for (var change = 0; change < 4; change++) {
+    for (var change = 0; change < changes; change++) {
       if (change > 0) {
         items = [...items];
         switch (random.nextInt(5)) {
@@ -178,6 +179,7 @@ void main(List<String> arguments) {
         taxonomy: taxonomy,
         keepRemarks: keepRemarks,
         buildSteps: steps,
+        previous: now,
       );
       String where(String what) =>
           'seed $seed set $set change $change $what (${items.length} lessons, '
