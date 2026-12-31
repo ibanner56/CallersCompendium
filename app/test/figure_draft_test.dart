@@ -1,5 +1,6 @@
 import 'package:compendium_app/src/editor/draft_text.dart';
 import 'package:compendium_app/src/editor/figure_draft.dart';
+import 'package:compendium_app/src/editor/line_reading.dart';
 import 'package:compendium_core/compendium_core.dart';
 import 'package:compendium_core/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -128,6 +129,136 @@ void main() {
       );
       expect(draft.params.containsKey(roryTwoPlacesParam), isFalse);
       expect(draft.params['slide'], 'left');
+    });
+  });
+
+  group('carryLineExtras (ADR-015)', () {
+    final reading = LineReading(
+      typed: 'a',
+      line: 'a',
+      figures: const [],
+      hasReason: true,
+    );
+    FigureDraft row(String note, {String read = ''}) =>
+        FigureDraft(move: 'swing', note: note)
+          ..readFrom = (reading: reading, note: read, figure: null);
+    List<String> notes(List<FigureDraft> rows) => [
+      for (final row in rows) row.note,
+    ];
+
+    test('gives each row what the caller had in the one it replaces', () {
+      final old = [
+        row('smile; mind the band', read: 'smile'),
+        row('slow', read: 'slow'),
+        row('my own', read: 'gone')..uncounted = true,
+      ];
+      final rows = [
+        for (final note in ['smile', '', 'then'])
+          FigureDraft(move: 'circle', note: note),
+      ];
+      FigureDraft.carryLineExtras(old, rows);
+      expect(notes(rows), ['smile; mind the band', '', 'then; my own']);
+      expect(rows.map((r) => r.id), old.map((r) => r.id));
+      expect(rows.map((r) => r.uncounted), [false, false, true]);
+    });
+
+    test('wording and steps stay with a move read from the same line', () {
+      FigureDraft hey() => FigureDraft(
+        meanwhileSides: [
+          FigureDraft(move: 'hey'),
+          FigureDraft(move: 'swing'),
+        ],
+      );
+      final old = hey()
+        ..markReadFrom(reading)
+        ..wordingOverride = 'my words'
+        ..containerChildren![1].walkthroughOverride = 'my step';
+      final corrected = hey()..markReadFrom(reading);
+      FigureDraft.carryLineExtras([old], [corrected]);
+      expect(corrected.wordingOverride, 'my words');
+      expect(corrected.containerChildren![1].walkthroughOverride, 'my step');
+      expect(corrected.isChangedSinceRead, isFalse);
+
+      final other = LineReading(
+        typed: 'b',
+        line: 'b',
+        figures: const [],
+        hasReason: true,
+      );
+      for (final row in [
+        hey()..markReadFrom(other),
+        hey(),
+        FigureDraft(move: 'swing')..markReadFrom(reading),
+      ]) {
+        FigureDraft.carryLineExtras([old], [row]);
+        expect(row.wordingOverride, isNull);
+      }
+    });
+
+    test('and stays with its move when the line has others now', () {
+      FigureDraft read(String move) =>
+          FigureDraft(move: move)..markReadFrom(reading);
+      List<FigureDraft> old() => [
+        read('circle')
+          ..uncounted = true
+          ..walkthroughOverride = 'round',
+        read('swing')..wordingOverride = 'my words',
+      ];
+      final [swing] = [read('swing')];
+      FigureDraft.carryLineExtras(old(), [swing]);
+      expect(swing.uncounted, isFalse);
+      expect(swing.walkthroughOverride, isNull);
+      expect(swing.wordingOverride, 'my words');
+
+      final more = [read('swing'), read('hey'), read('star')];
+      FigureDraft.carryLineExtras(old(), more);
+      expect(more.map((r) => r.wordingOverride), ['my words', null, null]);
+      expect(more.map((r) => r.uncounted), [false, true, false]);
+      expect(more.map((r) => r.walkthroughOverride), [null, 'round', null]);
+    });
+
+    test('but the phrase label stays on the first', () {
+      final old = FigureDraft(move: 'swing')
+        ..markReadFrom(reading)
+        ..phraseLabel = 'B1';
+      final rows = [
+        for (final move in ['balance', 'swing'])
+          FigureDraft(move: move)..markReadFrom(reading),
+      ];
+      FigureDraft.carryLineExtras([old], rows);
+      expect(rows.map((r) => r.phraseLabel), ['B1', null]);
+    });
+
+    test('or the last row, when there are fewer now', () {
+      final old = [
+        row('one'),
+        row('two')..walkthroughOverride = 'step two',
+        row('three')..progression = true,
+      ];
+      final rows = [FigureDraft(move: 'circle')];
+      FigureDraft.carryLineExtras(old, rows);
+      expect(notes(rows).single.split('; ').toSet(), {'one', 'two', 'three'});
+      expect(rows.single.walkthroughOverride, 'step two');
+      expect(rows.single.progression, isTrue);
+      expect(rows.single.id, old.first.id);
+    });
+
+    test('and marks all the new rows, when there are more', () {
+      final old = [row('one')..uncounted = true];
+      final rows = [for (var i = 0; i < 3; i++) FigureDraft(move: 'circle')];
+      old.single.progression = true;
+      FigureDraft.carryLineExtras(old, rows);
+      expect(notes(rows), ['one', '', '']);
+      expect(rows.map((r) => r.uncounted), everyElement(isTrue));
+      expect(rows.map((r) => r.progression), [false, false, true]);
+      expect(rows.map((r) => r.id).toSet(), hasLength(3));
+    });
+
+    test('keeps the whole note of a row that was read from nothing', () {
+      final old = FigureDraft(move: 'swing', note: 'mine');
+      final rows = [FigureDraft(move: 'circle', note: 'its own')];
+      FigureDraft.carryLineExtras([old], rows);
+      expect(notes(rows), ['its own; mine']);
     });
   });
 

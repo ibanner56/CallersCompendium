@@ -34,6 +34,15 @@ class WordingLessonsController extends ChangeNotifier {
       if (taught.form == form) taught.lesson,
   ];
 
+  /// The lesson for the line [text], in canonical role words, in a dance of
+  /// [form], or null.
+  WordingLesson? lessonFor(String text, DanceForm form) {
+    final line = WordingLesson(id: '', text: text, figures: const []);
+    return lessonsFor(
+      form,
+    ).where((lesson) => areForSameLine(lesson, line)).lastOrNull;
+  }
+
   Future<void> load() => _load();
 
   /// [load], and whether it showed what it read.

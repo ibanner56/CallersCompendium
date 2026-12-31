@@ -1427,10 +1427,12 @@ more than the name of a move, it is read the same way and the figure is replaced
 by what you typed, in its place. A line that reads as several figures replaces
 the one figure with all of them.
 
-The figure's note, its walkthrough step and its progression mark are kept, as
-they are when you pick a new move: the note and the step go on the first of the
-new figures (after any note you typed with the line), and the progression mark
-on the last. Typing a move's name and choosing it works as usual.
+The figure's note, its walkthrough step and its progression mark are kept, as they
+are when you pick a new move: the note and the step go on the first of the new
+figures (after any note you typed with the line), and the progression mark on the
+last. If the figure came from a line you typed since you opened or last saved the
+dance, and the app kept some of that line's words as a note, those words go and
+the rest of the note stays. Typing a move's name and choosing it works as usual.
 
 Inside a [group](#group-figures), text typed into a figure's **Move** box that
 isn't a move's name is kept as an unrecognized figure holding your text.
@@ -1462,9 +1464,13 @@ possible match**. **Review match** opens the same screen with the match filled i
 and names what the line doesn't state. Saving it creates a rule for that line too,
 whether you changed the match or not.
 
-- A line the app reads by itself keeps its reading, and so does one of your
-  [shorthands](#figure-shorthands), as a line or as one figure of it. Only a rule
-  you create for the whole line comes before a shorthand in it.
+- A line the app reads by itself keeps its reading, unless you
+  [correct it](#see-why-a-line-was-read-that-way) or one like it. If your
+  correction leaves something open for the similar line, the app's own reading
+  stays there. One of your
+  [shorthands](#figure-shorthands) always keeps the meaning you gave it, as a line
+  or as one figure of it. Only a rule for the whole line comes before a shorthand
+  in it.
 - A line for figures danced at the same time isn't asked about when the app can
   read only one side of it. The other side stays text.
 - [Your own figures](#your-own-figures) can't be chosen as an answer. To type one
@@ -1488,6 +1494,29 @@ whether you changed the match or not.
 - What you have taught the app is in your
   [backups](./backup-portability.md) and syncs with
   [Device Sync](./device-sync.md). It is never in a dance or program you share.
+
+#### See why a line was read that way
+
+A figure the app read from a line you typed has a **Why this figure was chosen**
+button (an *i* in a circle) on its row, next to its ⋮ menu. Rest the pointer on it
+to see whether the line matched the app's built-in rules or a rule you saved. Select
+it to see what each word was taken for, where the app can tell, and which words it
+can't match with anything in the figure. If you change the figure on its row, the button says so.
+
+If the figure is wrong, select **Correct…**. The **Create a rule** screen opens with
+the figure as it is now. (It is called **Edit rule** when you have explained this
+line before.) Change the figure and select **Save**. The new figure takes the old
+one's place, and the app reads that line, and lines like it, your way from then on.
+If the line became several figures, you correct them together. One that you have deleted
+or put in a group since isn't among them: add it again before you save, or the rule
+leaves it out. What you had added
+to a figure's note stays in the dance, and isn't part of what you teach the app. The
+same goes for its walkthrough step, and for wording you wrote for it unless you
+choose another move.
+
+The button is there until you save the dance or leave the editor. A line that uses
+one of your [shorthands](#figure-shorthands) has none, unless a rule for the whole
+line comes before the shorthand.
 
 ### Figure shorthands
 

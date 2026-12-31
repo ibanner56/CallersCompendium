@@ -33,6 +33,7 @@ import 'container_title_length_limit.dart';
 import 'figure_line_view.dart';
 import 'figure_param_editors.dart';
 import 'import_gap_badge.dart';
+import 'line_reading_dialog.dart';
 import 'lingo_text_editing_controller.dart';
 import 'borrowed_figures_scope.dart';
 import 'move_autocomplete.dart';
@@ -236,10 +237,12 @@ class FigureListEditor extends StatefulWidget {
   onReplaceWithFreeText;
 
   /// [onReplaceWithFreeText] for a list whose rows know the line they were read
-  /// from ([FigureDraft.readFrom]), and ask about one the app could not read
-  /// (ADR-015): replaces each row with the figures of its reading, as one edit,
-  /// and returns the number of figures accepted, or 0 to leave every row as it
-  /// was. Used in place of [onReplaceWithFreeText]; null, no row asks.
+  /// from ([FigureDraft.readFrom]): they say why they are the figures they are,
+  /// for the caller to correct, and ask about a line the app could not read
+  /// (ADR-015). Replaces each row with the figures of its reading, as one edit;
+  /// rows with the same reading, which one line became, are replaced together.
+  /// Returns the number of figures accepted, or 0 to leave every row as it was.
+  /// Used in place of [onReplaceWithFreeText]; null, no row says or asks.
   final int Function(Map<FigureDraft, LineReading> readings)?
   onReplaceWithReadings;
 
@@ -895,7 +898,7 @@ class _FigureListEditorState extends State<FigureListEditor> {
   /// text, since the app could not read it, and that the caller has neither
   /// changed nor chosen to leave.
   LineReading? _unreadLineOf(FigureDraft draft) {
-    final reading = draft.readFrom;
+    final reading = draft.readFrom?.reading;
     return reading != null &&
             draft.move == customMove &&
             draft.customOrigin == CustomOrigin.importGap &&
@@ -943,11 +946,12 @@ class _FigureListEditorState extends State<FigureListEditor> {
     );
   }
 
-  /// The place of the row that asks about [reading], or -1. Found by the line,
-  /// since undoing an edit or changing the dialect puts other drafts in the
+  /// The place of the first row that [reading]'s line became, or -1. Found by the
+  /// line, since undoing an edit or changing the dialect puts other drafts in the
   /// list.
-  int _indexOf(LineReading reading) =>
-      widget.drafts.indexWhere((draft) => identical(draft.readFrom, reading));
+  int _indexOf(LineReading reading) => widget.drafts.indexWhere(
+    (draft) => identical(draft.readFrom?.reading, reading),
+  );
 
   /// [announcement] of the rows from [index] on, and what the first is asked,
   /// when it is a line the app could not read.
@@ -988,10 +992,89 @@ class _FigureListEditorState extends State<FigureListEditor> {
     replacing: widget.drafts[index],
   );
 
+  /// What [draft] says it was read from: nothing for a row that holds its line as
+  /// text, or when a row of its line has become something that no line can be taught
+  /// to mean. Correcting the line would leave that one out.
+  LineReading? _readingOf(FigureDraft draft) {
+    final reading = draft.readFrom?.reading;
+    if (reading == null ||
+        !reading.hasReason ||
+        widget.onReplaceWithReadings == null ||
+        BorrowedFiguresScope.danceFormReadOf(context) == null ||
+        WordingLessonsScope.maybeReadOf(context) == null) {
+      return null;
+    }
+    return _rowsOf(reading).every(
+          (row) => switch (row.toFigure()) {
+            final figure? => isForLesson(figure, widget.taxonomy),
+            null => false,
+          },
+        )
+        ? reading
+        : null;
+  }
+
+  /// The rows that [reading]'s line became, as far as they are still here. Found
+  /// by the line, since undoing an edit or changing the dialect puts other drafts
+  /// in the list.
+  List<FigureDraft> _rowsOf(LineReading reading) => [
+    for (final draft in widget.drafts)
+      if (identical(draft.readFrom?.reading, reading)) draft,
+  ];
+
+  String _shown(String text) =>
+      FigureRenderer(widget.taxonomy).renderFreeText(text, _dialect);
+
+  /// Says why the line of the row [id] became the figures it did, and lets the
+  /// caller correct them.
+  Future<void> _showReading(String id) async {
+    // A move typed in the row's box is entered first, and may change the row.
+    _pendingMoveText.settle();
+    final draft = widget.drafts.where((draft) => draft.id == id).firstOrNull;
+    final reading = draft == null ? null : _readingOf(draft);
+    if (draft == null || reading == null) return;
+    final form = BorrowedFiguresScope.danceFormReadOf(context);
+    final lessons = WordingLessonsScope.maybeReadOf(context);
+    if (form == null || lessons == null) return;
+    final correct = await showLineReading(
+      context,
+      reading: reading,
+      isChanged: draft.isChangedSinceRead,
+      pieces: lessons
+          .wordingsFor(form)
+          .explain(reading.line, reading.figures, dialect: Dialect.canonical),
+      taxonomy: widget.taxonomy,
+      dialect: _dialect,
+    );
+    if (!correct || !mounted) return;
+    await _explainLine(
+      reading,
+      toCorrect: [
+        for (final row in _rowsOf(reading))
+          if (row.toFigure(
+                canonicalizeNote: (note) => canonicalizeText(note, _dialect),
+              )
+              case final figure?)
+            // As the row is now, but without what the caller wrote in its note,
+            // or for its wording: that is about this dance.
+            withoutOwnWords(figure, notes: true).copyWith(
+              note: canonicalizeText(
+                splitRowNote(row.note, row.readFrom!).read,
+                _dialect,
+              ),
+            ),
+      ],
+    );
+  }
+
   /// Asks which figure the line of [reading] is, puts the answer in its place,
   /// and keeps it as a lesson (ADR-015). The other lines that wait and can be
-  /// read now are then read too.
-  Future<void> _explainLine(LineReading reading) async {
+  /// read now are then read too. With figures [toCorrect], the line was read as
+  /// those, and the caller says what is wrong with them.
+  Future<void> _explainLine(
+    LineReading reading, {
+    List<Figure>? toCorrect,
+  }) async {
     final borrowed = BorrowedFiguresScope.maybeOf(context);
     final lessons = WordingLessonsScope.maybeReadOf(context);
     if (borrowed == null || lessons == null) return;
@@ -999,14 +1082,14 @@ class _FigureListEditorState extends State<FigureListEditor> {
     final messenger = ScaffoldMessenger.of(context);
     final l10n = _l10n;
     final line = reading.shownIn(_dialect);
-    final guess = _waitingLine(reading).guess;
+    final index = _indexOf(reading);
+    final guess = toCorrect == null ? _waitingLine(reading).guess : null;
     final timing = context
         .getInheritedWidgetOfExactType<BarTimingScope>()
         ?.timing;
-    final index = _indexOf(reading);
     final count = index == -1 ? null : _countOf(index, line);
     final startBeat = timing == null || index == -1 ? 0 : _startBeatOf(index);
-    final taught = lessons.lessonsFor(form);
+    final rule = lessons.lessonFor(reading.line, form);
     final answer = await Navigator.of(context).push<ExplainedLine>(
       MaterialPageRoute(
         builder: (_) => ExplainLineScreen(
@@ -1017,19 +1100,18 @@ class _FigureListEditorState extends State<FigureListEditor> {
           mixer: widget.mixer,
           formationShape: widget.formationShape,
           moveParamDefaults: widget.moveParamDefaults,
-          guess: guess?.figures ?? const [],
-          guessTaught: guess?.taught ?? const {},
+          guess: toCorrect ?? guess?.figures ?? const [],
+          guessTaught: toCorrect == null
+              ? guess?.taught ?? const {}
+              : {for (final (i, _) in toCorrect.indexed) i},
           leftOpen: guess?.unstated ?? const [],
-          exactOnly:
-              guess?.kind == LearnedReadingKind.exact &&
-              taught.any(
-                (lesson) =>
-                    lesson.exactOnly && guess!.lessonIds.contains(lesson.id),
-              ),
+          isCorrection: toCorrect != null,
+          isExisting: rule != null,
+          exactOnly: rule?.exactOnly ?? false,
           count: count,
           timing: timing,
           startBeat: startBeat,
-          lessons: taught,
+          lessons: lessons.lessonsFor(form),
         ),
       ),
     );
@@ -1043,20 +1125,26 @@ class _FigureListEditorState extends State<FigureListEditor> {
             other,
     };
     var placed = 0;
-    if (mounted) {
-      final index = _indexOf(reading);
-      placed = index == -1
-          ? 0
-          : widget.onReplaceWithReadings?.call({
-                  widget.drafts[index]: LineReading(
-                    typed: reading.typed,
-                    line: reading.line,
-                    figures: answer.figures,
-                    taught: {for (final (i, _) in answer.figures.indexed) i},
-                  ),
-                }) ??
-                0;
+    LineReading? answered;
+    final rows = mounted ? _rowsOf(reading) : const <FigureDraft>[];
+    if (rows.isNotEmpty) {
+      answered = LineReading(
+        typed: reading.typed,
+        line: reading.line,
+        figures: answer.figures,
+        taught: {for (final (i, _) in answer.figures.indexed) i},
+        // It comes from a rule once there is one.
+        hasReason: false,
+        kind: LearnedReadingKind.exact,
+        lessonLines: [reading.line],
+      );
+      placed =
+          widget.onReplaceWithReadings?.call({
+            for (final row in rows) row: answered,
+          }) ??
+          0;
       if (placed > 0) {
+        final index = _indexOf(answered);
         _afterRowReplaced(widget.drafts[index], index, placed, left: false);
       }
     }
@@ -1068,6 +1156,8 @@ class _FigureListEditorState extends State<FigureListEditor> {
         form: form,
         exactOnly: answer.exactOnly,
       );
+      answered?.hasReason = true;
+      if (mounted) setState(() {});
       final read = mounted ? _readWaitingLines(others) : 0;
       message = [
         l10n.explainLineRemembered(shortenedLine(line)),
@@ -1092,16 +1182,14 @@ class _FigureListEditorState extends State<FigureListEditor> {
   /// of its own, so that undoing it leaves the answer that led to it.
   int _readWaitingLines(Set<LineReading> lines) {
     final readings = {
-      for (final draft in widget.drafts)
+      for (final (index, draft) in widget.drafts.indexed)
         if (_unreadLineOf(draft) case final reading?
             when lines.contains(reading))
           if (_waitingLine(reading).learned case final learned?)
-            draft: LineReading(
-              typed: reading.typed,
-              line: reading.line,
+            draft: _readingFor(index, reading.shownIn(_dialect), (
               figures: learned.figures,
-              taught: learned.taught,
-            ),
+              learned: learned,
+            )),
     };
     final placed = widget.onReplaceWithReadings?.call(readings) ?? 0;
     return placed > 0 ? readings.length : 0;
@@ -1139,22 +1227,34 @@ class _FigureListEditorState extends State<FigureListEditor> {
       _afterRowReplaced(draft, index, shorthandRows, left: left);
       return true;
     }
-    final figures = read.figures;
-    if (figures.isEmpty) return false;
+    if (read.figures.isEmpty) return false;
     final onReplaceWithReadings = widget.onReplaceWithReadings;
     final acceptedCount = onReplaceWithReadings == null
-        ? onReplace(draft, figures)
-        : onReplaceWithReadings({
-            draft: LineReading(
-              typed: line.trim(),
-              line: canonicalizeText(line.trim(), _dialect),
-              figures: figures,
-              taught: read.learned?.taught ?? const {},
-            ),
-          });
+        ? onReplace(draft, read.figures)
+        : onReplaceWithReadings({draft: _readingFor(index, line, read)});
     if (acceptedCount <= 0) return false;
     _afterRowReplaced(draft, index, acceptedCount, left: left);
     return true;
+  }
+
+  /// What the rows of [line], typed into the row at [index] and [read], were
+  /// read from ([lineReadingOf]), or for a line the app could not read, what its
+  /// row asks about.
+  LineReading _readingFor(int index, String line, ResolvedLine read) {
+    final form = BorrowedFiguresScope.danceFormReadOf(context);
+    return lineReadingOf(
+      line,
+      read,
+      taxonomy: widget.taxonomy,
+      dialect: _dialect,
+      lessons: form == null
+          ? const []
+          : WordingLessonsScope.maybeReadOf(context)?.lessonsFor(form) ??
+                const [],
+      withoutShorthands: widget.shorthandMappings == null
+          ? null
+          : () => _readLine(index, line, shorthands: false).figures,
+    );
   }
 
   /// What the app itself reads [line] as at [index]. A line the dance's own
@@ -1164,6 +1264,7 @@ class _FigureListEditorState extends State<FigureListEditor> {
     int index,
     String line, {
     required bool splitCounts,
+    bool shorthands = true,
   }) {
     final timing = widget.barTimingOf?.call();
     return parseFreeTextFigureEntry(
@@ -1173,7 +1274,7 @@ class _FigureListEditorState extends State<FigureListEditor> {
         widget.taxonomy,
       ),
       danceForm: BorrowedFiguresScope.danceFormReadOf(context),
-      shorthands: widget.shorthandMappings,
+      shorthands: shorthands ? widget.shorthandMappings : null,
       splitCounts: splitCounts,
       dialect: _dialect,
       formationShape: widget.formationShape,
@@ -1185,8 +1286,9 @@ class _FigureListEditorState extends State<FigureListEditor> {
   }
 
   /// What [line] reads as, typed into the row at [index]: as the app reads it,
-  /// and as the lines that the caller has explained say (ADR-015).
-  ResolvedLine _readLine(int index, String line) {
+  /// and as the lines that the caller has explained say (ADR-015). Without the
+  /// caller's [shorthands] too, to tell whether it has any.
+  ResolvedLine _readLine(int index, String line, {bool shorthands = true}) {
     final form = BorrowedFiguresScope.danceFormReadOf(context);
     // The reader would take the words of such a shorthand for the app's own.
     final splitCounts = !anyCountedFigure(
@@ -1195,8 +1297,12 @@ class _FigureListEditorState extends State<FigureListEditor> {
     );
     final inParts =
         splitCounts && !splitTopLevel(line, ';').any(_isOwnShorthand);
-    List<Figure> builtIn(String line) =>
-        _builtInReading(index, line, splitCounts: splitCounts);
+    List<Figure> builtIn(String line) => _builtInReading(
+      index,
+      line,
+      splitCounts: splitCounts,
+      shorthands: shorthands,
+    );
     final lessons = WordingLessonsScope.maybeReadOf(context);
     return form == null || lessons == null
         ? (figures: builtIn(line), learned: null)
@@ -1206,7 +1312,7 @@ class _FigureListEditorState extends State<FigureListEditor> {
                 line,
                 builtIn: builtIn,
                 barsOf: (line) => _barsOf(index, line),
-                shorthands: widget.shorthandMappings,
+                shorthands: shorthands ? widget.shorthandMappings : null,
                 dialect: _dialect,
                 splitCounts: splitCounts,
                 inParts: inParts,
@@ -1538,6 +1644,7 @@ class _FigureListEditorState extends State<FigureListEditor> {
       final draft = drafts[i];
       final isCutCard = draft.id == _cutDraftId;
       final unread = _unreadLineOf(draft);
+      final reading = _readingOf(draft);
       return _FigureDraftCard(
         key: _key('card-${draft.id}'),
         index: i,
@@ -1567,6 +1674,11 @@ class _FigureListEditorState extends State<FigureListEditor> {
                 onChoose: () => _explainLine(unread),
                 onSkip: () => _skipUnread(draft, unread),
               ),
+        whyTooltip: reading == null
+            ? null
+            : '${_l10n.lineReadingTitle}\n'
+                  '${lineReadingReason(_l10n, reading, _shown, isChanged: draft.isChangedSinceRead)}',
+        onWhy: reading == null ? null : () => _showReading(draft.id),
         allowModifierSelection: widget.allowModifierSelection,
         allowNestedContainerSelection: widget.allowNestedContainerSelection,
         allowCustom: widget.allowCustom,
@@ -1890,6 +2002,8 @@ class _FigureDraftCard extends StatefulWidget {
     required this.isOpen,
     required this.rowFocusNode,
     this.notice,
+    this.whyTooltip,
+    this.onWhy,
     this.onSubmitUnmatchedText,
     this.isShorthandToken,
     this.readsAsLine,
@@ -1980,6 +2094,11 @@ class _FigureDraftCard extends StatefulWidget {
 
   /// Shown under the summary row, open or not.
   final Widget? notice;
+
+  /// Why the row is the figure it is, for one read from a typed line, and what
+  /// shows more of it (ADR-015). Null for any other row.
+  final String? whyTooltip;
+  final VoidCallback? onWhy;
 
   /// Offered text entered in the Move box that takes no option, before it
   /// becomes a stated custom figure; true means it replaced this row (#1177).
@@ -2880,6 +2999,13 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
             ),
           ),
         ),
+        if (widget.onWhy case final onWhy?)
+          IconButton(
+            key: _key('why'),
+            icon: const Icon(Icons.info_outline),
+            tooltip: widget.whyTooltip,
+            onPressed: onWhy,
+          ),
         // Overflow (⋮) menu — kept OUTSIDE the excludeSemantics summary so it
         // stays independently accessible to screen readers.
         _buildMenu(context),

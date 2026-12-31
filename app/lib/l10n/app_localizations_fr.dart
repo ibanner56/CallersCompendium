@@ -12896,6 +12896,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get explainLineTitle => 'Créer une règle';
 
   @override
+  String get explainLineEditTitle => 'Modifier la règle';
+
+  @override
   String get explainLineHelp =>
       'Définissez la ou les figures que cette ligne décrit.';
 
@@ -12995,6 +12998,61 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get explainLineCorrectHelp =>
+      'Voici comment la ligne a été lue. Corrigez-la si besoin, puis enregistrez.';
+
+  @override
+  String get lineReadingTitle => 'Pourquoi cette figure a été choisie';
+
+  @override
+  String lineReadingBuiltIn(String line) {
+    return '« $line » correspond aux règles intégrées de l’application. Aucune de vos figures apprises n’a été utilisée.';
+  }
+
+  @override
+  String lineReadingExact(String line) {
+    return '« $line » correspondait à une règle que vous aviez enregistrée.';
+  }
+
+  @override
+  String lineReadingPattern(String line, String lessons) {
+    return '« $line » suivait une règle que vous aviez enregistrée pour $lessons.';
+  }
+
+  @override
+  String lineReadingWords(String line, String lessons) {
+    return '« $line » correspondait aux règles intégrées de l’application, avec des mots que vous avez expliqués dans $lessons.';
+  }
+
+  @override
+  String lineReadingParts(String line, String lessons) {
+    return '« $line » contient plusieurs figures, lues chacune séparément. Figures apprises utilisées : $lessons.';
+  }
+
+  @override
+  String get lineReadingChanged => 'Vous avez modifié la figure depuis.';
+
+  @override
+  String get lineReadingReadAs => 'Résultat';
+
+  @override
+  String lineReadingOption(String option, String value) {
+    return '$option : $value';
+  }
+
+  @override
+  String get lineReadingName => 'nom de la figure';
+
+  @override
+  String get lineReadingNote => 'ajouté à la note de la figure';
+
+  @override
+  String get lineReadingUnused => 'aucune correspondance trouvée';
+
+  @override
+  String get lineReadingCorrect => 'Corriger…';
 
   @override
   String get shorthandsCompoundIntro =>

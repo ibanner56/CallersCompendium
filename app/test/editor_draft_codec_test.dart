@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:compendium_app/src/editor/editor_draft_codec.dart';
 import 'package:compendium_app/src/editor/editor_snapshot.dart';
 import 'package:compendium_app/src/editor/figure_draft.dart';
+import 'package:compendium_app/src/editor/line_reading.dart';
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -587,6 +588,27 @@ void main() {
       // Undo restores a draft from its snapshot.
       expect(decoded.figureDrafts[0].toDraft().enteredNew, isTrue);
       expect(entered.clone().enteredNew, isTrue);
+    });
+
+    test('what a row was read from is kept across undo and not stored '
+        '(ADR-015)', () {
+      final reading = LineReading(
+        typed: 'Gents zork',
+        line: 'role1s zork',
+        figures: const [],
+        hasReason: true,
+      );
+      final draft = FigureDraft(move: 'swing')..markReadFrom(reading);
+      final snapshot = _minimalSnapshot(
+        figureDrafts: [FigureDraftSnapshot.fromDraft(draft)],
+      );
+      final undone = snapshot.figureDrafts.single.toDraft();
+      expect(undone.readFrom?.reading, same(reading));
+      final encoded = encodeDraft(snapshot);
+      expect(encoded, isNot(contains('zork')));
+      expect(decodeDraft(encoded).figureDrafts.single.readFrom, isNull);
+      // A duplicate wasn't typed.
+      expect(draft.clone().readFrom, isNull);
     });
 
     test('decoding a draft normalizes legacy figure identifiers', () {

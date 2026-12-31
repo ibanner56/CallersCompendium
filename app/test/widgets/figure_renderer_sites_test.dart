@@ -15,6 +15,9 @@ const Map<String, int> _allowed = {
   // The words of a line that the user typed, not a figure (ADR-015).
   'lib/src/editor/line_reading.dart': 1,
   'lib/src/screens/explain_line_screen.dart': 1,
+  // That line, and the figures it was read as, which are never the user's own
+  // (`canBeTaught`).
+  'lib/src/widgets/line_reading_dialog.dart': 1,
   // A fallback for a caller that passes no renderer; every caller passes the
   // live one (`DanceExportActions`, `ProgramExportMenu`; for calling cards,
   // through `printCallingCards`).
@@ -52,7 +55,7 @@ const Map<String, int> _allowed = {
   // of a heading, a comment or a diagram, and previews of a built-in move or its
   // wording; a row's summary is live.
   'lib/src/screens/dance_editor/dance_editor_controller.dart': 1,
-  'lib/src/widgets/figure_list_editor.dart': 10,
+  'lib/src/widgets/figure_list_editor.dart': 11,
   // Built-in moves' names in the picker: the dance's own form's, and those
   // borrowed from another form (ADR-010 §4.3), which need that form's
   // taxonomy to be named.

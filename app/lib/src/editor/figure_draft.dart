@@ -344,6 +344,9 @@ class FigureDraft {
   /// The first row also takes over its [id], so to the editor it is the same row
   /// and what was just pressed in it, such as its ⋮ menu, is still there after
   /// that press took focus from the Move box and so entered the line.
+  ///
+  /// This is for a list whose rows don't know the line they were read from, as in
+  /// Settings. The dance editor uses [carryLineExtras].
   static void carryRowExtras(FigureDraft replaced, List<FigureDraft> rows) {
     final first = rows.first;
     first._id = replaced.id;
@@ -363,6 +366,105 @@ class FigureDraft {
     replaced.passMarksTo(rows);
   }
 
+  /// [carryRowExtras] for the rows [replaced]: several when they came from one
+  /// line, which now reads as [rows]. What each had beside its move goes to the
+  /// row that takes its place ([_placesIn]). One with no place any more leaves its
+  /// note and its progression mark to another, and its walkthrough step only to a
+  /// move that the line didn't have before. Of the note of a row that was read from a
+  /// line ([readFrom]), what goes on is what the caller added: the rest was the
+  /// line's.
+  static void carryLineExtras(
+    List<FigureDraft> replaced,
+    List<FigureDraft> rows,
+  ) {
+    final places = _placesIn(rows, replaced);
+    final hadMark = rows.any((row) => row.progression);
+    for (final (i, row) in replaced.indexed) {
+      final place = places[i];
+      final to = rows[place ?? (i < rows.length ? i : rows.length - 1)];
+      final from = row.readFrom;
+      final note = from == null
+          ? row.note.trim()
+          : splitRowNote(row.note, from).own;
+      if (note.isNotEmpty) {
+        final own = to.note.trim();
+        to.note = own.isEmpty ? note : '$own; $note';
+      }
+      // The same line, corrected: its figure's wording is still the caller's.
+      if (place != null && _isSameLine(row, to)) _carryWording(row, to);
+      if (row.walkthroughOverride case final step?
+          when to.walkthroughOverride == null &&
+              !to.isCompoundPlaceholder &&
+              (place != null ||
+                  !replaced.any((other) => other.move == to.move))) {
+        to.walkthroughOverride = step;
+      }
+      if (row.progression &&
+          !hadMark &&
+          (place != null || !rows.any((row) => row.progression))) {
+        (i == replaced.length - 1 ? rows.last : to).progression = true;
+      }
+      if (place != null) {
+        to
+          .._id = row.id
+          ..uncounted = row.uncounted && !to.isLine;
+      }
+      // A label is where the line starts, whatever figure is first now.
+      if (i == 0) {
+        rows.first.phraseLabel ??= row.phraseLabel;
+      } else if (place != null) {
+        to.phraseLabel ??= row.phraseLabel;
+      }
+    }
+    if (replaced.every((row) => row.uncounted)) {
+      for (final row in rows) {
+        row.uncounted = !row.isLine;
+      }
+    }
+  }
+
+  static bool _isSameLine(FigureDraft a, FigureDraft b) =>
+      a.readFrom != null &&
+      a.readFrom?.reading.line == b.readFrom?.reading.line;
+
+  /// Which of [rows] takes the place of each of [replaced], or null for one that
+  /// none does: one with the same move, if the line is the same, before any other,
+  /// and the one at the same place before those.
+  static List<int?> _placesIn(
+    List<FigureDraft> rows,
+    List<FigureDraft> replaced,
+  ) {
+    final places = List<int?>.filled(replaced.length, null);
+    bool isFree(int at) => at < rows.length && !places.contains(at);
+    bool isSame(int i, int at) =>
+        rows[at].move == replaced[i].move && _isSameLine(replaced[i], rows[at]);
+    void place(int? Function(int i) find) {
+      for (final i in replaced.indexed.map((row) => row.$1)) {
+        places[i] ??= find(i);
+      }
+    }
+
+    final all = Iterable<int>.generate(rows.length);
+    place((i) => isFree(i) && isSame(i, i) ? i : null);
+    place((i) => all.where((at) => isFree(at) && isSame(i, at)).firstOrNull);
+    place((i) => isFree(i) ? i : null);
+    place((i) => all.where(isFree).firstOrNull);
+    return places;
+  }
+
+  /// Gives [row] the wording and walkthrough step that were written for
+  /// [replaced], and its parts those of the parts, where the move is the same.
+  static void _carryWording(FigureDraft replaced, FigureDraft row) {
+    if (row.move != replaced.move) return;
+    row.wordingOverride ??= replaced.wordingOverride;
+    row.walkthroughOverride ??= replaced.walkthroughOverride;
+    final (from, to) = (replaced.containerChildren, row.containerChildren);
+    if (from == null || to == null) return;
+    for (final (i, part) in to.indexed) {
+      if (i < from.length) _carryWording(from[i], part);
+    }
+  }
+
   /// Gives [rows], which stand in this row's place in the dance's own list, its
   /// marks: its phrase label goes on the first, and each is left out of the
   /// count if it was (ADR-014 §5).
@@ -375,13 +477,28 @@ class FigureDraft {
   }
 
   /// The typed line this row was read from (ADR-015), or null for one that came
-  /// another way. A row that holds its line as text, since the app could not
-  /// read it, asks which figure it is. Kept across undo, and left out of an
-  /// autosaved draft and of [clone]: it is about the row that was typed.
-  LineReading? readFrom;
+  /// another way. It is why the row is the figure it is, and a row that holds its
+  /// line as text, since the app could not read it, asks which figure it is. Kept
+  /// across undo, and left out of an autosaved draft and of [clone]: it is about
+  /// the row that was typed.
+  RowReading? readFrom;
+
+  /// Marks this row as read from the line of [reading], and as it is now.
+  void markReadFrom(LineReading reading) {
+    readFrom = (reading: reading, note: note, figure: _bareFigure);
+  }
+
+  /// Whether the caller has made this row another figure since its line was read.
+  bool get isChangedSinceRead =>
+      readFrom != null && readFrom!.figure != _bareFigure;
+
+  Figure? get _bareFigure => switch (toFigure()) {
+    final figure? => withoutOwnWords(figure),
+    null => null,
+  };
 
   /// Stable identity for widget keys across reorders/rebuilds. The first of the
-  /// rows a retyped row becomes takes its over ([carryRowExtras]).
+  /// rows a retyped row becomes takes its over ([carryRowExtras], [carryLineExtras]).
   String get id => _id;
   String _id;
 

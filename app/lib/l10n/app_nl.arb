@@ -11894,6 +11894,10 @@
   "@explainLineTitle": {
     "x-sourceSha256": "cd41d8c0603750e5afae9071da45142f5e67942058711fa23592f565bb7df7a6"
   },
+  "explainLineEditTitle": "Herkenningsregel bewerken",
+  "@explainLineEditTitle": {
+    "x-sourceSha256": "29d23cbfd942981573986395ec02b651711a76413aa0a945428b0921587b65b9"
+  },
   "explainLineHelp": "Geef de figuur of figuren op die deze regel beschrijft.",
   "@explainLineHelp": {
     "x-sourceSha256": "64c028608543885fd56ce5a2c1ac9bf355f5325db4ff1119ce61a04ed9b8e498"
@@ -11977,6 +11981,62 @@
   "unreadLinesAlsoRead": "{count, plural, =1{1 andere regel is ook herkend.} other{{count} andere regels zijn ook herkend.}}",
   "@unreadLinesAlsoRead": {
     "x-sourceSha256": "16ecb1ca3d2a83e0b17ccaa7dba03b85681f84d8f73b3ae3c254b5a60ee956b8"
+  },
+  "explainLineCorrectHelp": "Zo is de regel gelezen. Verbeter wat niet klopt en sla dan op.",
+  "@explainLineCorrectHelp": {
+    "x-sourceSha256": "d79171ab03f1460a991d49190685d725b819f12582c2f344f5fe33db573a480d"
+  },
+  "lineReadingTitle": "Waarom dit figuur is gekozen",
+  "@lineReadingTitle": {
+    "x-sourceSha256": "e5e2f0eefddae8289481898e72c9bcb169c3570169e81de8377620db7de70385"
+  },
+  "lineReadingBuiltIn": "“{line}” past bij de ingebouwde regels van de app. Geen van je geleerde figuren is gebruikt.",
+  "@lineReadingBuiltIn": {
+    "x-sourceSha256": "039b5afcf40f86e23a36e7e554ce6ea456f934b01e6f9b361f40894eea345241"
+  },
+  "lineReadingExact": "“{line}” kwam overeen met een herkenningsregel die je eerder hebt opgeslagen.",
+  "@lineReadingExact": {
+    "x-sourceSha256": "d6430da3be10bb84f7e01b403deab69e0d75168f382a4adb66e17ba937e0c14d"
+  },
+  "lineReadingPattern": "“{line}” paste bij een herkenningsregel die je eerder hebt opgeslagen voor {lessons}.",
+  "@lineReadingPattern": {
+    "x-sourceSha256": "ccec763c5a945b409c4198806c8fd3a494846aa96e33efd71a30c6ffd723029e"
+  },
+  "lineReadingWords": "“{line}” kwam overeen met de ingebouwde regels van de app, met woorden die je hebt uitgelegd in {lessons}.",
+  "@lineReadingWords": {
+    "x-sourceSha256": "aa2d6b83d82a7fbc8b019c95673dd524e922de30cd6fdc75800860ae08db7d5b"
+  },
+  "lineReadingParts": "“{line}” bevat meerdere figuren, die elk apart zijn gelezen. Gebruikte geleerde figuren: {lessons}.",
+  "@lineReadingParts": {
+    "x-sourceSha256": "dcd2016f929f075fd5869befad7266a9078b6db005d9a921038d5a68ac8bee6d"
+  },
+  "lineReadingChanged": "Je hebt het figuur sindsdien gewijzigd.",
+  "@lineReadingChanged": {
+    "x-sourceSha256": "77389141a311eaa767d48216fff4b7da40e6a3c2731e202fcd7902a9c3510ffc"
+  },
+  "lineReadingReadAs": "Resultaat",
+  "@lineReadingReadAs": {
+    "x-sourceSha256": "6e7d50e84f4731ef74187cf8cfa2672184eed8866b0b0074a772f4a64e0f4ba2"
+  },
+  "lineReadingOption": "{option}: {value}",
+  "@lineReadingOption": {
+    "x-sourceSha256": "051899c48b999c3030b25b62b5f607a82052993a6fbe4c84652e27bbd117b863"
+  },
+  "lineReadingName": "naam van het figuur",
+  "@lineReadingName": {
+    "x-sourceSha256": "141e978e8f2965abc494e6a74ac5b1489369d29572b3fb8be051778c3c395f08"
+  },
+  "lineReadingNote": "toegevoegd aan de notitie van het figuur",
+  "@lineReadingNote": {
+    "x-sourceSha256": "2328669a6c7c6dd185cffd6f0bbf6d5addd419d253d133acc467c8973b4ddf66"
+  },
+  "lineReadingUnused": "geen overeenkomst gevonden",
+  "@lineReadingUnused": {
+    "x-sourceSha256": "13dd1cfcda5aa947f2ff57b42fde12bfc23b71e777160ea957a82894bd098908"
+  },
+  "lineReadingCorrect": "Corrigeren…",
+  "@lineReadingCorrect": {
+    "x-sourceSha256": "8e1a3cc737ae42f1bbcfd9a7a1f13df6b02234e7fe4cb810219216d2cfca5a56"
   },
   "shorthandsCompoundIntro": "Het typen van een van deze afkortingen als hele regel tijdens het bewerken van een dans voegt een van je eigen figuren toe, met de waarden die hier zijn gekozen.",
   "@shorthandsCompoundIntro": {

@@ -12244,6 +12244,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get explainLineTitle => 'ルールを作成';
 
   @override
+  String get explainLineEditTitle => 'ルールを編集';
+
+  @override
   String get explainLineHelp => 'この行が表すフィギュアを指定してください。';
 
   @override
@@ -12335,6 +12338,60 @@ class AppLocalizationsJa extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get explainLineCorrectHelp => 'この行はこのように読まれました。必要があれば修正して保存してください。';
+
+  @override
+  String get lineReadingTitle => 'このフィギュアが選ばれた理由';
+
+  @override
+  String lineReadingBuiltIn(String line) {
+    return '「$line」はアプリの組み込みルールに一致しました。学習したフィギュアは使われていません。';
+  }
+
+  @override
+  String lineReadingExact(String line) {
+    return '「$line」は、以前に保存したルールに一致しました。';
+  }
+
+  @override
+  String lineReadingPattern(String line, String lessons) {
+    return '「$line」は、以前に$lessons用に保存したルールに当てはまりました。';
+  }
+
+  @override
+  String lineReadingWords(String line, String lessons) {
+    return '「$line」は、$lessonsで説明した言葉を使って、アプリの組み込みルールに一致しました。';
+  }
+
+  @override
+  String lineReadingParts(String line, String lessons) {
+    return '「$line」には複数のフィギュアがあり、それぞれ別々に読まれました。使われた学習したフィギュア：$lessons。';
+  }
+
+  @override
+  String get lineReadingChanged => 'その後、フィギュアが変更されました。';
+
+  @override
+  String get lineReadingReadAs => '結果';
+
+  @override
+  String lineReadingOption(String option, String value) {
+    return '$option：$value';
+  }
+
+  @override
+  String get lineReadingName => 'フィギュア名';
+
+  @override
+  String get lineReadingNote => 'フィギュアのノートに追加';
+
+  @override
+  String get lineReadingUnused => '一致なし';
+
+  @override
+  String get lineReadingCorrect => '訂正…';
 
   @override
   String get shorthandsCompoundIntro =>
