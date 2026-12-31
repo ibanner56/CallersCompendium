@@ -20,6 +20,7 @@ import '../utils/undo_snack_bar.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/notice_card.dart';
 import 'explain_line_screen.dart';
+import 'unused_lines_screen.dart';
 
 /// The lines the caller has explained (ADR-015), called learned figures, to change
 /// or delete, and the abbreviations worked out from them. Reached from Settings ▸ Dialect ▸ "Dance
@@ -58,7 +59,46 @@ class ExplainedLinesScreen extends StatelessWidget {
           for (final word in lessons!.wordingsFor(form).words) (form, word),
     ];
     final unreadable = lessons?.unreadable ?? 0;
+    final unused = lessons != null && lessons.isNearlyFull
+        ? lessons.longUnused().length
+        : 0;
     final above = <Widget>[
+      if (unused > 0)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.md,
+            AppSpacing.md,
+            AppSpacing.md,
+            0,
+          ),
+          child: NoticeCard(
+            key: const ValueKey('explained-lines-nearly-full'),
+            kind: NoticeKind.info,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  [
+                    l10n.explainedLinesNearlyFull(
+                      lessons!.held,
+                      wordingLessonMaxCount,
+                    ),
+                    l10n.explainedLinesUnused(unused),
+                  ].join(' '),
+                ),
+                TextButton(
+                  key: const ValueKey('explained-lines-review-unused'),
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const UnusedLinesScreen(),
+                    ),
+                  ),
+                  child: Text(l10n.explainedLinesReviewUnused),
+                ),
+              ],
+            ),
+          ),
+        ),
       if (taught.isNotEmpty)
         Padding(
           padding: const EdgeInsets.all(AppSpacing.md),
@@ -224,51 +264,6 @@ class ExplainedLinesScreen extends StatelessWidget {
     TaughtLesson taught,
   ) => lessons.inForce.where((other) => other.id == taught.id).firstOrNull;
 
-  /// What deleting [taught] changes that the caller can't see here, a sentence
-  /// each.
-  List<String> _effectsOfDeleting(
-    BuildContext context,
-    WordingLessonsController lessons,
-    TaughtLesson taught,
-  ) {
-    final l10n = AppLocalizations.of(context);
-    final form = taught.form;
-    final effect = lessons
-        .wordingsFor(form)
-        .effectOfRemoving(
-          taught.id,
-          builtIn: (line) => parseFreeTextFigureEntry(
-            line,
-            taxonomy: shippedTaxonomies.forForm(form),
-            danceForm: form,
-          ),
-        );
-    String few(Iterable<String> all) => [
-      ...all.take(_maxSources),
-      if (all.length > _maxSources) '…',
-    ].join(l10n.commonListSeparator);
-    final rules = [
-      for (final line in lessons.inForce)
-        if (effect.lessonIds.contains(line.id))
-          l10n.explainLineWord(
-            shortenedLine(lineAsWritten(context, line.lesson.text, form)),
-          ),
-    ];
-    return [
-      if (effect.readAs.isNotEmpty)
-        l10n.explainedLinesDeleteReadAs(
-          _figuresAsWritten(context, effect.readAs, form),
-        ),
-      if (rules.isNotEmpty)
-        l10n.explainedLinesDeleteRules(rules.length, few(rules)),
-      for (final word in effect.words)
-        l10n.explainedLinesDeleteWord(
-          word.word,
-          lineAsWritten(context, word.meaning, form),
-        ),
-    ];
-  }
-
   /// Deletes [taught] at once and offers Undo, asking first only when "Confirm
   /// before delete" is on (see `confirm_delete.dart`), or when other lines read
   /// differently then.
@@ -284,7 +279,7 @@ class ExplainedLinesScreen extends StatelessWidget {
     final confirmed = await confirmDeleteIfEnabled(
       context,
       itemLabel: label,
-      effects: _effectsOfDeleting(context, lessons, taught),
+      effects: effectsOfDeleting(context, lessons, [taught]),
     );
     if (!confirmed) return;
     if (!context.mounted) return;
@@ -294,6 +289,7 @@ class ExplainedLinesScreen extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final accessibleNavigation = MediaQuery.accessibleNavigationOf(context);
+    final lastUsed = lessons.lastUsedOfAll([current]);
     try {
       await lessons.delete(current);
     } on Object catch (error, stack) {
@@ -312,13 +308,66 @@ class ExplainedLinesScreen extends StatelessWidget {
       undoLabel: l10n.commonUndo,
       undoFailedMessage: l10n.commonUndoFailed,
       accessibleNavigation: accessibleNavigation,
-      onUndo: () => lessons.restore(current),
+      onUndo: () => lessons.restoreAll([current], lastUsed: lastUsed),
     );
   }
 }
 
+/// What deleting [lines] changes that the caller can't see in the list of them, a
+/// sentence each.
+List<String> effectsOfDeleting(
+  BuildContext context,
+  WordingLessonsController lessons,
+  List<TaughtLesson> lines,
+) {
+  final l10n = AppLocalizations.of(context);
+  final sentences = <String>[];
+  for (final form in {for (final line in lines) line.form}) {
+    final effect = lessons.wordingsFor(form).effectOfRemoving(
+      {
+        for (final line in lines)
+          if (line.form == form) line.id,
+      },
+      builtIn: (line) => parseFreeTextFigureEntry(
+        line,
+        taxonomy: shippedTaxonomies.forForm(form),
+        danceForm: form,
+      ),
+    );
+    String quoted(TaughtLesson line) => l10n.explainLineWord(
+      shortenedLine(lineAsWritten(context, line.lesson.text, form)),
+    );
+    final rules = [
+      for (final line in lessons.inForce)
+        if (effect.lessonIds.contains(line.id)) quoted(line),
+    ];
+    sentences.addAll([
+      for (final line in lines)
+        if (effect.readAs[line.id] case final figures?)
+          if (figuresAsWritten(context, figures, form) case final figures)
+            lines.length == 1
+                ? l10n.explainedLinesDeleteReadAs(figures)
+                : l10n.explainedLinesDeleteLineReadAs(quoted(line), figures),
+      if (rules.isNotEmpty)
+        l10n.explainedLinesDeleteRules(
+          rules.length,
+          [
+            ...rules.take(ExplainedLinesScreen._maxSources),
+            if (rules.length > ExplainedLinesScreen._maxSources) '…',
+          ].join(l10n.commonListSeparator),
+        ),
+      for (final word in effect.words)
+        l10n.explainedLinesDeleteWord(
+          word.word,
+          lineAsWritten(context, word.meaning, form),
+        ),
+    ]);
+  }
+  return sentences;
+}
+
 /// [figures], of a dance of [form], in one line of text.
-String _figuresAsWritten(
+String figuresAsWritten(
   BuildContext context,
   List<Figure> figures,
   DanceForm form,
@@ -403,7 +452,7 @@ class _LineRow extends StatelessWidget {
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(_figuresAsWritten(context, lesson.figures, form)),
+          Text(figuresAsWritten(context, lesson.figures, form)),
           if (about.isNotEmpty) Text(about),
         ],
       ),

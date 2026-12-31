@@ -13194,6 +13194,89 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String explainedLinesDeleteLineReadAs(String line, String figures) {
+    return 'Die App liest $line dann als: $figures.';
+  }
+
+  @override
+  String explainedLinesNearlyFull(int count, int max) {
+    return 'Du hast $count von höchstens $max gelernten Figuren.';
+  }
+
+  @override
+  String explainedLinesUnused(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count wurden in letzter Zeit nicht verwendet.',
+      one: '1 wurde in letzter Zeit nicht verwendet.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get explainedLinesReviewUnused => 'Unbenutzte ansehen';
+
+  @override
+  String get unusedLinesTitle => 'Unbenutzte gelernte Figuren';
+
+  @override
+  String get unusedLinesIntro =>
+      'Diese wurden von keiner Zeile verwendet, seit du sie der App beigebracht hast, oder seit über einem Jahr. Die am längsten unbenutzten stehen zuerst. Wähle aus, welche du löschen möchtest.';
+
+  @override
+  String get unusedLinesNone =>
+      'Alle deine gelernten Figuren wurden in letzter Zeit verwendet.';
+
+  @override
+  String unusedLinesNeverUsed(String date) {
+    return 'Gelernt am $date, seitdem nicht verwendet';
+  }
+
+  @override
+  String unusedLinesLastUsed(String date) {
+    return 'Zuletzt verwendet am $date';
+  }
+
+  @override
+  String get unusedLinesSelectAll => 'Alle auswählen';
+
+  @override
+  String get unusedLinesSelectNone => 'Auswahl aufheben';
+
+  @override
+  String unusedLinesDelete(int count) {
+    return 'Löschen ($count)';
+  }
+
+  @override
+  String unusedLinesDeleteBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count gelernte Figuren werden gelöscht. Du kannst das rückgängig machen.',
+      one: '1 gelernte Figur wird gelöscht. Du kannst das rückgängig machen.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String unusedLinesDeleted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count gelernte Figuren gelöscht.',
+      one: '1 gelernte Figur gelöscht.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get unusedLinesFailed =>
+      'Die gelernten Figuren konnten nicht gelöscht werden. Versuche es noch einmal.';
+
+  @override
   String get shorthandsCompoundIntro =>
       'Das Eintippen einer dieser Abkürzungen als ganze Zeile beim Bearbeiten eines Tanzes fügt eine deiner eigenen Figuren mit den hier gewählten Werten ein.';
 

@@ -12166,6 +12166,66 @@
   "@explainedLinesDeleteWord": {
     "x-sourceSha256": "6b29f743555920e8c303b4ad026aed21e782780dd36efe807c53f5aabe531e59"
   },
+  "explainedLinesDeleteLineReadAs": "De app leest {line} daarna als: {figures}.",
+  "@explainedLinesDeleteLineReadAs": {
+    "x-sourceSha256": "04a43c0f277c44bd63066244055b73a9b01e8d51548f82459f91bf6a8f16e8ce"
+  },
+  "explainedLinesNearlyFull": "Je hebt {count} van maximaal {max} geleerde figuren.",
+  "@explainedLinesNearlyFull": {
+    "x-sourceSha256": "7c94901b9bcbbda370b7517c57d8d5191b4ff6bd88f2ef5b847328c800fe473c"
+  },
+  "explainedLinesUnused": "{count, plural, =1{1 is de laatste tijd niet gebruikt.} other{{count} zijn de laatste tijd niet gebruikt.}}",
+  "@explainedLinesUnused": {
+    "x-sourceSha256": "8f8623e2fe289c9f0889474037da4b3bce2dfab3db851f5f82a7c803117fe92e"
+  },
+  "explainedLinesReviewUnused": "Ongebruikte bekijken",
+  "@explainedLinesReviewUnused": {
+    "x-sourceSha256": "169d4e00e0edbce5569066a497868a2bdff3ef53532e322ca2c522def4e6b990"
+  },
+  "unusedLinesTitle": "Ongebruikte geleerde figuren",
+  "@unusedLinesTitle": {
+    "x-sourceSha256": "b5d25f1ffc4f9469b04b9dc311c3fd4ed883adbcb83e2c6688ccdb0ddbfe9faf"
+  },
+  "unusedLinesIntro": "Geen regel heeft deze gebruikt sinds je ze de app hebt geleerd, of al langer dan een jaar niet. De langst ongebruikte staan bovenaan. Selecteer welke je wilt verwijderen.",
+  "@unusedLinesIntro": {
+    "x-sourceSha256": "228888848dcae277ada077ec30b2da6aaddbfe3fa6c54d8e5407ab7b37074081"
+  },
+  "unusedLinesNone": "Al je geleerde figuren zijn onlangs gebruikt.",
+  "@unusedLinesNone": {
+    "x-sourceSha256": "bbeab154ceeb7652217da85e6cd6cddd09f124370b394155f82103d545f48db3"
+  },
+  "unusedLinesNeverUsed": "Geleerd op {date}, sindsdien niet gebruikt",
+  "@unusedLinesNeverUsed": {
+    "x-sourceSha256": "cdcadfc799fd9c9ac87b332514f76c5a5d3f436c5913b98524536f1cca3fb600"
+  },
+  "unusedLinesLastUsed": "Laatst gebruikt op {date}",
+  "@unusedLinesLastUsed": {
+    "x-sourceSha256": "01c033196f6620567353caed94d0660e860a7774fe758873cff6e0a71fc31a80"
+  },
+  "unusedLinesSelectAll": "Alles selecteren",
+  "@unusedLinesSelectAll": {
+    "x-sourceSha256": "1fc9a387654d410febd202b81bddbe62d38368260b69b9f73ee6630164536bdf"
+  },
+  "unusedLinesSelectNone": "Selectie wissen",
+  "@unusedLinesSelectNone": {
+    "x-sourceSha256": "cea4d2e010b8fd52bc28a66eca24ff0d616b2c7d982545757780c196c5cc04c7"
+  },
+  "unusedLinesDelete": "Verwijderen ({count})",
+  "@unusedLinesDelete": {
+    "x-sourceSha256": "6ba3259e660b9789d5716568085c697fb0d8940fd81be3ef518ed37f2edbe594"
+  },
+  "unusedLinesDeleteBody": "{count, plural, =1{1 geleerde figuur wordt verwijderd. Je kunt dit ongedaan maken.} other{{count} geleerde figuren worden verwijderd. Je kunt dit ongedaan maken.}}",
+  "@unusedLinesDeleteBody": {
+    "x-sourceSha256": "59d5f289116757d2ef94cfebf3815e359c3a7728f479a974ee05087deebcb3c9"
+  },
+  "unusedLinesDeleted": "{count, plural, =1{1 geleerde figuur verwijderd.} other{{count} geleerde figuren verwijderd.}}",
+  "@unusedLinesDeleted": {
+    "x-sourceSha256": "10795aa1744bba71b59db67e6099d8ed0bea123bf12fbb11819a203e7560b650"
+  },
+  "unusedLinesFailed": "De geleerde figuren konden niet worden verwijderd. Probeer het opnieuw.",
+  "@unusedLinesFailed": {
+    "x-sourceSha256": "98532771551864102ad2815cbfd795f77c8e6fec021fb7a16069bc413015e0d4"
+  },
   "shorthandsCompoundIntro": "Het typen van een van deze afkortingen als hele regel tijdens het bewerken van een dans voegt een van je eigen figuren toe, met de waarden die hier zijn gekozen.",
   "@shorthandsCompoundIntro": {
     "x-sourceSha256": "c53cdcf5af4be2b71bb3ac7f93db2e64218761f05eb7d4b5217d60022e0901b5"

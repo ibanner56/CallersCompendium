@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 
+import 'dart:async';
 import 'dart:math' as math;
 
 import '../../l10n/app_localizations.dart';
@@ -1207,7 +1208,15 @@ class _FigureListEditorState extends State<FigureListEditor> {
             draft: _readingFor(index, reading.shownIn(_dialect), read),
     };
     final placed = widget.onReplaceWithReadings?.call(readings) ?? 0;
-    return placed > 0 ? readings.length : 0;
+    if (placed <= 0) return 0;
+    _markUsed(readings.values.expand((reading) => reading.lessonIds));
+    return readings.length;
+  }
+
+  /// Keeps that the lessons [ids] read a line that is a row now.
+  void _markUsed(Iterable<String> ids) {
+    final lessons = WordingLessonsScope.maybeReadOf(context);
+    if (lessons != null) unawaited(lessons.markUsed(ids));
   }
 
   void _skipUnread(FigureDraft draft, LineReading reading) {
@@ -1248,6 +1257,7 @@ class _FigureListEditorState extends State<FigureListEditor> {
         ? onReplace(draft, read.figures)
         : onReplaceWithReadings({draft: _readingFor(index, line, read)});
     if (acceptedCount <= 0) return false;
+    _markUsed(read.learned?.lessonIds ?? const []);
     _afterRowReplaced(draft, index, acceptedCount, left: left);
     return true;
   }

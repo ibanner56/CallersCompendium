@@ -266,6 +266,18 @@ void main() {
         syncSettingLabel(l10n, 'wording_lesson:abc'),
         l10n.syncWordingLessonLabel,
       );
+      expect(
+        syncSettingLabel(l10n, 'wording_lesson_used:abc'),
+        l10n.syncWordingLessonLabel,
+      );
+      expect(
+        syncSettingValueText(
+          l10n,
+          '2026-12-31',
+          key: 'wording_lesson_used:abc',
+        ),
+        '2026-12-31',
+      );
       final value = <String, Object?>{'v': 1, 'text': 'nbr sw'};
       expect(
         syncSettingValueText(l10n, value, key: 'wording_lesson:abc'),

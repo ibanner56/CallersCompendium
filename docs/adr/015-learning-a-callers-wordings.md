@@ -497,7 +497,13 @@ files, and not to published sources (*the maintainer decided*, §8, question 2).
   `keep_bracketed_remarks`. It is classified as any other preference is, and waits
   for the same sync capability (*author's call*): alone it would change nothing on
   a device without lessons.
-- Records under the prefix are among the backup's validated settings, so an
+- When a lesson last read a line is a record of its own, `wording_lesson_used:<id>`,
+  whose value is a date (§8, question 17). It waits for the same capability, and goes
+  with its lesson when that is deleted. A lesson is used when it reads a line that the
+  caller typed, pasted, imported or re-checked, once that is in the dance; the line it
+  was taught for is no use (*author's call*). A re-import of one dance from the
+  dance's own page isn't counted, nor is an import that is undone.
+- Records under both prefixes are among the backup's validated settings, so an
   export holds them.
 - Privacy: the line is text the caller typed, so it could contain a name. *The
   maintainer decided* (§8, question 8) that it is classified as a saved search
@@ -592,6 +598,10 @@ The maintainer answered these on 31 December 2026, after the research of stage 6
 16. **Lessons that haven't been used.** When the list is nearly full, should the app
     offer to remove those that no later line has used? **Answer: yes**, the longest
     unused first, and it removes only the ones that the caller confirms.
+    *Author's calls*: nearly full is 900 entries, nine tenths of the limit; the offer
+    is a notice on the review screen, which opens a list with nothing selected; and
+    lessons whose last use is over a year ago are in it too, since otherwise one early
+    use would keep a lesson out of it for good.
 17. **When a lesson was last used.** May that be stored? **Answer: yes, shared
     between the caller's own devices.** Of each lesson only the date is kept, with
     no time and no dance, in a record of its own that is written at most once a week
@@ -640,7 +650,7 @@ The maintainer answered these on 31 December 2026, after the research of stage 6
 6. Merging and reducing rules. *The maintainer added this* on 30 December 2026, to
    start with a deeper research pass on how to merge and reduce learned rulesets.
    It led to the choice of §5, item 6 (§8, questions 12 to 14), and to the answers of
-   questions 16 to 24, of which those of 18, 19 and 21 to 23 are built.
+   questions 16 to 24, which are built.
 7. Pasted text, imports, and "Re-check unrecognized figures" with lessons.
 
 All but stage 6 are built. Issue

@@ -12166,6 +12166,66 @@
   "@explainedLinesDeleteWord": {
     "x-sourceSha256": "6b29f743555920e8c303b4ad026aed21e782780dd36efe807c53f5aabe531e59"
   },
+  "explainedLinesDeleteLineReadAs": "Appen læser derefter {line} som: {figures}.",
+  "@explainedLinesDeleteLineReadAs": {
+    "x-sourceSha256": "04a43c0f277c44bd63066244055b73a9b01e8d51548f82459f91bf6a8f16e8ce"
+  },
+  "explainedLinesNearlyFull": "Du har {count} af højst {max} lærte figurer.",
+  "@explainedLinesNearlyFull": {
+    "x-sourceSha256": "7c94901b9bcbbda370b7517c57d8d5191b4ff6bd88f2ef5b847328c800fe473c"
+  },
+  "explainedLinesUnused": "{count, plural, =1{1 er ikke brugt for nylig.} other{{count} er ikke brugt for nylig.}}",
+  "@explainedLinesUnused": {
+    "x-sourceSha256": "8f8623e2fe289c9f0889474037da4b3bce2dfab3db851f5f82a7c803117fe92e"
+  },
+  "explainedLinesReviewUnused": "Gennemgå ubrugte",
+  "@explainedLinesReviewUnused": {
+    "x-sourceSha256": "169d4e00e0edbce5569066a497868a2bdff3ef53532e322ca2c522def4e6b990"
+  },
+  "unusedLinesTitle": "Ubrugte lærte figurer",
+  "@unusedLinesTitle": {
+    "x-sourceSha256": "b5d25f1ffc4f9469b04b9dc311c3fd4ed883adbcb83e2c6688ccdb0ddbfe9faf"
+  },
+  "unusedLinesIntro": "Ingen linje har brugt disse, siden du lærte appen dem, eller i over et år. De, der har været ubrugt længst, står først. Vælg dem, du vil slette.",
+  "@unusedLinesIntro": {
+    "x-sourceSha256": "228888848dcae277ada077ec30b2da6aaddbfe3fa6c54d8e5407ab7b37074081"
+  },
+  "unusedLinesNone": "Alle dine lærte figurer er brugt for nylig.",
+  "@unusedLinesNone": {
+    "x-sourceSha256": "bbeab154ceeb7652217da85e6cd6cddd09f124370b394155f82103d545f48db3"
+  },
+  "unusedLinesNeverUsed": "Lært {date}, ikke brugt siden",
+  "@unusedLinesNeverUsed": {
+    "x-sourceSha256": "cdcadfc799fd9c9ac87b332514f76c5a5d3f436c5913b98524536f1cca3fb600"
+  },
+  "unusedLinesLastUsed": "Sidst brugt {date}",
+  "@unusedLinesLastUsed": {
+    "x-sourceSha256": "01c033196f6620567353caed94d0660e860a7774fe758873cff6e0a71fc31a80"
+  },
+  "unusedLinesSelectAll": "Vælg alle",
+  "@unusedLinesSelectAll": {
+    "x-sourceSha256": "1fc9a387654d410febd202b81bddbe62d38368260b69b9f73ee6630164536bdf"
+  },
+  "unusedLinesSelectNone": "Ryd valg",
+  "@unusedLinesSelectNone": {
+    "x-sourceSha256": "cea4d2e010b8fd52bc28a66eca24ff0d616b2c7d982545757780c196c5cc04c7"
+  },
+  "unusedLinesDelete": "Slet ({count})",
+  "@unusedLinesDelete": {
+    "x-sourceSha256": "6ba3259e660b9789d5716568085c697fb0d8940fd81be3ef518ed37f2edbe594"
+  },
+  "unusedLinesDeleteBody": "{count, plural, =1{1 lært figur bliver slettet. Du kan fortryde.} other{{count} lærte figurer bliver slettet. Du kan fortryde.}}",
+  "@unusedLinesDeleteBody": {
+    "x-sourceSha256": "59d5f289116757d2ef94cfebf3815e359c3a7728f479a974ee05087deebcb3c9"
+  },
+  "unusedLinesDeleted": "{count, plural, =1{1 lært figur slettet.} other{{count} lærte figurer slettet.}}",
+  "@unusedLinesDeleted": {
+    "x-sourceSha256": "10795aa1744bba71b59db67e6099d8ed0bea123bf12fbb11819a203e7560b650"
+  },
+  "unusedLinesFailed": "De lærte figurer kunne ikke slettes. Prøv igen.",
+  "@unusedLinesFailed": {
+    "x-sourceSha256": "98532771551864102ad2815cbfd795f77c8e6fec021fb7a16069bc413015e0d4"
+  },
   "shorthandsCompoundIntro": "Skriver du en af disse kortformer som en hel linje, mens du redigerer en dans, tilføjes en af dine egne figurer med de værdier, der er valgt her.",
   "@shorthandsCompoundIntro": {
     "x-sourceSha256": "c53cdcf5af4be2b71bb3ac7f93db2e64218761f05eb7d4b5217d60022e0901b5"

@@ -199,6 +199,7 @@ void main() {
     expect(figure.params['pass1'], 'role1s');
     expect(figure.params['length'], 'full');
     expect(figure.params['shoulder'], 'left');
+    expect(await repos.wordingLessons.lastUsed(), hasLength(1));
   });
 
   testWidgets('one the app has a guess about is asked with the guess', (
@@ -441,6 +442,7 @@ void main() {
     final figures = await saveLessonsDance(tester, repos);
     expect(figures.map((f) => f.move), ['hey', customMove, 'hey', customMove]);
     expect(figures[2].params['pass1'], 'role1s');
+    expect(await repos.wordingLessons.lastUsed(), hasLength(1));
   });
 
   testWidgets('which is undone by itself, and then left alone', (tester) async {

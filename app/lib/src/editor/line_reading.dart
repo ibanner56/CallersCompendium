@@ -12,8 +12,10 @@ class LineReading {
     this.taught = const {},
     required this.hasReason,
     this.kind,
+    List<String> lessonIds = const [],
     List<String> lessonLines = const [],
   }) : figures = List.unmodifiable(figures),
+       lessonIds = List.unmodifiable(lessonIds),
        lessonLines = List.unmodifiable(lessonLines);
 
   /// The line as it was typed.
@@ -41,6 +43,9 @@ class LineReading {
 
   /// How the caller's lessons read it, or null when the app's own reader did.
   final LearnedReadingKind? kind;
+
+  /// The lessons it was read from.
+  final List<String> lessonIds;
 
   /// The lines of the lessons it was read from, with canonical role words.
   final List<String> lessonLines;
@@ -88,6 +93,7 @@ LineReading lineReadingOf(
         (withoutShorthands == null ||
             listEquals(withoutShorthands(), read.figures)),
     kind: learned?.kind,
+    lessonIds: learned?.lessonIds ?? const [],
     lessonLines: [
       for (final lesson in lessons)
         if (learned?.lessonIds.contains(lesson.id) ?? false) lesson.text,

@@ -13158,6 +13158,88 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String explainedLinesDeleteLineReadAs(String line, String figures) {
+    return 'De app leest $line daarna als: $figures.';
+  }
+
+  @override
+  String explainedLinesNearlyFull(int count, int max) {
+    return 'Je hebt $count van maximaal $max geleerde figuren.';
+  }
+
+  @override
+  String explainedLinesUnused(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count zijn de laatste tijd niet gebruikt.',
+      one: '1 is de laatste tijd niet gebruikt.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get explainedLinesReviewUnused => 'Ongebruikte bekijken';
+
+  @override
+  String get unusedLinesTitle => 'Ongebruikte geleerde figuren';
+
+  @override
+  String get unusedLinesIntro =>
+      'Geen regel heeft deze gebruikt sinds je ze de app hebt geleerd, of al langer dan een jaar niet. De langst ongebruikte staan bovenaan. Selecteer welke je wilt verwijderen.';
+
+  @override
+  String get unusedLinesNone => 'Al je geleerde figuren zijn onlangs gebruikt.';
+
+  @override
+  String unusedLinesNeverUsed(String date) {
+    return 'Geleerd op $date, sindsdien niet gebruikt';
+  }
+
+  @override
+  String unusedLinesLastUsed(String date) {
+    return 'Laatst gebruikt op $date';
+  }
+
+  @override
+  String get unusedLinesSelectAll => 'Alles selecteren';
+
+  @override
+  String get unusedLinesSelectNone => 'Selectie wissen';
+
+  @override
+  String unusedLinesDelete(int count) {
+    return 'Verwijderen ($count)';
+  }
+
+  @override
+  String unusedLinesDeleteBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count geleerde figuren worden verwijderd. Je kunt dit ongedaan maken.',
+      one: '1 geleerde figuur wordt verwijderd. Je kunt dit ongedaan maken.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String unusedLinesDeleted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count geleerde figuren verwijderd.',
+      one: '1 geleerde figuur verwijderd.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get unusedLinesFailed =>
+      'De geleerde figuren konden niet worden verwijderd. Probeer het opnieuw.';
+
+  @override
   String get shorthandsCompoundIntro =>
       'Het typen van een van deze afkortingen als hele regel tijdens het bewerken van een dans voegt een van je eigen figuren toe, met de waarden die hier zijn gekozen.';
 

@@ -85,7 +85,7 @@ sync by the ordinary allow-list, not by the fallback.
 Two obligations survive that fix. The serialiser MUST resolve through
 `classifySettingsKey` rather than reading the exact map directly, because a
 prefix classified `shareable` — `program_template:`, `saved_search:`,
-`wording_lesson:` and `sync_capabilities:` are — would otherwise resolve to nothing and be
+`wording_lesson:`, `wording_lesson_used:` and `sync_capabilities:` are — would otherwise resolve to nothing and be
 dropped from sync. That failure is safe but invisible — fail-closed produces
 exactly the outcome a correct lookup produces for a `deviceScoped` prefix, so
 the bug is indistinguishable from the rule working, and the coverage ratchet

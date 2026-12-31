@@ -13084,6 +13084,87 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
+  String explainedLinesDeleteLineReadAs(String line, String figures) {
+    return 'Appen læser derefter $line som: $figures.';
+  }
+
+  @override
+  String explainedLinesNearlyFull(int count, int max) {
+    return 'Du har $count af højst $max lærte figurer.';
+  }
+
+  @override
+  String explainedLinesUnused(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count er ikke brugt for nylig.',
+      one: '1 er ikke brugt for nylig.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get explainedLinesReviewUnused => 'Gennemgå ubrugte';
+
+  @override
+  String get unusedLinesTitle => 'Ubrugte lærte figurer';
+
+  @override
+  String get unusedLinesIntro =>
+      'Ingen linje har brugt disse, siden du lærte appen dem, eller i over et år. De, der har været ubrugt længst, står først. Vælg dem, du vil slette.';
+
+  @override
+  String get unusedLinesNone => 'Alle dine lærte figurer er brugt for nylig.';
+
+  @override
+  String unusedLinesNeverUsed(String date) {
+    return 'Lært $date, ikke brugt siden';
+  }
+
+  @override
+  String unusedLinesLastUsed(String date) {
+    return 'Sidst brugt $date';
+  }
+
+  @override
+  String get unusedLinesSelectAll => 'Vælg alle';
+
+  @override
+  String get unusedLinesSelectNone => 'Ryd valg';
+
+  @override
+  String unusedLinesDelete(int count) {
+    return 'Slet ($count)';
+  }
+
+  @override
+  String unusedLinesDeleteBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lærte figurer bliver slettet. Du kan fortryde.',
+      one: '1 lært figur bliver slettet. Du kan fortryde.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String unusedLinesDeleted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lærte figurer slettet.',
+      one: '1 lært figur slettet.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get unusedLinesFailed =>
+      'De lærte figurer kunne ikke slettes. Prøv igen.';
+
+  @override
   String get shorthandsCompoundIntro =>
       'Skriver du en af disse kortformer som en hel linje, mens du redigerer en dans, tilføjes en af dine egne figurer med de værdier, der er valgt her.';
 

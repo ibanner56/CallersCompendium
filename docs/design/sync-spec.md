@@ -3119,8 +3119,8 @@ republishes, which is an ordinary upload and needs no special path.
    than a UUID: two attached devices that each set the same shareable preference
    before the next pass reach exactly this state, and any `shareable` settings
    key can: the exact keys `settingsClassifications` marks `shareable`, and those
-   under the prefixes `program_template:`, `saved_search:`, `wording_lesson:`
-   and `sync_capabilities:` (§6.15).
+   under the prefixes `program_template:`, `saved_search:`, `wording_lesson:`,
+   `wording_lesson_used:` and `sync_capabilities:` (§6.15).
    Records with UUID ids reach it too, because archive
    import preserves ids, so two devices importing one bundle and then editing it
    locally collide on the same id.
@@ -5832,7 +5832,11 @@ first client build that advertises `weekendsAndSeries.v1` (§7.2).
 the app and the figures it means, is one setting record
 ([ADR-015](../adr/015-learning-a-callers-wordings.md) §6, added 2026-12-30). It
 also gates `keep_bracketed_remarks` (added 2026-12-31), whether the user keeps the
-words in brackets that end a line as a note, which only matters with lessons. A
+words in brackets that end a line as a note, which only matters with lessons, and
+every key that starts with `wording_lesson_used:` (added 2026-12-31): the date a
+lesson last read a line, one record per lesson, which a client writes at most once a
+week. It is apart from the lesson so that a use on one device can't win over a
+correction made on another. A
 build that does not know the prefix keeps such a record whole (ADR-004) but
 reads no line with it, so they wait for every device to advertise the
 capability. Two devices that each explain the same line while offline hold two
@@ -5844,9 +5848,10 @@ advertises the capability from the change that lets a user explain a line, so it
 is subject to *Rollout*: a device on a build that lists every other capability
 but this one holds it closed and is named for it, while what the others gate
 publishes past it. The server validates the prefix through the registry it is
-built from, so it MUST be deployed, with the prefix and `keep_bracketed_remarks`,
+built from, so it MUST be deployed, with both prefixes and `keep_bracketed_remarks`,
 before the first client build that advertises `wordingLessons.v1` and has them
-(§7.2). A server that was deployed with the prefix alone refuses the setting.
+(§7.2). A server that was deployed with the first prefix alone refuses the
+other records.
 
 **Server.** The server needs no code for the gate. It validates settings keys
 and record kinds through the registry it is built from, so it MUST be deployed

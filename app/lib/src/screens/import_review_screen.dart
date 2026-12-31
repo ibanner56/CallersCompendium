@@ -9,6 +9,8 @@ import 'package:flutter/services.dart' show FilteringTextInputFormatter;
 
 import '../../l10n/app_localizations.dart';
 import '../data/user_figures_scope.dart';
+import '../data/wording_lessons_controller.dart' show LessonUses;
+import '../data/wording_lessons_scope.dart';
 import '../data/dialect_library_scope.dart';
 import '../data/show_custom_figures_scope.dart';
 import '../glossary/custom_figures.dart';
@@ -647,6 +649,9 @@ class _ImportReviewScreenState extends State<ImportReviewScreen>
   bool _payloadFromFile = false;
 
   _Phase _phase = _Phase.input;
+
+  /// The learned figures that read lines of the import.
+  LessonUses? _lessonUses;
 
   /// A spreadsheet import's decoded text, once its file has been read
   /// ([decodeCsvBytes]); the map-columns step reads it.
@@ -1578,7 +1583,9 @@ class _ImportReviewScreenState extends State<ImportReviewScreen>
     // Organiser file needs both (#2807).
     final venueRecords = VenueEntityModeScope.of(context);
     final locale = payLocaleTag(Localizations.localeOf(context));
-    final reparse = lessonsReparserOf(context);
+    final uses = WordingLessonsScope.maybeReadOf(context)?.uses();
+    final reparse = lessonsReparserOf(context, uses: uses);
+    _lessonUses = uses;
     setState(() {
       _phase = _Phase.planning;
       _planError = null;
@@ -4137,6 +4144,8 @@ class _ImportReviewScreenState extends State<ImportReviewScreen>
       ),
       animationStyle: AppMotion.styleFor(context),
     );
+    // Lines of an import that is undone used nothing.
+    if (!undone) unawaited(_lessonUses?.save());
     if (!mounted) return !undone;
     if (undone) {
       // Undo reverted the DB; refresh again and stay for another attempt. An

@@ -47,6 +47,19 @@ Future<bool> confirmDeleteIfEnabled(
   always: effects.isNotEmpty,
 );
 
+/// Asks before a delete that Undo can reverse, whatever "Confirm before delete"
+/// says: of several things at once that the caller has selected. [body] says how
+/// many, and [effects] is as for [confirmDeleteIfEnabled].
+Future<bool> confirmDeleteWith(
+  BuildContext context, {
+  required String body,
+  List<String> effects = const [],
+}) => _confirmDeleteIfEnabled(
+  context,
+  (_) => [body, ...effects].join('\n\n'),
+  always: true,
+);
+
 /// [confirmDeleteIfEnabled] for [count] dances deleted at once from
 /// Collection's selection mode: the same setting, dialog and keys, with a body
 /// that names the count instead of a title, and how many of them ([notShown])

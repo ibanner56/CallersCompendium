@@ -257,6 +257,7 @@ void main() {
     expect(await _stored(repos), {
       'Rory': ['swing', 'long_lines', 'swing'],
     });
+    expect(await repos.wordingLessons.lastUsed(), hasLength(1));
   });
 
   testWidgets('once it is done the app asks, and what the caller answers goes '
@@ -313,6 +314,8 @@ void main() {
       'Anna': ['swing', 'long_lines', 'swing'],
       'Kim': ['swing'],
     });
+    // A rule isn't used by the line it was made for.
+    expect(await repos.wordingLessons.lastUsed(), isEmpty);
     await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();
     await tester.pump(const Duration(seconds: 5));
@@ -358,6 +361,21 @@ void main() {
     await tester.pumpAndSettle();
     await _import(tester);
     expect(_ask, findsOneWidget);
+  });
+
+  testWidgets('one that is undone uses no rule', (tester) async {
+    final repos = await _review(
+      tester,
+      bytes: _sheet({
+        'Rory': ['zork the wibble'],
+      }),
+      lessons: {
+        'zork the wibble': [_swing],
+      },
+    );
+    await _tap(tester, 'import-commit-button');
+    await _tap(tester, 'import-undo-button');
+    expect(await repos.wordingLessons.lastUsed(), isEmpty);
   });
 
   testWidgets('a row that is left out is not asked about', (tester) async {

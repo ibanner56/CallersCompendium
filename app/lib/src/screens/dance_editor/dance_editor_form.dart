@@ -539,7 +539,11 @@ class DanceEditorForm extends StatelessWidget {
     final folded = [...figures];
     addContraLine(folded, [facing]);
     if (folded.length != figures.length) return null;
-    final reading = _readingOf(above.line, folded, taught: above.taught);
+    final reading = _readingOf(
+      above.line,
+      folded,
+      learned: above.learned,
+    );
     for (final draft in reading.drafts) {
       draft.uncounted = above.line.uncounted;
     }
@@ -551,14 +555,18 @@ class DanceEditorForm extends StatelessWidget {
   FigureTextLineReading _readingOf(
     FigureTextLine line,
     List<Figure> figures, {
-    Set<int> taught = const {},
+    LearnedReading? learned,
     LineReading Function()? readFrom,
     LineInDance Function()? inDance,
   }) => FigureTextLineReading(
     line: line,
-    drafts: controller.draftsForFreeTextFigures(figures, taught: taught),
+    drafts: controller.draftsForFreeTextFigures(
+      figures,
+      taught: learned?.taught ?? const {},
+    ),
     figures: figures,
-    taught: taught,
+    taught: learned?.taught ?? const {},
+    learned: learned,
     readFrom: readFrom,
     inDance: inDance,
     unrecognized: figures.any(
@@ -678,7 +686,7 @@ class DanceEditorForm extends StatelessWidget {
     return _readingOf(
       line,
       figures,
-      taught: learned?.taught ?? const {},
+      learned: learned,
       readFrom: lessons == null
           ? null
           : () {
@@ -775,6 +783,15 @@ class DanceEditorForm extends StatelessWidget {
     final rows = _rowsOf(added.reading);
     if (!controller.appendFigureDrafts(rows)) return 0;
     if (taught == null) return rows.length;
+    final uses = taught.uses();
+    void markUsed(FigureTextReading reading) {
+      for (final line in reading.lines) {
+        if (line.learned case final learned?) uses.add(learned);
+      }
+      unawaited(uses.save());
+    }
+
+    markUsed(added.reading);
     Iterable<String> unread(FigureTextReading reading) => [
       for (final line in reading.lines)
         // Which way the dancers face is no figure to choose: such a line joins
@@ -817,10 +834,11 @@ class DanceEditorForm extends StatelessWidget {
             ?.call(),
       );
       if (!review.hasAnswers) return rows.length;
-      final again = _rowsOf(read(added.text, review: review));
-      return controller.replaceAppendedDrafts(rows, again)
-          ? again.length
-          : rows.length;
+      final reading = read(added.text, review: review);
+      final again = _rowsOf(reading);
+      if (!controller.replaceAppendedDrafts(rows, again)) return rows.length;
+      markUsed(reading);
+      return again.length;
     } finally {
       review.dispose();
     }

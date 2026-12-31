@@ -19,6 +19,7 @@ class FigureTextLineReading {
     required this.unrecognized,
     this.figures,
     this.taught = const {},
+    this.learned,
     this.readFrom,
     this.inDance,
     this.joinsAbove = false,
@@ -41,6 +42,9 @@ class FigureTextLineReading {
 
   /// Which of [figures], by position, are a lesson's ([LearnedReading.taught]).
   final Set<int> taught;
+
+  /// How the caller's lessons read the line, or null when they didn't.
+  final LearnedReading? learned;
 
   /// Works out what [drafts] say they were read from ([FigureDraft.readFrom]).
   /// It takes another reading of the line, so it isn't done as the text is typed.

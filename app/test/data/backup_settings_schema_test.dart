@@ -825,6 +825,27 @@ void main() {
       });
     });
 
+    test('when a lesson was last used is a date, and nothing else', () {
+      expect(
+        validateBackupSettingValue('wording_lesson_used:a', '2026-12-31'),
+        isTrue,
+      );
+      for (final (key, value) in <(String, Object?)>[
+        ('wording_lesson_used:', '2026-12-31'),
+        ('wording_lesson_used:a', null),
+        ('wording_lesson_used:a', 20261231),
+        ('wording_lesson_used:a', '2026-02-30'),
+        ('wording_lesson_used:a', '2026-12-31T09:00:00Z'),
+        ('wording_lesson_used:a', 'nbr sw'),
+      ]) {
+        expect(
+          validateBackupSettingValue(key, value),
+          isFalse,
+          reason: '$key $value',
+        );
+      }
+    });
+
     test('unknown / forward-compatible keys pass through (null verdict)', () {
       expect(
         validateBackupSettingValue('some_future_key_v99', 'anything'),

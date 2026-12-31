@@ -399,8 +399,12 @@ void main() {
       expect(c?.subject, DataSubject.appUser);
     });
 
-    test('gates every wording_lesson: key on wordingLessons.v1', () {
-      for (final key in ['wording_lesson:abc', 'wording_lesson:x:y']) {
+    test('gates every key of a lesson on wordingLessons.v1', () {
+      for (final key in [
+        'wording_lesson:abc',
+        'wording_lesson:x:y',
+        'wording_lesson_used:abc',
+      ]) {
         expect(
           build.capabilityFor(SyncRecordKind.setting, key),
           SyncCapabilities.wordingLessonsV1,
@@ -424,6 +428,14 @@ void main() {
       expect(closedBeside(['a', 'b'], {'a': build.advertised, 'b': previous}), {
         SyncCapabilities.wordingLessonsV1: {'b'},
       });
+    });
+
+    test('when a lesson was last used is shared between devices', () {
+      final used = classifySettingsKey('${wordingLessonUsedKeyPrefix}abc')!;
+      expect(
+        (used.term, used.subject, used.egress),
+        (DpvTerm.nonPersonal, DataSubject.appUser, EgressClass.shareable),
+      );
     });
 
     test('a lesson is classified as a saved search is', () {

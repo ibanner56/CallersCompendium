@@ -12562,6 +12562,83 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String explainedLinesDeleteLineReadAs(String line, String figures) {
+    return 'その後、$lineは次のように読み取られます：$figures';
+  }
+
+  @override
+  String explainedLinesNearlyFull(int count, int max) {
+    return '学習したフィギュアは$count件です（最大$max件）。';
+  }
+
+  @override
+  String explainedLinesUnused(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件は最近使われていません。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get explainedLinesReviewUnused => '使われていないものを確認';
+
+  @override
+  String get unusedLinesTitle => '使われていない学習済みフィギュア';
+
+  @override
+  String get unusedLinesIntro =>
+      'これらは、学習させてから一度も使われていないか、1年以上使われていません。長く使われていない順に並んでいます。削除するものを選択してください。';
+
+  @override
+  String get unusedLinesNone => '学習したフィギュアはすべて最近使われています。';
+
+  @override
+  String unusedLinesNeverUsed(String date) {
+    return '$dateに学習、以後未使用';
+  }
+
+  @override
+  String unusedLinesLastUsed(String date) {
+    return '最終使用日：$date';
+  }
+
+  @override
+  String get unusedLinesSelectAll => 'すべて選択';
+
+  @override
+  String get unusedLinesSelectNone => '選択を解除';
+
+  @override
+  String unusedLinesDelete(int count) {
+    return '削除（$count）';
+  }
+
+  @override
+  String unusedLinesDeleteBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '学習したフィギュア$count件を削除します。元に戻すことができます。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String unusedLinesDeleted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '学習したフィギュア$count件を削除しました。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get unusedLinesFailed => '学習したフィギュアを削除できませんでした。もう一度お試しください。';
+
+  @override
   String get shorthandsCompoundIntro =>
       'ダンスの編集中にこれらのいずれかを1行全体として入力すると、ここで選んだ値で自分のフィギュアが追加されます。';
 

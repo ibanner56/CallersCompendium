@@ -413,19 +413,19 @@ typedef UnstatedValue = ({int figure, String param});
 /// ([LearnedWordings.resolve]).
 typedef ResolvedLine = ({List<Figure> figures, LearnedReading? learned});
 
-/// What deleting a lesson changes, beside that its line and those like it are no
-/// longer read as it says ([LearnedWordings.effectOfRemoving]).
+/// What deleting lessons changes, beside that their lines and those like them are no
+/// longer read as they say ([LearnedWordings.effectOfRemoving]).
 @immutable
 class RemovalEffect {
   const RemovalEffect({
-    this.readAs = const [],
+    this.readAs = const {},
     this.lessonIds = const [],
     this.words = const [],
   });
 
-  /// What its line is read as then, where that is something else and not left
-  /// unread.
-  final List<Figure> readAs;
+  /// What the line of each is read as then, by its id, where that is something
+  /// else and not left unread.
+  final Map<String, List<Figure>> readAs;
 
   /// The other lessons that then read other lines than they do now: a second
   /// lesson can show that a word may vary in the first, or that it may not.
@@ -579,38 +579,42 @@ class LearnedWordings {
   List<LearnedWord> get words =>
       _words.values.sortedBy((word) => word.word).toList();
 
-  /// What deleting the lesson [id] would change for other lines, and for its own
-  /// where something else reads that then. A lesson that isn't in force changes
-  /// nothing.
+  /// What deleting the lessons [ids] would change for other lines, and for their
+  /// own where something else reads those then. A lesson that isn't in force
+  /// changes nothing.
   RemovalEffect effectOfRemoving(
-    String id, {
+    Set<String> ids, {
     required List<Figure> Function(String line) builtIn,
   }) {
     final lessons = _byWords.values.flattened
         .sortedBy<num>((taught) => taught.position)
         .map((taught) => taught.lesson);
-    final removed = lessons.firstWhereOrNull((lesson) => lesson.id == id);
-    if (removed == null) return const RemovalEffect();
+    final removed = lessons.where((lesson) => ids.contains(lesson.id)).toList();
+    if (removed.isEmpty) return const RemovalEffect();
     final after = LearnedWordings(
-      lessons.where((lesson) => lesson.id != id),
+      lessons.where((lesson) => !ids.contains(lesson.id)),
       taxonomy: _taxonomy,
       keepRemarks: _keepRemarks,
     );
-    final read = after.resolve(removed.text, builtIn: builtIn);
     final reach = {
-      for (final pattern in _patterns) pattern.taught.lesson.id: pattern.reach,
-    }..remove(id);
+      for (final pattern in _patterns)
+        if (!ids.contains(pattern.taught.lesson.id))
+          pattern.taught.lesson.id: pattern.reach,
+    };
     final reachAfter = {
       for (final pattern in after._patterns)
         pattern.taught.lesson.id: pattern.reach,
     };
     return RemovalEffect(
-      readAs:
-          read.figures.isEmpty ||
-              leavesLineUnread(read.figures) ||
-              _sameMeaning(_taxonomy, read.figures, removed.figures)
-          ? const []
-          : read.figures,
+      readAs: {
+        for (final lesson in removed)
+          if (after.resolve(lesson.text, builtIn: builtIn).figures
+              case final figures
+              when figures.isNotEmpty &&
+                  !leavesLineUnread(figures) &&
+                  !_sameMeaning(_taxonomy, figures, lesson.figures))
+            lesson.id: figures,
+      },
       lessonIds: [
         for (final other in {...reach.keys, ...reachAfter.keys})
           if (!_deep.equals(reach[other], reachAfter[other])) other,

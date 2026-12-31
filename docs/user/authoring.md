@@ -1577,6 +1577,11 @@ another makes no room, and if you delete only the line at the top, those under i
 count by themselves. If you correct how a line was read, it still remembers
 that.
 
+From 900 rules on, the screen offers to **Review unused**: the rules that no line has
+used since you created them, or for over a year, the longest unused first. Select the
+ones you no longer need, then **Delete**. The app never deletes a rule by itself. A rule
+counts as used when it reads a line you type, paste, import or re-check.
+
 #### Keep words in brackets as a note
 
 Lines often end in a remark, as in `neighbor zork (to a new neighbor)`. When the app

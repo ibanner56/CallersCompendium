@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:compendium_core/compendium_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../data/active_dialect_scope.dart';
 import '../data/repositories_scope.dart';
+import '../data/wording_lessons_controller.dart' show LessonUses;
 import '../data/wording_lessons_scope.dart';
 import '../diagnostics/error_log.dart';
 import '../theme/app_motion.dart';
@@ -88,6 +91,7 @@ class _ReparseCustomFiguresScreenState
   /// How the scan read stored text: in the caller's dialects, and with the
   /// lines they have explained (ADR-015). Applying it reads the same way.
   FigureReparser _reparse = reparseImportGapFigures;
+  LessonUses? _uses;
 
   void _ensurePreviewLoaded() {
     if (_loadRequested) return;
@@ -99,11 +103,13 @@ class _ReparseCustomFiguresScreenState
     final repos = RepositoriesScope.of(context);
     final lessons = WordingLessonsScope.maybeReadOf(context);
     final wordings = <DanceForm, LearnedWordings>{};
+    final uses = _uses = lessons?.uses();
     _reparse = reparseImportGapFiguresIn(
       ActiveDialectScope.maybeOf(context) ?? DialectsByForm.defaults,
       lessonsFor: lessons == null
           ? null
           : (form) => wordings[form] ??= lessons.wordingsFor(form),
+      onLearned: uses?.add,
     );
     final loader =
         widget.previewLoader ??
@@ -249,6 +255,7 @@ class _ReparseCustomFiguresScreenState
       return;
     }
 
+    if (changed.upgradedDances > 0) unawaited(_uses?.save());
     if (!mounted) return;
     messenger.showSnackBar(
       SnackBar(

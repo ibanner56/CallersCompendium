@@ -29,6 +29,8 @@ class WordingLessonsController extends ChangeNotifier {
   List<LessonEntry>? _entries;
   int _unreadable = 0;
   final Map<DanceForm, LearnedWordings> _wordings = {};
+  Map<String, DateTime> _lastUsed = const {};
+  int? _heldEntries;
   int _loads = 0;
   bool _disposed = false;
 
@@ -94,8 +96,10 @@ class WordingLessonsController extends ChangeNotifier {
   Future<bool> _load() async {
     final load = ++_loads;
     final stored = await _lessons.list();
+    final lastUsed = await _lessons.lastUsed();
     // One started later has the newer lessons.
     if (load != _loads) return false;
+    _lastUsed = lastUsed;
     final taught = [...stored.map((lesson) => lesson.taught).nonNulls];
     _show(taught, unreadable: stored.length - taught.length);
     return true;
@@ -107,6 +111,7 @@ class WordingLessonsController extends ChangeNotifier {
     _taught = List.unmodifiable(lessons);
     _heldNow = null;
     _entries = null;
+    _heldEntries = null;
     _wordings.clear();
     notifyListeners();
   }
@@ -135,31 +140,104 @@ class WordingLessonsController extends ChangeNotifier {
     return taught;
   }
 
+  /// How long after its last use a rule may be offered for deletion
+  /// ([longUnused]). One that no later line has used may be at any time.
+  static const Duration unusedAfter = Duration(days: 365);
+
+  /// How many entries count toward [wordingLessonMaxCount].
+  int get held => _heldEntries ??= lessonEntries(_taught).length + _unreadable;
+
+  /// Whether so many are held that the caller is offered to delete some.
+  bool get isNearlyFull => held >= wordingLessonMaxCount * 9 ~/ 10;
+
+  /// The day that [taught] last read a line on, to within a week, or null where it
+  /// has read no line but the one it was taught for.
+  DateTime? lastUsedOf(TaughtLesson taught) => _lastUsed[taught.id];
+
+  /// The lessons [inForce] that no later line has used, or none for [unusedAfter]
+  /// before [now], the longest unused first.
+  List<TaughtLesson> longUnused({DateTime? now}) {
+    final since = (now ?? DateTime.now()).subtract(unusedAfter);
+    DateTime usedOrTaught(TaughtLesson taught) =>
+        lastUsedOf(taught) ?? taught.taughtAt;
+    return [
+      for (final taught in inForce)
+        if (lastUsedOf(taught)?.isBefore(since) ?? true) taught,
+    ]..sort((a, b) => usedOrTaught(a).compareTo(usedOrTaught(b)));
+  }
+
+  /// Keeps that the lessons [ids] read a line of a dance now. A failure is only
+  /// logged: the caller's line is read all the same.
+  ///
+  /// It tells no listener, since it changes nothing that a line is read as.
+  Future<void> markUsed(Iterable<String> ids) async {
+    final now = DateTime.now().toUtc();
+    final taught = {for (final taught in _taught) taught.id};
+    final due = [
+      for (final id in ids.toSet())
+        if (taught.contains(id) &&
+            now.difference(_lastUsed[id] ?? DateTime(0)).inDays >=
+                wordingLessonUsedEveryDays)
+          id,
+    ];
+    if (due.isEmpty) return;
+    try {
+      await _lessons.markUsed(due, at: now);
+      _lastUsed = {
+        ..._lastUsed,
+        for (final id in due)
+          id: readWordingLessonUsed(wordingLessonUsedValue(now))!,
+      };
+    } on Object catch (error, stack) {
+      logCaughtError(error, stack, source: 'wording lessons: mark used');
+    }
+  }
+
+  /// Gathers the lessons that read lines from here on, to keep once those are
+  /// saved.
+  LessonUses uses() => LessonUses._(this);
+
   /// Deletes [taught], one of those [inForce], and with it what it taught.
-  Future<void> delete(TaughtLesson taught) async {
-    await _lessons.delete(taught.id);
+  Future<void> delete(TaughtLesson taught) => deleteAll([taught]);
+
+  /// [delete] for each of [lessons], all or none.
+  Future<void> deleteAll(List<TaughtLesson> lessons) async {
+    await _lessons.deleteAll(lessons.map((taught) => taught.id));
     await _reload(
       'delete',
       () => _taught.where(
-        (other) =>
-            other.id != taught.id &&
-            // One that it replaced goes with it.
-            (other.form != taught.form ||
-                !areForSameLine(other.lesson, taught.lesson)),
+        (other) => !lessons.any(
+          (taught) =>
+              other.id == taught.id ||
+              // One that it replaced goes with it.
+              other.form == taught.form &&
+                  areForSameLine(other.lesson, taught.lesson),
+        ),
       ),
     );
   }
 
-  /// Puts a lesson back that [delete] deleted.
-  Future<void> restore(TaughtLesson taught) async {
-    await _lessons.save(taught);
+  /// Puts lessons back that [deleteAll] deleted, with the day that each was
+  /// [lastUsed] on, by its id.
+  Future<void> restoreAll(
+    List<TaughtLesson> lessons, {
+    Map<String, DateTime> lastUsed = const {},
+  }) async {
+    await _lessons.saveAll(lessons, lastUsed: lastUsed);
+    final ids = {for (final taught in lessons) taught.id};
     await _reload(
       'restore',
       () =>
-          [..._taught.where((other) => other.id != taught.id), taught]
+          [..._taught.where((other) => !ids.contains(other.id)), ...lessons]
             ..sort((a, b) => a.taughtAt.compareTo(b.taughtAt)),
     );
   }
+
+  /// The days that [lessons] were last used on, by their ids, to give back to
+  /// [restoreAll].
+  Map<String, DateTime> lastUsedOfAll(List<TaughtLesson> lessons) => {
+    for (final taught in lessons) taught.id: ?lastUsedOf(taught),
+  };
 
   /// Reads the lessons again after [change], or shows [expected] where that
   /// fails: the change is kept, so this mustn't read as a failure to keep it.
@@ -188,4 +266,26 @@ class WordingLessonsController extends ChangeNotifier {
     keepRemarks.removeListener(_keepRemarksChanged);
     super.dispose();
   }
+}
+
+/// The lessons that read some lines ([WordingLessonsController.uses]).
+///
+/// One taught since this was made says what its own line means, which is no use of
+/// it: a line the caller answers for is read again with the answer.
+class LessonUses {
+  LessonUses._(this._lessons)
+    : _known = {for (final taught in _lessons._taught) taught.id};
+
+  final WordingLessonsController _lessons;
+  final Set<String> _known;
+  final Set<String> _ids = {};
+
+  void add(LearnedReading reading) => _ids.addAll(
+    reading.kind == LearnedReadingKind.exact
+        ? reading.lessonIds.where(_known.contains)
+        : reading.lessonIds,
+  );
+
+  /// Keeps that they read a line now ([WordingLessonsController.markUsed]).
+  Future<void> save() => _lessons.markUsed(_ids);
 }

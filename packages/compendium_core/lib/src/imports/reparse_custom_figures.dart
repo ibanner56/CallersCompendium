@@ -189,6 +189,7 @@ FigureReparseOutcome reparseImportGapFigures(
   DialectsByForm? dialects,
   LearnedWordings? lessons,
   bool justImported = false,
+  void Function(LearnedReading reading)? onLearned,
 }) {
   FigureReparseOutcome reparse() => _reparseImportGapFigures(
     figures,
@@ -203,6 +204,7 @@ FigureReparseOutcome reparseImportGapFigures(
         ? lessons
         : null,
     justImported: justImported,
+    onLearned: onLearned,
   );
   return source == ProvenanceSource.callersbox && formation != null
       ? withDanceFormation(formation, reparse)
@@ -211,11 +213,13 @@ FigureReparseOutcome reparseImportGapFigures(
 
 /// [reparseImportGapFigures] reading each dance's stored text in its form's
 /// dialect of [dialects] too, and with the lessons of [lessonsFor] its form, for
-/// `DanceRepository`'s reparse methods.
+/// `DanceRepository`'s reparse methods. [onLearned] is told of each
+/// line that the lessons read.
 FigureReparser reparseImportGapFiguresIn(
   DialectsByForm dialects, {
   LearnedWordings Function(DanceForm form)? lessonsFor,
   bool justImported = false,
+  void Function(LearnedReading reading)? onLearned,
 }) =>
     (
       figures, {
@@ -238,6 +242,7 @@ FigureReparser reparseImportGapFiguresIn(
       dialects: dialects,
       lessons: lessonsFor?.call(taxonomy?.form ?? DanceForm.contra),
       justImported: justImported,
+      onLearned: onLearned,
     );
 
 FigureReparseOutcome _reparseImportGapFigures(
@@ -251,6 +256,7 @@ FigureReparseOutcome _reparseImportGapFigures(
   FigureCounterparts? counterparts,
   LearnedWordings? lessons,
   required bool justImported,
+  void Function(LearnedReading reading)? onLearned,
 }) {
   final borrowFor = taxonomy?.form;
   BarTiming? timing;
@@ -312,6 +318,7 @@ FigureReparseOutcome _reparseImportGapFigures(
             dialect: dialect,
             startBeat: startBeat,
             justImported: justImported,
+            onLearned: onLearned,
           );
     if (learned != null && learned.isEmpty) {
       place([figure]);
@@ -406,6 +413,7 @@ List<Figure>? _readWithLessons(
   required Dialect? dialect,
   required int startBeat,
   required bool justImported,
+  required void Function(LearnedReading reading)? onLearned,
 }) {
   if (lessons.readsNothing) return null;
   final stored = _storedLine(figure);
@@ -415,7 +423,7 @@ List<Figure>? _readWithLessons(
   // A line is asked for several times, and reading one takes a while.
   final readings = <(String, Dialect?), List<Figure>>{};
   var staysUnread = false;
-  List<Figure>? read(String line, Dialect? dialect) {
+  ResolvedLine? read(String line, Dialect? dialect) {
     List<Figure> builtIn(String line) =>
         readings[(line, dialect)] ??= parseFreeTextFigureEntry(
           line,
@@ -463,7 +471,7 @@ List<Figure>? _readWithLessons(
         justImported &&
             learned?.kind == LearnedReadingKind.exact &&
             lineHasCount(line, beats);
-    return keepsBeats ? figures : null;
+    return keepsBeats ? (figures: figures, learned: learned) : null;
   }
 
   // As stored, then in the words of the caller's dialect ([_tryUpgrade]), where
@@ -473,10 +481,12 @@ List<Figure>? _readWithLessons(
     if (dialect != null && canonicalizeText(text, dialect) != text) dialect,
   }) {
     final counted = lineWithCount(text, beats);
-    final figures =
+    final line =
         read(text, dialect) ??
         (counted != text ? read(counted, dialect) : null);
-    if (figures == null) continue;
+    if (line == null) continue;
+    final (:figures, :learned) = line;
+    if (learned != null) onLearned?.call(learned);
     return [
       for (final (i, read) in figures.indexed)
         // The dance's count adds up what its figures say, so where the line had

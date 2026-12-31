@@ -414,6 +414,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(figuresOf((await repos.dances.getById('a'))!), [swing('partners')]);
+    expect(await repos.wordingLessons.lastUsed(), hasLength(1));
   });
 
   testWidgets('cancelling the confirmation leaves figures untouched', (
