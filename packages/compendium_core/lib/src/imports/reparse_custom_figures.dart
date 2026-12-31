@@ -457,12 +457,9 @@ List<Figure>? _readWithLessons(
       staysUnread |= !leavesLineUnread(builtIn(line));
       return null;
     }
-    if (
-    // Without a remark that the caller has chosen to keep, the app's own
-    // reader may read the line too.
-    learned == null && !leavesLineUnread(builtIn(line))) {
-      return null;
-    }
+    // Without a remark that the caller has chosen to keep, the app's own reader
+    // may read the line too.
+    if (learned == null && !leavesLineUnread(builtIn(line))) return null;
     var length = 0;
     for (final figure in figures) {
       if (!_fitsPhrase(figure, phraseStructure, startBeat + length)) {

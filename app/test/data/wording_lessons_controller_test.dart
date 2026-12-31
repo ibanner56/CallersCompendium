@@ -69,6 +69,9 @@ void main() {
         ('zonk', 800, 10),
         ('zurk', 700, 400),
         ('zank', 1, null),
+        // The clock was years ahead, and a day.
+        ('zink', 600, -3000),
+        ('zunk', 500, -1),
       ]) {
         final lesson = await repos.wordingLessons.teach(
           text: text,
@@ -86,13 +89,13 @@ void main() {
         for (final entry in controller.longUnused(now: now))
           entry.lesson.lesson.text,
       ];
-      expect(offered(), ['zork', 'zurk', 'zank']);
+      expect(offered(), ['zork', 'zink', 'zurk', 'zank']);
       var told = 0;
       controller.addListener(() => told++);
       await controller.markUsed([ids['zork']!, 'gone']);
-      expect(offered(), ['zurk', 'zank']);
+      expect(offered(), ['zink', 'zurk', 'zank']);
       expect(told, 0);
-      expect((await repos.wordingLessons.lastUsed()).keys, hasLength(3));
+      expect((await repos.wordingLessons.lastUsed()).keys, hasLength(5));
     },
   );
 

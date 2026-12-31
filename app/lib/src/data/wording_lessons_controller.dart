@@ -168,13 +168,23 @@ class WordingLessonsController extends ChangeNotifier {
   /// The [entries] none of whose lines a later one has used, or none for
   /// [unusedAfter] before [now], the longest unused first. Whole entries, since
   /// that is what makes room: each counts once, whatever its lines.
+  ///
+  /// A date over a week ahead is from a clock that was wrong, and says nothing.
+  /// One less far ahead may be from another device's, and passes soon.
   List<LessonEntry> longUnused({DateTime? now}) {
-    final since = (now ?? DateTime.now()).subtract(unusedAfter);
+    final today = now ?? DateTime.now();
+    final since = today.subtract(unusedAfter);
+    final ahead = today.add(const Duration(days: wordingLessonUsedEveryDays));
+    DateTime? usedOn(LessonEntry entry) => entry.lessons
+        .map(lastUsedOf)
+        .nonNulls
+        .where((day) => !day.isAfter(ahead))
+        .fold(null, _later);
     DateTime usedOrTaught(LessonEntry entry) =>
-        lastUsedOfEntry(entry) ?? taughtOnOf(entry);
+        usedOn(entry) ?? taughtOnOf(entry);
     return [
       for (final entry in entries)
-        if (lastUsedOfEntry(entry)?.isBefore(since) ?? true) entry,
+        if (usedOn(entry)?.isBefore(since) ?? true) entry,
     ]..sort((a, b) => usedOrTaught(a).compareTo(usedOrTaught(b)));
   }
 
