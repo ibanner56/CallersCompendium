@@ -45,6 +45,7 @@ class _Lessons extends WordingLessonRepository {
     required List<Figure> figures,
     required DanceForm form,
     bool exactOnly = false,
+    bool isCorrection = false,
     DateTime? at,
   }) => isFull
       ? throw StateError('disk full')
@@ -53,6 +54,7 @@ class _Lessons extends WordingLessonRepository {
           figures: figures,
           form: form,
           exactOnly: exactOnly,
+          isCorrection: isCorrection,
           at: at,
         );
 }

@@ -113,12 +113,14 @@ class WordingLessonsController extends ChangeNotifier {
     required List<Figure> figures,
     required DanceForm form,
     bool exactOnly = false,
+    bool isCorrection = false,
   }) async {
     final taught = await _lessons.teach(
       text: text,
       figures: figures,
       form: form,
       exactOnly: exactOnly,
+      isCorrection: isCorrection,
     );
     await _reload(
       'teach',

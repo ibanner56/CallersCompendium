@@ -14,13 +14,16 @@ typedef UnreadLine = ({DanceForm form, String text, int times});
 enum LessonKept { kept, limitReached, failed }
 
 /// Keeps that [text], in canonical role words, means [figures] in a dance of
-/// [form], and says whether it could. A failure is logged.
+/// [form], and says whether it could. A failure is logged. With [isCorrection]
+/// the line was read as something else, which the limit doesn't stand in the way
+/// of changing.
 Future<LessonKept> keepLesson(
   WordingLessonsController lessons, {
   required String text,
   required List<Figure> figures,
   required DanceForm form,
   required bool exactOnly,
+  bool isCorrection = false,
 }) async {
   try {
     await lessons.teach(
@@ -28,6 +31,7 @@ Future<LessonKept> keepLesson(
       figures: figures,
       form: form,
       exactOnly: exactOnly,
+      isCorrection: isCorrection,
     );
     return LessonKept.kept;
   } on WordingLessonLimitReached {

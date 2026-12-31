@@ -1175,6 +1175,7 @@ class _FigureListEditorState extends State<FigureListEditor> {
       figures: answer.figures,
       form: form,
       exactOnly: answer.exactOnly,
+      isCorrection: toCorrect != null,
     );
     var read = 0;
     if (kept == LessonKept.kept) answered?.hasReason = true;

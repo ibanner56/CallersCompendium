@@ -1494,7 +1494,8 @@ whether you changed the match or not.
 - The app keeps up to 1,000 learned figures. Each line you explain counts as one,
   even if it stands for several figures. After that the app still puts your answer
   in the dance, and says that it couldn't save the line. You can
-  [delete some](#review-your-learned-figures) to make room.
+  [delete some](#review-your-learned-figures) to make room. A correction of a line
+  that was read is always remembered.
 - What you have taught the app is in your
   [backups](./backup-portability.md) and syncs with
   [Device Sync](./device-sync.md). It is never in a dance or program you share.
@@ -1557,8 +1558,9 @@ line you have created a rule for, the latest first, with the figures it stands f
 
 Dances you already have stay as they are when you change or delete a rule here.
 
-The app keeps up to 1,000 rules. At that limit it can't save another until you
-delete one here.
+The app keeps up to 1,000 rules. At that limit it can't save a rule for another line
+until you delete one here. If you correct how a line was read, it still remembers
+that.
 
 #### Keep words in brackets as a note
 

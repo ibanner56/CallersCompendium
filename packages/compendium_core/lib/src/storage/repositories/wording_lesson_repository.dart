@@ -10,7 +10,8 @@ import 'settings_repository.dart';
 /// counting every one it can see, those a peer synced and those it can't read.
 /// Each is one synced settings value, and what they teach is worked out again
 /// at every change of them. It limits adding only: reading is never limited, a
-/// peer may hold more, and teaching a line again does not count.
+/// peer may hold more, teaching a line again does not count, and a correction is
+/// kept all the same.
 const int wordingLessonMaxCount = 1000;
 
 /// Teaching another line would pass [wordingLessonMaxCount].
@@ -94,12 +95,14 @@ class WordingLessonRepository {
   /// Throws [ArgumentError] for a line or a figure that can't be taught, such
   /// as a line that is only a count or one of the caller's own figures
   /// ([TaughtLesson.isUsable]), and [WordingLessonLimitReached] when this device
-  /// already holds [wordingLessonMaxCount]. Nothing is written then.
+  /// already holds [wordingLessonMaxCount], unless [isCorrection]: the line was
+  /// read as something else, and would be again. Nothing is written then.
   Future<TaughtLesson> teach({
     required String text,
     required List<Figure> figures,
     required DanceForm form,
     bool exactOnly = false,
+    bool isCorrection = false,
     DateTime? at,
   }) => _settings.transaction(() async {
     final taughtAt = at ?? DateTime.now();
@@ -122,7 +125,9 @@ class WordingLessonRepository {
     }
     final held = await list();
     final replaced = _replacedBy(added, held);
-    if (replaced.isEmpty && held.length >= wordingLessonMaxCount) {
+    if (!isCorrection &&
+        replaced.isEmpty &&
+        held.length >= wordingLessonMaxCount) {
       throw const WordingLessonLimitReached();
     }
     final taught = replaced.isEmpty ? added : withId(replaced.first.id);

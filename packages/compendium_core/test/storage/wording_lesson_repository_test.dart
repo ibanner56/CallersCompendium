@@ -285,7 +285,7 @@ void main() {
     });
 
     test('one lesson more than the most a device holds, but not one for a '
-        'line that has one', () async {
+        'line that has one, nor a correction', () async {
       await db.transaction(() async {
         for (var i = 0; i < wordingLessonMaxCount - 1; i++) {
           // One it can't read counts too: it is a value it keeps.
@@ -301,6 +301,17 @@ void main() {
       expect(
         await settings.keysWithPrefix(wordingLessonKeyPrefix),
         hasLength(wordingLessonMaxCount),
+      );
+      await repo.teach(
+        text: 'read wrongly',
+        figures: [read('half hey')],
+        form: DanceForm.contra,
+        isCorrection: true,
+      );
+      expect(await lines(), contains('read wrongly'));
+      await expectLater(
+        teach('one more'),
+        throwsA(isA<WordingLessonLimitReached>()),
       );
     });
   });

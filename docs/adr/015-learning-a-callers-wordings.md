@@ -479,7 +479,8 @@ files, and not to published sources (*the maintainer decided*, §8, question 2).
   newer is used; deleting it deletes the older with it.
 - A device takes no more than 1,000 lessons by explaining lines (*author's
   call*, which the maintainer confirmed, §8, question 14), since §11 asks for the
-  cost to be looked at again beyond that. A peer's lessons are never refused. At
+  cost to be looked at again beyond that. A peer's lessons are never refused, and a
+  correction of a line that was read is kept past the limit (§8, question 21). At
   the limit, the message points to the review screen, where lessons can be deleted.
 - A lesson that a newer version of the app wrote, in a form that this one could
   not write back whole, is kept and not used, also by a restore of a backup
@@ -584,6 +585,33 @@ where each remark began.
     figures in the message that says it is reached? **Answer: yes.**
 15. **Order.** May pasted text start before stage 6? **Answer: yes.**
 
+The maintainer answered these on 31 December 2026, after the research of stage 6.
+§9 says which of the answers are built.
+
+16. **Lessons that haven't been used.** When the list is nearly full, should the app
+    offer to remove those that no later line has used? **Answer: yes**, the longest
+    unused first, and it removes only the ones that the caller confirms.
+17. **When a lesson was last used.** May that be stored? **Answer: yes, shared
+    between the caller's own devices.** Of each lesson only the date is kept, with
+    no time and no dance, in a record of its own that is written at most once a week
+    and is in backups. Inside the lesson's record, a use on one device could undo a
+    correction made on another.
+18. **Two overlapping rules as one entry** (`robins half hey right` and `robins half
+    hey right with a ricochet`). **Answer: yes**, and each line in it can still be
+    corrected or deleted by itself. Rejected: keeping only the combined rule.
+19. **What the limit counts.** Those entries, or lines? **Answer: entries.**
+20. **Timing on a phone.** The maintainer asked for a Linux build to be timed
+    instead, for how one version compares with another.
+21. **Corrections when the list is full.** **Answer: remember them**, even past the
+    limit.
+22. **What a deletion changes.** Deleting a lesson can change how other lines are
+    read. **Answer: say so first, but only when something else would read
+    differently.**
+23. **Words for a ricochet.** Should the app know phrases such as `larks ricochet`
+    from the start? **Answer: yes, where they name the dancers.**
+24. **`with a ricochet` in a full hey**, which doesn't say whether it is once or
+    twice. **Answer: it varies, so the app keeps asking.**
+
 ## 9. Stages
 
 1. The learner, its tests and the measurements
@@ -594,12 +622,11 @@ where each remark began.
 5. The review screen.
 6. Merging and reducing rules. *The maintainer added this* on 30 December 2026, to
    start with a deeper research pass on how to merge and reduce learned rulesets.
-   It led to the choice of §5, item 6 (§8, questions 12 to 14). Whether to combine
-   rules that overlap without one making another redundant, and what the limit
-   should count, is still open.
+   It led to the choice of §5, item 6 (§8, questions 12 to 14), and to the answers of
+   questions 16 to 24, of which question 21's is built.
 7. Pasted text, imports, and "Re-check unrecognized figures" with lessons.
 
-All seven are built. Issue
+All but stage 6 are built. Issue
 [#3389](https://github.com/ibanner56/CallersCompendium/issues/3389) has their
 acceptance criteria. Stage 2 came before the prompt because a lesson that is lost
 teaches callers not to bother.

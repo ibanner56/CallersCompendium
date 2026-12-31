@@ -1,0 +1,14 @@
+{
+  "id": "corrections-past-the-limit",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "If you correct how a line was read when you have 1,000 learned figures, the app now remembers the correction. It used to fix only that dance, and could make the same mistake again."
+    ]
+  },
+  "core": {
+    "changed": [
+      "`WordingLessonRepository.teach` takes `isCorrection`, which keeps a lesson past `wordingLessonMaxCount`."
+    ]
+  }
+}

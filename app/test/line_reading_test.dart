@@ -105,6 +105,30 @@ void main() {
     expect(find.byType(ExplainLineScreen), findsNothing);
   });
 
+  testWidgets('a correction is remembered with no room for another rule', (
+    tester,
+  ) async {
+    final repos = await pumpLessonsEditor(tester);
+    for (var i = 0; i < wordingLessonMaxCount; i++) {
+      await repos.settings.set('$wordingLessonKeyPrefix$i', {'v': 99});
+    }
+    await typeNewFigure(tester, 'Gents allemande left 1 1/2');
+    await _tap(tester, _why(0));
+    await _tap(tester, _correct);
+    tester
+        .state<NavigatorState>(find.byType(Navigator).last)
+        .pop<ExplainedLine>((figures: [_dosido], exactOnly: false));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('reached the limit'), findsNothing);
+    expect(
+      [
+        for (final stored in await repos.wordingLessons.list())
+          ?stored.taught?.lesson.text,
+      ],
+      ['role1s allemande left 1 1/2'],
+    );
+  });
+
   testWidgets('so do words it left in the note, and those it didn\'t', (
     tester,
   ) async {
