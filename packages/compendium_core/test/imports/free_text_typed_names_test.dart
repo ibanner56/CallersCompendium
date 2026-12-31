@@ -376,6 +376,15 @@ void main() {
           'right and left through (across) with neighbor',
           'with neighbor; across',
         ),
+        ('right and left through , with neighbor', 'with neighbor'),
+        (
+          'right and left through [across] with neighbor',
+          'with neighbor; across',
+        ),
+        (
+          'right and left through with partner (with N2 watching)',
+          'with partner; with N2 watching',
+        ),
         (
           'right and left through with neighbor (with a smile)',
           'with neighbor; with a smile',
@@ -418,7 +427,13 @@ void main() {
         for (final f in parseFreeTextFigureEntry(line))
           '${f.move} ${f.params['beats']} ${f.note}',
       ];
-      for (final whom in ['neighbor', 'your partner', 'N', 'neighbor N2']) {
+      for (final whom in [
+        'neighbor',
+        'your partner',
+        'N',
+        'neighbor N2',
+        'trail buddy',
+      ]) {
         final note = whom == 'neighbor N2' ? 'with N2' : 'with $whom';
         expect(
           read('(8) right and left through with $whom (8) partner swing'),

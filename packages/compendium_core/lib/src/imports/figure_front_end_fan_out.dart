@@ -2,6 +2,7 @@ import 'package:collection/collection.dart';
 
 import '../model/figure.dart';
 import '../taxonomy/contra_taxonomy.dart';
+import '../taxonomy/dance_formation_context.dart' show trailBuddyPhrases;
 import '../taxonomy/param_types.dart';
 import '../taxonomy/taxonomy.dart';
 import 'callers_companion_mapping.dart';
@@ -878,13 +879,15 @@ List<Figure> _withWhomKept(String line, List<Figure> figures) {
 /// [figure] with [whom] in its note, unless the note says it already, as it does
 /// for a neighbor with a number (`with N2`).
 Figure _withWhom(Figure figure, String whom) {
-  final note = figure.note?.toLowerCase() ?? '';
-  return note.contains(whom.toLowerCase()) || _withNumber.hasMatch(note)
+  final said = (figure.note?.toLowerCase() ?? '').split('; ');
+  return said.any(
+        (part) => part == whom.toLowerCase() || _withNumber.hasMatch(part),
+      )
       ? figure
       : figure.copyWith(note: combineFigureNotes(whom, figure.note));
 }
 
-final RegExp _withNumber = RegExp(r'\bwith n\d', caseSensitive: false);
+final RegExp _withNumber = RegExp(r'^with n\d+$');
 
 /// The note of [figure] without the words that say with whom a right and left
 /// through is danced: what its reader left over of the line, or found beside the
@@ -894,11 +897,11 @@ String? leftoverNote(Figure figure) {
   if (note == null || figure.move != 'right_left_through') return note;
   final parts = note.split('; ');
   final whom = parts.first.toLowerCase();
-  if (!whom.startsWith('with ') ||
-      resolveDancerSetPhrase(
-            whom.substring(5).replaceFirst(_numberAfter, ''),
-          ) ==
-          null) {
+  if (!whom.startsWith('with ')) return note;
+  final dancer = whom.substring(5).replaceFirst(_numberAfter, '');
+  // Whose trail buddy it is depends on the formation, which isn't at hand.
+  if (!trailBuddyPhrases.any(dancer.endsWith) &&
+      resolveDancerSetPhrase(dancer) == null) {
     return note;
   }
   return parts.length == 1 ? null : parts.skip(1).join('; ');
@@ -909,7 +912,7 @@ final RegExp _numberAfter = RegExp(r'\s+n\d+$');
 /// A right and left through, and with whom.
 final RegExp _rightLeftThrough = RegExp(
   r'\b(?:left|r\s*&\s*l)[\s-]+thr(?:ough|u)\b'
-  r'(?:(?:,?\s+(?:across|along|\([^()]*\)))?,?\s+'
+  r'(?:(?:\s*,?\s+(?:across|along|\([^()]*\)|\[[^\[\]]*\]))?\s*,?\s+'
   r"(with(?:\s+(?!\d|whiles?\b)[\w'’-]+)+))?",
   caseSensitive: false,
 );
