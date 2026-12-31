@@ -24,16 +24,17 @@ class FigureReparseOutcome {
   /// input list, unchanged (identity preserved so callers can skip writes).
   final List<Figure> figures;
 
-  /// Number of figures that were import-gap customs at input and now parse to
-  /// a structured taxonomy move.
+  /// Number of figures that were import-gap customs at input and are now read,
+  /// each counted once however many figures it became.
   final int upgradedCount;
 
   bool get changed => upgradedCount > 0;
 }
 
 /// A line of a dance's own list that Re-check offers to make a heading: its
-/// place in the list and the line as the scan found it, by which it is known
-/// again when the offer is taken.
+/// place in the list as re-read, where one line can have become several figures,
+/// and the line as the scan found it, by which it is known again when the offer
+/// is taken.
 typedef HeadingOffer = ({int index, Figure line});
 
 /// A re-parse of a figure list, supplied by the caller of the repository's
@@ -41,7 +42,8 @@ typedef HeadingOffer = ({int index, Figure line});
 /// app). Injected so `storage/` does not import `imports/`. [meter],
 /// [phraseStructure] and [beatsPerBar] (its stated count, #2970) are the
 /// dance's own, which an English line's bar range is counted by. [source] is the dance's provenance, which says how a star
-/// promenade line's subject reads (#2891); null when the dance records none.
+/// promenade line's subject reads (#2891), and [externalId] its id there; null when
+/// the dance records none.
 /// [formation] is the dance's shape, which says what a trail buddy is in a
 /// Caller's Box dance (#2907).
 typedef FigureReparser =
@@ -52,5 +54,6 @@ typedef FigureReparser =
       PhraseStructure? phraseStructure,
       int? beatsPerBar,
       ProvenanceSource? source,
+      String? externalId,
       FormationShape? formation,
     });

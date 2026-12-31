@@ -12414,9 +12414,9 @@
   "@reparseScreenTitle": {
     "x-sourceSha256": "09986bfa1a3b540109bfbffa20fb6b90fe81a71981346b4804a92291624bb393"
   },
-  "reparseIntro": "Verbeterde figuurherkenning kan {figureCount, plural, =1{1 figuur} other{{figureCount} figuren}} in {danceCount, plural, =1{1 dans} other{{danceCount} dansen}} upgraden. Bekijk ze hieronder en bevestig daarna — er verandert niets voordat je dat doet, en al je tags, beoordelingen en notities blijven bewaard.",
+  "reparseIntro": "{figureCount, plural, =1{1 figuur} other{{figureCount} figuren}} in {danceCount, plural, =1{1 dans} other{{danceCount} dansen}} {figureCount, plural, =1{kan} other{kunnen}} nu worden herkend. Bekijk ze hieronder en bevestig daarna — er verandert niets voordat je dat doet, en al je tags, beoordelingen en notities blijven bewaard.",
   "@reparseIntro": {
-    "x-sourceSha256": "737df52db51313372af2268e3830207a5c447a3c16a05beebb547dc4dea57eb7"
+    "x-sourceSha256": "340c8854d3c61cfcc7b72074e9b66461af78ac3b4296b69d97c503accbb11cff"
   },
   "reparsePreviewCount": "{count, plural, =1{1 figuur} other{{count} figuren}} te upgraden",
   "@reparsePreviewCount": {
@@ -12478,9 +12478,9 @@
   "@reparseEmptyTitle": {
     "x-sourceSha256": "9910cf9819c9274188fb2439654fd7e87eaa19ad256978bbd5f0fbf76af06ea8"
   },
-  "reparseEmptyBody": "Geen van je niet-herkende figuren uit imports kan momenteel worden herkend als bekende beweging. Kijk nog eens nadat een toekomstige update de figuurherkenning heeft verbeterd.",
+  "reparseEmptyBody": "Geen van je niet-herkende figuren uit imports kan momenteel worden herkend als bekende beweging. Kijk nog eens na een update van de app, of nadat je een regel voor een vergelijkbare regel tekst hebt toegevoegd.",
   "@reparseEmptyBody": {
-    "x-sourceSha256": "f179b8c35ee69e7e7decd522e78822d7d8b6401b7abb2902e5add07270ac76a0"
+    "x-sourceSha256": "48f3545056c4e3cf1a9734c681b2c8fe686b86c1cbbd6a749be0837281a2d467"
   },
   "reparseErrorTitle": "Je figuren konden niet worden gecontroleerd",
   "@reparseErrorTitle": {

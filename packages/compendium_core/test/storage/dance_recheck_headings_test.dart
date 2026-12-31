@@ -1,6 +1,7 @@
 import 'dart:collection';
 
 import 'package:compendium_core/compendium_core.dart';
+import 'package:compendium_core/testing.dart';
 import 'package:test/test.dart';
 
 import 'fixtures.dart';
@@ -85,6 +86,44 @@ void main() {
       isHeading: (figure) => figure.isCustom,
     );
     expect(previews.single.headings, [offer(1, 'Part 2')]);
+  });
+
+  test('a line after one that a lesson makes several is found', () async {
+    final reparse = reparseImportGapFiguresIn(
+      DialectsByForm.defaults,
+      lessonsFor: (_) => LearnedWordings([
+        WordingLesson(
+          id: '1',
+          text: 'zork and wibble',
+          figures: [
+            for (final who in ['partners', 'neighbors'])
+              testFigure(move: 'swing', params: {'who': who, 'beats': 8}),
+          ],
+        ),
+      ], taxonomy: contraTaxonomy),
+    );
+    await repo.create(
+      sampleDance(id: 'a', figures: [gap('zork and wibble'), gap('Part 2')]),
+    );
+    final [preview] = await repo.previewImportGapReparse(
+      reparse: reparse,
+      isHeading: readsAsHeading,
+    );
+    expect(preview.upgradeCount, 1);
+    expect(preview.headings, [offer(2, 'Part 2')]);
+    final done = await repo.applyImportRecheck(
+      upgrade: ['a'],
+      headings: {'a': preview.headings},
+      reparse: reparse,
+      now: now,
+    );
+    expect(done, (upgradedDances: 1, headings: 1));
+    final [first, second, heading] = await figuresOf('a');
+    expect(
+      [first.params['who'], second.params['who']],
+      ['partners', 'neighbors'],
+    );
+    expect(heading.lineKind, FigureLineKind.heading);
   });
 
   test('only the lines accepted change, and are typed by the user', () async {

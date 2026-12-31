@@ -13345,7 +13345,7 @@ class AppLocalizationsEn extends AppLocalizations {
       other: '$danceCount dances',
       one: '1 dance',
     );
-    return 'Improved figure recognition can upgrade $_temp0 in $_temp1. Review below, then confirm — nothing changes until you do, and all your tags, ratings, and notes are preserved.';
+    return '$_temp0 in $_temp1 can now be recognized. Review below, then confirm — nothing changes until you do, and all your tags, ratings, and notes are preserved.';
   }
 
   @override
@@ -13451,7 +13451,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reparseEmptyBody =>
-      'None of your unrecognized figures from imports can be recognized as a known move right now. Check back after a future update improves figure recognition.';
+      'None of your unrecognized figures from imports can be recognized as a known move right now. Check back after an app update, or after you add a rule for a similar line.';
 
   @override
   String get reparseErrorTitle => 'Couldn\'t check your figures';

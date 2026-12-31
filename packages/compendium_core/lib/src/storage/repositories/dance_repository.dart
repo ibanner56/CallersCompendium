@@ -3941,9 +3941,8 @@ class DanceRepository {
 
   /// Read-only dry-run for the #417 "re-check custom figures" flow: scans every
   /// non-deleted dance and returns a [CustomReparsePreview] for each one that
-  /// has at least one import-gap custom figure whose stored text now parses to
-  /// a structured taxonomy move. Dances with nothing to upgrade are omitted, so
-  /// an empty result means "nothing to do". Writes nothing.
+  /// has at least one import-gap custom figure that [reparse] now reads. Dances
+  /// with nothing to upgrade are omitted, so an empty result means "nothing to do". Writes nothing.
   ///
   /// Reads only the dance columns the re-parse needs (`id`, `title`, `form`,
   /// `meter`, `phrase_structure`, `formation_shape`, `figures_json`), plus every dance's
@@ -3995,16 +3994,29 @@ class DanceRepository {
     // source this build does not know leaves the line custom rather than
     // aborting the scan.
     final sourceByName = ProvenanceSource.values.asNameMap();
-    final sources = <String, ProvenanceSource>{
-      for (final r in await (_db.selectOnly(
-        _db.provenance,
-      )..addColumns([_db.provenance.danceId, _db.provenance.source])).get())
-        r.read(_db.provenance.danceId)!:
-            ?sourceByName[r.read(_db.provenance.source)],
+    final sources = {
+      for (final r
+          in await (_db.selectOnly(_db.provenance)..addColumns([
+                _db.provenance.danceId,
+                _db.provenance.source,
+                _db.provenance.externalId,
+              ]))
+              .get())
+        r.read(_db.provenance.danceId)!: (
+          source: sourceByName[r.read(_db.provenance.source)],
+          externalId: r.read(_db.provenance.externalId),
+        ),
     };
 
     final previews = <CustomReparsePreview>[];
+    // Reading a large collection takes a while, so a frame can be drawn between
+    // two dances.
+    final slice = Stopwatch()..start();
     for (final row in rows) {
+      if (slice.elapsedMilliseconds >= 12) {
+        await Future<void>.delayed(Duration.zero);
+        slice.reset();
+      }
       // Routed through [_figureSourceFor] rather than a local try/catch so this
       // site inherits the measured exception surface (`FormatException` *and*
       // `ArgumentError`) instead of restating it, and so a third
@@ -4032,7 +4044,8 @@ class DanceRepository {
           row,
           row.readWithConverter(_db.dances.form)!,
         ),
-        source: sources[id],
+        source: sources[id]?.source,
+        externalId: sources[id]?.externalId,
         // What a Caller's Box trail buddy is (#2907).
         formation: row.readWithConverter(_db.dances.formationShape),
       );
@@ -4060,8 +4073,9 @@ class DanceRepository {
   }
 
   /// Applies the #417 re-parse to the dances in [ids], upgrading import-gap
-  /// custom figures whose stored text now maps to a structured move. Only the
-  /// individual upgraded figures are rewritten (in place); every other field —
+  /// custom figures that [reparse] now reads. Only the individual upgraded
+  /// figures are rewritten, one of them possibly as several where the caller's
+  /// lessons read it (ADR-015), which moves the ones after it; every other field —
   /// tags, rating, tunes, notes, custom fields, author/program links, id,
   /// favorite/updated status, and all non-import-gap figures — is preserved
   /// exactly, because each dance is rewritten via [Dance.copyWith] through the
@@ -4099,6 +4113,7 @@ class DanceRepository {
           phraseStructure: dance.phraseStructure,
           beatsPerBar: dance.beatsPerBar,
           source: dance.provenance?.source,
+          externalId: dance.provenance?.externalId,
           formation: dance.formation.shape,
         );
         if (outcome.upgradedCount == 0) return null;

@@ -12414,9 +12414,9 @@
   "@reparseScreenTitle": {
     "x-sourceSha256": "09986bfa1a3b540109bfbffa20fb6b90fe81a71981346b4804a92291624bb393"
   },
-  "reparseIntro": "La reconnaissance améliorée des figures peut mettre à niveau {figureCount, plural, =1{{figureCount} figure} other{{figureCount} figures}} dans {danceCount, plural, =1{{danceCount} danse} other{{danceCount} danses}}. Vérifiez ci-dessous, puis confirmez — rien ne change tant que vous ne le faites pas, et tous vos tags, évaluations et notes sont préservés.",
+  "reparseIntro": "{figureCount, plural, =1{{figureCount} figure} other{{figureCount} figures}} dans {danceCount, plural, =1{{danceCount} danse} other{{danceCount} danses}} {figureCount, plural, =1{peut maintenant être reconnue} other{peuvent maintenant être reconnues}}. Vérifiez ci-dessous, puis confirmez — rien ne change tant que vous ne le faites pas, et tous vos tags, évaluations et notes sont préservés.",
   "@reparseIntro": {
-    "x-sourceSha256": "737df52db51313372af2268e3830207a5c447a3c16a05beebb547dc4dea57eb7"
+    "x-sourceSha256": "340c8854d3c61cfcc7b72074e9b66461af78ac3b4296b69d97c503accbb11cff"
   },
   "reparsePreviewCount": "{count, plural, =1{{count} figure} other{{count} figures}} à mettre à niveau",
   "@reparsePreviewCount": {
@@ -12478,9 +12478,9 @@
   "@reparseEmptyTitle": {
     "x-sourceSha256": "9910cf9819c9274188fb2439654fd7e87eaa19ad256978bbd5f0fbf76af06ea8"
   },
-  "reparseEmptyBody": "Aucune de vos figures non reconnues issues d’imports ne peut être reconnue comme mouvement connu pour l’instant. Revenez après une prochaine mise à jour améliorant la reconnaissance des figures.",
+  "reparseEmptyBody": "Aucune de vos figures non reconnues issues d’imports ne peut être reconnue comme mouvement connu pour l’instant. Revenez après une mise à jour de l’application, ou après avoir ajouté une règle pour une ligne similaire.",
   "@reparseEmptyBody": {
-    "x-sourceSha256": "f179b8c35ee69e7e7decd522e78822d7d8b6401b7abb2902e5add07270ac76a0"
+    "x-sourceSha256": "48f3545056c4e3cf1a9734c681b2c8fe686b86c1cbbd6a749be0837281a2d467"
   },
   "reparseErrorTitle": "Impossible de vérifier vos figures",
   "@reparseErrorTitle": {

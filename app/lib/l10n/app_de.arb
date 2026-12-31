@@ -12414,9 +12414,9 @@
   "@reparseScreenTitle": {
     "x-sourceSha256": "09986bfa1a3b540109bfbffa20fb6b90fe81a71981346b4804a92291624bb393"
   },
-  "reparseIntro": "Verbesserte Figurenerkennung kann {figureCount, plural, =1{1 Figur} other{{figureCount} Figuren}} in {danceCount, plural, =1{1 Tanz} other{{danceCount} Tänzen}} aktualisieren. Prüfe unten, dann bestätige – nichts ändert sich, bis du es tust, und alle deine Tags, Bewertungen und Notizen bleiben erhalten.",
+  "reparseIntro": "{figureCount, plural, =1{1 Figur} other{{figureCount} Figuren}} in {danceCount, plural, =1{1 Tanz} other{{danceCount} Tänzen}} {figureCount, plural, =1{kann} other{können}} jetzt erkannt werden. Prüfe unten, dann bestätige – nichts ändert sich, bis du es tust, und alle deine Tags, Bewertungen und Notizen bleiben erhalten.",
   "@reparseIntro": {
-    "x-sourceSha256": "737df52db51313372af2268e3830207a5c447a3c16a05beebb547dc4dea57eb7"
+    "x-sourceSha256": "340c8854d3c61cfcc7b72074e9b66461af78ac3b4296b69d97c503accbb11cff"
   },
   "reparsePreviewCount": "{count, plural, =1{1 Figur} other{{count} Figuren}} zum Aktualisieren",
   "@reparsePreviewCount": {
@@ -12478,9 +12478,9 @@
   "@reparseEmptyTitle": {
     "x-sourceSha256": "9910cf9819c9274188fb2439654fd7e87eaa19ad256978bbd5f0fbf76af06ea8"
   },
-  "reparseEmptyBody": "Keine deiner nicht erkannten Figuren aus Importen kann derzeit als bekannte Bewegung erkannt werden. Schau nach einem zukünftigen Update wieder nach, das die Figurenerkennung verbessert.",
+  "reparseEmptyBody": "Keine deiner nicht erkannten Figuren aus Importen kann derzeit als bekannte Bewegung erkannt werden. Schau nach einem Update der App wieder nach oder wenn du eine Regel für eine ähnliche Zeile hinzugefügt hast.",
   "@reparseEmptyBody": {
-    "x-sourceSha256": "f179b8c35ee69e7e7decd522e78822d7d8b6401b7abb2902e5add07270ac76a0"
+    "x-sourceSha256": "48f3545056c4e3cf1a9734c681b2c8fe686b86c1cbbd6a749be0837281a2d467"
   },
   "reparseErrorTitle": "Deine Figuren konnten nicht geprüft werden",
   "@reparseErrorTitle": {

@@ -3,9 +3,12 @@ import 'package:compendium_app/src/data/active_dialect_scope.dart';
 import 'package:compendium_app/src/data/app_theme_scope.dart';
 import 'package:compendium_app/src/data/custom_themes_controller.dart';
 import 'package:compendium_app/src/data/custom_themes_scope.dart';
+import 'package:compendium_app/src/data/wording_lessons_controller.dart';
+import 'package:compendium_app/src/data/wording_lessons_scope.dart';
 import 'package:compendium_app/src/screens/reparse_custom_figures_screen.dart';
 import 'package:compendium_app/src/screens/settings_screen.dart';
 import 'package:compendium_core/compendium_core.dart';
+import 'package:compendium_core/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -36,6 +39,7 @@ Future<void> _pumpScreen(
   WidgetTester tester,
   CompendiumRepositories repos, {
   ValueNotifier<Dialect>? dialect,
+  WordingLessonsController? lessons,
   bool overAnother = false,
 }) async {
   final notifier = dialect ?? ValueNotifier(Dialect.larksRobins);
@@ -48,6 +52,10 @@ Future<void> _pumpScreen(
         child: MaterialApp(
           localizationsDelegates: testLocalizationsDelegates,
           supportedLocales: testSupportedLocales,
+          builder: lessons == null
+              ? null
+              : (context, child) =>
+                    WordingLessonsScope(controller: lessons, child: child!),
           home: overAnother
               ? const Scaffold()
               : const ReparseCustomFiguresScreen(),
@@ -366,6 +374,46 @@ void main() {
 
     final figure = figuresOf((await repos.dances.getById('a'))!).single;
     expect((figure.move, figure.params['who']), ('allemande', 'role2s'));
+  });
+
+  testWidgets('reads a line as the lines that the caller explained say, in the '
+      'scan and when applied', (tester) async {
+    final repos = openTestRepositories();
+    await repos.dances.create(
+      _dance(id: 'a', title: 'Alpha', figures: [_importGap('zork')]),
+    );
+    final lessons = WordingLessonsController(
+      WordingLessonRepository(repos.settings),
+    );
+    addTearDown(lessons.dispose);
+
+    // Control: the app doesn't know the word.
+    await _pumpScreen(tester, repos, lessons: lessons);
+    expect(find.byKey(const ValueKey('reparse-customs-empty')), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+
+    Figure swing(String who) =>
+        testFigure(move: 'swing', params: {'who': who, 'beats': 8});
+    Future<void> explain(String who) => tester.runAsync(
+      () => lessons.teach(
+        text: 'zork',
+        figures: [swing(who)],
+        form: DanceForm.contra,
+      ),
+    );
+    await explain('partners');
+    await _pumpScreen(tester, repos, lessons: lessons);
+    // What the caller was shown is what is applied, whatever a sync brings.
+    await explain('neighbors');
+    await tester.pump();
+    await tester.tap(
+      find.byKey(const ValueKey('reparse-customs-apply-button')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('reparse-confirm-apply')));
+    await tester.pumpAndSettle();
+
+    expect(figuresOf((await repos.dances.getById('a'))!), [swing('partners')]);
   });
 
   testWidgets('cancelling the confirmation leaves figures untouched', (
