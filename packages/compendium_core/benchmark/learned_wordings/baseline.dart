@@ -1,3 +1,5 @@
+// `learned_wordings.dart` as it was at ce5de0833, for comparing with. Its only
+// changes are the paths of its imports and [lastBuildSteps].
 /// Reads a caller's own wordings from the lines they have explained (ADR-015).
 ///
 /// A [WordingLesson] is one line of text and the figures the caller said it
@@ -65,6 +67,9 @@ import 'package:compendium_core/src/imports/shorthand_mappings.dart'
 /// longer one is only read back exactly. Bounds the matching work, as
 /// `maxFreeTextEntryLength` bounds the parser's.
 const int maxLearnedWords = 24;
+
+/// Added for the benchmarks: the steps that the last build took.
+int lastBuildSteps = 0;
 
 /// Most figures of a lesson that other lines are read by. A lesson with more is
 /// only read back exactly.
@@ -489,6 +494,7 @@ class LearnedWordings {
         ..agreeWith(rarest, work);
       return !work.isSpent;
     });
+    lastBuildSteps = buildSteps - work.left;
     return LearnedWordings._(vocabulary, byWords, words, patterns, keepRemarks);
   }
 
