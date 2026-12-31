@@ -17,7 +17,8 @@
       "`LearnedWordings.effectOfRemoving` says what else deleting a lesson changes."
     ],
     "changed": [
-      "`WordingLessonRepository.teach` takes `isCorrection`, which keeps a lesson past `wordingLessonMaxCount`."
+      "`WordingLessonRepository.teach` takes `isCorrection`, which keeps a lesson past `wordingLessonMaxCount`.",
+      "The figure readers, typed and fan-out, and `LearnedWordings.resolve` set a hey's ricochets where the line names the dancers."
     ]
   }
 }
