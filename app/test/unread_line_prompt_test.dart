@@ -419,6 +419,19 @@ void main() {
     );
   });
 
+  testWidgets('another row with the line explained is no use of its rule', (
+    tester,
+  ) async {
+    final repos = await pumpLessonsEditor(tester);
+    await typeNewFigure(tester, 'zork the wibble');
+    await typeNewFigure(tester, 'neighbor swing');
+    await typeNewFigure(tester, 'zork the wibble');
+    await _answer(tester, [_hey]);
+    final figures = await saveLessonsDance(tester, repos);
+    expect(figures.map((f) => f.move), ['hey', 'swing', 'hey']);
+    expect(await repos.wordingLessons.lastUsed(), isEmpty);
+  });
+
   testWidgets('one answer reads the other lines like it that wait', (
     tester,
   ) async {

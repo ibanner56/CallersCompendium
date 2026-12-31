@@ -90,6 +90,14 @@ void main() {
           entry.lesson.lesson.text,
       ];
       expect(offered(), ['zork', 'zink', 'zurk', 'zank']);
+      expect(
+        {
+          for (final entry in controller.longUnused(now: now))
+            if (controller.lastUsedOfEntry(entry, now: now) != null)
+              entry.lesson.lesson.text,
+        },
+        {'zurk'},
+      );
       var told = 0;
       controller.addListener(() => told++);
       await controller.markUsed([ids['zork']!, 'gone']);

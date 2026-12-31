@@ -11,6 +11,7 @@ import 'dart:math' as math;
 import '../../l10n/app_localizations.dart';
 import '../data/user_figures_scope.dart';
 import '../data/unread_lines_review.dart' show LessonKept, keepLesson;
+import '../data/wording_lessons_controller.dart' show LessonUses;
 import '../data/wording_lessons_scope.dart';
 import '../data/aggressive_beats_update_scope.dart';
 import '../data/reduce_motion_scope.dart';
@@ -1170,6 +1171,8 @@ class _FigureListEditorState extends State<FigureListEditor> {
         _afterRowReplaced(widget.drafts[index], index, placed, left: false);
       }
     }
+    // The rows with this very line are read again with this answer.
+    final uses = lessons.uses();
     final kept = await keepLesson(
       lessons,
       text: reading.line,
@@ -1182,7 +1185,7 @@ class _FigureListEditorState extends State<FigureListEditor> {
     if (kept == LessonKept.kept) answered?.hasReason = true;
     if (mounted) {
       setState(() {});
-      read = _readWaitingLines(others);
+      read = _readWaitingLines(others, uses);
     }
     messenger.showSnackBar(
       SnackBar(
@@ -1198,18 +1201,23 @@ class _FigureListEditorState extends State<FigureListEditor> {
 
   /// Puts the figures of those [lines] that can be read by now in the place of
   /// their rows, and returns how many lines that is. It is an edit of its own, so
-  /// that undoing it leaves the answer that led to it.
-  int _readWaitingLines(Set<LineReading> lines) {
-    final readings = {
-      for (final (index, draft) in widget.drafts.indexed)
-        if (_unreadLineOf(draft) case final reading?
-            when lines.contains(reading))
-          if (_waitingLine(reading).read case final read?)
-            draft: _readingFor(index, reading.shownIn(_dialect), read),
-    };
+  /// that undoing it leaves the answer that led to it. The lessons that read them
+  /// are kept as [uses].
+  int _readWaitingLines(Set<LineReading> lines, LessonUses uses) {
+    final readings = <FigureDraft, LineReading>{};
+    final learned = <LearnedReading>[];
+    for (final (index, draft) in widget.drafts.indexed) {
+      final reading = _unreadLineOf(draft);
+      if (reading == null || !lines.contains(reading)) continue;
+      final read = _waitingLine(reading).read;
+      if (read == null) continue;
+      readings[draft] = _readingFor(index, reading.shownIn(_dialect), read);
+      learned.addAll([?read.learned]);
+    }
     final placed = widget.onReplaceWithReadings?.call(readings) ?? 0;
     if (placed <= 0) return 0;
-    _markUsed(readings.values.expand((reading) => reading.lessonIds));
+    learned.forEach(uses.add);
+    unawaited(uses.save());
     return readings.length;
   }
 

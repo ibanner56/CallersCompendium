@@ -155,8 +155,19 @@ class WordingLessonsController extends ChangeNotifier {
   DateTime? lastUsedOf(TaughtLesson taught) => _lastUsed[taught.id];
 
   /// The day that a line of [entry] was last used on, or null where none was.
-  DateTime? lastUsedOfEntry(LessonEntry entry) =>
-      entry.lessons.map(lastUsedOf).nonNulls.fold(null, _later);
+  ///
+  /// A date over a week after [now] is from a clock that was wrong, and says
+  /// nothing. One less far ahead may be from another device's, and passes soon.
+  DateTime? lastUsedOfEntry(LessonEntry entry, {DateTime? now}) {
+    final ahead = (now ?? DateTime.now()).add(
+      const Duration(days: wordingLessonUsedEveryDays),
+    );
+    return entry.lessons
+        .map(lastUsedOf)
+        .nonNulls
+        .where((day) => !day.isAfter(ahead))
+        .fold(null, _later);
+  }
 
   /// The latest day that a line of [entry] was taught on.
   DateTime taughtOnOf(LessonEntry entry) =>
@@ -168,18 +179,10 @@ class WordingLessonsController extends ChangeNotifier {
   /// The [entries] none of whose lines a later one has used, or none for
   /// [unusedAfter] before [now], the longest unused first. Whole entries, since
   /// that is what makes room: each counts once, whatever its lines.
-  ///
-  /// A date over a week ahead is from a clock that was wrong, and says nothing.
-  /// One less far ahead may be from another device's, and passes soon.
   List<LessonEntry> longUnused({DateTime? now}) {
     final today = now ?? DateTime.now();
     final since = today.subtract(unusedAfter);
-    final ahead = today.add(const Duration(days: wordingLessonUsedEveryDays));
-    DateTime? usedOn(LessonEntry entry) => entry.lessons
-        .map(lastUsedOf)
-        .nonNulls
-        .where((day) => !day.isAfter(ahead))
-        .fold(null, _later);
+    DateTime? usedOn(LessonEntry entry) => lastUsedOfEntry(entry, now: today);
     DateTime usedOrTaught(LessonEntry entry) =>
         usedOn(entry) ?? taughtOnOf(entry);
     return [
