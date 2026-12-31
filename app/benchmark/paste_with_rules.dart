@@ -5,9 +5,12 @@
 //     --dart-define=lessons=1000 --dart-define=kind=varied
 //
 // The times are of a debug build, without a frame of a real screen.
+import 'dart:convert';
+
 import 'package:compendium_app/src/data/wording_lessons_scope.dart';
 import 'package:compendium_app/src/screens/explain_line_screen.dart';
 import 'package:compendium_core/compendium_core.dart';
+import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,13 +20,17 @@ import '../test/support/lessons_editor.dart';
 
 const _count = int.fromEnvironment('lessons', defaultValue: 1000);
 const _kind = String.fromEnvironment('kind', defaultValue: 'varied');
+const _seed = int.fromEnvironment('seed', defaultValue: 7);
+
+/// Whether what is said in the list can't be kept, and holds for the text only.
+const _unkept = bool.fromEnvironment('unkept');
 const _lines = int.fromEnvironment('lines', defaultValue: 200);
 
 void main() {
   testWidgets('paste $_lines lines with $_count $_kind lessons', (
     tester,
   ) async {
-    final corpus = Corpus(7);
+    final corpus = Corpus(_seed);
     final templates = _kind == 'alike'
         ? corpus.alike(44)
         : corpus.varied(_count ~/ 3 + 1);
@@ -36,7 +43,10 @@ void main() {
             : corpus.line(templates),
     ].join('\n');
 
-    final repos = await pumpLessonsEditor(tester);
+    final repos = await pumpLessonsEditor(
+      tester,
+      keepError: _unkept ? StateError('not kept') : null,
+    );
     final at = DateTime.utc(2026);
     for (final (i, lesson) in lessons.indexed) {
       await repos.wordingLessons.save(
@@ -106,6 +116,12 @@ void main() {
       answers.add(await timed(tester.pumpAndSettle));
     }
     final done = await timed(() => tap('unread-lines-done'));
+    final saved = await saveLessonsDance(tester, repos);
+    // To compare two versions by: what the dance was stored with.
+    debugPrint(
+      'SAVED ${saved.length} ${saved.where((f) => f.isCustom).length} as text '
+      '${sha256.convert(utf8.encode(jsonEncode([for (final f in saved) figureToJson(f)])))}',
+    );
     debugPrint(
       'RESULT $_kind $_count: paste $paste, add $add, open the list $review, '
       'answers $answers, done $done ms',
