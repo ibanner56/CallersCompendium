@@ -92,7 +92,7 @@ dependencies:
   # tables, fenced code, links). `flutter_markdown_plus` is the maintained
   # successor to the discontinued `flutter_markdown` and exposes the
   # `onTapLink`/`imageBuilder` seams the guide's in-app navigation relies on.
-  flutter_markdown_plus: ^1.1.0
+  flutter_markdown_plus: ^2.0.2
   # `flutter_markdown_plus` builds on the `markdown` package and exposes its AST
   # in the `MarkdownElementBuilder` API. The guide implements one of those
   # builders (to tag headings with anchors so `#fragment` links can scroll to
