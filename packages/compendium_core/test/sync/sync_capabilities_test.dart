@@ -76,14 +76,11 @@ void main() {
 
   group('the shipped policy (SyncCapabilityPolicy.build)', () {
     const build = SyncCapabilityPolicy.build;
-    // Gated already, though the feature is not whole yet (#3389).
-    const notAdvertised = {SyncCapabilities.wordingLessonsV1};
-    // The closed ones among those this build advertises.
     Map<String, Set<String>> closedBeside(
       List<String> peers,
       Map<String, Set<String>?> records,
     ) => closedSyncCapabilities(
-      gated: build.gatedCapabilities.difference(notAdvertised),
+      gated: build.gatedCapabilities,
       advertised: build.advertised,
       deviceId: 'me',
       devices: ['me', ...peers],
@@ -91,9 +88,9 @@ void main() {
     );
 
     test('advertises glossary.v1, glossary.v2, programTemplates.v1, '
-        'savedSearches.v1, suggestions.v1, performSwap.v1, eventRules.v1 and '
-        'weekendsAndSeries.v1, and gates on each (#1023, #2325, #2337, #2340, '
-        '#2343, #2346, #2349)', () {
+        'savedSearches.v1, suggestions.v1, performSwap.v1, eventRules.v1, '
+        'weekendsAndSeries.v1 and wordingLessons.v1, and gates on each (#1023, '
+        '#2325, #2337, #2340, #2343, #2346, #2349, #3389)', () {
       expect(build.advertised, {
         SyncCapabilities.glossaryV1,
         SyncCapabilities.glossaryV2,
@@ -103,10 +100,11 @@ void main() {
         SyncCapabilities.performSwapV1,
         SyncCapabilities.eventRulesV1,
         SyncCapabilities.weekendsAndSeriesV1,
+        SyncCapabilities.wordingLessonsV1,
       });
       // Every other gated capability is advertised: the whole of each feature,
       // saved searches included now saving and using them is in, is in this build.
-      expect(build.gatedCapabilities, {...build.advertised, ...notAdvertised});
+      expect(build.gatedCapabilities, build.advertised);
     });
 
     test('rollout: with no record from any peer, every peer holds each '
@@ -120,21 +118,31 @@ void main() {
         SyncCapabilities.performSwapV1: {'a', 'b'},
         SyncCapabilities.eventRulesV1: {'a', 'b'},
         SyncCapabilities.weekendsAndSeriesV1: {'a', 'b'},
+        SyncCapabilities.wordingLessonsV1: {'a', 'b'},
       });
     });
 
-    test('rollout: beside peers on the build before this one, which '
-        'advertise every capability but weekendsAndSeries.v1, every peer '
-        'holds it closed and is named (#2349)', () {
-      final previous = {...build.advertised}
-        ..remove(SyncCapabilities.weekendsAndSeriesV1);
-      expect(closedBeside(['a', 'b'], {'a': previous, 'b': previous}), {
-        SyncCapabilities.weekendsAndSeriesV1: {'a', 'b'},
-      });
-      expect(closedBeside(['a', 'b'], {'a': build.advertised, 'b': previous}), {
-        SyncCapabilities.weekendsAndSeriesV1: {'b'},
-      });
-    });
+    test(
+      'rollout: beside peers on the build before this one, which '
+      'advertise every capability but weekendsAndSeries.v1 (and the later '
+      'wordingLessons.v1), every peer holds it closed and is named (#2349)',
+      () {
+        final previous = {...build.advertised}
+          ..remove(SyncCapabilities.weekendsAndSeriesV1)
+          ..remove(SyncCapabilities.wordingLessonsV1);
+        expect(closedBeside(['a', 'b'], {'a': previous, 'b': previous}), {
+          SyncCapabilities.weekendsAndSeriesV1: {'a', 'b'},
+          SyncCapabilities.wordingLessonsV1: {'a', 'b'},
+        });
+        expect(
+          closedBeside(['a', 'b'], {'a': build.advertised, 'b': previous}),
+          {
+            SyncCapabilities.weekendsAndSeriesV1: {'b'},
+            SyncCapabilities.wordingLessonsV1: {'b'},
+          },
+        );
+      },
+    );
 
     test('the Weekends and series toggle waits on weekendsAndSeries.v1 '
         '(#2349)', () {
@@ -153,14 +161,17 @@ void main() {
         'named (#2340)', () {
       final previous = {...build.advertised}
         ..remove(SyncCapabilities.eventRulesV1)
-        ..remove(SyncCapabilities.weekendsAndSeriesV1);
+        ..remove(SyncCapabilities.weekendsAndSeriesV1)
+        ..remove(SyncCapabilities.wordingLessonsV1);
       expect(closedBeside(['a', 'b'], {'a': previous, 'b': previous}), {
         SyncCapabilities.eventRulesV1: {'a', 'b'},
         SyncCapabilities.weekendsAndSeriesV1: {'a', 'b'},
+        SyncCapabilities.wordingLessonsV1: {'a', 'b'},
       });
       expect(closedBeside(['a', 'b'], {'a': build.advertised, 'b': previous}), {
         SyncCapabilities.eventRulesV1: {'b'},
         SyncCapabilities.weekendsAndSeriesV1: {'b'},
+        SyncCapabilities.wordingLessonsV1: {'b'},
       });
     });
 
@@ -209,12 +220,14 @@ void main() {
         SyncCapabilities.savedSearchesV1: {'a', 'b'},
         SyncCapabilities.eventRulesV1: {'a', 'b'},
         SyncCapabilities.weekendsAndSeriesV1: {'a', 'b'},
+        SyncCapabilities.wordingLessonsV1: {'a', 'b'},
       });
       // Once one of them is updated, only the other holds it closed.
       expect(closedBeside(['a', 'b'], {'a': build.advertised, 'b': previous}), {
         SyncCapabilities.savedSearchesV1: {'b'},
         SyncCapabilities.eventRulesV1: {'b'},
         SyncCapabilities.weekendsAndSeriesV1: {'b'},
+        SyncCapabilities.wordingLessonsV1: {'b'},
       });
     });
 
@@ -232,6 +245,7 @@ void main() {
         SyncCapabilities.savedSearchesV1: {'a', 'b'},
         SyncCapabilities.eventRulesV1: {'a', 'b'},
         SyncCapabilities.weekendsAndSeriesV1: {'a', 'b'},
+        SyncCapabilities.wordingLessonsV1: {'a', 'b'},
       });
     });
 
@@ -377,8 +391,7 @@ void main() {
       expect(c?.subject, DataSubject.appUser);
     });
 
-    test('gates every wording_lesson: key on wordingLessons.v1, which it does '
-        'not advertise', () {
+    test('gates every wording_lesson: key on wordingLessons.v1', () {
       for (final key in ['wording_lesson:abc', 'wording_lesson:x:y']) {
         expect(
           build.capabilityFor(SyncRecordKind.setting, key),
@@ -393,18 +406,16 @@ void main() {
           reason: key,
         );
       }
-      // The change that adds the prompt advertises it. Until then it is
-      // closed whatever the other devices do, which are not to blame for it.
-      expect(
-        closedSyncCapabilities(
-          gated: notAdvertised,
-          advertised: build.advertised,
-          deviceId: 'me',
-          devices: ['me', 'a'],
-          recordsByDevice: {'a': notAdvertised},
-        ),
-        {SyncCapabilities.wordingLessonsV1: isEmpty},
-      );
+    });
+
+    test('rollout: beside a peer on the build before this one, which '
+        'advertises every capability but wordingLessons.v1, that peer holds it '
+        'closed and is named (#3389)', () {
+      final previous = {...build.advertised}
+        ..remove(SyncCapabilities.wordingLessonsV1);
+      expect(closedBeside(['a', 'b'], {'a': build.advertised, 'b': previous}), {
+        SyncCapabilities.wordingLessonsV1: {'b'},
+      });
     });
 
     test('a lesson is classified as a saved search is', () {

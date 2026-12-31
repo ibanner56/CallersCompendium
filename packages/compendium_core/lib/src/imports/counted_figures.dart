@@ -7,7 +7,8 @@ import '../taxonomy/param_types.dart' show ParamKind, ParamSpec, ParamVocab;
 import '../taxonomy/taxonomy_registry.dart' show shippedTaxonomies;
 import 'borrowed_figure_reading.dart' show leavesLineUnread, leavesWordsOver;
 import 'callers_companion_comma_split.dart' show foldBalance;
-import 'callersbox_figure_dialect.dart' show hasTopLevelSeparator;
+import 'callersbox_figure_dialect.dart'
+    show hasTopLevelSeparator, splitTopLevel;
 import 'figure_text_scrub.dart';
 import 'typed_figure_names.dart' show bracketedAmount;
 
@@ -309,13 +310,16 @@ CountedLine? splitCountedFigures(String line) {
 }
 
 /// Whether [test] holds for the words of one of the figures that
-/// [splitCountedFigures] divides [line] into. A reader that knows more words
-/// than the one those are read with can leave such a line whole.
+/// [splitCountedFigures] divides [line], or a part of it between two `;`s, into.
+/// A reader that knows more words than the one those are read with can leave such
+/// a line whole.
 bool anyCountedFigure(String line, bool Function(String words) test) =>
-    splitCountedFigures(
-      line,
-    )?.figures.any((f) => {f.given, ..._unjoined(f.text)}.any(test)) ??
-    false;
+    {line, ...splitTopLevel(line, ';')}
+        .expand(
+          (part) =>
+              splitCountedFigures(part)?.figures ?? const <CountedFigure>[],
+        )
+        .any((f) => {f.given, ..._unjoined(f.text)}.any(test));
 
 /// [words], one count's, as they are and without what may join them to those of
 /// another figure: first only an `and`, as `ps+` may be a shorthand of the

@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:compendium_app/src/editor/editor_draft_codec.dart';
 import 'package:compendium_app/src/editor/figure_draft.dart';
+import 'package:compendium_app/src/editor/line_reading.dart';
 import 'package:compendium_app/src/data/display_defaults.dart';
 import 'package:compendium_app/src/data/settings_keys.dart';
 import 'package:compendium_app/src/data/validation_issue_labels.dart';
@@ -6498,6 +6499,35 @@ void main() {
           controller.warnings.where((w) => w.code == 'sequence_span_mismatch'),
           isEmpty,
         );
+      });
+
+      test('a reading takes the user\'s Move defaults, and an answer of theirs '
+          'only what it says', () async {
+        final repos = openTestRepositories();
+        final controller = await openEcd(repos, const []);
+        addTearDown(controller.dispose);
+        controller.moveParamDefaults = const {
+          'balance': {'formation': 'ring'},
+        };
+        final figure = Figure(move: 'balance', params: const {'beats': 4});
+        Object? placed({required bool isAnswer}) {
+          final draft = FigureDraft();
+          controller.figureDrafts
+            ..clear()
+            ..add(draft);
+          controller.replaceWithReadings({
+            draft: LineReading(
+              typed: 'zork',
+              line: 'zork',
+              figures: [figure],
+              taught: isAnswer ? {0} : {},
+            ),
+          });
+          return controller.figureDrafts.single.params['formation'];
+        }
+
+        expect(placed(isAnswer: false), 'ring');
+        expect(placed(isAnswer: true), isNull);
       });
 
       test('with no count counts its steps at the user\'s Move defaults '

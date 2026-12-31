@@ -419,6 +419,14 @@ class SyncConflictComparison extends StatelessWidget {
         other?['value'],
       );
       if (diff != null) return _collection(context, l10n, diff);
+      if (_isLesson && _local?['value'] is Map && other?['value'] is Map) {
+        return _lesson(
+          context,
+          l10n,
+          Map<String, Object?>.from(_local!['value']! as Map),
+          Map<String, Object?>.from(other!['value']! as Map),
+        );
+      }
       return [
         _versions(
           context,
@@ -453,7 +461,7 @@ class SyncConflictComparison extends StatelessWidget {
             group.kind == SyncRecordKind.glossaryEntry)
           _compound(context, l10n, field.label, other)
         else if (field.key == 'figures')
-          ..._figures(context, l10n, field.label, other)
+          ..._figures(context, l10n, field.label, _local, other)
         else if (field.key == 'slots')
           ..._slots(context, l10n, field.label, other)
         else if (field.key == 'formation')
@@ -824,15 +832,16 @@ class SyncConflictComparison extends StatelessWidget {
     BuildContext context,
     AppLocalizations l10n,
     String label,
+    Map<String, Object?>? local,
     Map<String, Object?>? other,
   ) {
     // Each version's figures read in its own form's dialect (ADR-006 §9.1,
     // point 1), a figure it borrows from another form in that form's
     // (ADR-010 §4.7); a body that names no form it knows reads in contra's.
     final renderer = UserFiguresScope.rendererOf(context);
-    final mineDialect = _bodyDialect(context, _local);
+    final mineDialect = _bodyDialect(context, local);
     final theirDialect = _bodyDialect(context, other);
-    final mine = _sectionedLines(l10n, _local, mineDialect, renderer);
+    final mine = _sectionedLines(l10n, local, mineDialect, renderer);
     final theirs = _sectionedLines(l10n, other, theirDialect, renderer);
     if (mine == null || theirs == null) {
       return [_note(context, l10n.syncConflictFiguresUnreadable)];
@@ -867,6 +876,56 @@ class SyncConflictComparison extends StatelessWidget {
       );
     }
     return rows;
+  }
+
+  /// Whether the record is a line the user explained to the app (ADR-015), one
+  /// setting each.
+  bool get _isLesson =>
+      group.kind == SyncRecordKind.setting &&
+      group.recordId.startsWith(wordingLessonKeyPrefix);
+
+  /// A line the user explained: what they typed, the figures it means and
+  /// whether it is only for that line, where these differ.
+  List<Widget> _lesson(
+    BuildContext context,
+    AppLocalizations l10n,
+    Map<String, Object?> local,
+    Map<String, Object?> other,
+  ) {
+    String line(Map<String, Object?> lesson) =>
+        _renderer.renderFreeText(switch (lesson['text']) {
+          final String text => text,
+          _ => '',
+        }, _bodyDialect(context, lesson));
+    String onlyThis(Map<String, Object?> lesson) => lesson['exactOnly'] == true
+        ? l10n.syncConflictValueOn
+        : l10n.syncConflictValueOff;
+    bool same(String key) =>
+        canonicalJson(local[key]) == canonicalJson(other[key]);
+    final rows = [
+      if (!same('text'))
+        _versions(
+          context,
+          l10n,
+          label: l10n.wordingLessonLine,
+          local: line(local),
+          other: line(other),
+        ),
+      if (!same('figures'))
+        ..._figures(context, l10n, l10n.danceSectionFigures, local, other),
+      if (onlyThis(local) != onlyThis(other))
+        _versions(
+          context,
+          l10n,
+          label: l10n.wordingLessonOnlyThisLine,
+          local: onlyThis(local),
+          other: onlyThis(other),
+        ),
+    ];
+    // Only when it was taught differs, or the kind of dance.
+    return rows.isEmpty
+        ? [_note(context, l10n.syncConflictNothingToShow)]
+        : rows;
   }
 
   /// One of the user's own glossary entries, compared by what its payload
@@ -1021,12 +1080,14 @@ class SyncConflictComparison extends StatelessWidget {
     final phrase = body?['phraseStructure'];
     // A free-form square (ADR-007 §8.1) is read from the copy's own fields,
     // as [Dance.isFreeForm] reads them: its figures then have no section.
+    // Nor do those of a line the user explained, which is of no dance.
     final freeForm =
+        _isLesson ||
         body?['form'] == DanceForm.square.name &&
-        switch (body?['freeForm']) {
-          final bool stated => stated,
-          _ => body?['squareKind'] == SquareKind.patter.wireName,
-        };
+            switch (body?['freeForm']) {
+              final bool stated => stated,
+              _ => body?['squareKind'] == SquareKind.patter.wireName,
+            };
     final sections = deriveSections(
       figures,
       PhraseStructure.parseOrStandard(phrase is String ? phrase : ''),
@@ -1450,8 +1511,9 @@ class SyncConflictComparison extends StatelessWidget {
   /// dialect of the form it was made for (#2294). Anything else, or a form
   /// this build doesn't know, reads in contra's.
   Dialect _bodyDialect(BuildContext context, Map<String, Object?>? body) {
+    final namesForm = group.kind == SyncRecordKind.dance || _isLesson;
     final form = switch (group.kind) {
-      SyncRecordKind.dance => DanceForm.values.firstWhere(
+      _ when namesForm => DanceForm.values.firstWhere(
         (f) => f.name == body?['form'],
         orElse: () => DanceForm.contra,
       ),
@@ -1462,9 +1524,7 @@ class SyncConflictComparison extends StatelessWidget {
         ActiveDialectScope.maybeOf(context) ?? DialectsByForm.defaults;
     // A dance's figures name one it borrows from another form in that
     // form's dialect (ADR-010 §4.7); an entry of your own keeps its form's.
-    return group.kind == SyncRecordKind.dance
-        ? dialects.wordingFor(form)
-        : dialects.forForm(form);
+    return namesForm ? dialects.wordingFor(form) : dialects.forForm(form);
   }
 
   /// A link in full: what kind it is, its label, where it goes, and whether

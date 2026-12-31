@@ -5,6 +5,8 @@
 
 import 'package:compendium_core/compendium_core.dart';
 
+import 'line_reading.dart';
+
 /// Mutable working state for a single figure while it is being edited in the
 /// dance editor. Committed to immutable figures on save via [toFigures]: the
 /// one figure [toFigure] builds, or a compound placeholder's expansion.
@@ -28,6 +30,7 @@ class FigureDraft {
     this.modifierFigures,
     this.sequenceFigures,
     this.compound,
+    this.readFrom,
   }) : _id = id ?? uuidV4(),
        params = params ?? <String, Object?>{};
 
@@ -139,19 +142,25 @@ class FigureDraft {
   /// been worked out, and a save can already have been made. A container's
   /// sides each take their own move's defaults, and its own shared count,
   /// unstated, follows them ([syncContainerBeats]).
+  ///
+  /// With [isTaught], [figure] is one that the caller chose for a line (ADR-015),
+  /// not one the parser made: no Move default stands in for a value it lacks, and
+  /// a sequence that has a span keeps it, and its steps without a count.
   factory FigureDraft.fromFreeTextFigure(
     Figure figure,
     Taxonomy taxonomy, {
     Map<String, Map<String, Object?>>? moveParamDefaults,
     bool requireStatedParams = false,
+    bool isTaught = false,
   }) {
     final draft = FigureDraft.fromFigure(figure);
     _fillDerivedParams(
       draft,
       figure,
       taxonomy,
-      moveParamDefaults,
+      isTaught ? null : moveParamDefaults,
       requireStatedParams,
+      isTaught,
     );
     draft.seedTextCount(taxonomy);
     return draft;
@@ -175,8 +184,9 @@ class FigureDraft {
     FigureDraft draft,
     List<Figure> sources,
     int span,
-    Taxonomy taxonomy,
-  ) {
+    Taxonomy taxonomy, {
+    required bool isTaught,
+  }) {
     final steps = draft.sequenceFigures!;
     final derived = sources.fold(
       0,
@@ -186,7 +196,7 @@ class FigureDraft {
               ? source.beats
               : (taxonomy.effectiveParams(source)['beats'] as int? ?? 0)),
     );
-    if (span == derived) {
+    if (span == derived && !isTaught) {
       draft.beatsTouched = false;
       draft.syncContainerBeats();
       return;
@@ -204,6 +214,7 @@ class FigureDraft {
     Taxonomy taxonomy,
     Map<String, Map<String, Object?>>? moveParamDefaults,
     bool requireStatedParams,
+    bool isTaught,
   ) {
     if (figure.isContainer) {
       final children = draft.containerChildren;
@@ -217,10 +228,17 @@ class FigureDraft {
           taxonomy,
           moveParamDefaults,
           requireStatedParams,
+          isTaught,
         );
       }
       if (span != null) {
-        _keepUntimedUnderSpan(draft, sources, span, taxonomy);
+        _keepUntimedUnderSpan(
+          draft,
+          sources,
+          span,
+          taxonomy,
+          isTaught: isTaught,
+        );
         return;
       }
       // A group typed with no count of its own follows its sides (AUTH-11).
@@ -355,6 +373,12 @@ class FigureDraft {
       row.uncounted = !row.isLine;
     }
   }
+
+  /// The typed line this row was read from (ADR-015), or null for one that came
+  /// another way. A row that holds its line as text, since the app could not
+  /// read it, asks which figure it is. Kept across undo, and left out of an
+  /// autosaved draft and of [clone]: it is about the row that was typed.
+  LineReading? readFrom;
 
   /// Stable identity for widget keys across reorders/rebuilds. The first of the
   /// rows a retyped row becomes takes its over ([carryRowExtras]).
@@ -838,11 +862,12 @@ class FigureDraft {
 
   /// Returns an independent copy with a FRESH [id] (the stable-identity
   /// contract: a duplicate is a distinct row) and every other field copied
-  /// verbatim — the `params` map is deep-copied, and provenance/ownership flags
-  /// ([assumedSubject], [beatsTouched]) are carried over so a duplicate behaves
-  /// exactly like its source. Centralizing cloning here keeps the duplicate
-  /// paths (dance editor and settings template) from silently dropping
-  /// newly-added fields — the bug that lost [assumedSubject] on duplicate (#460).
+  /// verbatim but [readFrom] — the `params` map is deep-copied, and
+  /// provenance/ownership flags ([assumedSubject], [beatsTouched]) are carried
+  /// over so a duplicate behaves exactly like its source. Centralizing cloning
+  /// here keeps the duplicate paths (dance editor and settings template) from
+  /// silently dropping newly-added fields — the bug that lost [assumedSubject]
+  /// on duplicate (#460).
   FigureDraft clone() => FigureDraft(
     move: move,
     params: Map<String, Object?>.of(params),
@@ -1516,4 +1541,30 @@ List<String> unstatedParamsBlockingSave(FigureDraft draft, Taxonomy taxonomy) {
     for (final key in missing)
       if (key == forwardAndBackFormationTextParam) key,
   ];
+}
+
+/// Whether [draft] leaves a param it must state before saving unstated
+/// ([unstatedParamsBlockingSave]); with [orChildren], whether any figure of a
+/// group it is does.
+bool draftNeedsValues(
+  FigureDraft draft,
+  Taxonomy taxonomy, {
+  bool orChildren = false,
+}) {
+  if (unstatedParamsBlockingSave(draft, taxonomy).isNotEmpty) return true;
+  if (!orChildren) return false;
+  return draft.containerChildren?.any(
+        (child) => draftNeedsValues(child, taxonomy, orChildren: true),
+      ) ??
+      false;
+}
+
+/// Marks [drafts], and every figure inside a group among them, as entered in
+/// this edit ([FigureDraft.enteredNew]), so that they must state their required
+/// params.
+void markEnteredNew(Iterable<FigureDraft> drafts) {
+  for (final draft in drafts) {
+    draft.enteredNew = true;
+    markEnteredNew(draft.containerChildren ?? const []);
+  }
 }

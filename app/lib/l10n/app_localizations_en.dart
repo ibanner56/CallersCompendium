@@ -12683,7 +12683,116 @@ class AppLocalizationsEn extends AppLocalizations {
   String get syncSavedSearchLabel => 'Saved search';
 
   @override
-  String get syncWordingLessonLabel => 'Explained line';
+  String get syncWordingLessonLabel => 'Learned figure';
+
+  @override
+  String get wordingLessonLine => 'Figure text';
+
+  @override
+  String get wordingLessonOnlyThisLine => 'Match this exact line only';
+
+  @override
+  String get explainLineTitle => 'Create a rule';
+
+  @override
+  String get explainLineHelp =>
+      'Define the figure or figures that this line describes.';
+
+  @override
+  String get explainLineGuessHelp =>
+      'A suggested match is filled in. Make any corrections, then save.';
+
+  @override
+  String explainLineLeftOpen(String options) {
+    return 'Not stated in the line: $options. Check these before saving.';
+  }
+
+  @override
+  String get explainLineNoteOption => 'note';
+
+  @override
+  String get explainLineErrorNoFigures => 'Add at least one figure.';
+
+  @override
+  String get explainLineErrorIncomplete =>
+      'At least one figure is missing required details. Complete each figure, then save.';
+
+  @override
+  String get explainLineOnlyThisLineHelp =>
+      'Lines with similar wording won\'t be matched to this figure.';
+
+  @override
+  String get explainLineLearnsLine =>
+      'Once you save, the app reads this line as shown above.';
+
+  @override
+  String explainLineLearnsPattern(String words) {
+    return 'Once you save, the app reads this line as shown above, and others like it. These words can change: $words.';
+  }
+
+  @override
+  String explainLineWord(String words) {
+    return '\"$words\"';
+  }
+
+  @override
+  String get unreadLineNotice => 'This line wasn\'t recognized.';
+
+  @override
+  String get unreadLineGuessNotice => 'This line has a possible match.';
+
+  @override
+  String get unreadLineChoose => 'Create a rule';
+
+  @override
+  String get unreadLineCheckGuess => 'Review match';
+
+  @override
+  String get unreadLineSkip => 'Keep as text';
+
+  @override
+  String explainLineRemembered(String line) {
+    return 'Saved. \"$line\" will be recognized from now on.';
+  }
+
+  @override
+  String get explainLineNotRemembered =>
+      'The figure was added, but this line couldn\'t be saved for future use.';
+
+  @override
+  String explainLineLimitReached(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'The figure was added, but this line couldn\'t be saved: you\'ve reached the limit of $countString learned figures.';
+  }
+
+  @override
+  String get explainLineOwnFigures =>
+      'Your own figures aren\'t available here. To type one by name, add a shorthand for it in Settings.';
+
+  @override
+  String explainLineCountDiffers(int count, int beats) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count beats',
+      one: '1 beat',
+    );
+    return 'The line says $_temp0, but the figures total $beats.';
+  }
+
+  @override
+  String unreadLinesAlsoRead(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count other lines were also recognized.',
+      one: '1 other line was also recognized.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get shorthandsCompoundIntro =>

@@ -12884,7 +12884,117 @@ class AppLocalizationsFr extends AppLocalizations {
   String get syncSavedSearchLabel => 'Recherche enregistrée';
 
   @override
-  String get syncWordingLessonLabel => 'Ligne expliquée';
+  String get syncWordingLessonLabel => 'Figure apprise';
+
+  @override
+  String get wordingLessonLine => 'Texte de la figure';
+
+  @override
+  String get wordingLessonOnlyThisLine => 'Uniquement cette ligne exacte';
+
+  @override
+  String get explainLineTitle => 'Créer une règle';
+
+  @override
+  String get explainLineHelp =>
+      'Définissez la ou les figures que cette ligne décrit.';
+
+  @override
+  String get explainLineGuessHelp =>
+      'Une correspondance suggérée est déjà indiquée. Corrigez-la si besoin, puis enregistrez.';
+
+  @override
+  String explainLineLeftOpen(String options) {
+    return 'Non précisé dans la ligne : $options. À vérifier avant d’enregistrer.';
+  }
+
+  @override
+  String get explainLineNoteOption => 'note';
+
+  @override
+  String get explainLineErrorNoFigures => 'Ajoutez au moins une figure.';
+
+  @override
+  String get explainLineErrorIncomplete =>
+      'Il manque des informations requises dans au moins une figure. Complétez chaque figure, puis enregistrez.';
+
+  @override
+  String get explainLineOnlyThisLineHelp =>
+      'Les lignes de formulation semblable ne seront pas associées à cette figure.';
+
+  @override
+  String get explainLineLearnsLine =>
+      'Après l’enregistrement, l’application lira cette ligne comme indiqué ci-dessus.';
+
+  @override
+  String explainLineLearnsPattern(String words) {
+    return 'Après l’enregistrement, l’application lira cette ligne comme indiqué ci-dessus, ainsi que les lignes semblables. Ces mots peuvent changer : $words.';
+  }
+
+  @override
+  String explainLineWord(String words) {
+    return '« $words »';
+  }
+
+  @override
+  String get unreadLineNotice => 'Cette ligne n’a pas été reconnue.';
+
+  @override
+  String get unreadLineGuessNotice =>
+      'Une correspondance possible existe pour cette ligne.';
+
+  @override
+  String get unreadLineChoose => 'Créer une règle';
+
+  @override
+  String get unreadLineCheckGuess => 'Vérifier la correspondance';
+
+  @override
+  String get unreadLineSkip => 'Garder comme texte';
+
+  @override
+  String explainLineRemembered(String line) {
+    return 'Enregistré. « $line » sera reconnu désormais.';
+  }
+
+  @override
+  String get explainLineNotRemembered =>
+      'La figure a été ajoutée, mais cette ligne n’a pas pu être enregistrée pour la suite.';
+
+  @override
+  String explainLineLimitReached(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'La figure a été ajoutée, mais cette ligne n’a pas pu être enregistrée : vous avez atteint la limite de $countString figures apprises.';
+  }
+
+  @override
+  String get explainLineOwnFigures =>
+      'Vos propres figures ne sont pas disponibles ici. Pour en taper une, ajoutez-lui une abréviation dans les Paramètres.';
+
+  @override
+  String explainLineCountDiffers(int count, int beats) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count temps',
+      one: '$count temps',
+    );
+    return 'La ligne indique $_temp0, mais les figures en totalisent $beats.';
+  }
+
+  @override
+  String unreadLinesAlsoRead(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count autres lignes ont aussi été reconnues.',
+      one: '$count autre ligne a aussi été reconnue.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get shorthandsCompoundIntro =>

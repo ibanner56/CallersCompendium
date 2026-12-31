@@ -3,11 +3,8 @@
 - **Status**: Accepted (29 December 2026). Proposed the same day; the
   maintainer answered its open questions that day (§8). The learner of §3 is
   built in the core library, reasons included, and so are storage, sync and
-  backup of the lessons (§6). Nothing in the app makes or uses a lesson yet. Not
-  built (§9): the prompt; showing and correcting the reasons; the review screen;
-  and pasted text, imports and re-checking. Issue
-  [#3389](https://github.com/ibanner56/CallersCompendium/issues/3389) tracks
-  these.
+  backup of the lessons (§6). What the app makes of them (§5) is built in the
+  stages of §9, which says how far it is.
 - **Roadmap item**: none.
 - **Deciders**: @ibanner56
 - **Relates to**: [the sync specification](../design/sync-spec.md) §6.15;
@@ -159,7 +156,8 @@ marks say where the figure stood in its dance, so they aren't learned at all. A
 lesson can't use a figure the caller made themselves (*author's call*): that
 figure can change or be deleted, and nothing says yet how a lesson would then
 follow it. `WordingLessonRepository.teach` refuses such a lesson, so the prompt
-has to say so when a caller picks one of their own figures.
+doesn't offer the caller's own figures, and says so to a caller who has Custom
+Figures on.
 
 ### 3.3 The order of reading
 
@@ -174,6 +172,13 @@ has to say so when a caller picks one of their own figures.
    one of them needs a lesson. For such a line this comes before step 5, and
    step 5 is not taken where it would pass over what a lesson says one of the
    figures means.
+
+One of the caller's figure shorthands comes before all of these, as the line or as
+one of its figures: they made it for just that text. Only a lesson for the very
+line comes before a shorthand for one of its figures: the caller has said what
+all of it means (*author's call*). Where a line needs both another lesson and a
+shorthand for a compound or a figure of the caller's own, it stays text and is
+asked about.
 
 *Author's call.* A line the app already reads so keeps its reading, unless the
 caller has corrected one like it, or a figure like one of those in it (step 6).
@@ -251,6 +256,19 @@ A wrong reading that nobody is told about is worse than a question. So:
   never an amount, and the `2` of `2 hand turn` is no count. `circle left 3` can
   only be three places, but a `1` is once around and a `2` could be either, so a
   lesson with a `3` says nothing about those.
+- **Bars at the start of a line** (`1-4 zork`, in an English dance) are words of
+  it to the learner, so each range is a line of its own and is asked about. The
+  figure lasts those bars, in the beats they have in the dance the line is in, and
+  they outrank beats that the line also states. Several figures each keep their
+  share of the bars, and a line read a figure at a time has to come to them. Where
+  those aren't whole beats, the line explained is read as it was saved, and one
+  like it is offered. So is one like a line whose figures were given other shares
+  than their usual beats.
+- **A bare number at the start of a line** (`4 zork`) may be beats or dancers. It
+  is beats if the lesson's figure lasts that long, and then a line like the
+  lesson's lasts them too. A line whose figure usually lasts another time than the
+  lesson's is offered, not read, as with any other count. The line explained is
+  read as it was saved.
 
 All of this asks more often than a bolder learner would. *Author's call*:
 accepting a suggestion in the prompt of §5 is quick, and a figure that is
@@ -335,18 +353,29 @@ lessons, and less than 0.1 ms to read a line, compiled on a desktop-class
 machine.
 **Not established** on a phone.
 
-## 5. In the app (not built)
+## 5. In the app
+
+The prompt is built (§9). The rest of this section is still to come.
 
 Lessons apply to lines the caller types or pastes and to imports of their own
 files, and not to published sources (*the maintainer decided*, §8, question 2).
 
-1. **The prompt.** When a typed line isn't read, it is added as a custom line as
-   today, and the app asks beside it: "Not recognized. Which figure is it?" The
-   figure form opens with the best guess filled in and what is in doubt marked.
-   **Accepting a guess teaches too**: it is kept as a lesson, the same as an
-   answer the caller filled in (*the maintainer decided*, §8, question 7).
-   **Skip** leaves the line as it is. Before saving, the form says what will be
-   learned, with the parts that can change marked, and offers "only this line".
+1. **The prompt.** When a typed line isn't read, it is added as a custom line, and
+   its row says so and asks which figure it is (`UnreadLineNotice`). The answer is
+   given on a screen of its own (`ExplainLineScreen`), with the best guess filled
+   in and what is in doubt named. **Accepting a guess teaches too**: it is kept as
+   a lesson, the same as an answer the caller filled in (*the maintainer decided*,
+   §8, question 7). **Keep as text** leaves the line as it is. Before saving, the screen
+   says which words of the line can change in others, and offers to match "this exact line only".
+   *Author's calls*: the row asks, not a dialog that opens by itself, so a caller
+   who types a whole dance isn't stopped at each line; and the figures are chosen
+   with the dance editor's own list, not a form that has to be learned. A side of
+   a figure danced at once with another isn't asked about. A count in the line
+   goes to the one figure chosen for it; when several figures add up to another,
+   the screen says so and still saves. The question stays with its row through an
+   undo, another dance type or another dialect, until the dance is closed. An
+   answer also reads the other lines in the dance that still wait and that it
+   covers, as an edit of its own to undo; one the caller undid is left alone.
 2. **Pasted text and imports.** The app first asks whether the caller wants to go
    through the unread lines at all, and whether now. Only then does it show them,
    in one list with the commonest first, which can be skipped (*the maintainer
@@ -393,9 +422,9 @@ files, and not to published sources (*the maintainer decided*, §8, question 2).
   device that has the newer version. One with a figure that this version doesn't
   know can be read, and isn't used either.
 - The sync capability `wordingLessons.v1` holds the records back until every
-  attached device can read them (sync specification §6.15). The app doesn't
-  advertise it until it has the prompt, so until then lessons stay on their
-  device. The server has to be deployed before a client that advertises it.
+  attached device can read them (sync specification §6.15). The app advertises it
+  from the change that adds the prompt. The server has to be deployed before a
+  client that advertises it.
 - Records under the prefix are among the backup's validated settings, so an
   export holds them.
 - Privacy: the line is text the caller typed, so it could contain a name. *The
@@ -476,13 +505,17 @@ with them.
 3. The prompt.
 4. Showing the reasons, and corrections.
 5. The review screen.
-6. Pasted text, imports, and "Re-check unrecognized figures" with lessons.
+6. Merging and reducing rules. *The maintainer added this* on 30 December 2026, to
+   start with a deeper research pass on how to merge and reduce learned rulesets.
+   Nothing about the approach is settled, including whether rules are merged
+   automatically.
+7. Pasted text, imports, and "Re-check unrecognized figures" with lessons.
 
-Stages 1 and 2 are built. Issue
+Stages 1 to 3 are built. Until stage 4 a caller can't change what they said a line
+means, and until stage 5 they can't see a list of it. Issue
 [#3389](https://github.com/ibanner56/CallersCompendium/issues/3389) tracks the
 rest, with acceptance criteria. Stage 2 came before the prompt because a lesson
-that is lost teaches callers not to bother. The prompt advertises
-`wordingLessons.v1` (§6).
+that is lost teaches callers not to bother.
 
 ## 10. Consequences
 

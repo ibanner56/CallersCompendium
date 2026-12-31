@@ -13,11 +13,13 @@ import '../../data/validation_issue_labels.dart'
     show incompleteFigureValidationCode, otherFormFiguresValidationCode;
 import '../../diagnostics/error_log.dart';
 import '../../editor/draft_save_health.dart';
+import '../../editor/draft_text.dart';
 import '../../editor/editor_draft_codec.dart';
 import '../../editor/editor_snapshot.dart';
 import '../../editor/editor_undo_stack.dart';
 import '../../editor/figure_draft.dart';
 import '../../editor/figure_entry_controller.dart';
+import '../../editor/line_reading.dart';
 import '../../editor/pending_move_text_controller.dart';
 import '../../editor/user_figure_draft.dart';
 import '../../widgets/lingo_text_editing_controller.dart';
@@ -144,35 +146,8 @@ class DanceEditorController extends ChangeNotifier {
   /// being edited. Called once, right after each site that seeds `figureDrafts`
   /// via [FigureDraft.fromFigure] (issue #715 — figure notes were previously
   /// outside the canonicalization chokepoint entirely).
-  void _renderDraftTextRecursively(Iterable<FigureDraft> drafts) {
-    for (final draft in drafts) {
-      draft.note = _renderNote(draft.note);
-      // Custom figure text is stored canonical like notes (DIA-02). A use of
-      // one of the user's own figures (#1023) keeps its line as stored: it is
-      // shown rendered from the figure, and a changed line would detach it.
-      final text = draft.params['text'];
-      if (draft.move == customMove &&
-          text is String &&
-          text.isNotEmpty &&
-          !isUserFigureDraft(draft)) {
-        draft.params['text'] = _renderNote(text);
-      }
-      // A `custom` formation's words (a forward and back's, #2808, or a
-      // balance's, #2809) are stored canonical the same way, so their role words show in the active dialect.
-      final words = draft.params[forwardAndBackFormationTextParam];
-      if (words is String && words.isNotEmpty) {
-        draft.params[forwardAndBackFormationTextParam] = _renderNote(words);
-      }
-      // A group's title is saved through the same chokepoint as a note, so it
-      // is shown back in the active dialect the same way.
-      if (draft.isContainerDraft && draft.containerTitle.isNotEmpty) {
-        draft.containerTitle = _renderNote(draft.containerTitle);
-      }
-      if (draft.containerChildren case final children?) {
-        _renderDraftTextRecursively(children);
-      }
-    }
-  }
+  void _renderDraftTextRecursively(Iterable<FigureDraft> drafts) =>
+      convertDraftText(drafts, _renderNote);
 
   /// [drafts] with their note, custom-figure text and group title rewritten from [from]
   /// into [to], the same text [_renderDraftTextRecursively] renders and Save
@@ -184,34 +159,11 @@ class DanceEditorController extends ChangeNotifier {
     required Dialect from,
     required Dialect to,
   }) {
-    String convert(String text) =>
-        _noteRenderer.renderFreeText(canonicalizeText(text, from), to);
-
-    void convertAll(Iterable<FigureDraft> drafts) {
-      for (final draft in drafts) {
-        draft.note = convert(draft.note);
-        final text = draft.params['text'];
-        if (draft.move == customMove &&
-            text is String &&
-            text.isNotEmpty &&
-            !isUserFigureDraft(draft)) {
-          draft.params['text'] = convert(text);
-        }
-        final words = draft.params[forwardAndBackFormationTextParam];
-        if (words is String && words.isNotEmpty) {
-          draft.params[forwardAndBackFormationTextParam] = convert(words);
-        }
-        if (draft.isContainerDraft && draft.containerTitle.isNotEmpty) {
-          draft.containerTitle = convert(draft.containerTitle);
-        }
-        if (draft.containerChildren case final children?) {
-          convertAll(children);
-        }
-      }
-    }
-
     final converted = [for (final d in drafts) d.toDraft()];
-    convertAll(converted);
+    convertDraftText(
+      converted,
+      (text) => _noteRenderer.renderFreeText(canonicalizeText(text, from), to),
+    );
     return [for (final d in converted) FigureDraftSnapshot.fromDraft(d)];
   }
 
@@ -3254,27 +3206,43 @@ class DanceEditorController extends ChangeNotifier {
   /// ([FigureDraft.carryRowExtras]), the first its id too. Returns the number
   /// of rows inserted; 0 (an empty list, or [draft] no longer in the list)
   /// changes nothing.
-  int replaceWithFreeTextFigures(FigureDraft draft, List<Figure> figures) {
-    final index = figureDrafts.indexOf(draft);
-    if (figures.isEmpty || index == -1) return 0;
-    final inserted = [
-      for (final figure in figures)
-        FigureDraft.fromFreeTextFigure(
-          figure,
-          figureTaxonomy,
-          moveParamDefaults: moveParamDefaults,
-          requireStatedParams: true,
-        ),
-    ];
-    _markEnteredNew(inserted);
-    figureDrafts.replaceRange(index, index + 1, inserted);
-    _renderDraftTextRecursively(inserted);
-    FigureDraft.carryRowExtras(draft, inserted);
+  int replaceWithFreeTextFigures(FigureDraft draft, List<Figure> figures) =>
+      _replaceWithRows({draft: draftsForFreeTextFigures(figures)});
+
+  /// [replaceWithFreeTextFigures] for the rows of [readings], each with the
+  /// figures its line was read as, which its new rows then know the line of
+  /// ([FigureDraft.readFrom]). They are one edit, and one step to undo.
+  int replaceWithReadings(Map<FigureDraft, LineReading> readings) =>
+      _replaceWithRows({
+        for (final MapEntry(key: draft, value: reading) in readings.entries)
+          draft: [
+            for (final row in draftsForFreeTextFigures(
+              reading.figures,
+              taught: reading.taught,
+            ))
+              row..readFrom = reading,
+          ],
+      });
+
+  /// Puts new rows in the place of each row of [replacements], and returns how
+  /// many; 0, changing nothing, when there are none for one of them, or it is
+  /// no longer in the list.
+  int _replaceWithRows(Map<FigureDraft, List<FigureDraft>> replacements) {
+    if (replacements.isEmpty ||
+        replacements.values.any((rows) => rows.isEmpty) ||
+        !replacements.keys.every(figureDrafts.contains)) {
+      return 0;
+    }
+    for (final MapEntry(key: draft, value: rows) in replacements.entries) {
+      final index = figureDrafts.indexOf(draft);
+      figureDrafts.replaceRange(index, index + 1, rows);
+      FigureDraft.carryRowExtras(draft, rows);
+    }
     recomputeWarnings();
     pushUndoNow();
     scheduleAutosave();
     _notify();
-    return inserted.length;
+    return replacements.values.fold(0, (count, rows) => count + rows.length);
   }
 
   /// Puts the shorthand rows [drafts] at the end of the list, or in place of
@@ -3313,31 +3281,25 @@ class DanceEditorController extends ChangeNotifier {
   /// [placeShorthandDrafts], all or none. A custom row, or a sequence's custom
   /// step, has its default count already ([FigureDraft.fromFreeTextFigure]), and
   /// the clauses and lines after it are read from where it ends.
-  List<FigureDraft> draftsForFreeTextFigures(List<Figure> figures) {
+  List<FigureDraft> draftsForFreeTextFigures(
+    List<Figure> figures, {
+    Set<int> taught = const {},
+  }) {
     final drafts = [
-      for (final figure in figures)
+      for (final (i, figure) in figures.indexed)
         FigureDraft.fromFreeTextFigure(
           figure,
           figureTaxonomy,
           moveParamDefaults: moveParamDefaults,
+          isTaught: taught.contains(i),
           requireStatedParams: true,
         ),
     ];
-    _markEnteredNew(drafts);
+    // A typed line is new entry, so its figures must state their required params
+    // before the dance saves.
+    markEnteredNew(drafts);
     _renderDraftTextRecursively(drafts);
     return drafts;
-  }
-
-  /// Marks [drafts], and every figure inside a group among them, as entered
-  /// in this edit ([FigureDraft.enteredNew]): a typed line is new entry, so
-  /// its figures must state their required params before the dance saves.
-  static void _markEnteredNew(Iterable<FigureDraft> drafts) {
-    for (final draft in drafts) {
-      draft.enteredNew = true;
-      _markEnteredNew(draft.meanwhileSides ?? const []);
-      _markEnteredNew(draft.modifierFigures ?? const []);
-      _markEnteredNew(draft.sequenceFigures ?? const []);
-    }
   }
 
   /// The figures that still leave a param unstated that they must state

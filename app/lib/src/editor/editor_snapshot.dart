@@ -2,6 +2,7 @@ import 'package:compendium_core/compendium_core.dart';
 import 'package:flutter/foundation.dart';
 
 import 'figure_draft.dart';
+import 'line_reading.dart';
 
 // ---------------------------------------------------------------------------
 // FigureDraftSnapshot — immutable copy of a [FigureDraft]'s mutable fields.
@@ -28,6 +29,7 @@ class FigureDraftSnapshot {
     this.modifierFigures,
     this.sequenceFigures,
     this.compound,
+    this.readFrom,
   });
 
   factory FigureDraftSnapshot.fromDraft(FigureDraft draft) =>
@@ -62,6 +64,7 @@ class FigureDraftSnapshot {
                 draft.sequenceFigures!.map(FigureDraftSnapshot.fromDraft),
               ),
         compound: draft.compound?.copy(),
+        readFrom: draft.readFrom,
       );
 
   final String id;
@@ -124,6 +127,10 @@ class FigureDraftSnapshot {
   /// draft ever shares it.
   final CompoundPlaceholder? compound;
 
+  /// [FigureDraft.readFrom], preserved across undo/redo but not in an autosave:
+  /// nothing about how a line was read is stored (ADR-015).
+  final LineReading? readFrom;
+
   FigureDraft toDraft() => FigureDraft(
     id: id,
     move: move,
@@ -149,6 +156,7 @@ class FigureDraftSnapshot {
         ?.map((s) => s.toDraft())
         .toList(growable: true),
     compound: compound?.copy(),
+    readFrom: readFrom,
   );
 }
 

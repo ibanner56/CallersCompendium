@@ -12804,7 +12804,117 @@ class AppLocalizationsNl extends AppLocalizations {
   String get syncSavedSearchLabel => 'Opgeslagen zoekopdracht';
 
   @override
-  String get syncWordingLessonLabel => 'Uitgelegde regel';
+  String get syncWordingLessonLabel => 'Geleerde figuur';
+
+  @override
+  String get wordingLessonLine => 'Figuurtekst';
+
+  @override
+  String get wordingLessonOnlyThisLine => 'Alleen bij precies deze regel';
+
+  @override
+  String get explainLineTitle => 'Herkenningsregel maken';
+
+  @override
+  String get explainLineHelp =>
+      'Geef de figuur of figuren op die deze regel beschrijft.';
+
+  @override
+  String get explainLineGuessHelp =>
+      'Een voorgestelde overeenkomst is ingevuld. Verbeter wat niet klopt en sla dan op.';
+
+  @override
+  String explainLineLeftOpen(String options) {
+    return 'Niet vermeld in de regel: $options. Controleer dit voordat je opslaat.';
+  }
+
+  @override
+  String get explainLineNoteOption => 'notitie';
+
+  @override
+  String get explainLineErrorNoFigures => 'Voeg minstens één figuur toe.';
+
+  @override
+  String get explainLineErrorIncomplete =>
+      'Bij minstens één figuur ontbreken vereiste gegevens. Maak elke figuur compleet en sla dan op.';
+
+  @override
+  String get explainLineOnlyThisLineHelp =>
+      'Regels met een vergelijkbare formulering worden niet aan deze figuur gekoppeld.';
+
+  @override
+  String get explainLineLearnsLine =>
+      'Als je opslaat, leest de app deze regel zoals hierboven.';
+
+  @override
+  String explainLineLearnsPattern(String words) {
+    return 'Als je opslaat, leest de app deze regel zoals hierboven, en andere die erop lijken. Deze woorden kunnen anders zijn: $words.';
+  }
+
+  @override
+  String explainLineWord(String words) {
+    return '“$words”';
+  }
+
+  @override
+  String get unreadLineNotice => 'Deze regel is niet herkend.';
+
+  @override
+  String get unreadLineGuessNotice =>
+      'Er is een mogelijke overeenkomst voor deze regel.';
+
+  @override
+  String get unreadLineChoose => 'Herkenningsregel maken';
+
+  @override
+  String get unreadLineCheckGuess => 'Overeenkomst bekijken';
+
+  @override
+  String get unreadLineSkip => 'Als tekst behouden';
+
+  @override
+  String explainLineRemembered(String line) {
+    return 'Opgeslagen. “$line” wordt vanaf nu herkend.';
+  }
+
+  @override
+  String get explainLineNotRemembered =>
+      'De figuur is toegevoegd, maar deze regel kon niet worden opgeslagen voor later gebruik.';
+
+  @override
+  String explainLineLimitReached(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'De figuur is toegevoegd, maar deze regel kon niet worden opgeslagen: je hebt de limiet van $countString geleerde figuren bereikt.';
+  }
+
+  @override
+  String get explainLineOwnFigures =>
+      'Je eigen figuren zijn hier niet beschikbaar. Voeg in Instellingen een afkorting toe om er een te kunnen typen.';
+
+  @override
+  String explainLineCountDiffers(int count, int beats) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tellen',
+      one: '1 tel',
+    );
+    return 'De regel noemt $_temp0, maar de figuren komen samen op $beats.';
+  }
+
+  @override
+  String unreadLinesAlsoRead(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count andere regels zijn ook herkend.',
+      one: '1 andere regel is ook herkend.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get shorthandsCompoundIntro =>

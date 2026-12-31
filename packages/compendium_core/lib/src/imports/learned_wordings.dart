@@ -11,7 +11,8 @@
 /// behind, and a better algorithm applies to lessons already taught.
 ///
 /// Three things are learned from a lesson, each only as far as its text shows:
-/// - the **line itself**, with its count, read back exactly as taught;
+/// - the **line itself**, with its count, read back exactly as taught, but in
+///   the beats that its bars have in the dance (`1-4 zork`);
 /// - its **pattern**: the words that state a value of the figure (`robins`,
 ///   `half`, `right`) become places that take any value of the same kind, and
 ///   every other word has to be there. A changed value is applied as the
@@ -53,6 +54,7 @@ import 'contradb_dancer_vocab.dart';
 import 'callersbox_figure_dialect.dart' show splitTopLevel;
 import 'counted_figures.dart'
     show CountedPart, leaveDancersOpen, readCountedParts, splitCountedFigures;
+import 'ecd_bars.dart' show splitEcdBarRange;
 import 'figure_text_scrub.dart';
 import 'free_text_entry.dart' show maxFreeTextEntryLength;
 import 'shorthand_mappings.dart'
@@ -78,6 +80,8 @@ const int _maxBuildSteps = 5000000;
 
 /// How many steps applying a pattern to one of its figures counts for.
 const int _stepsPerFigure = 40;
+
+final ParamSpec _beatsSpec = ParamSpec(ParamKind.beats, defaultValue: 8);
 
 const DeepCollectionEquality _deep = DeepCollectionEquality();
 
@@ -125,6 +129,36 @@ bool areForSameLine(WordingLesson a, WordingLesson b) {
   return first != null && second != null && first.isForSameLine(second);
 }
 
+/// The one count of beats that [line] has at its start or end, or null for a
+/// line with none, or with another inside it.
+int? countOfLine(String line) {
+  final (:text, :beats) = _splitCount(line);
+  return beats == 0 || _anyCount.hasMatch(text) ? null : beats;
+}
+
+/// A count that a line has in a way that only the app's reader knows
+/// ([countInReading]). Unless it is [inBars] it may be no count: that of `4 zork`
+/// is, but not that of `2 hand turn`.
+typedef ReaderCount = ({int beats, bool inBars});
+
+/// The beats that [line] has in a way that [countOfLine] doesn't know: those of
+/// the [bars] it starts with ([ecdBarBeats]), which outrank a count in beats, or
+/// of a bare number there (`4 zork`) in [own], the app's own reading of it as
+/// text. Null where it has none.
+ReaderCount? countInReading(String line, List<Figure> own, {int? bars}) {
+  if (bars != null) return (beats: bars, inBars: true);
+  final beats = own.singleOrNull?.params['beats'];
+  // The reader takes the first number of a range for beats where the dance
+  // doesn't count bars, or not that many.
+  return !leavesLineUnread(own) ||
+          beats is! int ||
+          beats <= 0 ||
+          splitEcdBarRange(line) != null ||
+          _splitCount(line).beats != 0
+      ? null
+      : (beats: beats, inBars: false);
+}
+
 /// Whether a lesson for [text] would have words to know the line by: not one
 /// that is only a count, punctuation or words the parser skips.
 bool hasLessonWords(String text) =>
@@ -133,7 +167,19 @@ bool hasLessonWords(String text) =>
 /// [figure] as a lesson has it: without its progression and its step's marks,
 /// which say where it stood in its dance.
 Figure figureOfLesson(Figure figure) =>
-    figure.withoutStepMarks.copyWith(progression: false);
+    _withoutProgression(figure.withoutStepMarks);
+
+Figure _withoutProgression(Figure figure) => figure.isContainer
+    ? figure.copyWith(
+        progression: false,
+        params: {
+          ...figure.params,
+          'figures': List<Figure>.unmodifiable(
+            figure.subFigures.map(_withoutProgression),
+          ),
+        },
+      )
+    : figure.copyWith(progression: false);
 
 /// How a line was read from the lessons.
 enum LearnedReadingKind {
@@ -216,6 +262,7 @@ class LearnedReading {
     required Iterable<String> lessonIds,
     List<LearnedPiece> pieces = const [],
     Iterable<UnstatedValue> unstated = const [],
+    this.taught = const {},
   }) : figures = List.unmodifiable(figures),
        lessonIds = List.unmodifiable(lessonIds),
        pieces = List.unmodifiable(pieces),
@@ -239,6 +286,20 @@ class LearnedReading {
   /// reading is a suggestion.
   final List<UnstatedValue> unstated;
 
+  /// Which of [figures], by position, are a lesson's, with the values that the
+  /// caller chose or the line changed, and not the app's own reader's. One that
+  /// states no value for a parameter was explained without it.
+  final Set<int> taught;
+
+  LearnedReading _withFigures(List<Figure> figures) => LearnedReading(
+    figures: figures,
+    kind: kind,
+    lessonIds: lessonIds,
+    pieces: pieces,
+    unstated: unstated,
+    taught: taught,
+  );
+
   LearnedReading _withRemark(String remark) {
     final last = figures.length - 1;
     return LearnedReading(
@@ -253,6 +314,7 @@ class LearnedReading {
         LearnedPiece(remark, figure: last, isNote: true),
       ],
       unstated: {...unstated, (figure: last, param: 'note')},
+      taught: taught,
     );
   }
 }
@@ -384,26 +446,80 @@ class LearnedWordings {
   /// But a line that gives each of several figures its count
   /// ([splitCountedFigures]), or has a semicolon between them, and that no
   /// lesson explains whole is read a figure at a time, when one of them needs a
-  /// lesson and every one reads with its count. Unless [builtIn] reads the line
+  /// lesson and every one reads with its count, which make up the bars that the
+  /// line starts with, if any. Unless [builtIn] reads the line
   /// so by itself, none may have words left over, or dancers after the first
   /// that the line does not name. A line none of these read comes back as
   /// [builtIn] left it, and [candidates] may have suggestions for it. So does
   /// one over [maxFreeTextEntryLength].
+  ///
+  /// One of the caller's [shorthands] is [builtIn]'s to read, with a count or
+  /// without, as the line or as one of its figures: they made it for just that.
+  /// Of the lessons, only one for that very line comes before a shorthand for
+  /// one of its figures.
+  ///
+  /// In a dance that counts bars, [barsOf] is how many beats the bars that a line
+  /// starts with have there ([ecdBarBeats]).
+  ///
+  /// With [splitCounts] false, as [builtIn] may have it too
+  /// (`parseFreeTextFigureEntry`), a line is divided at its semicolons only.
+  ///
+  /// With [inParts] false only a lesson for that very line reads it: for one
+  /// that has a shorthand neither [builtIn] nor [shorthands] knows, whose words
+  /// they would take for the app's own.
   ResolvedLine resolve(
     String line, {
     required List<Figure> Function(String line) builtIn,
+    int? Function(String line)? barsOf,
+    ShorthandMappings? shorthands,
     Dialect? dialect,
+    bool splitCounts = true,
+    bool inParts = true,
   }) {
-    if (line.length > maxFreeTextEntryLength) {
+    bool isShorthand(String line) {
+      if (shorthands == null) return false;
+      if (shorthands.resolve(line) != null) return true;
+      final counted = _splitCount(line);
+      // The reader doesn't take it with a count that no figure can have.
+      return _beatsSpec.validate(counted.beats) &&
+          shorthands.resolve(counted.text) != null;
+    }
+
+    if (line.length > maxFreeTextEntryLength || isShorthand(line)) {
       return (figures: builtIn(line), learned: null);
     }
     final clauses = _clauses(line).length;
     // Each clause is read several times, so there is a limit to them, as typed
     // entry has.
     final several =
-        splitCountedFigures(line) != null ||
+        splitCounts && splitCountedFigures(line) != null ||
         clauses > 1 && clauses <= maxShorthandTargetFigures;
-    final whole = _resolveWhole(line, dialect, builtIn, spellOut: !several);
+    ResolvedLine resolveWhole(
+      String line, {
+      bool spellOut = true,
+      bool likeOthers = true,
+    }) => isShorthand(line)
+        ? (figures: builtIn(line), learned: null)
+        : _resolveWhole(
+            line,
+            dialect,
+            builtIn,
+            barsOf: barsOf,
+            spellOut: spellOut,
+            likeOthers: likeOthers,
+          );
+    if (!inParts) {
+      return resolveWhole(line, spellOut: false, likeOthers: false);
+    }
+    // A lesson for a line of several figures knows nothing of a shorthand that
+    // another line has in the place of one. One whose figures have their counts
+    // in brackets reads no other line, so only a `;` can bring this up.
+    final hasShorthand = shorthands != null && _clauses(line).any(isShorthand);
+    final whole = resolveWhole(
+      line,
+      spellOut: !several,
+      likeOthers: !hasShorthand,
+    );
     if (!several || whole.learned != null) return whole;
     // What the app makes of it, with the caller's abbreviations spelled out.
     List<Figure> spelled(String line) =>
@@ -412,7 +528,7 @@ class LearnedWordings {
     final parts = _divide(line, (line) {
       lines.add(line);
       return spelled(line);
-    });
+    }, splitCounts: splitCounts);
     final own = spelled(line);
     // Where the app divides the line so itself, it has settled what the line
     // leaves open, and a lesson only says what one of its figures means.
@@ -422,47 +538,67 @@ class LearnedWordings {
         _sameMeaning(_taxonomy, own, [
           for (final part in parts) ...part.figures,
         ]);
-    final read = _readParts(line, dialect, builtIn, settled: settled);
-    if (read != null) return (figures: read.figures, learned: read);
+    final read = _readParts(
+      line,
+      dialect,
+      resolveWhole,
+      settled: settled,
+      splitCounts: splitCounts,
+    );
+    if (read != null &&
+        // The bars that a line starts with are those of all its figures.
+        switch (barsOf?.call(line)) {
+          null => true,
+          final beats => beats == _totalBeats(read.figures),
+        }) {
+      return (figures: read.figures, learned: read);
+    }
     // The app's own reading of the line knows nothing of what the caller said
     // that one of the figures means.
     final corrected = lines.any((line) {
-      final part = _resolveWhole(line, dialect, builtIn, spellOut: false);
+      final part = resolveWhole(line, spellOut: false);
       return part.learned != null &&
           !_sameMeaning(_taxonomy, part.figures, spelled(line));
     });
-    return corrected ? whole : _resolveWhole(line, dialect, builtIn);
+    return corrected ? whole : resolveWhole(line, likeOthers: !hasShorthand);
   }
 
-  /// [resolve] but for reading a line in parts.
+  /// [resolve] but for reading a line in parts. With [likeOthers] false no
+  /// lesson for another line reads it, though its words may still be spelled out.
   ResolvedLine _resolveWhole(
     String line,
     Dialect? dialect,
     List<Figure> Function(String line) builtIn, {
+    int? Function(String line)? barsOf,
     bool spellOut = true,
+    bool likeOthers = true,
   }) {
     final counted = _splitCount(line);
     final words = _Line.of(counted.text, dialect);
     final exact = _readExactly(words, counted.beats);
-    if (exact != null) return (figures: exact.figures, learned: exact);
+    if (exact != null) {
+      final read = _inBarsOf(barsOf?.call(line), exact);
+      return (figures: read.figures, learned: read);
+    }
     final own = builtIn(line);
     final candidates = _candidates(words, counted.beats);
-    final learned =
-        _readRecounted(words, counted.beats) ??
-        // A value the line leaves out is the caller's to say: `hey, robins
-        // right` is not the half hey of `half hey, robins right`.
-        (candidates.length == 1 && candidates.single.unstated.isEmpty
-            ? candidates.single
-            : null);
-    if (!leavesLineUnread(own)) {
-      return learned != null &&
-              learned.from.any((taught) => _correctsBuiltIn(taught, builtIn))
-          ? (figures: learned.figures, learned: learned.reading)
-          : (figures: own, learned: null);
+    final learned = !likeOthers
+        ? null
+        : _readRecounted(words, counted.beats) ??
+              // A value the line leaves out is the caller's to say: `hey, robins
+              // right` is not the half hey of `half hey, robins right`.
+              (candidates.length == 1 && candidates.single.unstated.isEmpty
+                  ? candidates.single
+                  : null);
+    if (learned != null &&
+        (leavesLineUnread(own) ||
+            learned.from.any((taught) => _correctsBuiltIn(taught, builtIn)))) {
+      final read = _withOtherCount(line, learned, builtIn, barsOf?.call(line));
+      return read == null
+          ? (figures: own, learned: null)
+          : (figures: read.figures, learned: read);
     }
-    if (learned != null) {
-      return (figures: learned.figures, learned: learned.reading);
-    }
+    if (!leavesLineUnread(own)) return (figures: own, learned: null);
     final spelled = spellOut ? _readSpelledOut(line, dialect, builtIn) : null;
     if (spelled != null &&
         // Not over a doubt that a lesson leaves: only over what its line says
@@ -480,6 +616,102 @@ class LearnedWordings {
       return (figures: spelled.figures, learned: spelled);
     }
     return (figures: own, learned: null);
+  }
+
+  int _totalBeats(List<Figure> figures) =>
+      figures.map((figure) => _beatsOf(_taxonomy, figure)).sum;
+
+  /// [reading], lasting [beats]. Each of several figures, and each part of a
+  /// group, keeps its share of them, as it does when the same bars have more
+  /// beats. Null where a share isn't whole, or is no count for its figure.
+  LearnedReading? _lasting(LearnedReading reading, int beats) {
+    final figures = reading.figures;
+    final single = figures.singleOrNull;
+    final List<Figure?> counted;
+    if (single != null && !single.isContainer) {
+      counted = [
+        single.copyWith(params: {...single.params, 'beats': beats}),
+      ];
+    } else {
+      final total = _totalBeats(figures);
+      if (total == 0) return null;
+      counted = [
+        for (final figure in figures)
+          _scaled(_withBeats(_taxonomy, figure), beats, total),
+      ];
+    }
+    final fits = counted.every(
+      (f) => f != null && ShorthandMappings.canHold(f, _taxonomy),
+    );
+    return fits ? reading._withFigures([...counted.nonNulls]) : null;
+  }
+
+  /// [exact], a lesson's reading of its own line, lasting the bars that the line
+  /// is in, in the beats they have in this dance. As the caller saved it where
+  /// the line has none, or they don't come out in whole beats.
+  LearnedReading _inBarsOf(int? bars, LearnedReading exact) =>
+      bars == null || bars == _totalBeats(exact.figures)
+      ? exact
+      : _lasting(exact, bars) ?? exact;
+
+  /// Whether the figures of [a], and the parts of its groups, take the same
+  /// shares of its beats as those of [b].
+  bool _shareAlike(List<Figure> a, List<Figure> b) {
+    Iterable<int> beats(Figure figure) => [
+      _beatsOf(_taxonomy, figure),
+      for (final part in figure.subFigures) ...beats(part),
+    ];
+    final (first, second) = (
+      [for (final figure in a) ...beats(figure)],
+      [for (final figure in b) ...beats(figure)],
+    );
+    return first.length == second.length &&
+        first.indexed.every(
+          (at) => at.$2 * _totalBeats(b) == second[at.$1] * _totalBeats(a),
+        );
+  }
+
+  /// The reading of [learned], a pattern's of [line], lasting the count that
+  /// [countInReading] finds in [line], with its [bars]. A bare number is one if it
+  /// is how long the lesson's figures last. Null where the count leaves the
+  /// reading in doubt, as in [_recount]: a figure that usually lasts another
+  /// time than the lesson's is not what the lesson's count was for.
+  LearnedReading? _withOtherCount(
+    String line,
+    _Candidate learned,
+    List<Figure> Function(String line) builtIn,
+    int? bars,
+  ) {
+    final reading = learned.reading;
+    final count = countInReading(line, builtIn(line), bars: bars);
+    if (count == null) return reading;
+    // A pattern has the usual beats of its figures, so other shares than theirs
+    // would be lost.
+    if (count.inBars &&
+        !learned.from.every(
+          (taught) => _shareAlike(taught.figures, reading.figures),
+        )) {
+      return null;
+    }
+    if (count.beats == _totalBeats(reading.figures)) return reading;
+    if (!count.inBars &&
+        !learned.from.any(
+          (taught) =>
+              countInReading(
+                taught.lesson.text,
+                builtIn(taught.lesson.text),
+              )?.beats ==
+              _totalBeats(taught.figures),
+        )) {
+      return reading;
+    }
+    int usual(List<Figure> figures) =>
+        _totalBeats([for (final f in figures) _withUsualBeats(_taxonomy, f)]);
+    return learned.from.every(
+          (taught) => usual(taught.figures) == usual(reading.figures),
+        )
+        ? _lasting(reading, count.beats)
+        : null;
   }
 
   /// The readings the lessons' patterns give [line], the closest to its lesson
@@ -585,6 +817,22 @@ class LearnedWordings {
     return spelled.describe(pieces, names: alignment.names);
   }
 
+  /// What lines like the one of the lesson [id] can say otherwise: the
+  /// stretches of its line, in order, with a [LearnedPiece.param] where another
+  /// value can stand. Empty for a lesson that only its own line is read by, with
+  /// another count at most.
+  List<LearnedPiece> learnedFrom(String id) {
+    final pattern = _patterns.firstWhereOrNull(
+      (pattern) => pattern.taught.lesson.id == id,
+    );
+    if (pattern == null) return const [];
+    final taught = pattern.taught;
+    final pieces = pattern.pieces;
+    return pieces.any((piece) => piece.key != null)
+        ? taught.spelled.forFigures(taught.figures.length).describe(pieces)
+        : const [];
+  }
+
   /// The words of [line] that [figures] are matched with.
   _Spelled _spelledFor(String line, List<Figure> figures, Dialect? dialect) =>
       _Line.of(
@@ -676,9 +924,10 @@ class LearnedWordings {
   /// doubt.
   static List<CountedPart>? _divide(
     String line,
-    List<Figure> Function(String line) read,
-  ) {
-    final counted = splitCountedFigures(line);
+    List<Figure> Function(String line) read, {
+    required bool splitCounts,
+  }) {
+    final counted = splitCounts ? splitCountedFigures(line) : null;
     if (counted != null) return readCountedParts(counted, read);
     final clauses = _clauses(line);
     if (clauses.length < 2) {
@@ -688,7 +937,7 @@ class LearnedWordings {
     }
     final parts = <CountedPart>[];
     for (final clause in clauses) {
-      final divided = _divide(clause, read);
+      final divided = _divide(clause, read, splitCounts: splitCounts);
       if (divided == null) return null;
       parts.addAll(divided);
     }
@@ -701,34 +950,36 @@ class LearnedWordings {
   LearnedReading? _readParts(
     String line,
     Dialect? dialect,
-    List<Figure> Function(String line) builtIn, {
+    ResolvedLine Function(String line) resolveWhole, {
     required bool settled,
+    required bool splitCounts,
   }) {
     final readings = <String, LearnedReading?>{};
     final parts = _divide(line, (line) {
-      final read = _resolveWhole(line, dialect, builtIn);
+      final read = resolveWhole(line);
       readings[line] = read.learned;
       // A lesson's figure that states no beats lasts its usual ones, which the
       // count is compared with.
       return _splitCount(line).beats == 0
           ? read.figures
           : [for (final figure in read.figures) _withBeats(_taxonomy, figure)];
-    });
+    }, splitCounts: splitCounts);
     if (parts == null || !settled && leaveDancersOpen(parts)) return null;
     final figures = <Figure>[];
     final lessonIds = <String>{};
     final pieces = <LearnedPiece>[];
+    final taught = <int>{};
     for (final part in parts) {
       if (part.figures.isEmpty || leavesLineUnread(part.figures)) return null;
       final learned = [for (final line in part.lines) readings[line]];
       if (!settled) {
-        // Words that [builtIn] left over may speak of the figure they stand in
-        // or of the next one.
+        // Words that the app's own reader left over may speak of the figure they
+        // stand in or of the next one.
         if (learned.contains(null) && leavesWordsOver(part.figures)) {
           return null;
         }
         // After `pass through to new neighbor (4)` a `swing` may well be the
-        // neighbor's, not the usual one of the lesson or of [builtIn].
+        // neighbor's, not the usual one of the lesson or of that reader.
         final alignment = _Alignment.of(
           _spelledFor(part.text, part.figures, dialect).words,
           part.figures,
@@ -753,6 +1004,19 @@ class LearnedWordings {
               : read.pieces.map((p) => p._after(figures.length)),
         );
       }
+      // A move and its balance are read from two lines, and are one figure.
+      if (part.lines.length > 1) {
+        if (learned.any((read) => read?.taught.isNotEmpty ?? false)) {
+          taught.addAll([
+            for (final (i, _) in part.figures.indexed) figures.length + i,
+          ]);
+        }
+      } else {
+        taught.addAll([
+          for (final i in learned.single?.taught ?? const <int>{})
+            figures.length + i,
+        ]);
+      }
       figures.addAll(part.figures);
     }
     // With no lesson in it, the line is the app's own reader's to read.
@@ -762,6 +1026,7 @@ class LearnedWordings {
       kind: LearnedReadingKind.parts,
       lessonIds: lessonIds,
       pieces: pieces,
+      taught: taught,
     );
   }
 
@@ -843,6 +1108,24 @@ class LearnedWordings {
   }
 }
 
+/// [figure] with [to] beats for every [from] of it and of each part that has a
+/// count, or null where one isn't whole.
+Figure? _scaled(Figure figure, int to, int from) {
+  final beats = figure.params['beats'];
+  final parts = [for (final part in figure.subFigures) _scaled(part, to, from)];
+  if (beats is int && beats * to % from != 0 || parts.contains(null)) {
+    return null;
+  }
+  return figure.copyWith(
+    params: {
+      ...figure.params,
+      if (beats is int) 'beats': beats * to ~/ from,
+      if (figure.isContainer)
+        'figures': List<Figure>.unmodifiable(parts.nonNulls),
+    },
+  );
+}
+
 /// The usual beats of [figure] with [param] at [value].
 int _beatsWith(Taxonomy taxonomy, Figure figure, String param, Object value) {
   final params = {..._withUsualBeats(taxonomy, figure).params};
@@ -889,6 +1172,7 @@ class _Candidate {
       for (final taught in from) taught.lesson.id,
       for (final word in abbreviations) ...word.lessonIds,
     },
+    taught: {for (final (i, _) in figures.indexed) i},
     pieces: match == null ? const [] : words!.describe(match!.pieces),
     unstated: unstated,
   );
@@ -978,14 +1262,21 @@ const String _dividing = '.,;:!?()[]';
 final RegExp _countWord = RegExp(r'^[(\[](\d+)[)\]][.,;:]*$');
 
 /// A count that leads a line, as free-text entry reads one, but for a single
-/// digit: `2 hand turn` and `4 in line` are no counts.
+/// digit: `2 hand turn` and `4 in line` are no counts. Nor is the first of a
+/// range of bars (`13 - 16 zork`).
 final RegExp _leadingCount = RegExp(
   r'^(?:[(\[]\s*(\d{1,2})(?:\s*beats?)?\s*[)\]]\s*'
-  r'|(\d{1,2})\s*beats?\s+|([1-9]\d)\s+(?!bars?\b))(?=\S)',
+  r'|(\d{1,2})\s*beats?\s+|([1-9]\d)\s+(?!bars?\b|[-–—]\s*\d))(?=\S)',
   caseSensitive: false,
 );
 final RegExp _trailingCount = RegExp(
   r'(?:[(\[]\s*(\d{1,2})(?:\s*beats?)?\s*[)\]]|\s(\d{1,2})\s*beats?)[\s.]*$',
+  caseSensitive: false,
+);
+
+/// A count in brackets, or one that says it is of beats.
+final RegExp _anyCount = RegExp(
+  r'[(\[]\s*\d{1,2}(?:\s*beats?)?\s*[)\]]|\d\s*beats?\b',
   caseSensitive: false,
 );
 
@@ -1983,6 +2274,20 @@ class _Pattern {
       if (!(_free[key]?.contains(_likeness(match.values[key])) ?? false))
         ...?_alignment.ties[key],
   };
+
+  /// The lesson's words, as the places for values and what is between them.
+  List<_Piece> get pieces {
+    final pieces = <_Piece>[];
+    var at = 0;
+    for (final place in _places) {
+      final piece = place.key == null
+          ? _Piece(at, at + place.words.length)
+          : _alignment.stated.firstWhere((p) => p.start == at);
+      pieces.add(piece);
+      at = piece.end;
+    }
+    return pieces;
+  }
 
   /// The words of the lesson that state no value, which every line the
   /// pattern reads holds.

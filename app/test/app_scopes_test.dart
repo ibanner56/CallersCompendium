@@ -66,6 +66,7 @@ import 'package:compendium_app/src/data/venue_call_count_scope.dart';
 import 'package:compendium_app/src/data/venue_entity_mode_scope.dart';
 import 'package:compendium_app/src/data/verbose_figure_rendering_scope.dart';
 import 'package:compendium_app/src/data/walkthrough_snippet_library_scope.dart';
+import 'package:compendium_app/src/data/wording_lessons_scope.dart';
 import 'package:compendium_app/src/sync/sync_scope.dart';
 import 'package:compendium_app/src/update/update_scope.dart';
 
@@ -85,6 +86,7 @@ const _expectedAppScopeTypes = <Type>[
   FormationColorsScope,
   DialectLibraryScope,
   ShorthandMappingsScope,
+  WordingLessonsScope,
   UserFiguresScope,
   WalkthroughSnippetLibraryScope,
   ActiveDialectScope,

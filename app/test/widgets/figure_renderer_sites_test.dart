@@ -12,6 +12,9 @@ import 'package:flutter_test/flutter_test.dart';
 /// dance's figures. A new one fails this test until it is justified here, so a
 /// new display of a dance cannot quietly show stale wording.
 const Map<String, int> _allowed = {
+  // The words of a line that the user typed, not a figure (ADR-015).
+  'lib/src/editor/line_reading.dart': 1,
+  'lib/src/screens/explain_line_screen.dart': 1,
   // A fallback for a caller that passes no renderer; every caller passes the
   // live one (`DanceExportActions`, `ProgramExportMenu`; for calling cards,
   // through `printCallingCards`).

@@ -1,0 +1,15 @@
+{
+  "id": "ask-about-unread-lines",
+  "user_visible": true,
+  "app": {
+    "added": [
+      "When you type a line in the dance editor that the app can't read, it now says so on the row and asks which figure you meant. **Create a rule** takes your answer, and from then on the app reads that line, and lines like it, without asking: say what `robins half hey right` means, and `larks full hey left` reads too. Where the app has a possible match, **Review match** opens with it filled in. **Keep as text** keeps the line as you typed it. Other lines that still wait for an answer are read too, when yours lets the app read them. What you teach the app this way is in your backups, syncs with Device Sync and is never in a file you share."
+    ]
+  },
+  "core": {
+    "added": [
+      "Advertise the sync capability `wordingLessons.v1`, so the lines a caller has explained sync once every attached device does too. **Deploy the server first**: one built before the `wording_lesson:` key prefix was classified refuses these records with `422`.",
+      "`LearnedWordings.learnedFrom` says which words of a lesson's line can differ in other lines, and `LearnedWordings.resolve` reads a line in parts at its `;`s as well as at its counts. It also takes the caller's `shorthands`, which it leaves to the app's own reader, and `splitCounts: false`, as `parseFreeTextFigureEntry` does, and `inParts: false` for a line that only a lesson for that very line may read. `LearnedReading.taught` says which of its figures are a lesson's. `countOfLine` gives a line's one count. `barsOf` gives `resolve` the beats of the bars an English line starts with, from the new `ecdBarBeats`, and `countInReading` gives a count that only the app's own reader knows."
+    ]
+  }
+}
