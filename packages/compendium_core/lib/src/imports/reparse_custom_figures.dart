@@ -477,6 +477,7 @@ List<Figure>? _readWithLessons(
   final (:text, :beats) = stored;
   final own = taxonomy ?? contraTaxonomy;
   List<Figure>? read(String line, Dialect? dialect) {
+    if (!lessons.mayRead(line, dialect: dialect)) return null;
     List<Figure> builtIn(String line) => ownReadings.of(
       line,
       taxonomy: taxonomy,

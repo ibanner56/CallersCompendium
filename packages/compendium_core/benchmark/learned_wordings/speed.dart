@@ -241,41 +241,51 @@ void main(List<String> arguments) {
       }
 
       if (only.contains('recheck')) {
-        final dances = [
-          for (var d = 0; d < danceCount; d++)
-            [
-              for (var i = 0; i < 6; i++)
-                Figure(
-                  move: customMove,
-                  params: {
-                    'text': canonicalizeText(corpus.line(templates), dialect),
-                    'beats': 8,
-                  },
-                  customOrigin: CustomOrigin.importGap,
-                ),
-            ],
-        ];
-        for (final with_ in [true, false]) {
-          measure(
-            '$prefix re-check $danceCount dances${with_ ? '' : ', no lessons'}',
-            3,
-            warmUp: 1,
-            () {
-              // Anew each time, since it may remember what it has read.
-              final reparse = reparseImportGapFiguresIn(
-                DialectsByForm.defaults,
-                lessonsFor: with_ ? (_) => learned : null,
-              );
-              for (final figures in dances) {
-                reparse(
-                  figures,
-                  taxonomy: taxonomy,
-                  phraseStructure: PhraseStructure.parseOrStandard(''),
-                  source: ProvenanceSource.manual,
+        // Lines worded as the lessons are, and a library where four in five are
+        // in other words, which no lesson is for.
+        final others = Corpus(99).varied(400);
+        for (final (name, share) in [('', 0), (', most lines unlike', 4)]) {
+          final dances = [
+            for (var d = 0; d < danceCount; d++)
+              [
+                for (var i = 0; i < 6; i++)
+                  Figure(
+                    move: customMove,
+                    params: {
+                      'text': canonicalizeText(
+                        corpus.line(
+                          corpus.random.nextInt(5) < share ? others : templates,
+                        ),
+                        dialect,
+                      ),
+                      'beats': 8,
+                    },
+                    customOrigin: CustomOrigin.importGap,
+                  ),
+              ],
+          ];
+          for (final with_ in [true, false]) {
+            measure(
+              '$prefix re-check $danceCount dances${with_ ? '' : ', no lessons'}$name',
+              3,
+              warmUp: 1,
+              () {
+                // Anew each time, since it may remember what it has read.
+                final reparse = reparseImportGapFiguresIn(
+                  DialectsByForm.defaults,
+                  lessonsFor: with_ ? (_) => learned : null,
                 );
-              }
-            },
-          );
+                for (final figures in dances) {
+                  reparse(
+                    figures,
+                    taxonomy: taxonomy,
+                    phraseStructure: PhraseStructure.parseOrStandard(''),
+                    source: ProvenanceSource.manual,
+                  );
+                }
+              },
+            );
+          }
         }
       }
     }

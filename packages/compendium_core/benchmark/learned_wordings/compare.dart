@@ -3,6 +3,7 @@
 // left open, suggestions, learned words and what each lesson teaches.
 //
 //     dart run benchmark/learned_wordings/compare.dart [--seed 1] [--sets 60]
+//         [--changes 6] [--size lessons]
 //
 // Prints the first differences and exits with 1 when there are any.
 import 'dart:convert';
@@ -78,6 +79,7 @@ void main(List<String> arguments) {
   final seed = option('seed', 1);
   final sets = option('sets', 60);
   final changes = option('changes', 6);
+  final size = option('size', 0);
   final counts = <String, int>{};
   void count(String what, [int n = 1]) =>
       counts[what] = (counts[what] ?? 0) + n;
@@ -101,7 +103,7 @@ void main(List<String> arguments) {
     };
     var items = corpus.lessons(
       templates,
-      [3, 10, 30, 90][random.nextInt(4)],
+      size > 0 ? size : [3, 10, 30, 90][random.nextInt(4)],
       awkward: set % 4 != 3,
     );
     if (set.isOdd) items = [...items]..shuffle(random);
@@ -244,6 +246,14 @@ void main(List<String> arguments) {
           '${_figures(a.figures)} by ${_then(a.learned)}',
           '${_figures(b.figures)} by ${_now(b.learned)}',
         );
+        if (!now.mayRead(line, dialect: dialect)) {
+          count('may not be read');
+          check(
+            where('mayRead "$line"'),
+            '${_figures(own(line, splitCounts))} by none',
+            '${_figures(a.figures)} by ${_then(a.learned)}',
+          );
+        }
         final guesses = then.candidates(line, dialect: dialect);
         if (guesses.isNotEmpty) count('with suggestions');
         if (guesses.length > 1) count('where lessons disagree');

@@ -53,7 +53,12 @@ import 'borrowed_figure_reading.dart' show leavesLineUnread, leavesWordsOver;
 import 'contradb_dancer_vocab.dart';
 import 'callersbox_figure_dialect.dart' show splitTopLevel;
 import 'counted_figures.dart'
-    show CountedPart, leaveDancersOpen, readCountedParts, splitCountedFigures;
+    show
+        CountedFigure,
+        CountedPart,
+        leaveDancersOpen,
+        readCountedParts,
+        splitCountedFigures;
 import 'ecd_bars.dart' show splitEcdBarRange;
 import 'figure_text_scrub.dart';
 import 'free_text_entry.dart' show maxFreeTextEntryLength;
@@ -810,6 +815,78 @@ class LearnedWordings {
       learned: rest.learned?._likeAnother()._withNote(figures, remark),
     );
   }
+
+  /// Whether [resolve] could read [line] with a lesson, or without a remark that
+  /// the caller has chosen to keep. Where it says not, [resolve] gives what the
+  /// app's own reader does, so one who only wants what the lessons add needs not
+  /// ask that reader, which takes far longer than this.
+  bool mayRead(String line, {Dialect? dialect}) {
+    if (line.length > maxFreeTextEntryLength || readsNothing) return false;
+    if (_keepRemarks &&
+        (_remarkOf(line) != null ||
+            _withoutRemarks._mayRead(line, dialect: dialect))) {
+      return true;
+    }
+    return _mayRead(line, dialect: dialect);
+  }
+
+  bool _mayRead(String line, {Dialect? dialect}) {
+    final clauses = _clauses(line);
+    final parts = {
+      if (clauses.length > 1) ...clauses,
+      for (final clause in {line, ...clauses})
+        for (final figure
+            in splitCountedFigures(clause)?.figures ??
+                const <CountedFigure>[]) ...{figure.given, figure.text},
+    };
+    if ({line, ...parts}.any((part) => _hasAbbreviation(part, dialect))) {
+      return true;
+    }
+    final counted = _splitCount(line);
+    final words = _Line.of(counted.text, dialect);
+    if (parts.isEmpty) {
+      return _byWords.containsKey(words.words.join(' ')) ||
+          _candidates(words, counted.beats).isNotEmpty;
+    }
+    // A lesson for one of the figures has its words among those of the line,
+    // where a count may be on either side of a division.
+    final all = {
+      ...words.words,
+      for (final part in parts) ..._Line.of(part, dialect).words,
+    };
+    for (final word in [...all]) {
+      if (word.startsWith('(')) {
+        all.addAll([word.substring(1, word.length - 1), 'beats', 'beat']);
+      }
+    }
+    return all.any(
+      (word) =>
+          (_byNeed[word]?.any(
+                (i) => all.containsAll(_patterns[i].neededWords),
+              ) ??
+              false) ||
+          (_linesByNeed[word]?.any((line) => all.containsAll(line.words)) ??
+              false),
+    );
+  }
+
+  bool _hasAbbreviation(String line, Dialect? dialect) =>
+      _words.isNotEmpty &&
+      _wordRun
+          .allMatches(canonicalizeText(line, dialect ?? Dialect.canonical))
+          .any((m) => _words.containsKey(m[0]!.toLowerCase()));
+
+  /// The lines of the lessons, by the rarest of their words.
+  late final Map<String, List<_Line>> _linesByNeed = () {
+    final lines = [for (final taught in _byWords.values.flattened) taught.line];
+    final times = <String, int>{};
+    for (final word in lines.expand((line) => line.words)) {
+      times.update(word, (n) => n + 1, ifAbsent: () => 1);
+    }
+    return lines.groupListsBy(
+      (line) => line.words.reduce((a, b) => times[b]! < times[a]! ? b : a),
+    );
+  }();
 
   ResolvedLine _resolve(
     String line, {
