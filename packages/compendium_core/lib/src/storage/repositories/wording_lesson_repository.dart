@@ -1,5 +1,5 @@
 import '../../imports/learned_wordings.dart'
-    show WordingLesson, areForSameLine, figureOfLesson;
+    show WordingLesson, areForSameLine, figureOfLesson, wordsOfLine;
 import '../../imports/lesson_entries.dart';
 import '../../imports/taught_lesson.dart';
 import '../../model/enums.dart';
@@ -231,22 +231,30 @@ class WordingLessonRepository {
   Future<void> delete(String id, {DateTime? at}) => deleteAll([id], at: at);
 
   /// [delete] for each of [ids], all or none.
-  Future<void> deleteAll(Iterable<String> ids, {DateTime? at}) =>
-      _settings.transaction(() async {
-        final given = ids.toSet();
-        final deleted = {...given};
-        final held = await list();
-        for (final (place, stored) in held.indexed) {
-          final taught = stored.taught;
-          if (taught == null || !given.contains(stored.id)) continue;
-          deleted.addAll(
-            _replacedBy(taught, held.take(place)).map((other) => other.id),
-          );
-        }
-        for (final id in deleted) {
-          await _remove(id, at: at);
-        }
-      });
+  Future<void> deleteAll(
+    Iterable<String> ids, {
+    DateTime? at,
+  }) => _settings.transaction(() async {
+    final given = ids.toSet();
+    final deleted = {...given};
+    final held = await list();
+    // Only those with the same words can be for one line, so not every two of
+    // them are compared.
+    final earlier = <String, List<StoredWordingLesson>>{};
+    for (final stored in held) {
+      final taught = stored.taught;
+      final words = taught == null ? null : wordsOfLine(taught.lesson);
+      if (taught == null || words == null) continue;
+      final same = earlier[words] ??= [];
+      if (given.contains(stored.id)) {
+        deleted.addAll(_replacedBy(taught, same).map((other) => other.id));
+      }
+      same.add(stored);
+    }
+    for (final id in deleted) {
+      await _remove(id, at: at);
+    }
+  });
 
   Future<void> _remove(String id, {DateTime? at}) async {
     await _settings.remove('$wordingLessonKeyPrefix$id', at: at);

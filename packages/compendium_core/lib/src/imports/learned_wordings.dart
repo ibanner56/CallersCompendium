@@ -131,6 +131,12 @@ bool areForSameLine(WordingLesson a, WordingLesson b) {
   return first != null && second != null && first.isForSameLine(second);
 }
 
+/// The words of [lesson]'s line, which two for the same line ([areForSameLine])
+/// both have, or null for one with none to know it by: it is for no line of
+/// another.
+String? wordsOfLine(WordingLesson lesson) =>
+    _Taught.of(lesson)?.line.words.join(' ');
+
 /// Which of [lessons], in the order they were taught, say what their line means:
 /// not one that a later one is for the same line as ([areForSameLine]), as two
 /// devices can each have added.
