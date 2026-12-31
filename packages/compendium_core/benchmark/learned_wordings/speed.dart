@@ -213,6 +213,31 @@ void main(List<String> arguments) {
           }
           commonestLines(unread);
         });
+        // The same where the app's own readings are kept between answers.
+        final kept = {for (final line in unread) line: ownReading(line)};
+        for (final line in unread) {
+          learned.resolve(
+            line,
+            builtIn: (line) => kept[line] ??= ownReading(line),
+            dialect: dialect,
+          );
+        }
+        measure('$prefix 200 lines, one answer, readings kept', repeat, () {
+          learned.candidates(unread.first);
+          final next = LearnedWordings(
+            more,
+            taxonomy: taxonomy,
+            previous: learned,
+          );
+          for (final line in unread) {
+            next.resolve(
+              line,
+              builtIn: (line) => kept[line] ??= ownReading(line),
+              dialect: dialect,
+            );
+          }
+          commonestLines(unread);
+        });
       }
 
       if (only.contains('recheck')) {
@@ -231,15 +256,16 @@ void main(List<String> arguments) {
             ],
         ];
         for (final with_ in [true, false]) {
-          final reparse = reparseImportGapFiguresIn(
-            DialectsByForm.defaults,
-            lessonsFor: with_ ? (_) => learned : null,
-          );
           measure(
             '$prefix re-check $danceCount dances${with_ ? '' : ', no lessons'}',
             3,
             warmUp: 1,
             () {
+              // Anew each time, since it may remember what it has read.
+              final reparse = reparseImportGapFiguresIn(
+                DialectsByForm.defaults,
+                lessonsFor: with_ ? (_) => learned : null,
+              );
               for (final figures in dances) {
                 reparse(
                   figures,

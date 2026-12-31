@@ -189,6 +189,7 @@ FigureReparseOutcome reparseImportGapFigures(
   DialectsByForm? dialects,
   LearnedWordings? lessons,
   bool justImported = false,
+  OwnReadings? ownReadings,
 }) {
   FigureReparseOutcome reparse() => _reparseImportGapFigures(
     figures,
@@ -203,6 +204,7 @@ FigureReparseOutcome reparseImportGapFigures(
         ? lessons
         : null,
     justImported: justImported,
+    ownReadings: ownReadings ?? OwnReadings(),
   );
   return source == ProvenanceSource.callersbox && formation != null
       ? withDanceFormation(formation, reparse)
@@ -216,29 +218,94 @@ FigureReparser reparseImportGapFiguresIn(
   DialectsByForm dialects, {
   LearnedWordings Function(DanceForm form)? lessonsFor,
   bool justImported = false,
-}) =>
-    (
-      figures, {
-      taxonomy,
-      meter,
-      phraseStructure,
-      beatsPerBar,
-      source,
-      externalId,
-      formation,
-    }) => reparseImportGapFigures(
-      figures,
-      taxonomy: taxonomy,
-      meter: meter,
-      phraseStructure: phraseStructure,
-      beatsPerBar: beatsPerBar,
-      source: source,
-      externalId: externalId,
-      formation: formation,
-      dialects: dialects,
-      lessons: lessonsFor?.call(taxonomy?.form ?? DanceForm.contra),
-      justImported: justImported,
-    );
+  OwnReadings? ownReadings,
+}) {
+  final readings = ownReadings ?? OwnReadings();
+  return (
+    figures, {
+    taxonomy,
+    meter,
+    phraseStructure,
+    beatsPerBar,
+    source,
+    externalId,
+    formation,
+  }) => reparseImportGapFigures(
+    figures,
+    taxonomy: taxonomy,
+    meter: meter,
+    phraseStructure: phraseStructure,
+    beatsPerBar: beatsPerBar,
+    source: source,
+    externalId: externalId,
+    formation: formation,
+    dialects: dialects,
+    lessons: lessonsFor?.call(taxonomy?.form ?? DanceForm.contra),
+    justImported: justImported,
+    ownReadings: readings,
+  );
+}
+
+/// What the app's own reader made of the lines of many dances, so that a line
+/// that comes again, or a lesson's that many lines are like, isn't read again
+/// (ADR-015). A line of another form, dialect or meter is another line.
+///
+/// It goes by none of the caller's lessons, so it can be kept while they change.
+class OwnReadings {
+  /// Holds the readings of at most [limit] lines.
+  OwnReadings({this.limit = 4000});
+
+  final int limit;
+  final Map<_ReadingAs, Map<(String, int), List<Figure>>> _readings = {};
+  int _count = 0;
+
+  /// The reading of [line] as [read] gives it. [startBeat] makes a difference
+  /// only with a [timing], where the bars of a dance aren't all as long.
+  List<Figure> of(
+    String line, {
+    required Taxonomy? taxonomy,
+    required Dialect? dialect,
+    required String? meter,
+    required BarTiming? timing,
+    required int startBeat,
+    required FigureCounterparts? counterparts,
+  }) {
+    if (_count >= limit) {
+      _readings.clear();
+      _count = 0;
+    }
+    final readings =
+        _readings[(
+              taxonomy: taxonomy,
+              dialect: dialect,
+              meter: meter,
+              timing: timing,
+              counterparts: counterparts,
+            )] ??=
+            {};
+    return readings[(line, timing == null ? 0 : startBeat)] ??= () {
+      _count++;
+      return parseFreeTextFigureEntry(
+        line,
+        taxonomy: taxonomy,
+        danceForm: (taxonomy ?? contraTaxonomy).form,
+        dialect: dialect,
+        meter: meter,
+        timing: timing,
+        startBeat: startBeat,
+        counterparts: counterparts,
+      );
+    }();
+  }
+}
+
+typedef _ReadingAs = ({
+  Taxonomy? taxonomy,
+  Dialect? dialect,
+  String? meter,
+  BarTiming? timing,
+  FigureCounterparts? counterparts,
+});
 
 FigureReparseOutcome _reparseImportGapFigures(
   List<Figure> figures, {
@@ -251,6 +318,7 @@ FigureReparseOutcome _reparseImportGapFigures(
   FigureCounterparts? counterparts,
   LearnedWordings? lessons,
   required bool justImported,
+  required OwnReadings ownReadings,
 }) {
   final borrowFor = taxonomy?.form;
   BarTiming? timing;
@@ -312,6 +380,7 @@ FigureReparseOutcome _reparseImportGapFigures(
             dialect: dialect,
             startBeat: startBeat,
             justImported: justImported,
+            ownReadings: ownReadings,
           );
     if (learned != null) {
       place(withMarksOfReplaced(learned, figure));
@@ -400,26 +469,23 @@ List<Figure>? _readWithLessons(
   required Dialect? dialect,
   required int startBeat,
   required bool justImported,
+  required OwnReadings ownReadings,
 }) {
   if (lessons.readsNothing) return null;
   final stored = _storedLine(figure);
   if (stored == null) return null;
   final (:text, :beats) = stored;
   final own = taxonomy ?? contraTaxonomy;
-  // A line is asked for several times, and reading one takes a while.
-  final readings = <(String, Dialect?), List<Figure>>{};
   List<Figure>? read(String line, Dialect? dialect) {
-    List<Figure> builtIn(String line) =>
-        readings[(line, dialect)] ??= parseFreeTextFigureEntry(
-          line,
-          taxonomy: taxonomy,
-          danceForm: own.form,
-          dialect: dialect,
-          meter: meter,
-          timing: timing,
-          startBeat: startBeat,
-          counterparts: counterparts,
-        );
+    List<Figure> builtIn(String line) => ownReadings.of(
+      line,
+      taxonomy: taxonomy,
+      dialect: dialect,
+      meter: meter,
+      timing: timing,
+      startBeat: startBeat,
+      counterparts: counterparts,
+    );
     final (:figures, :learned) = lessons.resolve(
       line,
       dialect: dialect,
