@@ -90,6 +90,41 @@ void main() {
     }
   });
 
+  test('nor does it read one that is not in brackets, by itself or with a '
+      'lesson', () {
+    const line = 'robins start half hey right';
+    final lessons = LearnedWordings([
+      WordingLesson(
+        id: 'hey',
+        text: 'zorky half hey',
+        figures: parseFreeTextFigureEntry(line),
+      ),
+    ], taxonomy: contraTaxonomy);
+    for (final remark in [
+      'no larks ricochet',
+      'without larks ricochet',
+      'don\'t let larks ricochet',
+      'maybe larks ricochet',
+      'robins or larks ricochet',
+      'instead of larks ricochet',
+      'larks ricochet, not robins',
+    ]) {
+      for (final join in [', ', ' ', '; ', ' - ']) {
+        for (final hey in [line, 'zorky half hey']) {
+          final said = '$hey$join$remark';
+          final read = lessons.resolve(said, builtIn: parseFreeTextFigureEntry);
+          expect(ricochets(read.figures.single), 'custom', reason: said);
+        }
+      }
+    }
+    // Both are read with one that says no more.
+    for (final hey in [line, 'zorky half hey']) {
+      final said = '$hey, larks ricochet';
+      final read = lessons.resolve(said, builtIn: parseFreeTextFigureEntry);
+      expect(ricochets(read.figures.single), '2', reason: said);
+    }
+  });
+
   test('but none that leaves something open or says more', () {
     for (final line in [
       // Once or twice?
