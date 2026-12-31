@@ -5,6 +5,9 @@ import 'package:flutter/foundation.dart' show listEquals;
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../data/active_dialect_scope.dart';
+import '../data/display_defaults.dart';
+import '../data/repositories_scope.dart';
 import '../data/show_custom_figures_scope.dart';
 import '../editor/draft_text.dart';
 import '../editor/figure_draft.dart';
@@ -23,6 +26,75 @@ import '../widgets/notice_card.dart';
 
 /// What a caller said a line means, from [ExplainLineScreen].
 typedef ExplainedLine = ({List<Figure> figures, bool exactOnly});
+
+/// [text], which is in canonical role words, as the caller writes it in a dance
+/// of [form].
+String lineAsWritten(BuildContext context, String text, DanceForm form) =>
+    FigureRenderer(
+      shippedTaxonomies.forForm(form),
+    ).renderFreeText(text, ActiveDialectScope.of(context).forForm(form));
+
+/// Shows an [ExplainLineScreen] for [text], a line in canonical role words that
+/// no dance is open for. The figures the caller chooses start with their own
+/// defaults, as in a dance. With [isSaved], [guess] is the saved rule for [text],
+/// and is shown and kept just as it was saved.
+Future<ExplainedLine?> explainLineOfNoDance(
+  BuildContext context,
+  String text, {
+  required DanceForm form,
+  List<Figure> guess = const [],
+  List<UnstatedValue> leftOpen = const [],
+  bool isSaved = false,
+  bool exactOnly = false,
+  required List<WordingLesson> lessons,
+}) async {
+  final navigator = Navigator.of(context);
+  final settings = RepositoriesScope.of(context).settings;
+  Map<String, Map<String, Object?>> defaults;
+  try {
+    defaults = moveParamOverridesFromStored(
+      await settings.get(kDefaultMoveParamOverridesKey),
+    );
+  } on Object {
+    // diagnostics: silent, as in the dance editor; the app's defaults are used.
+    defaults = const {};
+  }
+  if (!navigator.mounted) return null;
+  return navigator.push<ExplainedLine>(
+    MaterialPageRoute(
+      builder: (context) {
+        final dialects = ActiveDialectScope.of(context);
+        final line = lineAsWritten(context, text, form);
+        return ExplainLineScreen(
+          line: line,
+          form: form,
+          dialect: dialects.forForm(form),
+          wordingDialect: dialects.wordingFor(form),
+          moveParamDefaults: defaults,
+          guess: guess,
+          guessTaught: {
+            if (isSaved)
+              for (final (i, _) in guess.indexed) i,
+          },
+          leftOpen: leftOpen,
+          isExisting: isSaved,
+          isSaved: isSaved,
+          exactOnly: exactOnly,
+          // The beats of bars that the line starts with depend on the dance.
+          count: countInReading(
+            line,
+            parseFreeTextFigureEntry(
+              line,
+              danceForm: form,
+              dialect: dialects.forForm(form),
+            ),
+          )?.beats,
+          lessons: lessons,
+        );
+      },
+    ),
+  );
+}
 
 /// Asks which figure or figures a line of text means (ADR-015): one that the
 /// app could not read, or read wrong. The figures are chosen with the
@@ -47,6 +119,7 @@ class ExplainLineScreen extends StatefulWidget {
     this.leftOpen = const [],
     this.isCorrection = false,
     this.isExisting = false,
+    this.isSaved = false,
     this.exactOnly = false,
     this.count,
     this.timing,
@@ -92,6 +165,9 @@ class ExplainLineScreen extends StatefulWidget {
   /// Whether the caller has explained this line before, so that saving changes
   /// that rule.
   final bool isExisting;
+
+  /// Whether [guess] is that rule, and not another suggestion.
+  final bool isSaved;
 
   /// Whether the line was explained before for itself only, as the box says at
   /// first.
@@ -394,6 +470,8 @@ class _ExplainLineScreenState extends State<ExplainLineScreen> {
                   ? l10n.explainLineHelp
                   : widget.isCorrection
                   ? l10n.explainLineCorrectHelp
+                  : widget.isSaved
+                  ? l10n.explainLineLessonHelp
                   : l10n.explainLineGuessHelp,
               style: theme.textTheme.bodyMedium,
             ),

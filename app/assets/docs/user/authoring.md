@@ -1490,7 +1490,8 @@ whether you changed the match or not.
   aren't asked about them.
 - The app keeps up to 1,000 learned figures. Each line you explain counts as one,
   even if it stands for several figures. After that the app still puts your answer
-  in the dance, and says that it couldn't save the line.
+  in the dance, and says that it couldn't save the line. You can
+  [delete some](#review-your-learned-figures) to make room.
 - What you have taught the app is in your
   [backups](./backup-portability.md) and syncs with
   [Device Sync](./device-sync.md). It is never in a dance or program you share.
@@ -1517,6 +1518,21 @@ choose another move.
 The button is there until you save the dance or leave the editor. A line that uses
 one of your [shorthands](#figure-shorthands) has none, unless a rule for the whole
 line comes before the shorthand.
+
+#### Review your learned figures
+
+**Settings ▸ Dialect ▸ Dance details & shorthands ▸ Learned figures** lists every
+line you have created a rule for, the latest first, with the figures it stands for.
+
+- To change a rule, or whether **Match this exact line only** is on, select it. The
+  **Edit rule** screen opens.
+- To delete a rule, open its ⋮ menu and select **Delete**. The app no longer reads
+  that line, or lines like it, the way you said. **Undo** brings it back.
+- **Learned abbreviations** lists the short words the app has worked out from your
+  rules, such as `swg` for `swing`, and which lines each came from. To correct one,
+  edit or delete those rules.
+
+Dances you already have stay as they are when you change or delete a rule here.
 
 ### Figure shorthands
 

@@ -12394,6 +12394,79 @@ class AppLocalizationsJa extends AppLocalizations {
   String get lineReadingCorrect => '訂正…';
 
   @override
+  String get explainLineLessonHelp => 'このフィギュアの保存済みルールです。必要があれば変更して保存してください。';
+
+  @override
+  String get explainedLinesTitle => '学習したフィギュア';
+
+  @override
+  String get explainedLinesSettingsEmpty => 'アプリに教えたフィギュア';
+
+  @override
+  String explainedLinesSettingsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '学習したフィギュア$count件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get explainedLinesIntro => 'これらの行と似た行は、あなたが選んだフィギュアとして認識されます。';
+
+  @override
+  String get explainedLinesEmptyTitle => '学習したフィギュアはありません';
+
+  @override
+  String get explainedLinesEmptyBody =>
+      'アプリが認識できないフィギュアを入力したとき、今後理解できるようにアプリに教えることができます。そのルールがここに表示されます。';
+
+  @override
+  String get explainedLinesActionsTooltip => 'その他のオプション';
+
+  @override
+  String explainedLinesUnreadable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'このバージョンのアプリでは、定義済みのフィギュアまたはルール$count件を読み取れません。新しいバージョンでは読み取れる可能性があります。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get explainedLinesWordsTitle => '学習した略語';
+
+  @override
+  String get explainedLinesWordsHelp =>
+      'これらの略語は、上のルールから自動的に見つけたものです。修正するには、もとになったルールを編集してください。';
+
+  @override
+  String explainedLinesWordsFrom(String lessons) {
+    return 'もとの行：$lessons';
+  }
+
+  @override
+  String explainedLinesWord(String word, String meaning) {
+    return '「$word」：$meaning';
+  }
+
+  @override
+  String explainedLinesWordsFromMore(String lessons, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'もとの行：$lessonsほか$count行',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get explainedLinesNotChanged => '変更を保存できませんでした。もう一度お試しください。';
+
+  @override
   String get shorthandsCompoundIntro =>
       'ダンスの編集中にこれらのいずれかを1行全体として入力すると、ここで選んだ値で自分のフィギュアが追加されます。';
 

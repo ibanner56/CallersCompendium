@@ -100,6 +100,76 @@ void main() {
     expect(controller.taught.map((l) => l.lesson.text), ['zonk', 'zork']);
   });
 
+  List<String> lines(WordingLessonsController controller) => [
+    for (final taught in controller.inForce) taught.lesson.text,
+  ];
+
+  test('deletes a lesson, and puts it back where it was', () async {
+    final (repos, lessons, controller) = await _open();
+    await teach(controller, 'zork');
+    await teach(controller, 'zonk');
+    final zork = controller.taught.first;
+    for (final readFails in [false, true]) {
+      if (readFails) lessons.failsAfter = 1;
+      await controller.delete(zork);
+      expect(lines(controller), ['zonk']);
+      expect(await repos.wordingLessons.list(), hasLength(1));
+      if (readFails) lessons.failsAfter = 0;
+      await controller.restore(zork);
+      expect(lines(controller), ['zork', 'zonk']);
+      expect(await repos.wordingLessons.list(), hasLength(2));
+    }
+  });
+
+  test('has the lesson that holds, of two for the same line', () async {
+    final (repos, lessons, controller) = await _open();
+    Future<void> save(String id, String text, int day, DanceForm form) =>
+        repos.wordingLessons.save(
+          TaughtLesson(
+            lesson: WordingLesson(id: id, text: text, figures: [_swing]),
+            form: form,
+            taughtAt: DateTime.utc(2026, 1, day),
+          ),
+        );
+    // As another device can have added one.
+    final (first, second, third) = (
+      '00000000-0000-4000-8000-000000000001',
+      '00000000-0000-4000-8000-000000000002',
+      '00000000-0000-4000-8000-000000000003',
+    );
+    await save(first, 'zork', 1, DanceForm.contra);
+    await save(second, 'Zork!', 2, DanceForm.contra);
+    await save(third, 'zork', 3, DanceForm.ecd);
+    await controller.load();
+    expect(controller.taught, hasLength(3));
+    expect(lines(controller), ['Zork!', 'zork']);
+    expect(controller.lessonFor('ZORK', DanceForm.contra)?.id, second);
+    expect(controller.lessonFor('zork', DanceForm.ecd)?.id, third);
+    expect(controller.lessonFor('zonk', DanceForm.ecd), isNull);
+    await teach(controller, 'zonk');
+    expect(lines(controller), ['Zork!', 'zork', 'zonk']);
+    // The one that it replaced doesn't come back in its place.
+    for (final readFails in [false, true]) {
+      await save(first, 'zork', 1, DanceForm.contra);
+      await save(second, 'Zork!', 2, DanceForm.contra);
+      await controller.load();
+      if (readFails) lessons.failsAfter = 1;
+      await controller.delete(controller.inForce.first);
+      expect(lines(controller), ['zork', 'zonk'], reason: '$readFails');
+      expect(controller.lessonFor('zork', DanceForm.contra), isNull);
+    }
+  });
+
+  test('counts those that it can\'t read', () async {
+    final (repos, _, controller) = await _open();
+    await teach(controller, 'zork');
+    expect(controller.unreadable, 0);
+    await repos.settings.set('${wordingLessonKeyPrefix}newer', {'v': 99});
+    await controller.load();
+    expect(controller.unreadable, 1);
+    expect(controller.taught, hasLength(1));
+  });
+
   test('keeps nothing of a line that can\'t be taught', () async {
     final (repos, _, controller) = await _open();
     await expectLater(
@@ -145,6 +215,26 @@ void main() {
       expect(controller.taught.map((l) => l.lesson.text), ['zork', 'zonk']);
     },
   );
+
+  test('keeps what a newer read brought before its own ended', () async {
+    final (repos, lessons, controller) = await _open();
+    await teach(controller, 'zork');
+    final own = Completer<void>();
+    lessons.reads.addAll([Completer<void>()..complete(), own]);
+    final taught = teach(controller, 'zonk');
+    while (lessons.reads.isNotEmpty) {
+      await Future<void>.delayed(Duration.zero);
+    }
+    await repos.wordingLessons.teach(
+      text: 'synced',
+      figures: [_swing],
+      form: DanceForm.contra,
+    );
+    await controller.load();
+    own.complete();
+    await taught;
+    expect(lines(controller), unorderedEquals(['zork', 'zonk', 'synced']));
+  });
 
   test('may be let go while it reads', () async {
     final repos = openTestRepositories();

@@ -44,9 +44,12 @@ import 'package:compendium_app/src/data/sync_writer_lifecycle_scope.dart';
 import 'package:compendium_app/src/data/track_history_for_all_callers_scope.dart';
 import 'package:compendium_app/src/data/walkthrough_snippet_library_controller.dart';
 import 'package:compendium_app/src/data/walkthrough_snippet_library_scope.dart';
+import 'package:compendium_app/src/data/wording_lessons_controller.dart';
+import 'package:compendium_app/src/data/wording_lessons_scope.dart';
 import 'package:compendium_app/src/diagnostics/crash_reporter.dart';
 import 'package:compendium_app/src/diagnostics/error_log.dart';
 import 'package:compendium_app/src/screens/glossary/custom_figures_screen.dart';
+import 'package:compendium_app/src/screens/explained_lines_screen.dart';
 import 'package:compendium_app/src/screens/settings/device_sync_section.dart';
 import 'package:compendium_app/src/screens/settings/settings_search.dart';
 import 'package:compendium_app/src/screens/settings/settings_section.dart';
@@ -166,6 +169,9 @@ _pumpSettings(
 
   /// Turns "Confirm before delete" on for the screen.
   bool confirmBeforeDelete = false,
+
+  /// Wires a [WordingLessonsScope] around the screen when given.
+  WordingLessonsController? wordingLessons,
 
   /// Wires a [ShowCustomFiguresScope] around the screen when given.
   ValueNotifier<bool>? showCustomFigures,
@@ -298,13 +304,19 @@ _pumpSettings(
           final payScoped = showProgramPay == null
               ? scoped
               : ShowProgramPayScope(notifier: showProgramPay, child: scoped!);
-          final child = textScale == 1
+          final lessonsScoped = wordingLessons == null
               ? payScoped
+              : WordingLessonsScope(
+                  controller: wordingLessons,
+                  child: payScoped!,
+                );
+          final child = textScale == 1
+              ? lessonsScoped
               : MediaQuery(
                   data: MediaQuery.of(
                     context,
                   ).copyWith(textScaler: TextScaler.linear(textScale)),
-                  child: payScoped!,
+                  child: lessonsScoped!,
                 );
           return RepositoriesScope(
             repositories: repos,
@@ -1055,6 +1067,36 @@ void main() {
       await tester.tap(shorthands);
       await tester.pumpAndSettle();
       expect(find.byType(ShorthandMappingsScreen), findsOneWidget);
+    });
+
+    testWidgets('Learned figures says how many there are, and opens them', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      final lessons = WordingLessonsController(repos.wordingLessons);
+      addTearDown(lessons.dispose);
+      await _pumpSettings(tester, wordingLessons: lessons);
+      await openDialect(tester);
+      final row = find.byKey(const ValueKey('dialect-explained-lines'));
+      Finder text(String text) =>
+          find.descendant(of: row, matching: find.text(text));
+      expect(text('Learned figures'), findsOneWidget);
+      expect(
+        text("Figures you've taught the app to understand"),
+        findsOneWidget,
+      );
+
+      await lessons.teach(
+        text: 'zork',
+        figures: [Figure(move: 'swing')],
+        form: DanceForm.contra,
+      );
+      await tester.pumpAndSettle();
+      expect(text('1 learned figure'), findsOneWidget);
+      await tester.ensureVisible(row);
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+      expect(find.byType(ExplainedLinesScreen), findsOneWidget);
     });
 
     testWidgets('renders every preset as a read-only row with a badge', (

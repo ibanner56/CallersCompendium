@@ -141,7 +141,7 @@ deleted, Import, and Backup & restore.
 - **Confirm before delete** (off) — asks before a delete you can undo: a dance
   or program from its **⋮** menu, its own screen or Collection's selection
   mode, and a venue, custom field, tag, author, source, shorthand, dialect,
-  custom theme, walkthrough snippet, matrix column, program template, saved
+  custom theme, walkthrough snippet, learned figure, matrix column, program template, saved
   search or event rule. Difficulty levels delete immediately with **Undo**,
   even with this setting on; a level used by a live dance cannot be deleted.
   Swiping a row reveals **Delete**; tapping it deletes without another prompt.
@@ -745,6 +745,9 @@ customizing them.
 - **Figure shorthands** — short tokens that insert one or more figures when you
   type them in a figure's **Move** box. See
   [Figure shorthands](./authoring.md#figure-shorthands).
+- **Learned figures** — the lines you have created a rule for, to change or delete,
+  and the abbreviations the app worked out from them. See
+  [Review your learned figures](./authoring.md#review-your-learned-figures).
 - **Walkthrough snippets** — your saved per-figure walkthrough wording.
   Review and edit the defaults reused by matching figures here. The first
   nonblank instruction for a recognized figure is saved when you leave its

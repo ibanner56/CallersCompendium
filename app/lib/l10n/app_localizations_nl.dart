@@ -12924,7 +12924,7 @@ class AppLocalizationsNl extends AppLocalizations {
       'Zo is de regel gelezen. Verbeter wat niet klopt en sla dan op.';
 
   @override
-  String get lineReadingTitle => 'Waarom dit figuur is gekozen';
+  String get lineReadingTitle => 'Waarom deze figuur is gekozen';
 
   @override
   String lineReadingBuiltIn(String line) {
@@ -12952,7 +12952,7 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
-  String get lineReadingChanged => 'Je hebt het figuur sindsdien gewijzigd.';
+  String get lineReadingChanged => 'Je hebt de figuur sindsdien gewijzigd.';
 
   @override
   String get lineReadingReadAs => 'Resultaat';
@@ -12963,16 +12963,97 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
-  String get lineReadingName => 'naam van het figuur';
+  String get lineReadingName => 'naam van de figuur';
 
   @override
-  String get lineReadingNote => 'toegevoegd aan de notitie van het figuur';
+  String get lineReadingNote => 'toegevoegd aan de notitie van de figuur';
 
   @override
   String get lineReadingUnused => 'geen overeenkomst gevonden';
 
   @override
   String get lineReadingCorrect => 'Corrigeren…';
+
+  @override
+  String get explainLineLessonHelp =>
+      'Dit is de opgeslagen herkenningsregel voor deze figuur. Pas aan wat je wilt en sla dan op.';
+
+  @override
+  String get explainedLinesTitle => 'Geleerde figuren';
+
+  @override
+  String get explainedLinesSettingsEmpty =>
+      'Figuren die je de app hebt leren begrijpen';
+
+  @override
+  String explainedLinesSettingsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count geleerde figuren',
+      one: '1 geleerde figuur',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get explainedLinesIntro =>
+      'Deze regels, en regels die erop lijken, worden herkend als de figuren die je hebt gekozen.';
+
+  @override
+  String get explainedLinesEmptyTitle => 'Geen geleerde figuren';
+
+  @override
+  String get explainedLinesEmptyBody =>
+      'Als je een figuur invoert die de app niet herkent, kun je de app leren die voortaan te begrijpen. De herkenningsregel staat daarna hier.';
+
+  @override
+  String get explainedLinesActionsTooltip => 'Meer opties';
+
+  @override
+  String explainedLinesUnreadable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Deze versie van de app kan $count gedefinieerde figuren of herkenningsregels niet lezen. Een nieuwere versie kan dat misschien wel.',
+      one:
+          'Deze versie van de app kan 1 gedefinieerde figuur of herkenningsregel niet lezen. Een nieuwere versie kan dat misschien wel.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get explainedLinesWordsTitle => 'Geleerde afkortingen';
+
+  @override
+  String get explainedLinesWordsHelp =>
+      'Deze afkortingen zijn automatisch uit de herkenningsregels hierboven afgeleid. Bewerk de herkenningsregel waar een afkorting vandaan komt om die te verbeteren.';
+
+  @override
+  String explainedLinesWordsFrom(String lessons) {
+    return 'Bron: $lessons';
+  }
+
+  @override
+  String explainedLinesWord(String word, String meaning) {
+    return '“$word”: $meaning';
+  }
+
+  @override
+  String explainedLinesWordsFromMore(String lessons, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Bron: $lessons en $count andere regels',
+      one: 'Bron: $lessons en 1 andere regel',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get explainedLinesNotChanged =>
+      'Je wijzigingen konden niet worden opgeslagen. Probeer het opnieuw.';
 
   @override
   String get shorthandsCompoundIntro =>

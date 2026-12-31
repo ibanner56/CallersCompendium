@@ -18277,6 +18277,96 @@ abstract class AppLocalizations {
   /// **'Correct…'**
   String get lineReadingCorrect;
 
+  /// Help on the screen where the user changes what they said a line of text means, above the figures they chose for it (ADR-015).
+  ///
+  /// In en, this message translates to:
+  /// **'This is the saved rule for this figure. Make any changes, then save.'**
+  String get explainLineLessonHelp;
+
+  /// Title of the settings row and screen that list the lines of text whose meaning the user has told the app (ADR-015). Matches syncWordingLessonLabel, in the plural.
+  ///
+  /// In en, this message translates to:
+  /// **'Learned figures'**
+  String get explainedLinesTitle;
+
+  /// Subtitle of the settings row for the learned figures when there are none.
+  ///
+  /// In en, this message translates to:
+  /// **'Figures you\'ve taught the app to understand'**
+  String get explainedLinesSettingsEmpty;
+
+  /// Subtitle of the settings row for the learned figures. {count} is how many there are.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 learned figure} other{{count} learned figures}}'**
+  String explainedLinesSettingsCount(int count);
+
+  /// Text at the top of the screen that lists the explained lines.
+  ///
+  /// In en, this message translates to:
+  /// **'These lines, and lines similar to them, are recognized as the figures you chose.'**
+  String get explainedLinesIntro;
+
+  /// Heading of the empty list of learned figures.
+  ///
+  /// In en, this message translates to:
+  /// **'No learned figures'**
+  String get explainedLinesEmptyTitle;
+
+  /// Text of the empty list of learned figures: how to get one.
+  ///
+  /// In en, this message translates to:
+  /// **'When you enter a figure that the app doesn\'t recognize, you can teach the app to understand it in the future. The rule then appears here.'**
+  String get explainedLinesEmptyBody;
+
+  /// Tooltip of the menu button on a row of the list of learned figures.
+  ///
+  /// In en, this message translates to:
+  /// **'More options'**
+  String get explainedLinesActionsTooltip;
+
+  /// Notice under the list of learned figures when some are stored in a form this version of the app cannot read, for example because another device has a newer version. {count} is how many.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{This version of the app can\'t read 1 defined figure or rule. A newer version may be able to.} other{This version of the app can\'t read {count} defined figures or rules. A newer version may be able to.}}'**
+  String explainedLinesUnreadable(int count);
+
+  /// Heading on the screen of learned figures, above the abbreviations the app has worked out from them.
+  ///
+  /// In en, this message translates to:
+  /// **'Learned abbreviations'**
+  String get explainedLinesWordsTitle;
+
+  /// Text under the heading of the abbreviations the app has worked out from the explained lines. They cannot be edited themselves.
+  ///
+  /// In en, this message translates to:
+  /// **'These abbreviations were identified automatically from the rules above. To correct one, edit the rule it comes from.'**
+  String get explainedLinesWordsHelp;
+
+  /// Which explained lines an abbreviation was worked out from, under the abbreviation. {lessons} is one or more explained lines, already in quotation marks and joined with commas.
+  ///
+  /// In en, this message translates to:
+  /// **'Source: {lessons}'**
+  String explainedLinesWordsFrom(String lessons);
+
+  /// An abbreviation the app has worked out from the explained lines, in the list of them. {word} is the abbreviation, {meaning} the word it stands for.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{word}\": {meaning}'**
+  String explainedLinesWord(String word, String meaning);
+
+  /// Which explained lines an abbreviation was worked out from, when there are too many to name them all. {lessons} is the first few of them, already in quotation marks and joined with commas; {count} is how many are not named.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Source: {lessons} and 1 more line} other{Source: {lessons} and {count} more lines}}'**
+  String explainedLinesWordsFromMore(String lessons, int count);
+
+  /// Error on the screen of learned figures when what the user changed about a line could not be stored; it stays as it was.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save your changes. Try again.'**
+  String get explainedLinesNotChanged;
+
   /// Explains the compound shorthands section.
   ///
   /// In en, this message translates to:
