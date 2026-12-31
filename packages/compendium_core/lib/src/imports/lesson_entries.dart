@@ -35,6 +35,7 @@ const int maxAddedWords = 6;
 List<LessonEntry> lessonEntries(Iterable<TaughtLesson> lessons) {
   final lines = [for (final lesson in lessons) _Line(lesson)];
   final entries = <String, _Line>{};
+  final sizes = <(String, int)>{};
   final additions = <_Line, List<(_Line, String)>>{};
   // The shorter first, so that what a line adds to has been seen. A stable sort,
   // so that of two alike the earlier is.
@@ -44,10 +45,11 @@ List<LessonEntry> lessonEntries(Iterable<TaughtLesson> lessons) {
     compare: (a, b) => a.words.length.compareTo(b.words.length),
   );
   for (final line in shortestFirst) {
-    final (:base, :words) = _baseOf(line, entries);
+    final (:base, :words) = _baseOf(line, entries, sizes);
     if (base == null) {
       entries.putIfAbsent(line.key(line.words), () => line);
       additions[line] = [];
+      sizes.add((line._moves, line.words.length));
     } else {
       additions[base]!.add((line, words));
     }
@@ -66,9 +68,15 @@ List<LessonEntry> lessonEntries(Iterable<TaughtLesson> lessons) {
 }
 
 /// The line of [entries] that [line] is with some words more, and those words.
-({_Line? base, String words}) _baseOf(_Line line, Map<String, _Line> entries) {
+/// [sizes] is which moves and numbers of words they have.
+({_Line? base, String words}) _baseOf(
+  _Line line,
+  Map<String, _Line> entries,
+  Set<(String, int)> sizes,
+) {
   final all = line.words;
   for (var added = 1; added <= maxAddedWords && added < all.length; added++) {
+    if (!sizes.contains((line._moves, all.length - added))) continue;
     // From the end, where words are mostly added.
     for (var at = all.length - added; at >= 0; at--) {
       final rest = [...all.take(at), ...all.skip(at + added)];

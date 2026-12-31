@@ -132,8 +132,17 @@ class WordingLessonRepository {
       final readable = [...held.map((stored) => stored.taught).nonNulls];
       final others = held.length - readable.length;
       final before = lessonEntries(readable).length + others;
-      final after = lessonEntries([...readable, added]).length + others;
-      if (after > wordingLessonMaxCount && after > before) {
+      final entries = lessonEntries([...readable, added]);
+      final after = entries.length + others;
+      // One that overlaps another can always be taught, also where that parts
+      // two that were in one entry.
+      final joins = entries.any(
+        (entry) =>
+            entry.additions.isNotEmpty &&
+            (entry.lesson == added ||
+                entry.additions.any((line) => line.lesson == added)),
+      );
+      if (after > wordingLessonMaxCount && after > before && !joins) {
         throw const WordingLessonLimitReached();
       }
     }

@@ -606,7 +606,8 @@ The maintainer answered these on 31 December 2026, after the research of stage 6
     call*: a line that only adds to an added one has an entry of its own, so that
     each row says what it adds to the line at the top.
 19. **What the limit counts.** Those entries, or lines? **Answer: entries.** A line
-    that joins an entry can always be taught.
+    that joins an entry can always be taught. So deleting only an added line makes no
+    room, and the added lines of a deleted one count by themselves.
 20. **Timing on a phone.** The maintainer asked for a Linux build to be timed
     instead, for how one version compares with another.
 21. **Corrections when the list is full.** **Answer: remember them**, even past the
@@ -617,7 +618,8 @@ The maintainer answered these on 31 December 2026, after the research of stage 6
     then, the other rules that read other lines, and the abbreviations it no longer
     knows (`LearnedWordings.effectOfRemoving`). *Author's call*: lines like the
     deleted one that are then not read at all aren't mentioned, since that is what
-    deleting it means; nor is a change of what the app would only suggest.
+    deleting it means; nor is a change of what the app would only suggest, nor a line
+    that two rules disagreed about, which the one left then reads.
 23. **Words for a ricochet.** Should the app know phrases such as `larks ricochet`
     from the start? **Answer: yes, where they name the dancers.** They are read as
     part of a hey that the app or a lesson reads without them. *Author's calls*: only

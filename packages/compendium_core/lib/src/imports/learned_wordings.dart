@@ -60,6 +60,7 @@ import 'free_text_entry.dart' show maxFreeTextEntryLength;
 import 'hey_ricochets.dart';
 import 'shorthand_mappings.dart'
     show ShorthandMappings, maxShorthandTargetFigures;
+import 'structured_draft.dart' show customFigure;
 
 /// Most words of a line, or of a stretch of one between counts, that lessons
 /// are matched against, where punctuation between two figures counts as one. A
@@ -830,7 +831,12 @@ class LearnedWordings {
           ? (figures: own, learned: null)
           : (figures: read.figures, learned: read);
     }
-    if (!leavesLineUnread(own)) return (figures: own, learned: null);
+    if (!leavesLineUnread(own)) {
+      return likeOthers
+          ? _correctedButForRicochets(line, dialect, builtIn, barsOf: barsOf) ??
+                (figures: own, learned: null)
+          : (figures: own, learned: null);
+    }
     final spelled = spellOut ? _readSpelledOut(line, dialect, builtIn) : null;
     if (spelled != null &&
         // Not over a doubt that a lesson leaves: only over what its line says
@@ -876,14 +882,7 @@ class LearnedWordings {
     final taken = takeNamedRicochets(line, dialect: dialect);
     if (taken == null) return null;
     final (:figures, :learned) = read(taken.rest);
-    if (learned == null ||
-        _byWords.values.flattened.any(
-          (taught) =>
-              taught.lesson.exactOnly &&
-              learned.lessonIds.contains(taught.lesson.id),
-        )) {
-      return null;
-    }
+    if (learned == null || _isForLineOnly(learned)) return null;
     final ricocheted = withNamedRicochets(figures, taken.ricochets);
     if (ricocheted == null) return null;
     return (
@@ -894,6 +893,45 @@ class LearnedWordings {
       ),
     );
   }
+
+  /// What [line], which the app's own reader reads, says where the caller has
+  /// corrected how that reads it without its ricochets: the hey of the correction
+  /// with them, or else nothing, so that they are asked. Null where they have not.
+  ResolvedLine? _correctedButForRicochets(
+    String line,
+    Dialect? dialect,
+    List<Figure> Function(String line) builtIn, {
+    int? Function(String line)? barsOf,
+  }) {
+    final taken = takeNamedRicochets(line, dialect: dialect);
+    if (taken == null) return null;
+    ResolvedLine read(String line) =>
+        _resolveWhole(line, dialect, builtIn, barsOf: barsOf);
+    final plain = read(taken.rest);
+    if (plain.learned == null ||
+        _isForLineOnly(plain.learned!) ||
+        _sameMeaning(_taxonomy, plain.figures, builtIn(taken.rest))) {
+      return null;
+    }
+    final counted = _splitCount(line);
+    return _withRicochets(line, dialect, read) ??
+        (
+          figures: [
+            customFigure(
+              counted.text,
+              beats: counted.beats,
+              origin: CustomOrigin.importGap,
+            ),
+          ],
+          learned: null,
+        );
+  }
+
+  /// Whether a lesson for one line only is among those of [reading].
+  bool _isForLineOnly(LearnedReading reading) => _byWords.values.flattened.any(
+    (taught) =>
+        taught.lesson.exactOnly && reading.lessonIds.contains(taught.lesson.id),
+  );
 
   /// What the words of each of [ricochets] say of [hey].
   List<LearnedPiece> _ricochetPieces(

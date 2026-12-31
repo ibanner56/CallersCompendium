@@ -753,7 +753,9 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
     (database rows), and shorthands, dialects, custom themes, walkthrough
     snippets, learned figures and matrix columns (settings values; Undo writes the removed
     entry back). It asks first only through `confirmDeleteIfEnabled`, when
-    *Confirm before delete* is on.
+    *Confirm before delete* is on, or when the delete changes something the
+    caller can't see there (`effects`), as deleting a learned figure can change
+    how other lines are read (ADR-015 §8, question 22).
   - A delete nothing can bring back confirms every time through
     `confirmPermanentDelete`, which adds "This can't be undone." and is not
     switched off by *Confirm before delete*.

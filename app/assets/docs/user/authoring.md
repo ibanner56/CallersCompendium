@@ -1572,7 +1572,9 @@ Dances you already have stay as they are when you change or delete a rule here.
 
 The app keeps up to 1,000 rules. A line shown under another doesn't count, so you can
 always add those. At that limit it can't save a rule for another line
-until you delete one here. If you correct how a line was read, it still remembers
+until you delete one here, with any shown under it: deleting only a line shown under
+another makes no room, and if you delete only the line at the top, those under it
+count by themselves. If you correct how a line was read, it still remembers
 that.
 
 #### Keep words in brackets as a note

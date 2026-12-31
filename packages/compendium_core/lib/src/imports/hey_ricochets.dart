@@ -10,7 +10,9 @@ typedef NamedRicochet = ({String words, String who, Set<int>? times});
 
 /// [line] without the ricochets that it names the dancers of (`…, larks
 /// ricochet`, `(robins ricochet second time)`), and those. Null when it has none,
-/// or one that says more than who and when (`larks ricochet back to partner`).
+/// or one that says more than who and when (`larks ricochet back to partner`),
+/// also in the brackets it is in (`(no larks ricochet)`): taken for a note, what
+/// is left of those would no longer say what it did.
 ({String rest, List<NamedRicochet> ricochets})? takeNamedRicochets(
   String line, {
   Dialect? dialect,
@@ -36,16 +38,11 @@ typedef NamedRicochet = ({String words, String who, Set<int>? times});
     }
     if (who == null) return null;
     final start = match.start + before.lastIndexOf(said);
-    var lead = line.substring(from, start).replaceFirst(_leadIn, '');
-    var end = match.end;
-    // Brackets around just this go with it.
-    if (_openAtEnd.hasMatch(lead) &&
-        _closeAtStart.hasMatch(line.substring(end))) {
-      lead = lead.replaceFirst(_openAtEnd, '');
-      end += _closeAtStart.firstMatch(line.substring(end))!.end;
-    }
-    rest.write(lead.replaceFirst(_separatorAtEnd, ''));
-    from = end;
+    final lead = line.substring(from, start).replaceFirst(_leadIn, '');
+    rest
+      ..write(lead.replaceFirst(_separatorAtEnd, ''))
+      ..write(_taken);
+    from = match.end;
     ricochets.add((
       words: line.substring(start, match.end).trim(),
       who: who,
@@ -58,7 +55,14 @@ typedef NamedRicochet = ({String words, String who, Set<int>? times});
     ));
   }
   rest.write(line.substring(from));
-  final text = rest.toString().trim();
+  // Brackets around nothing else go with them.
+  final outside = rest.toString().replaceAll(_emptied, '');
+  if (_brackets
+      .allMatches(outside)
+      .any((bracket) => bracket.group(0)!.contains(_taken))) {
+    return null;
+  }
+  final text = outside.replaceAll(_taken, '').trim();
   return text.isEmpty ? null : (rest: text, ricochets: ricochets);
 }
 
@@ -125,7 +129,7 @@ const Set<String> _roles = {'role1s', 'role2s'};
 /// Up to four words, `ricochet`, and at which time. Something has to end it, so
 /// that no word after it is passed over.
 final RegExp _ricochet = RegExp(
-  r"((?:[\w'’]+[ \t]+){1,4})ricochet(?:s|ing)?"
+  r"((?:(?!ricochet)[\w'’]+[ \t]+){1,4})ricochet(?:s|ing)?"
   r'(?:[ \t]+(?:the[ \t]+)?(first|1st|second|2nd|both)[ \t]+times?)?'
   r'(?=\s*(?:$|[,;.)\](\[]|(?:and|&)\s))',
   caseSensitive: false,
@@ -138,5 +142,12 @@ final RegExp _leadIn = RegExp(
   caseSensitive: false,
 );
 final RegExp _separatorAtEnd = RegExp(r'\s*[,;:–—-]?\s*$');
-final RegExp _openAtEnd = RegExp(r'\s*[(\[]\s*$');
-final RegExp _closeAtStart = RegExp(r'^\s*[)\]]');
+
+/// Stands where a ricochet was.
+const String _taken = '\uE000';
+
+/// Brackets that held only ricochets, and any brackets, closed or not.
+final RegExp _emptied = RegExp(
+  '\\s*[(\\[](?:[\\s,;.]*$_taken)+[\\s,;.]*[)\\]]',
+);
+final RegExp _brackets = RegExp(r'[(\[][^)\]]*');

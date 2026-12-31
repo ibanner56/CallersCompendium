@@ -18,6 +18,15 @@ void main() {
       ('half hey, robins start right, larks ricochet', '2'),
       ('half hey, robins start right - robins ricochet', '1'),
       ('larks start a half hey (with the ladies ricocheting) (8)', '2'),
+      ('robins start half hey right (larks ricochet, robins ricochet)', '1 2'),
+      (
+        'robins start half hey right, larks ricochet and robins ricochet',
+        '1 2',
+      ),
+      (
+        'robins start half hey right [larks ricochet and robins ricochet]',
+        '1 2',
+      ),
       ('robins start full hey right, larks ricochet second time', '4'),
       ('robins start full hey right, ladies ricochet both times', '1 3'),
       (
@@ -32,6 +41,33 @@ void main() {
       // A line of the caller's own files is read alike.
       expect(ricochets(parseFigureLineFanOut(line)!), slots, reason: line);
     }
+  });
+
+  test('brackets that say anything else of one are a note, whole', () {
+    for (final remark in [
+      'no larks ricochet',
+      'without larks ricochet',
+      'don\'t let larks ricochet',
+      'maybe larks ricochet',
+      'robins or larks ricochet',
+      'robins and larks ricochet',
+      'larks ricochet or robins ricochet',
+      'no larks ricochet, robins ricochet',
+      'larks ricochet, not robins',
+    ]) {
+      for (final (open, close) in [('(', ')'), ('[', ']')]) {
+        final line = 'robins start half hey right $open$remark$close';
+        final figure = parseFreeTextFigureEntry(line).single;
+        expect(ricochets(figure), anyOf('', 'custom'), reason: line);
+        expect(takeNamedRicochets(line), isNull, reason: line);
+      }
+    }
+    expect(
+      parseFreeTextFigureEntry(
+        'robins start half hey right (no larks ricochet)',
+      ).single.note,
+      'no role1s ricochet',
+    );
   });
 
   test('but none that leaves something open or says more', () {
@@ -119,6 +155,43 @@ void main() {
         expect(resolve(taught(), line).learned, isNull, reason: line);
       }
     });
+  });
+
+  test('what the caller corrected of the hey is not read past', () {
+    const line = 'robins start half hey right';
+    ResolvedLine resolve(List<Figure> figures, String line) => LearnedWordings(
+      [
+        WordingLesson(
+          id: 'hey',
+          text: 'robins start half hey right',
+          figures: figures,
+        ),
+      ],
+      taxonomy: contraTaxonomy,
+    ).resolve(line, builtIn: parseFreeTextFigureEntry);
+    final left = testFigure(
+      move: 'hey',
+      params: {
+        ...parseFreeTextFigureEntry(line).single.params,
+        'shoulder': 'left',
+      },
+    );
+    final hey = resolve([left], '$line, larks ricochet');
+    expect(hey.figures.single.params['shoulder'], 'left');
+    expect(ricochets(hey.figures.single), '2');
+    expect(hey.learned?.lessonIds, ['hey']);
+    // One that is no hey can't have it, so the caller is asked.
+    final swing = testFigure(move: 'swing', params: {'who': 'partners'});
+    final asked = resolve([swing], '$line, larks ricochet (8)');
+    expect(asked.figures.single.customOrigin, CustomOrigin.importGap);
+    expect(asked.figures.single.params['beats'], 8);
+    expect(asked.learned, isNull);
+    // Nothing was corrected here.
+    final same = resolve(
+      parseFreeTextFigureEntry(line),
+      '$line, larks ricochet',
+    );
+    expect(ricochets(same.figures.single), '2');
   });
 
   test('the words are matched with the ricochet they set', () {
