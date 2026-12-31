@@ -2517,7 +2517,8 @@ left custom.
   - A ricochet, a pull by, a turn by a pair at the ends, a clause after
     the turn and a `[with …]` stay custom.
 - Re-check unrecognized figures does not read a stored broken hey: it
-  upgrades one figure to one figure.
+  upgrades one figure to one figure, but for a line the caller has explained
+  (ADR-015).
 
 Measured on the full-permission corpus against `main` at 8b8cf9e2c: 60
 dances change and 62 custom figures become a hey and a turn (custom figures

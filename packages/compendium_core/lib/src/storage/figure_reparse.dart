@@ -24,8 +24,8 @@ class FigureReparseOutcome {
   /// input list, unchanged (identity preserved so callers can skip writes).
   final List<Figure> figures;
 
-  /// Number of figures that were import-gap customs at input and now parse to
-  /// a structured taxonomy move.
+  /// Number of figures that were import-gap customs at input and are now read,
+  /// each counted once however many figures it became.
   final int upgradedCount;
 
   bool get changed => upgradedCount > 0;

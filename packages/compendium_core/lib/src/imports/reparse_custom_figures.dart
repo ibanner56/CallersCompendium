@@ -52,9 +52,9 @@ const int maxReparseTextLength = 2000;
 /// Re-runs the fan-out parser ([parseFigureLineFanOut]), after the Caller's
 /// Box reading of a move with trailing facing or shape clauses
 /// ([lineWithTrailingFacings]), over the stored text of
-/// every [CustomOrigin.importGap] custom figure in [figures], upgrading in place
-/// any that now map to a structured taxonomy move. In a Caller's Box dance
-/// ([source]) that import's own reader reads the line instead
+/// every [CustomOrigin.importGap] custom figure in [figures], upgrading any that
+/// now map to a structured taxonomy move, or that the caller's [lessons] read.
+/// In a Caller's Box dance ([source]) that import's own reader reads the line instead
 /// ([_callersBoxLine]).
 ///
 /// This is the local-first heart of issue #417: an import-gap custom only ever
@@ -76,7 +76,9 @@ const int maxReparseTextLength = 2000;
 /// - Only figures with `isCustom && customOrigin == CustomOrigin.importGap` are
 ///   ever considered. [CustomOrigin.userEntered] customs and structured figures
 ///   pass through byte-identical — this is the whole point of the #398 flag.
-/// - A figure is replaced ONLY when its re-parse yields a non-null, non-custom
+/// - A figure that the caller's [lessons] read is replaced by the figures they
+///   give, which can be several and move the ones after them (below).
+/// - Any other figure is replaced, by one figure, ONLY when its re-parse yields a non-null, non-custom
 ///   figure of the dance's own form ([figureFitsForm] for [taxonomy]'s form):
 ///   a square's line is never upgraded to a contra call by the square
 ///   dance's own reading. The one exception is a figure borrowed from

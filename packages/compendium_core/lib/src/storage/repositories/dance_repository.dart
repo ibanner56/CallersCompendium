@@ -3941,9 +3941,8 @@ class DanceRepository {
 
   /// Read-only dry-run for the #417 "re-check custom figures" flow: scans every
   /// non-deleted dance and returns a [CustomReparsePreview] for each one that
-  /// has at least one import-gap custom figure whose stored text now parses to
-  /// a structured taxonomy move. Dances with nothing to upgrade are omitted, so
-  /// an empty result means "nothing to do". Writes nothing.
+  /// has at least one import-gap custom figure that [reparse] now reads. Dances
+  /// with nothing to upgrade are omitted, so an empty result means "nothing to do". Writes nothing.
   ///
   /// Reads only the dance columns the re-parse needs (`id`, `title`, `form`,
   /// `meter`, `phrase_structure`, `formation_shape`, `figures_json`), plus every dance's
@@ -4074,8 +4073,9 @@ class DanceRepository {
   }
 
   /// Applies the #417 re-parse to the dances in [ids], upgrading import-gap
-  /// custom figures whose stored text now maps to a structured move. Only the
-  /// individual upgraded figures are rewritten (in place); every other field —
+  /// custom figures that [reparse] now reads. Only the individual upgraded
+  /// figures are rewritten, one of them possibly as several where the caller's
+  /// lessons read it (ADR-015), which moves the ones after it; every other field —
   /// tags, rating, tunes, notes, custom fields, author/program links, id,
   /// favorite/updated status, and all non-import-gap figures — is preserved
   /// exactly, because each dance is rewritten via [Dance.copyWith] through the
