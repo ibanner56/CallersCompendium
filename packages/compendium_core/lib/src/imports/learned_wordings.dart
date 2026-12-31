@@ -509,6 +509,34 @@ class LearnedWordings {
   final List<_Pattern> _patterns;
   final bool _keepRemarks;
 
+  /// The places in [_patterns] of those that need a word, by the rarest of the
+  /// words that each needs, so that a line is matched only with patterns that may
+  /// read it.
+  late final Map<String, List<int>> _byNeed = () {
+    final needs = [for (final pattern in _patterns) pattern.neededWords];
+    final times = <String, int>{};
+    for (final word in needs.flattened) {
+      times.update(word, (n) => n + 1, ifAbsent: () => 1);
+    }
+    final byNeed = <String, List<int>>{};
+    for (final (i, words) in needs.indexed) {
+      var rarest = words.first;
+      for (final word in words) {
+        if (times[word]! < times[rarest]!) rarest = word;
+      }
+      (byNeed[rarest] ??= []).add(i);
+    }
+    return byNeed;
+  }();
+
+  /// The patterns that may read [line], in the order of [_patterns].
+  Iterable<_Pattern> _patternsFor(_SpelledLine line) {
+    final places = [
+      for (final word in line.words.words.toSet()) ...?_byNeed[word],
+    ]..sort();
+    return places.map((i) => _patterns[i]);
+  }
+
   /// These lessons and what they say of their lines without the remark
   /// ([_lessonWithoutRemark]), for reading lines without theirs. The caller's own
   /// lesson for such a line comes first, and two that disagree say nothing.
@@ -596,9 +624,12 @@ class LearnedWordings {
     bool inParts = true,
     bool mayKeepRemark = true,
   }) {
+    // A line and its parts are asked for many times over, and reading one is most
+    // of the work.
+    final own = <String, List<Figure>>{};
     ResolvedLine read(LearnedWordings lessons, String line) => lessons._resolve(
       line,
-      builtIn: builtIn,
+      builtIn: (line) => own[line] ??= builtIn(line),
       barsOf: barsOf,
       shorthands: shorthands,
       dialect: dialect,
@@ -907,7 +938,7 @@ class LearnedWordings {
   List<_Candidate> _candidates(_Line line, int beats) {
     final spelled = line.spellOut(_words);
     final found = <_Candidate>[];
-    for (final pattern in _patterns) {
+    for (final pattern in _patternsFor(spelled)) {
       final words = spelled.forFigures(pattern.taught.figures.length);
       final match = pattern.match(words.words);
       if (match == null) continue;
@@ -1247,10 +1278,8 @@ class LearnedWordings {
     for (final MapEntry(key: param, value: spec) in specs.entries) {
       final key = (figure: 0, param: param);
       if (states(key) || spec.kind == ParamKind.beats) continue;
-      final others = {
-        for (final value in paramDomain(spec) ?? const <Object>{})
-          _beatsWith(_taxonomy, figure, param, value),
-      };
+      // Only some of the counts below ask for them.
+      late final others = _vocabulary.beatsWithOthers(figure, param, spec);
       final isAmount =
           _kindOf(param, spec) == _Kind.amount &&
           values[param] != ParamVocab.unspecified;
@@ -1299,9 +1328,10 @@ Figure? _scaled(Figure figure, int to, int from) {
   );
 }
 
-/// The usual beats of [figure] with [param] at [value].
+/// The usual beats of [figure], which has its usual ones, with [param] at
+/// [value].
 int _beatsWith(Taxonomy taxonomy, Figure figure, String param, Object value) {
-  final params = {..._withUsualBeats(taxonomy, figure).params};
+  final params = {...figure.params};
   final move = applyParamChange(
     taxonomy,
     move: figure.move,
@@ -1851,6 +1881,20 @@ class _Vocabulary {
 
   final Taxonomy taxonomy;
   final Map<(String, ParamSpec), Map<String, Object>> _phrases = {};
+
+  final Map<(Figure, String), Set<int>> _beatsWithOthers = {};
+
+  /// The usual beats of [figure] with each value that [param] can have. Asked of
+  /// the same figures by many lines, and slow to work out.
+  Set<int> beatsWithOthers(Figure figure, String param, ParamSpec spec) {
+    final usual = _withUsualBeats(taxonomy, figure);
+    // Enough for the figures of many lines, and never more than a few hundred kB.
+    if (_beatsWithOthers.length > 2000) _beatsWithOthers.clear();
+    return _beatsWithOthers[(usual, param)] ??= {
+      for (final value in paramDomain(spec) ?? const <Object>{})
+        _beatsWith(taxonomy, usual, param, value),
+    };
+  }
 
   /// Every word of a move's or an alias's name.
   late final Set<String> nameWords = {
@@ -2621,6 +2665,13 @@ class _Pattern {
     for (final (i, word) in _alignment.words.indexed)
       if (!_alignment.stated.any((p) => p.start <= i && i < p.end)) word,
   ];
+
+  /// The words that every line the pattern reads holds, but for punctuation.
+  Set<String> get neededWords => {
+    for (final place in _places)
+      for (final word in place.words)
+        if (word != _part) word,
+  };
 
   Taxonomy get _taxonomy => _vocabulary.taxonomy;
 
