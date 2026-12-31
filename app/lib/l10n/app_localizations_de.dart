@@ -12958,6 +12958,52 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String unreadLinesAskTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Zeilen wurden nicht erkannt',
+      one: '1 Zeile wurde nicht erkannt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String unreadLinesAskBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Wähle jetzt Figuren dafür, oder behalte sie als Text.',
+      one: 'Wähle jetzt eine Figur dafür, oder behalte sie als Text.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get unreadLinesAskNotNow => 'Nicht jetzt';
+
+  @override
+  String get unreadLinesAskReview => 'Zeilen prüfen';
+
+  @override
+  String get unreadLinesTitle => 'Nicht erkannte Figuren';
+
+  @override
+  String get unreadLinesIntro =>
+      'Wähle eine Zeile aus, um ihre Figur zu wählen. Die häufigsten Zeilen stehen oben. Zeilen, denen du keine Figur zuordnest, bleiben als Text erhalten.';
+
+  @override
+  String unreadLinesTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Kommt $count-mal vor',
+      one: 'Kommt 1-mal vor',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get explainLineCorrectHelp =>
       'So wurde die Zeile gelesen. Korrigiere, was nicht stimmt, und speichere.';
 

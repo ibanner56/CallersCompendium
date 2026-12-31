@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../editor/figure_draft.dart';
+import '../editor/line_reading.dart';
+import '../screens/explain_line_screen.dart' show LineInDance;
 import '../theme/app_motion.dart';
 import '../theme/app_spacing.dart';
 import 'confirm_discard_changes.dart';
@@ -16,6 +18,9 @@ class FigureTextLineReading {
     required this.drafts,
     required this.unrecognized,
     this.figures,
+    this.taught = const {},
+    this.readFrom,
+    this.inDance,
     this.joinsAbove = false,
   });
 
@@ -33,6 +38,17 @@ class FigureTextLineReading {
   /// The figures [drafts] were made of, or null for a compound or own-figure
   /// shorthand, which makes its rows itself.
   final List<Figure>? figures;
+
+  /// Which of [figures], by position, are a lesson's ([LearnedReading.taught]).
+  final Set<int> taught;
+
+  /// Works out what [drafts] say they were read from ([FigureDraft.readFrom]).
+  /// It takes another reading of the line, so it isn't done as the text is typed.
+  final LineReading Function()? readFrom;
+
+  /// Works out what the line goes by in the dance ([LineInDance]), for the caller
+  /// to say what it means.
+  final LineInDance Function()? inDance;
 
   /// Whether the line only says which way the dancers face and is part of the
   /// figure above it, in that line's [drafts]. It gives none of its own.
@@ -94,14 +110,14 @@ class FigureTextSheet extends StatefulWidget {
   /// square dances), which the help text then says.
   final bool dropsPhraseLabels;
 
-  /// Opens the sheet and resolves to the rows to insert, or null when the
-  /// user closed it without adding any.
-  static Future<List<FigureDraft>?> show(
+  /// Opens the sheet and resolves to its text and the reading whose rows to
+  /// insert, or null when the user closed it without adding any.
+  static Future<({String text, FigureTextReading reading})?> show(
     BuildContext context, {
     required FigureTextReading Function(String text) read,
     required bool dropsPhraseLabels,
   }) {
-    return showModalBottomSheet<List<FigureDraft>>(
+    return showModalBottomSheet<({String text, FigureTextReading reading})>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
@@ -147,9 +163,8 @@ class _FigureTextSheetState extends State<FigureTextSheet> {
   }
 
   void _add() {
-    final drafts = _reading.drafts;
-    if (_reading.refusal != null || drafts.isEmpty) return;
-    Navigator.of(context).pop(drafts);
+    if (_reading.refusal != null || _reading.drafts.isEmpty) return;
+    Navigator.of(context).pop((text: _readText, reading: _reading));
   }
 
   String? _refusalMessage(AppLocalizations l10n) => switch (_reading.refusal) {

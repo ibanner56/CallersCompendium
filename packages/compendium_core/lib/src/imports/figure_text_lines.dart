@@ -155,6 +155,8 @@ class FigureTextLine {
 /// or one English figure for them all (`fall back; face down`: a facing is part
 /// of the figure before it); otherwise (a shorthand that gives several figures,
 /// a clause with its own count) the line is read as typed, as any other line is.
+/// Where [isExplained] says that [parse] had the whole text from the caller, who
+/// explained such a line (ADR-015), its figures are as they said.
 ///
 /// A card line isn't split at its counts. One that has more than the one at its
 /// end is a figure kept as text, whose first count the card took off and wrote
@@ -164,20 +166,24 @@ class FigureTextLine {
 /// A heading, a comment or a diagram ([FigureTextLine.line]) is itself.
 List<Figure> readFigureTextLine(
   FigureTextLine line,
-  List<Figure> Function(String text, {bool splitCounts}) parse,
-) {
+  List<Figure> Function(String text, {bool splitCounts}) parse, {
+  bool Function(String text)? isExplained,
+}) {
   if (line.line case final written?) return [written];
   final beats = line.sharedBeats;
   final cardText = line.cardText;
   if (beats == null || cardText == null) {
     return parse(line.text, splitCounts: !line.isCard);
   }
-  final figures = parse('($beats) $cardText', splitCounts: false);
+  final counted = '($beats) $cardText';
+  final figures = parse(counted, splitCounts: false);
+  final explained = isExplained?.call(counted) ?? false;
   // Typed entry keeps a `;` line it cannot read in full as one custom, so
   // this also turns away a card line of several clauses with one it cannot
   // read. A one-clause card line it cannot read is a custom with the line's
   // count and progression mark.
-  if (figures.length != splitTopLevel(cardText, ';').length &&
+  if (!explained &&
+      figures.length != splitTopLevel(cardText, ';').length &&
       !(figures.length == 1 && isEcdMove(figures.single.move))) {
     return parse(line.text, splitCounts: false);
   }
@@ -191,7 +197,10 @@ List<Figure> readFigureTextLine(
                 ?.params
                 .containsKey('beats') ??
             false;
-        if (i > 0 && takesBeats && !f.params.containsKey('beats')) {
+        if (i > 0 &&
+            !explained &&
+            takesBeats &&
+            !f.params.containsKey('beats')) {
           f = f.copyWith(params: {...f.params, 'beats': 0});
         }
         if (i == figures.length - 1 && line.progression) {

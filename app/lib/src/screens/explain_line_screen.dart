@@ -9,10 +9,11 @@ import '../data/active_dialect_scope.dart';
 import '../data/display_defaults.dart';
 import '../data/repositories_scope.dart';
 import '../data/show_custom_figures_scope.dart';
+import '../data/unread_lines_review.dart' show LessonKept;
 import '../editor/draft_text.dart';
 import '../editor/figure_draft.dart';
 import '../editor/figure_entry_controller.dart';
-import '../editor/line_reading.dart' show isForLesson;
+import '../editor/line_reading.dart' show isForLesson, shortenedLine;
 import '../editor/pending_move_text_controller.dart';
 import '../search/facet_labels.dart' show figureParamKeyLabel;
 import '../theme/app_spacing.dart';
@@ -27,6 +28,22 @@ import '../widgets/notice_card.dart';
 /// What a caller said a line means, from [ExplainLineScreen].
 typedef ExplainedLine = ({List<Figure> figures, bool exactOnly});
 
+/// What to tell the caller once they have said what [line] means. [isPlaced] is
+/// whether the figures they chose are used all the same when it can't be kept.
+String lessonKeptMessage(
+  AppLocalizations l10n,
+  LessonKept kept,
+  String line, {
+  required bool isPlaced,
+}) => switch (kept) {
+  LessonKept.kept => l10n.explainLineRemembered(shortenedLine(line)),
+  _ when !isPlaced => l10n.eventRuleSaveFailed,
+  LessonKept.limitReached => l10n.explainLineLimitReached(
+    wordingLessonMaxCount,
+  ),
+  LessonKept.failed => l10n.explainLineNotRemembered,
+};
+
 /// [text], which is in canonical role words, as the caller writes it in a dance
 /// of [form].
 String lineAsWritten(BuildContext context, String text, DanceForm form) =>
@@ -34,18 +51,35 @@ String lineAsWritten(BuildContext context, String text, DanceForm form) =>
       shippedTaxonomies.forForm(form),
     ).renderFreeText(text, ActiveDialectScope.of(context).forForm(form));
 
+/// What a line of the dance being edited goes by there: whether it is a mixer, its
+/// formation, how its bars are counted and the beat the line starts at, and the
+/// beats that only the app's own reader knows the line has
+/// ([ExplainLineScreen.count]).
+typedef LineInDance = ({
+  bool mixer,
+  FormationShape? formationShape,
+  BarTiming? timing,
+  int startBeat,
+  int? count,
+});
+
 /// Shows an [ExplainLineScreen] for [text], a line in canonical role words that
-/// no dance is open for. The figures the caller chooses start with their own
+/// has no row in an open dance. [inDance] has what it goes by where it is about to
+/// have one. The figures the caller chooses start with their own
 /// defaults, as in a dance. With [isSaved], [guess] is the saved rule for [text],
-/// and is shown and kept just as it was saved.
+/// and is shown and kept just as it was saved. Otherwise it is a suggestion, with
+/// its [LearnedReading.taught], and [isExisting] says that [text] has a rule.
 Future<ExplainedLine?> explainLineOfNoDance(
   BuildContext context,
   String text, {
   required DanceForm form,
   List<Figure> guess = const [],
+  Set<int> guessTaught = const {},
   List<UnstatedValue> leftOpen = const [],
+  bool isExisting = false,
   bool isSaved = false,
   bool exactOnly = false,
+  LineInDance? inDance,
   required List<WordingLesson> lessons,
 }) async {
   final navigator = Navigator.of(context);
@@ -70,25 +104,30 @@ Future<ExplainedLine?> explainLineOfNoDance(
           form: form,
           dialect: dialects.forForm(form),
           wordingDialect: dialects.wordingFor(form),
+          mixer: inDance?.mixer ?? true,
+          formationShape: inDance?.formationShape,
+          timing: inDance?.timing,
+          startBeat: inDance?.startBeat ?? 0,
           moveParamDefaults: defaults,
           guess: guess,
-          guessTaught: {
-            if (isSaved)
-              for (final (i, _) in guess.indexed) i,
-          },
+          guessTaught: isSaved
+              ? {for (final (i, _) in guess.indexed) i}
+              : guessTaught,
           leftOpen: leftOpen,
-          isExisting: isSaved,
+          isExisting: isSaved || isExisting,
           isSaved: isSaved,
           exactOnly: exactOnly,
           // The beats of bars that the line starts with depend on the dance.
-          count: countInReading(
-            line,
-            parseFreeTextFigureEntry(
-              line,
-              danceForm: form,
-              dialect: dialects.forForm(form),
-            ),
-          )?.beats,
+          count: inDance != null
+              ? inDance.count
+              : countInReading(
+                  line,
+                  parseFreeTextFigureEntry(
+                    line,
+                    danceForm: form,
+                    dialect: dialects.forForm(form),
+                  ),
+                )?.beats,
           lessons: lessons,
         );
       },

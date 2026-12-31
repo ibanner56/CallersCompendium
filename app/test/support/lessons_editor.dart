@@ -18,11 +18,13 @@ import 'package:material_ui/material_ui.dart';
 import 'l10n_harness.dart';
 import 'test_repositories.dart';
 
-/// Lessons that can't be kept: [teach] fails with [error], unless it is null.
+/// Lessons that can't be kept: [teach] fails with [error], unless it is null, and
+/// waits for [after] first.
 class UnkeptLessons extends WordingLessonsController {
-  UnkeptLessons(super.repository, this.error);
+  UnkeptLessons(super.repository, this.error, {this.after});
 
   final Object? error;
+  final Future<void>? after;
 
   @override
   Future<TaughtLesson> teach({
@@ -31,6 +33,7 @@ class UnkeptLessons extends WordingLessonsController {
     required DanceForm form,
     bool exactOnly = false,
   }) async {
+    await after;
     if (error case final error?) throw error;
     return super.teach(
       text: text,
@@ -42,7 +45,7 @@ class UnkeptLessons extends WordingLessonsController {
 }
 
 /// Opens the editor with [lessons], each a line and its figures. With a
-/// [keepError], no other can be kept. [ownToken] is the caller's shorthand for a
+/// [keepError], no other can be kept; with [keepAfter], not before that. [ownToken] is the caller's shorthand for a
 /// figure of their own.
 Future<CompendiumRepositories> pumpLessonsEditor(
   WidgetTester tester, {
@@ -52,6 +55,7 @@ Future<CompendiumRepositories> pumpLessonsEditor(
   DanceForm form = DanceForm.contra,
   String phraseStructure = '',
   Object? keepError,
+  Future<void>? keepAfter,
   Dialect? dialect,
   ShorthandMapping? shorthand,
   String? ownToken,
@@ -76,7 +80,11 @@ Future<CompendiumRepositories> pumpLessonsEditor(
       updatedAt: at,
     ),
   );
-  final controller = UnkeptLessons(repos.wordingLessons, keepError);
+  final controller = UnkeptLessons(
+    repos.wordingLessons,
+    keepError,
+    after: keepAfter,
+  );
   addTearDown(controller.dispose);
   for (final MapEntry(key: text, value: figures) in lessons.entries) {
     await controller.teach(text: text, figures: figures, form: lessonsForm);

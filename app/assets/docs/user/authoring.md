@@ -986,7 +986,7 @@ A2 (8) Ladies chain
 
 Each line is read as the **Move** box reads a whole line (see
 [Free-text entry](#free-text-entry)), with your
-[shorthands](#figure-shorthands) and your dialect, but without what you have
+[shorthands](#figure-shorthands), your dialect and what you have
 [taught the app](#teach-the-app-your-own-wording). Blank lines are skipped, and so is a line that is only a phrase
 label, such as an `A1` heading.
 [Headings, comments and diagrams](./sharing.md#headings-comments-and-diagrams-in-text)
@@ -1035,6 +1035,9 @@ heading, a comment or a diagram, and marks the lines it does not recognize. Thos
 fix. **Add figures** adds them all at the end of the figure list as one step,
 so a single Undo takes them out again. **Cancel** adds nothing. Nothing is
 saved until you save the dance.
+
+If some lines aren't recognized, the app then asks whether you want to
+[choose their figures](#go-through-the-lines-that-werent-recognized).
 
 While the box holds text, **Back** or a tap outside the sheet<!-- keyboard --> (or **Esc**)<!-- /keyboard --> asks
 **Discard changes?** first, so a stray tap doesn't lose what you typed or
@@ -1485,9 +1488,8 @@ whether you changed the match or not.
   beats in a dance with more beats to the bar. A count at the end, such as `(8)`,
   can differ.
 - Lines already in your dances don't change.
-- Lines you [add several at once](#add-several-figures-at-once) or
-  [import](./imports.md) are read without what you have taught the app, and you
-  aren't asked about them.
+- Lines you [import](./imports.md) are read without what you have taught the app,
+  and you aren't asked about them.
 - The app keeps up to 1,000 learned figures. Each line you explain counts as one,
   even if it stands for several figures. After that the app still puts your answer
   in the dance, and says that it couldn't save the line. You can
@@ -1496,9 +1498,27 @@ whether you changed the match or not.
   [backups](./backup-portability.md) and syncs with
   [Device Sync](./device-sync.md). It is never in a dance or program you share.
 
+#### Go through the lines that weren't recognized
+
+When you [add several figures at once](#add-several-figures-at-once) and some of the
+lines aren't recognized, the app asks whether you want to choose figures for them:
+
+- **Not now** keeps them as text.
+- **Review lines** opens **Unrecognized figures**, which lists each different line
+  once, the most frequent first.
+
+Select a line to choose its figure, as for a line you type. The app saves a rule for
+it, and any other line it can now read leaves the list too. You don't have to do
+them all: select **Done** when you have had enough, and the rest stay as text.
+
+The figures you choose take the place of their lines in the dance when you close the
+list. That is a step of its own, so one **Undo** brings the text back. The rules you
+saved stay.
+
 #### See why a line was read that way
 
-A figure the app read from a line you typed has a **Why this figure was chosen**
+A figure the app read from a line you typed or
+[added from text](#add-several-figures-at-once) has a **Why this figure was chosen**
 button (an *i* in a circle) on its row, next to its ⋮ menu. Rest the pointer on it
 to see whether the line matched the app's built-in rules or a rule you saved. Select
 it to see what each word was taken for, where the app can tell, and which words it
@@ -1517,7 +1537,8 @@ choose another move.
 
 The button is there until you save the dance or leave the editor. A line that uses
 one of your [shorthands](#figure-shorthands) has none, unless a rule for the whole
-line comes before the shorthand.
+line comes before the shorthand. Nor has a figure added from text that the next line
+added a facing to (`face partner`).
 
 #### Review your learned figures
 

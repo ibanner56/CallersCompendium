@@ -12848,6 +12848,52 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
+  String unreadLinesAskTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count linjer blev ikke genkendt',
+      one: '1 linje blev ikke genkendt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String unreadLinesAskBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Vælg figurer til dem nu, eller behold dem som tekst.',
+      one: 'Vælg en figur til den nu, eller behold den som tekst.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get unreadLinesAskNotNow => 'Ikke nu';
+
+  @override
+  String get unreadLinesAskReview => 'Gennemgå linjer';
+
+  @override
+  String get unreadLinesTitle => 'Ukendte figurer';
+
+  @override
+  String get unreadLinesIntro =>
+      'Vælg en linje for at vælge dens figur. De hyppigste linjer står først. Linjer, du ikke vælger en figur til, beholdes som tekst.';
+
+  @override
+  String unreadLinesTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Forekommer $count gange',
+      one: 'Forekommer 1 gang',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get explainLineCorrectHelp =>
       'Sådan blev linjen læst. Ret det, der skal rettes, og gem.';
 

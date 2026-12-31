@@ -3232,6 +3232,13 @@ class DanceEditorController extends ChangeNotifier {
       reading.figures,
       taught: reading.taught,
     );
+    markRowsReadFrom(rows, reading);
+    return rows;
+  }
+
+  /// Has [rows], one for each figure of [reading], know the line they were read
+  /// from ([FigureDraft.readFrom]).
+  void markRowsReadFrom(List<FigureDraft> rows, LineReading reading) {
     reading.asPlaced = [
       for (final (i, figure) in reading.figures.indexed)
         switch (rows[i].toFigure(canonicalizeNote: _canonicalizeNote)) {
@@ -3239,7 +3246,9 @@ class DanceEditorController extends ChangeNotifier {
           null => figure,
         },
     ];
-    return [for (final row in rows) row..markReadFrom(reading)];
+    for (final row in rows) {
+      row.markReadFrom(reading);
+    }
   }
 
   /// Puts new rows in the place of others, and returns how many; 0, changing
@@ -3315,11 +3324,15 @@ class DanceEditorController extends ChangeNotifier {
       figureDrafts.replaceRange(index, index + 1, drafts);
       FigureDraft.carryLineExtras([replacing], drafts);
     }
+    _draftsPlaced();
+    return true;
+  }
+
+  void _draftsPlaced() {
     recomputeWarnings();
     pushUndoNow();
     scheduleAutosave();
     _notify();
-    return true;
   }
 
   /// Appends [drafts], already built (the **Add figures from text** sheet,
@@ -3327,6 +3340,24 @@ class DanceEditorController extends ChangeNotifier {
   /// changing nothing, when [drafts] is empty.
   bool appendFigureDrafts(List<FigureDraft> drafts) =>
       placeShorthandDrafts(drafts);
+
+  /// Puts [drafts] in the place of [rows], which [appendFigureDrafts] added for
+  /// the same text, as one undo step. Returns false, changing nothing, when any
+  /// of [rows] is no longer in the list or [drafts] is empty.
+  bool replaceAppendedDrafts(List<FigureDraft> rows, List<FigureDraft> drafts) {
+    if (_disposed ||
+        rows.isEmpty ||
+        drafts.isEmpty ||
+        !rows.every(figureDrafts.contains)) {
+      return false;
+    }
+    final index = figureDrafts.indexOf(rows.first);
+    figureDrafts
+      ..removeWhere(rows.contains)
+      ..insertAll(index, drafts);
+    _draftsPlaced();
+    return true;
+  }
 
   /// The rows for [figures] parsed from one `;` clause of a shorthand line
   /// (#1866), built as [replaceWithFreeTextFigures] builds them but not placed:

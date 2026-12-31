@@ -12340,6 +12340,49 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String unreadLinesAskTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count行が認識されませんでした',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String unreadLinesAskBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '今フィギュアを選ぶか、テキストのまま残してください。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get unreadLinesAskNotNow => '今はしない';
+
+  @override
+  String get unreadLinesAskReview => '行を確認';
+
+  @override
+  String get unreadLinesTitle => '認識できないフィギュア';
+
+  @override
+  String get unreadLinesIntro =>
+      '行を選択して、そのフィギュアを選んでください。よく出てくる行から順に並んでいます。フィギュアを選ばなかった行はテキストのまま残ります。';
+
+  @override
+  String unreadLinesTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count回出てきます',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get explainLineCorrectHelp => 'この行はこのように読まれました。必要があれば修正して保存してください。';
 
   @override
