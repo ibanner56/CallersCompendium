@@ -12831,6 +12831,24 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
+  String explainLineTotalLimitReached(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Figuren blev tilføjet, men linjen kunne ikke gemmes: Du har nået grænsen på $countString linjer. Slet nogle under Lærte figurer i Indstillinger for at få plads.';
+  }
+
+  @override
+  String explainLineRuleTotalLimitReached(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Reglen kunne ikke gemmes: Du har nået grænsen på $countString linjer. Slet nogle under Lærte figurer i Indstillinger for at få plads.';
+  }
+
+  @override
   String get explainLineKeepRemarks =>
       'Behold altid ord i parentes som en note';
 
@@ -13091,6 +13109,11 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String explainedLinesNearlyFull(int count, int max) {
     return 'Du har $count af højst $max lærte figurer.';
+  }
+
+  @override
+  String explainedLinesNearlyFullOfLines(int count, int max) {
+    return 'Dine lærte figurer har $count af højst $max linjer.';
   }
 
   @override

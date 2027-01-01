@@ -137,6 +137,7 @@ void main() {
 
   for (final (error, kept) in [
     (WordingLessonLimitReached(), LessonKept.limitReached),
+    (WordingLessonLimitReached(ofLines: true), LessonKept.lineLimitReached),
     (StateError('disk full'), LessonKept.failed),
   ]) {
     test(

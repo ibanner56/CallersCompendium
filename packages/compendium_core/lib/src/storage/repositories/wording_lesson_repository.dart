@@ -15,6 +15,12 @@ import 'settings_repository.dart';
 /// that joins an entry does not count, and a correction is kept all the same.
 const int wordingLessonMaxCount = 1000;
 
+/// Most lessons that [WordingLessonRepository.teach] will let a device hold,
+/// whatever entries they are in: a line that joins one doesn't count toward
+/// [wordingLessonMaxCount], but is compared with the others all the same. It limits
+/// what that does, otherwise.
+const int wordingLessonMaxLines = 2000;
+
 /// How many days a lesson's date of last use may lag behind: a use is written only
 /// where the one before is as old as that, so that a caller who types all day
 /// doesn't sync a change for every line.
@@ -30,9 +36,12 @@ bool isWordingLessonUseDue(DateTime? last, DateTime now) {
   return days < 0 || days >= wordingLessonUsedEveryDays;
 }
 
-/// Teaching another line would pass [wordingLessonMaxCount].
+/// Teaching another line would pass [wordingLessonMaxCount], or with [ofLines]
+/// [wordingLessonMaxLines].
 final class WordingLessonLimitReached implements Exception {
-  const WordingLessonLimitReached();
+  const WordingLessonLimitReached({this.ofLines = false});
+
+  final bool ofLines;
 
   @override
   String toString() => 'WordingLessonLimitReached';
@@ -111,7 +120,7 @@ class WordingLessonRepository {
   /// Throws [ArgumentError] for a line or a figure that can't be taught, such
   /// as a line that is only a count or one of the caller's own figures
   /// ([TaughtLesson.isUsable]), and [WordingLessonLimitReached] when this device
-  /// already holds [wordingLessonMaxCount], unless [isCorrection]: the line was
+  /// already holds [wordingLessonMaxCount] or [wordingLessonMaxLines], unless [isCorrection]: the line was
   /// read as something else, and would be again. Nothing is written then.
   Future<TaughtLesson> teach({
     required String text,
@@ -159,6 +168,9 @@ class WordingLessonRepository {
       );
       if (after > wordingLessonMaxCount && after > before && !joins) {
         throw const WordingLessonLimitReached();
+      }
+      if (held.length >= wordingLessonMaxLines) {
+        throw const WordingLessonLimitReached(ofLines: true);
       }
     }
     final taught = replaced.isEmpty ? added : withId(replaced.first.id);

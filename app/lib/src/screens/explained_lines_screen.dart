@@ -79,10 +79,15 @@ class ExplainedLinesScreen extends StatelessWidget {
               children: [
                 Text(
                   [
-                    l10n.explainedLinesNearlyFull(
-                      lessons!.held,
-                      wordingLessonMaxCount,
-                    ),
+                    lessons!.isNearlyFullOfLines
+                        ? l10n.explainedLinesNearlyFullOfLines(
+                            lessons.heldLines,
+                            wordingLessonMaxLines,
+                          )
+                        : l10n.explainedLinesNearlyFull(
+                            lessons.held,
+                            wordingLessonMaxCount,
+                          ),
                     l10n.explainedLinesUnused(unused),
                   ].join(' '),
                 ),

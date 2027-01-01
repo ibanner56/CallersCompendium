@@ -477,7 +477,8 @@ files, and not to published sources (*the maintainer decided*, §8, question 2).
   both. The older one would never be used, and would come back if the
   caller deleted the newer. Until one of them is explained again or deleted, the
   newer is used; deleting it deletes the older with it.
-- A device takes no more than 1,000 entries (§8, questions 18 and 19) by
+- A device takes no more than 1,000 entries, and 2,000 lines in all (§8, questions
+  18, 19 and 25), by
   explaining lines (*author's call*, which the maintainer confirmed, §8, question
   14), since §11 asks for the
   cost to be looked at again beyond that. A peer's lessons are never refused, and a
@@ -619,7 +620,7 @@ The maintainer answered these on 31 December 2026, after the research of stage 6
     call*: a line that only adds to an added one has an entry of its own, so that
     each row says what it adds to the line at the top.
 19. **What the limit counts.** Those entries, or lines? **Answer: entries.** A line
-    that joins an entry can always be taught. So deleting only an added line makes no
+    that joins an entry can be taught at that limit too, up to that of question 25. So deleting only an added line makes no
     room, and the added lines of a deleted one count by themselves.
 20. **Timing on a phone.** The maintainer asked for a Linux build to be timed
     instead, for how one version compares with another.
@@ -641,6 +642,11 @@ The maintainer answered these on 31 December 2026, after the research of stage 6
     at which time, for the reason of question 24.
 24. **`with a ricochet` in a full hey**, which doesn't say whether it is once or
     twice. **Answer: it varies, so the app keeps asking.**
+25. **How many lines in all?** Since a line that joins an entry doesn't count toward
+    the 1,000, nothing limited the lines, and each is compared with the others when
+    the lessons are built. **Answer: 2,000**, and corrections are kept past that too.
+    Deleting any line makes room there. *Author's calls*: it has a message of its
+    own, and the offer of question 16 also starts at 1,800 lines.
 
 ## 9. Stages
 
@@ -653,7 +659,7 @@ The maintainer answered these on 31 December 2026, after the research of stage 6
 6. Merging and reducing rules. *The maintainer added this* on 30 December 2026, to
    start with a deeper research pass on how to merge and reduce learned rulesets.
    It led to the choice of §5, item 6 (§8, questions 12 to 14), and to the answers of
-   questions 16 to 24. What they ask for is built, but for the timing of question 20.
+   questions 16 to 25. What they ask for is built, but for the timing of question 20.
 7. Pasted text, imports, and "Re-check unrecognized figures" with lessons.
 
 All of them are built. Issue

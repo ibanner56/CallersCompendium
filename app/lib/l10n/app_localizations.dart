@@ -18181,6 +18181,18 @@ abstract class AppLocalizations {
   /// **'The rule couldn\'t be saved: you\'ve reached the limit of {count} learned figures. To make room, delete some under Learned figures in Settings.'**
   String explainLineRuleLimitReached(int count);
 
+  /// As explainLineLimitReached, where it is the number of single lines that is at its limit: several lines that overlap count as one learned figure, but the app keeps no more than {count} lines in all.
+  ///
+  /// In en, this message translates to:
+  /// **'The figure was added, but this line couldn\'t be saved: you\'ve reached the limit of {count} lines. To make room, delete some under Learned figures in Settings.'**
+  String explainLineTotalLimitReached(int count);
+
+  /// As explainLineRuleLimitReached, where it is the number of single lines that is at its limit (explainLineTotalLimitReached).
+  ///
+  /// In en, this message translates to:
+  /// **'The rule couldn\'t be saved: you\'ve reached the limit of {count} lines. To make room, delete some under Learned figures in Settings.'**
+  String explainLineRuleTotalLimitReached(int count);
+
   /// Checkbox on the screen where the caller creates a rule, for a line that ends in words in brackets. The same choice as keepRemarksTitle, from now on and for every line.
   ///
   /// In en, this message translates to:
@@ -18480,6 +18492,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You have {count} of up to {max} learned figures.'**
   String explainedLinesNearlyFull(int count, int max);
+
+  /// As explainedLinesNearlyFull, where it is the number of single lines that is near its limit: several lines that overlap count as one learned figure. Followed by explainedLinesUnused, which counts learned figures.
+  ///
+  /// In en, this message translates to:
+  /// **'Your learned figures have {count} of up to {max} lines.'**
+  String explainedLinesNearlyFullOfLines(int count, int max);
 
   /// Follows explainedLinesNearlyFull: how many learned figures no line has used since they were taught, or for over a year.
   ///

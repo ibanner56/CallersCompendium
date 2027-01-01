@@ -12941,6 +12941,24 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String explainLineTotalLimitReached(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Die Figur wurde hinzugefügt, aber diese Zeile konnte nicht gespeichert werden: Du hast das Limit von $countString Zeilen erreicht. Lösche in den Einstellungen unter „Gelernte Figuren“ einige, um Platz zu schaffen.';
+  }
+
+  @override
+  String explainLineRuleTotalLimitReached(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Die Regel konnte nicht gespeichert werden: Du hast das Limit von $countString Zeilen erreicht. Lösche in den Einstellungen unter „Gelernte Figuren“ einige, um Platz zu schaffen.';
+  }
+
+  @override
   String get explainLineKeepRemarks =>
       'Wörter in Klammern immer als Notiz behalten';
 
@@ -13201,6 +13219,11 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String explainedLinesNearlyFull(int count, int max) {
     return 'Du hast $count von höchstens $max gelernten Figuren.';
+  }
+
+  @override
+  String explainedLinesNearlyFullOfLines(int count, int max) {
+    return 'Deine gelernten Figuren haben $count von höchstens $max Zeilen.';
   }
 
   @override

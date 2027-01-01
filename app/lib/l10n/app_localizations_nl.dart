@@ -12903,6 +12903,24 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String explainLineTotalLimitReached(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'De figuur is toegevoegd, maar deze regel kon niet worden opgeslagen: je hebt de limiet van $countString regels bereikt. Verwijder er een paar onder Geleerde figuren in Instellingen om ruimte te maken.';
+  }
+
+  @override
+  String explainLineRuleTotalLimitReached(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'De regel kon niet worden opgeslagen: je hebt de limiet van $countString regels bereikt. Verwijder er een paar onder Geleerde figuren in Instellingen om ruimte te maken.';
+  }
+
+  @override
   String get explainLineKeepRemarks =>
       'Woorden tussen haakjes altijd als notitie bewaren';
 
@@ -13165,6 +13183,11 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String explainedLinesNearlyFull(int count, int max) {
     return 'Je hebt $count van maximaal $max geleerde figuren.';
+  }
+
+  @override
+  String explainedLinesNearlyFullOfLines(int count, int max) {
+    return 'Je geleerde figuren hebben $count van maximaal $max regels.';
   }
 
   @override

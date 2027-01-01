@@ -11974,6 +11974,14 @@
   "@explainLineRuleLimitReached": {
     "x-sourceSha256": "1317177c5f3140bcbb6751520f6da9e19c5b124b12d248c996a8f2155ceb0c16"
   },
+  "explainLineTotalLimitReached": "Die Figur wurde hinzugefügt, aber diese Zeile konnte nicht gespeichert werden: Du hast das Limit von {count} Zeilen erreicht. Lösche in den Einstellungen unter „Gelernte Figuren“ einige, um Platz zu schaffen.",
+  "@explainLineTotalLimitReached": {
+    "x-sourceSha256": "fab88ca3f625b3f276012a6e5a40fe4c3062d4e20972983729d9e9a6f66d0ed6"
+  },
+  "explainLineRuleTotalLimitReached": "Die Regel konnte nicht gespeichert werden: Du hast das Limit von {count} Zeilen erreicht. Lösche in den Einstellungen unter „Gelernte Figuren“ einige, um Platz zu schaffen.",
+  "@explainLineRuleTotalLimitReached": {
+    "x-sourceSha256": "1339e1915f861d01c03f9396fc24c81e99a4722b3f1cd50c14ba225ca88552e6"
+  },
   "explainLineKeepRemarks": "Wörter in Klammern immer als Notiz behalten",
   "@explainLineKeepRemarks": {
     "x-sourceSha256": "83f5bb19afa57c6720009c046a4c15cfdcc9996b2c429d3fe6098a13e4bb1240"
@@ -12173,6 +12181,10 @@
   "explainedLinesNearlyFull": "Du hast {count} von höchstens {max} gelernten Figuren.",
   "@explainedLinesNearlyFull": {
     "x-sourceSha256": "7c94901b9bcbbda370b7517c57d8d5191b4ff6bd88f2ef5b847328c800fe473c"
+  },
+  "explainedLinesNearlyFullOfLines": "Deine gelernten Figuren haben {count} von höchstens {max} Zeilen.",
+  "@explainedLinesNearlyFullOfLines": {
+    "x-sourceSha256": "f4d2844edd495c9982bb1a83785e01d5a667b7fccfea65f701c37129de7d392b"
   },
   "explainedLinesUnused": "{count, plural, =1{1 wurde in letzter Zeit nicht verwendet.} other{{count} wurden in letzter Zeit nicht verwendet.}}",
   "@explainedLinesUnused": {

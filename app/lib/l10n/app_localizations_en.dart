@@ -12781,6 +12781,24 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String explainLineTotalLimitReached(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'The figure was added, but this line couldn\'t be saved: you\'ve reached the limit of $countString lines. To make room, delete some under Learned figures in Settings.';
+  }
+
+  @override
+  String explainLineRuleTotalLimitReached(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'The rule couldn\'t be saved: you\'ve reached the limit of $countString lines. To make room, delete some under Learned figures in Settings.';
+  }
+
+  @override
   String get explainLineKeepRemarks =>
       'Always keep words in brackets as a note';
 
@@ -13042,6 +13060,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String explainedLinesNearlyFull(int count, int max) {
     return 'You have $count of up to $max learned figures.';
+  }
+
+  @override
+  String explainedLinesNearlyFullOfLines(int count, int max) {
+    return 'Your learned figures have $count of up to $max lines.';
   }
 
   @override

@@ -17067,6 +17067,28 @@
       }
     }
   },
+  "explainLineTotalLimitReached": "The figure was added, but this line couldn't be saved: you've reached the limit of {count} lines. To make room, delete some under Learned figures in Settings.",
+  "@explainLineTotalLimitReached": {
+    "description": "As explainLineLimitReached, where it is the number of single lines that is at its limit: several lines that overlap count as one learned figure, but the app keeps no more than {count} lines in all.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern",
+        "example": "2000"
+      }
+    }
+  },
+  "explainLineRuleTotalLimitReached": "The rule couldn't be saved: you've reached the limit of {count} lines. To make room, delete some under Learned figures in Settings.",
+  "@explainLineRuleTotalLimitReached": {
+    "description": "As explainLineRuleLimitReached, where it is the number of single lines that is at its limit (explainLineTotalLimitReached).",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern",
+        "example": "2000"
+      }
+    }
+  },
   "explainLineKeepRemarks": "Always keep words in brackets as a note",
   "@explainLineKeepRemarks": {
     "description": "Checkbox on the screen where the caller creates a rule, for a line that ends in words in brackets. The same choice as keepRemarksTitle, from now on and for every line."
@@ -17434,6 +17456,20 @@
       "max": {
         "type": "int",
         "example": "12"
+      }
+    }
+  },
+  "explainedLinesNearlyFullOfLines": "Your learned figures have {count} of up to {max} lines.",
+  "@explainedLinesNearlyFullOfLines": {
+    "description": "As explainedLinesNearlyFull, where it is the number of single lines that is near its limit: several lines that overlap count as one learned figure. Followed by explainedLinesUnused, which counts learned figures.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "1900"
+      },
+      "max": {
+        "type": "int",
+        "example": "2000"
       }
     }
   },

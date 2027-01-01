@@ -3,12 +3,13 @@
   "user_visible": true,
   "app": {
     "changed": [
-      "In Learned figures, a line that only adds a few words to another, such as \"+ with a ricochet\", is now shown under it. The limit of 1,000 counts the two as one."
+      "In Learned figures, a line that only adds a few words to another, such as \"+ with a ricochet\", is now shown under it. The limit of 1,000 counts the two as one, up to 2,000 lines in all."
     ]
   },
   "core": {
     "added": [
-      "`lessonEntries` groups lessons whose lines overlap, and `WordingLessonRepository.teach` counts those entries toward `wordingLessonMaxCount`."
+      "`lessonEntries` groups lessons whose lines overlap, and `WordingLessonRepository.teach` counts those entries toward `wordingLessonMaxCount`.",
+      "`wordingLessonMaxLines`: `teach` refuses a line past 2,000 lessons, whatever entries they are in, with `WordingLessonLimitReached.ofLines`."
     ]
   }
 }

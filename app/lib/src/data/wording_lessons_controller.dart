@@ -147,8 +147,18 @@ class WordingLessonsController extends ChangeNotifier {
   /// How many entries count toward [wordingLessonMaxCount].
   int get held => _heldEntries ??= lessonEntries(_taught).length + _unreadable;
 
-  /// Whether so many are held that the caller is offered to delete some.
-  bool get isNearlyFull => held >= wordingLessonMaxCount * 9 ~/ 10;
+  /// How many lines count toward [wordingLessonMaxLines].
+  int get heldLines => _taught.length + _unreadable;
+
+  /// Whether so many are held that the caller is offered to delete some: entries,
+  /// or else lines ([isNearlyFullOfLines]).
+  bool get isNearlyFull =>
+      held >= wordingLessonMaxCount * 9 ~/ 10 || isNearlyFullOfLines;
+
+  /// Whether that is for the number of lines alone.
+  bool get isNearlyFullOfLines =>
+      held < wordingLessonMaxCount * 9 ~/ 10 &&
+      heldLines >= wordingLessonMaxLines * 9 ~/ 10;
 
   /// The day that [taught] last read a line on, to within a week, or null where it
   /// has read no line but the one it was taught for.

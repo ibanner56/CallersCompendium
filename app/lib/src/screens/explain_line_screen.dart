@@ -43,9 +43,14 @@ String lessonKeptMessage(
   LessonKept.limitReached when !isPlaced => l10n.explainLineRuleLimitReached(
     wordingLessonMaxCount,
   ),
+  LessonKept.lineLimitReached when !isPlaced =>
+    l10n.explainLineRuleTotalLimitReached(wordingLessonMaxLines),
   _ when !isPlaced => l10n.eventRuleSaveFailed,
   LessonKept.limitReached => l10n.explainLineLimitReached(
     wordingLessonMaxCount,
+  ),
+  LessonKept.lineLimitReached => l10n.explainLineTotalLimitReached(
+    wordingLessonMaxLines,
   ),
   LessonKept.failed => l10n.explainLineNotRemembered,
 };

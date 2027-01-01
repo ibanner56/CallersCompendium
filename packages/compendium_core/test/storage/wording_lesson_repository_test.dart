@@ -402,6 +402,48 @@ void main() {
       );
     });
 
+    test('one that joins an entry when there are as many lines as a device '
+        'holds, but not a correction nor a line that has one', () async {
+      final throwsOfLines = throwsA(
+        isA<WordingLessonLimitReached>().having(
+          (e) => e.ofLines,
+          'lines',
+          true,
+        ),
+      );
+      // Two to an entry, so there is room for more of those.
+      await db.transaction(() async {
+        for (var i = 0; i < wordingLessonMaxLines; i++) {
+          final taught = TaughtLesson(
+            lesson: WordingLesson(
+              id: 'l$i',
+              text: i.isEven ? 'zork${i ~/ 2}' : 'zork${i ~/ 2} twice',
+              figures: [read('half hey')],
+            ),
+            form: DanceForm.contra,
+            taughtAt: DateTime.utc(2026),
+          );
+          if (i < wordingLessonMaxLines - 1) await repo.save(taught);
+        }
+      });
+      await teach('zork0 slowly', figures: [read('half hey')]);
+      await expectLater(
+        teach('zork1 slowly', figures: [read('half hey')]),
+        throwsOfLines,
+      );
+      await teach('zork0', figures: [read('nbr sw')]);
+      await repo.teach(
+        text: 'read wrongly',
+        figures: [read('half hey')],
+        form: DanceForm.contra,
+        isCorrection: true,
+      );
+      expect(
+        await settings.keysWithPrefix(wordingLessonKeyPrefix),
+        hasLength(wordingLessonMaxLines + 1),
+      );
+    });
+
     test('one lesson more than the most a device holds, but not one for a '
         'line that has one, nor a correction', () async {
       await db.transaction(() async {
