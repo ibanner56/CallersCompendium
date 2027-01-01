@@ -18103,6 +18103,12 @@ abstract class AppLocalizations {
   /// **'At least one figure is missing required details. Complete each figure, then save.'**
   String get explainLineErrorIncomplete;
 
+  /// Error on the screen where the user says which figure a line means (ADR-015), when the line is one of several figures danced at the same time (a meanwhile group) and what they chose can't stand there: a meanwhile group, or a group with others beside it or inside it.
+  ///
+  /// In en, this message translates to:
+  /// **'This line is one side of a meanwhile. Choose one figure, or several without a group.'**
+  String get explainLineErrorSide;
+
   /// Under the Match this exact line only checkbox, on the screen where the user says what a line means (ADR-015).
   ///
   /// In en, this message translates to:
@@ -18138,6 +18144,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This line has a possible match.'**
   String get unreadLineGuessNotice;
+
+  /// Shown under a figure row for figures danced at the same time, made from a line the user typed, when the app could not read one of them (ADR-015). {line} is that part of the line, as the user typed it. Buttons to choose the figure and to skip follow, as after unreadLineNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{line}\" wasn\'t recognized.'**
+  String unreadSideNotice(String line);
+
+  /// As unreadSideNotice, when the app has a guess about that part of the line, but no more. Buttons to check the guess and to skip follow.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{line}\" has a possible match.'**
+  String unreadSideGuessNotice(String line);
 
   /// Button under a line the app could not read (ADR-015). Opens a screen where the user says which figure it means.
   ///

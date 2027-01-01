@@ -11922,6 +11922,10 @@
   "@explainLineErrorIncomplete": {
     "x-sourceSha256": "ef2146276d8eba2b03623eb759b0a99adbff7cce1eb6a0c66cf5c4d32f85c12e"
   },
+  "explainLineErrorSide": "この行は同時進行のサイドの1つです。フィギュアを1つ、またはグループを使わずに複数選んでください。",
+  "@explainLineErrorSide": {
+    "x-sourceSha256": "969531ba0e256b5de450606d45bc50706828b87e6ceca71a3f2ca8ef11732bb3"
+  },
   "explainLineOnlyThisLineHelp": "似た表現の行は、このフィギュアとして認識されません。",
   "@explainLineOnlyThisLineHelp": {
     "x-sourceSha256": "30f7e9955298740ff0165974d304de24a7e270363c76a02d1f6d38ea66681dee"
@@ -11945,6 +11949,14 @@
   "unreadLineGuessNotice": "この行に一致する可能性のあるフィギュアがあります。",
   "@unreadLineGuessNotice": {
     "x-sourceSha256": "0fb55c3419599c685f601b4e8449f9d0752dcf0e21155b63c0b2655f880c3060"
+  },
+  "unreadSideNotice": "「{line}」は認識されませんでした。",
+  "@unreadSideNotice": {
+    "x-sourceSha256": "1d35632f1854f3fbbcb2a65a395f74ce36410b0a5a834f5b0bfff83cbd8bc75a"
+  },
+  "unreadSideGuessNotice": "「{line}」に一致する可能性のあるフィギュアがあります。",
+  "@unreadSideGuessNotice": {
+    "x-sourceSha256": "441f8fd158a05897b5daaf58c02244eaafea73a2b71c4ccea03c9f2842102b92"
   },
   "unreadLineChoose": "ルールを作成",
   "@unreadLineChoose": {

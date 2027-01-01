@@ -108,6 +108,130 @@ void main() {
       expect(recheck(read.figures, lessons: lessons).changed, isFalse);
     });
 
+    test('read a side that is still text, and keep what is beside it', () {
+      Figure meanwhile(int beats) => Figure.meanwhile(
+        figures: [
+          importGap('robins half hey right', beats: beats).copyWith(
+            note: 'smoothly',
+            walkthroughOverride: 'Pass right.',
+            progression: true,
+          ),
+          swing('role1s'),
+          importGap('wibble'),
+        ],
+        beats: 8,
+        note: 'all at once',
+        progression: true,
+      ).withStepMarks(uncounted: true, phraseLabel: 'A2');
+      final stored = meanwhile(8);
+      expect(recheck([stored]).changed, isFalse);
+      // A side has the group's count in a saved dance, and none just imported.
+      for (final (justImported, :beats) in [
+        (false, beats: 8),
+        (true, beats: 0),
+      ]) {
+        final stored = meanwhile(beats);
+        final outcome = reparseImportGapFigures(
+          [stored],
+          taxonomy: contraTaxonomy,
+          phraseStructure: PhraseStructure.standard,
+          lessons: lessons,
+          justImported: justImported,
+        );
+        expect(outcome.upgradedCount, 1);
+        expect(outcome.lessonIds, {'robins half hey right'});
+        final read = outcome.figures.single;
+        expect(
+          read,
+          stored.copyWith(
+            params: {
+              ...stored.params,
+              'figures': [
+                halfHey.copyWith(
+                  params: {
+                    for (final MapEntry(:key, :value) in halfHey.params.entries)
+                      if (key != 'beats' || beats > 0) key: value,
+                  },
+                  note: 'smoothly',
+                  walkthroughOverride: 'Pass right.',
+                  progression: true,
+                ),
+                ...stored.subFigures.skip(1),
+              ],
+            },
+          ),
+        );
+        expect(recheck([read], lessons: lessons).changed, isFalse);
+      }
+      // Not in a dance whose words are another's.
+      expect(
+        recheck(
+          [stored],
+          lessons: lessons,
+          source: ProvenanceSource.contradb,
+        ).changed,
+        isFalse,
+      );
+    });
+
+    test('read a side of a line that the app divides now, in one go', () {
+      final outcome = recheck(
+        [importGap('larks zork while robins swing', beats: 8)],
+        lessons: taught({
+          'larks zork': [swing('role1s')],
+        }),
+      );
+      expect(outcome.upgradedCount, 1);
+      final read = outcome.figures.single;
+      expect(read.beats, 8);
+      expect(
+        [for (final side in read.subFigures) side.move],
+        ['swing', 'swing'],
+      );
+      expect(outcome.lessonIds, {'larks zork'});
+    });
+
+    test('keep a side that the caller corrected, and the rest is read', () {
+      final stored = Figure.meanwhile(
+        figures: [
+          importGap('robins start half hey right, larks ricochet', beats: 8),
+          importGap('robins swing', beats: 8),
+        ],
+        beats: 8,
+      );
+      expect(recheck([stored]).upgradedCount, 2);
+      // A swing can't have the ricochet, so what the first means is open.
+      final outcome = recheck(
+        [stored],
+        lessons: taught({
+          'robins start half hey right': [swing('role2s')],
+        }),
+      );
+      expect(outcome.upgradedCount, 1);
+      expect(
+        [for (final side in outcome.figures.single.subFigures) side.move],
+        [customMove, 'swing'],
+      );
+    });
+
+    test('read a side only where its figures fit the phrase', () {
+      final stored = Figure.meanwhile(
+        figures: [importGap('zork and wibble', beats: 0), swing('role1s')],
+        beats: 0,
+      );
+      final long = taught({
+        'zork and wibble': [swing('neighbors'), swing('partners', beats: 16)],
+      });
+      List<String> sides(LearnedWordings lessons) => [
+        for (final side in recheck([
+          stored,
+        ], lessons: lessons).figures.single.subFigures)
+          side.move,
+      ];
+      expect(sides(lessons), [sequenceMove, 'swing']);
+      expect(sides(long), [customMove, 'swing']);
+    });
+
     test('make one line several figures, which share what it had', () {
       final outcome = recheck([
         swing('partners'),
@@ -351,12 +475,20 @@ void main() {
       );
     });
 
-    test('are only for a line of its own that could not be read', () {
+    test('are only for a line or a side that could not be read', () {
       final stored = [
         customFigure('zork', origin: CustomOrigin.userEntered),
         Figure.meanwhile(
-          figures: [importGap('zork'), swing('neighbors')],
+          figures: [
+            customFigure('zork', origin: CustomOrigin.userEntered),
+            swing('neighbors'),
+          ],
           beats: 8,
+        ),
+        // Nor for a step of a sequence.
+        Figure.sequence(
+          figures: [importGap('zork'), swing('neighbors')],
+          beats: 16,
         ),
         figureAsLine(importGap('zork'), FigureLineKind.heading),
       ];

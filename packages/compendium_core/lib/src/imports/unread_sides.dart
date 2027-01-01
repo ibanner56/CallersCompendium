@@ -1,0 +1,134 @@
+/// The sides of a meanwhile that are still text, and what a caller's lesson for
+/// one puts in its place (ADR-015 §5).
+library;
+
+import '../model/figure.dart';
+import '../taxonomy/param_change_rules.dart' show canonicalBeatsFor;
+import '../taxonomy/taxonomy.dart';
+import 'borrowed_figure_reading.dart' show leavesLineUnread;
+import 'callersbox_figure_dialect.dart' show isTcbFacingStatement;
+import 'figure_text_scrub.dart';
+import 'reparse_custom_figures.dart' show unreadLineOf;
+
+/// A side of a meanwhile that an import or free-text entry couldn't read: which
+/// one it is, and its line, without a count, which is the group's.
+typedef UnreadSide = ({int side, String line});
+
+/// The sides of [figure] to ask the caller about, where it is a meanwhile, else
+/// none. It is of a dance's own list: one inside another group isn't asked about.
+/// Nor is a side that only says which way its dancers face, which is no figure to
+/// choose.
+List<UnreadSide> unreadSidesOf(Figure figure) => [
+  if (figure.isMeanwhile)
+    for (final (i, side) in figure.subFigures.indexed)
+      if (unreadLineOf(_uncounted(side)) case final line?
+          when !isTcbFacingStatement(scrubFigureText(line)))
+        (side: i, line: line),
+];
+
+Figure _uncounted(Figure figure) =>
+    figure.copyWith(params: {...figure.params}..remove('beats'));
+
+/// The lines to ask the caller about for [figure], an entry of a dance's own list:
+/// its own ([unreadLineOf]), or those of its sides ([unreadSidesOf]).
+List<String> unreadLinesOf(Figure figure) => figure.isMeanwhile
+    ? [for (final (side: _, :line) in unreadSidesOf(figure)) line]
+    : [?unreadLineOf(figure)];
+
+/// What a caller said that a line means, [figures], as one side of a meanwhile that
+/// lasts [groupBeats], 0 for none stated: several are a sequence there. Null where
+/// that would nest groups deeper than the model has them.
+///
+/// The group's count is that of each of its sides. So a group among those has it,
+/// and another figure states none beside it, as where the app reads a side by
+/// itself. The steps of a sequence take their shares of it, and where that gives no
+/// whole beats, this is null too.
+Figure? figureOfSide(
+  List<Figure> figures, {
+  required int groupBeats,
+  required Taxonomy taxonomy,
+}) {
+  if (figures.isEmpty || leavesLineUnread(figures)) return null;
+  if (figures.length > 1) {
+    return figures.length > kMaxSequenceFigures ||
+            figures.any((figure) => figure.isContainer)
+        ? null
+        : _lasting(
+            groupBeats,
+            Figure.sequence(
+              figures: figures,
+              beats: _lengthOf(figures, taxonomy),
+            ),
+            taxonomy,
+          );
+  }
+  final figure = figures.single;
+  if (!figure.isContainer) return groupBeats > 0 ? _uncounted(figure) : figure;
+  return figure.isMeanwhile ||
+          figure.subFigures.any((child) => child.isContainer)
+      ? null
+      : _lasting(groupBeats, figure, taxonomy);
+}
+
+int _beatsOf(Figure figure, Taxonomy taxonomy) => figure.beats > 0
+    ? figure.beats
+    : canonicalBeatsFor(taxonomy, figure.move, figure.params) ?? 0;
+
+int _lengthOf(List<Figure> steps, Taxonomy taxonomy) =>
+    steps.fold(0, (sum, step) => sum + _beatsOf(step, taxonomy));
+
+/// [group] with a count of [beats], unless that is 0, or null where the steps of a
+/// sequence can't have their shares of it.
+Figure? _lasting(int beats, Figure group, Taxonomy taxonomy) {
+  if (beats == 0) return group;
+  var steps = group.subFigures;
+  final total = _lengthOf(steps, taxonomy);
+  if (group.isSequence && total != beats && total > 0) {
+    final shares = [for (final step in steps) _beatsOf(step, taxonomy) * beats];
+    if (shares.any((share) => share % total != 0)) return null;
+    steps = [
+      for (final (i, step) in steps.indexed)
+        step.copyWith(params: {...step.params, 'beats': shares[i] ~/ total}),
+    ];
+  }
+  return group.copyWith(
+    params: {
+      ...group.params,
+      'beats': beats,
+      'figures': List<Figure>.unmodifiable(steps),
+    },
+  );
+}
+
+/// [group], a meanwhile, with the figures [read] as the sides they are keyed by
+/// ([figureOfSide]), which keep the count, the note, the progression and the
+/// walkthrough step that stood there.
+Figure withSides(Figure group, Map<int, Figure> read) => read.isEmpty
+    ? group
+    : group.copyWith(
+        params: {
+          ...group.params,
+          'figures': List<Figure>.unmodifiable([
+            for (final (i, side) in group.subFigures.indexed)
+              if (read[i] case final figure?)
+                figure.copyWith(
+                  params: side.beats > 0
+                      ? {...figure.params, 'beats': side.beats}
+                      : null,
+                  note: _joined(side.note, figure.note),
+                  progression: side.progression || figure.progression,
+                  walkthroughOverride:
+                      side.walkthroughOverride ?? figure.walkthroughOverride,
+                )
+              else
+                side,
+          ]),
+        },
+      );
+
+String? _joined(String? note, String? other) => switch ((note, other)) {
+  (null || '', _) => other,
+  (_, null || '') => note,
+  _ when note == other => note,
+  _ => '$note; $other',
+};

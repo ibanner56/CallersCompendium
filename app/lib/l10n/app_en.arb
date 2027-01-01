@@ -16984,6 +16984,10 @@
   "@explainLineErrorIncomplete": {
     "description": "Error when the user saves what a line means (ADR-015) and one of the figures lacks a value it needs, or a group lacks a figure."
   },
+  "explainLineErrorSide": "This line is one side of a meanwhile. Choose one figure, or several without a group.",
+  "@explainLineErrorSide": {
+    "description": "Error on the screen where the user says which figure a line means (ADR-015), when the line is one of several figures danced at the same time (a meanwhile group) and what they chose can't stand there: a meanwhile group, or a group with others beside it or inside it."
+  },
   "explainLineOnlyThisLineHelp": "Lines with similar wording won't be matched to this figure.",
   "@explainLineOnlyThisLineHelp": {
     "description": "Under the Match this exact line only checkbox, on the screen where the user says what a line means (ADR-015)."
@@ -17019,6 +17023,26 @@
   "unreadLineGuessNotice": "This line has a possible match.",
   "@unreadLineGuessNotice": {
     "description": "Shown under a figure row made from a line the user typed that the app has a guess about, but no more (ADR-015). Buttons to check the guess and to skip follow."
+  },
+  "unreadSideNotice": "\"{line}\" wasn't recognized.",
+  "@unreadSideNotice": {
+    "description": "Shown under a figure row for figures danced at the same time, made from a line the user typed, when the app could not read one of them (ADR-015). {line} is that part of the line, as the user typed it. Buttons to choose the figure and to skip follow, as after unreadLineNotice.",
+    "placeholders": {
+      "line": {
+        "type": "String",
+        "example": "robins zork"
+      }
+    }
+  },
+  "unreadSideGuessNotice": "\"{line}\" has a possible match.",
+  "@unreadSideGuessNotice": {
+    "description": "As unreadSideNotice, when the app has a guess about that part of the line, but no more. Buttons to check the guess and to skip follow.",
+    "placeholders": {
+      "line": {
+        "type": "String",
+        "example": "robins zork"
+      }
+    }
   },
   "unreadLineChoose": "Create a rule",
   "@unreadLineChoose": {

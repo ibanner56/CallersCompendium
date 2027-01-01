@@ -47,7 +47,8 @@ Future<LessonKept> keepLesson(
 
 /// The lines of some text or some dances that the app could not read, for the
 /// caller to say what they mean, one at a time (ADR-015): each different line
-/// once, the commonest first.
+/// once, the commonest first. Of figures danced at the same time, each side that is
+/// text is a line of its own (`unreadSidesOf`).
 ///
 /// What the caller says is a lesson at once, and also takes away the lines that
 /// the app can read with it. It changes no dance: who asked for the review reads
@@ -57,12 +58,14 @@ class UnreadLinesReview extends ChangeNotifier {
   /// with every one that is there several times. [readAgain] reads the lines of a
   /// form again, where they came from, with what the review has by then
   /// ([wordingsFor]), and gives those still not read. [mayGuess] says whether a
-  /// suggestion may be made for a line.
+  /// suggestion may be made for a line, and [isSide] whether it is such a side
+  /// anywhere.
   UnreadLinesReview(
     this.lessons,
     Map<DanceForm, Iterable<String>> lines, {
     required this.readAgain,
     this.mayGuess,
+    this.isSide,
   }) : _unread = {...lines} {
     _remaining = _listed();
   }
@@ -74,6 +77,7 @@ class UnreadLinesReview extends ChangeNotifier {
   )
   readAgain;
   final bool Function(UnreadLine line)? mayGuess;
+  final bool Function(UnreadLine line)? isSide;
 
   /// The lines still not read, by form, with every one that is there several
   /// times.

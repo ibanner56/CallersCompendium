@@ -10,7 +10,9 @@ class LineReading {
     required this.line,
     required List<Figure> figures,
     this.taught = const {},
+    this.taughtSides = const {},
     required this.hasReason,
+    this.isPartly = false,
     this.kind,
     List<String> lessonIds = const [],
     List<String> lessonLines = const [],
@@ -36,10 +38,18 @@ class LineReading {
   /// caller left out.
   final Set<int> taught;
 
+  /// Which sides of a meanwhile among [figures] those are, by the group's position
+  /// ([LearnedReading.taughtSides]).
+  final Map<int, Set<int>> taughtSides;
+
   /// Whether it can say why it is what it is, and be corrected. Not so while the
   /// lesson that it is said to come from isn't kept. The copies of the row that
   /// undo keeps share it.
   bool hasReason;
+
+  /// Whether it can never say why: one of the caller's shorthands has a part in
+  /// the line, or [figures] are only some of those the line became.
+  final bool isPartly;
 
   /// How the caller's lessons read it, or null when the app's own reader did.
   final LearnedReadingKind? kind;
@@ -54,6 +64,18 @@ class LineReading {
   /// text. The copies of the row that undo keeps share it, so that undoing
   /// something else doesn't ask about the line again.
   bool isLeftAsText = false;
+
+  /// The sides of a meanwhile that the caller chose to leave as text, by their
+  /// lines with canonical role words, shared as [isLeftAsText] is.
+  final Set<String> sidesLeftAsText = {};
+
+  /// Whether the caller said what a side means and it couldn't be kept as a rule:
+  /// then no rule is the whole reason for what the line is.
+  bool hasUnkeptSide = false;
+
+  /// Gives it its reason, once the rules for its sides are kept, if they are all of
+  /// it.
+  void giveReasonOfSides() => hasReason = !hasUnkeptSide && !isPartly;
 
   /// The line in the words of [dialect]: as it was typed, unless the dialect's
   /// words for the roles have changed since.
@@ -83,15 +105,18 @@ LineReading lineReadingOf(
   required List<Figure> Function()? withoutShorthands,
 }) {
   final learned = read.learned;
+  final usesShorthand =
+      withoutShorthands != null &&
+      !listEquals(withoutShorthands(), read.figures);
   return LineReading(
     typed: line.trim(),
     line: canonicalizeText(line.trim(), dialect),
     figures: read.figures,
     taught: learned?.taught ?? const {},
+    taughtSides: learned?.taughtSides ?? const {},
     hasReason:
-        read.figures.every((f) => isForLesson(f, taxonomy)) &&
-        (withoutShorthands == null ||
-            listEquals(withoutShorthands(), read.figures)),
+        !usesShorthand && read.figures.every((f) => isForLesson(f, taxonomy)),
+    isPartly: usesShorthand,
     kind: learned?.kind,
     lessonIds: learned?.lessonIds ?? const [],
     lessonLines: [

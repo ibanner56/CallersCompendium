@@ -65,17 +65,20 @@ FigureReparser _asOwn(FigureReparser reparse) =>
 
 /// The lines that [dance] has as text, in canonical role words, but for those of a
 /// contra dance that only say which way the dancers face, which are no figure to
-/// choose.
+/// choose. Of figures danced at the same time they are those of its sides.
 List<String> _unreadIn(Dance dance, DialectsByForm dialects) => [
-  for (final figure in switch (dance.figuresSource) {
-    DecodedFigures(:final figures) => figures,
-    UnreadableFigures() => const <Figure>[],
-  })
-    if (unreadLineOf(figure) case final line?
-        when dance.form != DanceForm.contra ||
-            readContraFacingLine(line, [figure]) == null)
-      canonicalizeText(line, dialects.forForm(dance.form)),
+  for (final figure in _figuresOf(dance))
+    if (!figure.isCustom ||
+        dance.form != DanceForm.contra ||
+        readContraFacingLine(unreadLineOf(figure) ?? '', [figure]) == null)
+      for (final line in unreadLinesOf(figure))
+        canonicalizeText(line, dialects.forForm(dance.form)),
 ];
+
+List<Figure> _figuresOf(Dance dance) => switch (dance.figuresSource) {
+  DecodedFigures(:final figures) => figures,
+  UnreadableFigures() => const [],
+};
 
 /// Each of [drafts] as [reparse] reads it, with the one it was. A library can have
 /// thousands, so this lets the screen draw in between.
@@ -177,12 +180,19 @@ Future<void> Function()? unreadLinesStepFor(
     final lines = <DanceForm, List<String>>{};
     // An answer changes none of what the app itself reads in the lines.
     final ownReadings = OwnReadings();
+    final sides = <(DanceForm, String)>{};
     for (final StructuredDraft(:dance) in drafts.values) {
       (lines[dance.form] ??= []).addAll(_unreadIn(dance, dialects));
+      sides.addAll([
+        for (final figure in _figuresOf(dance))
+          for (final (side: _, :line) in unreadSidesOf(figure))
+            (dance.form, canonicalizeText(line, dialects.forForm(dance.form))),
+      ]);
     }
     final review = UnreadLinesReview(
       lessons,
       lines,
+      isSide: (line) => sides.contains((line.form, line.text)),
       readAgain: (form, review) {
         final answers = review.answersFor(form);
         return _readAgain(

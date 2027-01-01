@@ -41,6 +41,7 @@ Future<({ExplainedLine? answer})? Function()> _open(
   bool mixer = true,
   FormationShape? formationShape,
   double height = 1600,
+  bool isSide = false,
 }) async {
   await tester.binding.setSurfaceSize(Size(800, height));
   addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -75,6 +76,7 @@ Future<({ExplainedLine? answer})? Function()> _open(
                     guessTaught: guessTaught,
                     leftOpen: leftOpen,
                     lessons: lessons,
+                    isSide: isSide,
                     moveParamDefaults: moveParamDefaults,
                   ),
                 ),
@@ -243,6 +245,26 @@ void main() {
     await tester.pumpAndSettle();
     await _delete(tester, 1);
     expect(find.textContaining(error), findsNothing);
+  });
+
+  testWidgets('a side of a meanwhile takes no other, and a line does', (
+    tester,
+  ) async {
+    final group = Figure.meanwhile(figures: [_halfHey, _halfHey], beats: 8);
+    for (final isSide in [true, false]) {
+      final popped = await _open(tester, guess: [group], isSide: isSide);
+      await tester.tap(_save);
+      await tester.pumpAndSettle();
+      expect(
+        find.text(
+          'This line is one side of a meanwhile. Choose one figure, or several '
+          'without a group.',
+        ),
+        isSide ? findsOneWidget : findsNothing,
+      );
+      expect(popped(), isSide ? isNull : isNotNull);
+      await tester.pumpWidget(const SizedBox());
+    }
   });
 
   testWidgets('a group that was started counts as a change', (tester) async {

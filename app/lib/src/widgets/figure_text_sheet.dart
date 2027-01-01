@@ -18,7 +18,6 @@ class FigureTextLineReading {
     required this.drafts,
     required this.unrecognized,
     this.figures,
-    this.taught = const {},
     this.learned,
     this.readFrom,
     this.inDance,
@@ -33,15 +32,13 @@ class FigureTextLineReading {
   final List<FigureDraft> drafts;
 
   /// Whether any of [drafts] is a figure the parser did not recognise, kept
-  /// as an unrecognized figure carrying the text.
+  /// as an unrecognized figure carrying the text. A group of which only a side is
+  /// text is none.
   final bool unrecognized;
 
   /// The figures [drafts] were made of, or null for a compound or own-figure
   /// shorthand, which makes its rows itself.
   final List<Figure>? figures;
-
-  /// Which of [figures], by position, are a lesson's ([LearnedReading.taught]).
-  final Set<int> taught;
 
   /// How the caller's lessons read the line, or null when they didn't.
   final LearnedReading? learned;

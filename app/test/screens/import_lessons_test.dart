@@ -327,6 +327,40 @@ void main() {
     expect(await repos.wordingLessons.list(), hasLength(2));
   });
 
+  testWidgets('asks about the sides of a line that is text in part', (
+    tester,
+  ) async {
+    final repos = await _review(
+      tester,
+      bytes: _sheet({
+        'Rory': ['(8) neighbors swing while larks zork'],
+        'Anna': ['larks zork'],
+      }),
+    );
+    await _import(tester);
+    await _tap(tester, 'unread-lines-review');
+    await tester.tap(_line('role1s zork'));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<ExplainLineScreen>(find.byType(ExplainLineScreen)).isSide,
+      isTrue,
+    );
+    tester
+        .state<NavigatorState>(find.byType(Navigator).last)
+        .pop<ExplainedLine>((figures: [_longLines], exactOnly: false));
+    await tester.pumpAndSettle();
+    final dances = {
+      for (final dance in await repos.dances.listAll()) dance.title: dance,
+    };
+    List<Figure> figures(String title) =>
+        (dances[title]!.figuresSource as DecodedFigures).figures;
+    expect(figures('Anna').single.move, 'long_lines');
+    expect(figures('Rory').single.subFigures.map((side) => side.move), [
+      'swing',
+      'long_lines',
+    ]);
+  });
+
   testWidgets('Not now leaves the lines as text and teaches nothing', (
     tester,
   ) async {

@@ -378,13 +378,32 @@ files, and not to published sources (*the maintainer decided*, §8, question 2).
    says which words of the line can change in others, and offers to match "this exact line only".
    *Author's calls*: the row asks, not a dialog that opens by itself, so a caller
    who types a whole dance isn't stopped at each line; and the figures are chosen
-   with the dance editor's own list, not a form that has to be learned. A side of
-   a figure danced at once with another isn't asked about. A count in the line
+   with the dance editor's own list, not a form that has to be learned. A count in the line
    goes to the one figure chosen for it; when several figures add up to another,
    the screen says so and still saves. The question stays with its row through an
    undo, another dance type or another dialect, until the dance is closed. An
    answer also reads the other lines in the dance that still wait and that it
    covers, as an edit of its own to undo; one the caller undid is left alone.
+
+   *The maintainer asked on 1 January 2027* that the app ask about unknown text inside
+   a meanwhile too. *Author's calls*: the row asks about each side that is text, one
+   after the other, and not about the whole line, since what the caller says then goes
+   for that side in other lines, and as a line of its own. Lessons read such a side
+   when the line is typed, pasted or imported, and in "Re-check unrecognized figures"
+   (`unreadSidesOf`). A side that the app reads by itself is left alone, even where a
+   lesson corrects a line like it; correcting the whole line does that. Several figures
+   on a side are a sequence there, and a meanwhile can't be on one, as the model has no
+   group of a kind inside another. The steps of that sequence take their shares of a
+   count that the line states; where those are no whole beats, a lesson doesn't read the
+   side, and an answer given for it makes the group longer. The group stays a
+   meanwhile where the app would make `long lines while the larks roll away` a figure
+   and its modifier: a stored group doesn't say how its line joined the sides, so an
+   import couldn't do the same. A line no side of which the app reads stays one
+   text, as the maintainer decided before, and is asked about whole, also where a
+   lesson would read a side of it. Steps of a sequence, a side the caller typed in
+   the group itself, and a side that only says which way its dancers face aren't asked
+   about. In English and square dances the app's reader leaves no side of a typed line
+   as text by itself, so the whole line is asked about there.
 2. **Pasted text and imports.** The app first asks whether the caller wants to go
    through the unread lines at all, and whether now. Only then does it show them,
    in one list with the commonest first, which can be skipped (*the maintainer

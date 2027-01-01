@@ -58,6 +58,7 @@ import 'ecd_bars.dart' show splitEcdBarRange;
 import 'figure_text_scrub.dart';
 import 'free_text_entry.dart' show maxFreeTextEntryLength;
 import 'hey_ricochets.dart';
+import 'unread_sides.dart';
 import 'shorthand_mappings.dart'
     show ShorthandMappings, maxShorthandTargetFigures;
 import 'structured_draft.dart' show customFigure;
@@ -334,6 +335,7 @@ class LearnedReading {
     List<LearnedPiece> pieces = const [],
     Iterable<UnstatedValue> unstated = const [],
     this.taught = const {},
+    this.taughtSides = const {},
   }) : figures = List.unmodifiable(figures),
        lessonIds = List.unmodifiable(lessonIds),
        pieces = List.unmodifiable(pieces),
@@ -348,7 +350,8 @@ class LearnedReading {
   /// What the words of the line were taken to mean, in line order, but for a
   /// count at its start or end. Empty for an [LearnedReadingKind.exact]
   /// reading, whose reason is the lesson, and only the abbreviations for a
-  /// [LearnedReadingKind.words] one: [LearnedWordings.explain] has the rest.
+  /// [LearnedReadingKind.words] one: [LearnedWordings.explain] has the rest. Empty
+  /// for a group with sides of a lesson ([taughtSides]) too.
   final List<LearnedPiece> pieces;
 
   /// What [figures] say that the line does not settle: the lesson's line says
@@ -362,6 +365,11 @@ class LearnedReading {
   /// states no value for a parameter was explained without it.
   final Set<int> taught;
 
+  /// Which sides of a meanwhile among [figures] are a lesson's, as [taught] has
+  /// whole figures, by the group's position: the others are the app's own reader's,
+  /// or still text.
+  final Map<int, Set<int>> taughtSides;
+
   LearnedReading _withFigures(List<Figure> figures) => LearnedReading(
     figures: figures,
     kind: kind,
@@ -369,6 +377,7 @@ class LearnedReading {
     pieces: pieces,
     unstated: unstated,
     taught: taught,
+    taughtSides: taughtSides,
   );
 
   /// This reading, of another line than its lesson's: a [LearnedReadingKind.exact]
@@ -382,6 +391,7 @@ class LearnedReading {
           pieces: pieces,
           unstated: unstated,
           taught: taught,
+          taughtSides: taughtSides,
         );
 
   /// This reading as [figures], whose last has the line's [remark] as a note.
@@ -400,6 +410,7 @@ class LearnedReading {
         pieces: [...pieces, ...more],
         unstated: unstated,
         taught: taught,
+        taughtSides: taughtSides,
       );
 
   LearnedReading _withRemark(String remark) {
@@ -417,6 +428,7 @@ class LearnedReading {
       ],
       unstated: {...unstated, (figure: last, param: 'note')},
       taught: taught,
+      taughtSides: taughtSides,
     );
   }
 }
@@ -842,6 +854,10 @@ class LearnedWordings {
   /// that has a shorthand neither [builtIn] nor [shorthands] knows, whose words
   /// they would take for the app's own.
   ///
+  /// Of a line for figures danced at the same time, each side that this leaves as
+  /// text is then read as a line of its own, where a lesson has a part in that
+  /// ([_withSidesRead]). Some may still be text.
+  ///
   /// Where the caller has chosen to keep remarks, a line that none of this reads
   /// is read without the words in brackets that end it ([withoutRemark]), which
   /// are the last figure's note then. A lesson whose note is its line's own remark
@@ -857,6 +873,51 @@ class LearnedWordings {
     bool inParts = true,
     bool mayKeepRemark = true,
   }) {
+    ResolvedLine withSidesRead(String line, ResolvedLine whole) =>
+        _withSidesRead(
+          line,
+          whole,
+          (side) => resolve(
+            side,
+            builtIn: builtIn,
+            barsOf: barsOf,
+            shorthands: shorthands,
+            dialect: dialect,
+            splitCounts: splitCounts,
+            inParts: inParts,
+            mayKeepRemark: mayKeepRemark,
+          ),
+        );
+    return withSidesRead(
+      line,
+      _resolveAll(
+        line,
+        builtIn: builtIn,
+        barsOf: barsOf,
+        shorthands: shorthands,
+        dialect: dialect,
+        splitCounts: splitCounts,
+        inParts: inParts,
+        mayKeepRemark: mayKeepRemark,
+        withSidesRead: withSidesRead,
+      ),
+    );
+  }
+
+  /// [resolve] but for reading the sides of a meanwhile by themselves, other than
+  /// where that reads one of several figures in the line: [withSidesRead].
+  ResolvedLine _resolveAll(
+    String line, {
+    required List<Figure> Function(String line) builtIn,
+    required int? Function(String line)? barsOf,
+    required ShorthandMappings? shorthands,
+    required Dialect? dialect,
+    required bool splitCounts,
+    required bool inParts,
+    required bool mayKeepRemark,
+    required ResolvedLine Function(String line, ResolvedLine whole)
+    withSidesRead,
+  }) {
     // A line and its parts are asked for many times over, and reading one is most
     // of the work.
     final own = <String, List<Figure>>{};
@@ -868,6 +929,7 @@ class LearnedWordings {
       dialect: dialect,
       splitCounts: splitCounts,
       inParts: inParts,
+      withSidesRead: withSidesRead,
     );
     final whole = read(this, line);
     if (!_keepRemarks ||
@@ -960,6 +1022,8 @@ class LearnedWordings {
     Dialect? dialect,
     bool splitCounts = true,
     bool inParts = true,
+    required ResolvedLine Function(String line, ResolvedLine whole)
+    withSidesRead,
   }) {
     bool isShorthand(String line) {
       if (shorthands == null) return false;
@@ -1026,7 +1090,7 @@ class LearnedWordings {
     final read = _readParts(
       line,
       dialect,
-      resolveWhole,
+      (line) => withSidesRead(line, resolveWhole(line)),
       settled: settled,
       splitCounts: splitCounts,
     );
@@ -1041,16 +1105,75 @@ class LearnedWordings {
     // The app's own reading of the line knows nothing of what the caller said
     // that one of the figures means.
     var corrected = false;
+    var misread = false;
     for (final part in lines) {
       final read = resolveWhole(part, spellOut: false);
       final own = spelled(part);
       if (leavesLineUnread(read.figures) && !leavesLineUnread(own)) {
         return _asked(line);
       }
-      corrected |=
-          read.learned != null && !_sameMeaning(_taxonomy, read.figures, own);
+      if (read.learned != null && !_sameMeaning(_taxonomy, read.figures, own)) {
+        corrected = true;
+        misread |= !leavesLineUnread(own);
+      }
     }
-    return corrected ? whole : resolveWhole(line, likeOthers: !hasShorthand);
+    return !corrected
+        ? resolveWhole(line, likeOthers: !hasShorthand)
+        // So what it reads of the line is no side to keep beside the rest.
+        : misread && leavesLineUnread(whole.figures)
+        ? _asked(line)
+        : whole;
+  }
+
+  /// [whole], what the line [line] was read as, with the sides of its meanwhiles that
+  /// are still text as [read] reads them by themselves, where a lesson has a part in
+  /// that.
+  ResolvedLine _withSidesRead(
+    String line,
+    ResolvedLine whole,
+    ResolvedLine Function(String side) read,
+  ) {
+    final learned = whole.learned;
+    final figures = [...whole.figures];
+    final taughtSides = <int, Set<int>>{};
+    final lessonIds = <String>{};
+    for (final (i, group) in whole.figures.indexed) {
+      final sides = <int, Figure>{};
+      for (final (:side, line: text) in unreadSidesOf(group)) {
+        if (text.length >= line.length) continue;
+        final reading = read(text).learned;
+        final figure = reading == null
+            ? null
+            : figureOfSide(
+                reading.figures,
+                groupBeats: group.beats,
+                taxonomy: _taxonomy,
+              );
+        if (figure == null) continue;
+        sides[side] = figure;
+        lessonIds.addAll(reading!.lessonIds);
+      }
+      if (sides.isEmpty) continue;
+      figures[i] = withSides(group, sides);
+      taughtSides[i] = sides.keys.toSet();
+    }
+    if (taughtSides.isEmpty) return whole;
+    return (
+      figures: figures,
+      learned: LearnedReading(
+        figures: figures,
+        kind: LearnedReadingKind.parts,
+        lessonIds: {...?learned?.lessonIds, ...lessonIds},
+        pieces: learned?.pieces ?? const [],
+        unstated: learned?.unstated ?? const [],
+        taught: learned?.taught ?? const {},
+        taughtSides: {
+          ...?learned?.taughtSides,
+          for (final MapEntry(:key, :value) in taughtSides.entries)
+            key: {...?learned?.taughtSides[key], ...value},
+        },
+      ),
+    );
   }
 
   /// [resolve] but for reading a line in parts. With [likeOthers] false no
@@ -1593,6 +1716,7 @@ class LearnedWordings {
     final lessonIds = <String>{};
     final pieces = <LearnedPiece>[];
     final taught = <int>{};
+    final taughtSides = <int, Set<int>>{};
     for (final part in parts) {
       if (part.figures.isEmpty || leavesLineUnread(part.figures)) return null;
       final learned = [for (final line in part.lines) readings[line]];
@@ -1640,6 +1764,9 @@ class LearnedWordings {
           for (final i in learned.single?.taught ?? const <int>{})
             figures.length + i,
         ]);
+        learned.single?.taughtSides.forEach(
+          (i, sides) => taughtSides[figures.length + i] = sides,
+        );
       }
       figures.addAll(part.figures);
     }
@@ -1651,6 +1778,7 @@ class LearnedWordings {
       lessonIds: lessonIds,
       pieces: pieces,
       taught: taught,
+      taughtSides: taughtSides,
     );
   }
 

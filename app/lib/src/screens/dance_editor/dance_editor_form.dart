@@ -573,9 +573,9 @@ class DanceEditorForm extends StatelessWidget {
     drafts: controller.draftsForFreeTextFigures(
       figures,
       taught: learned?.taught ?? const {},
+      taughtSides: learned?.taughtSides ?? const {},
     ),
     figures: figures,
-    taught: learned?.taught ?? const {},
     learned: learned,
     readFrom: readFrom,
     inDance: inDance,
@@ -815,8 +815,7 @@ class DanceEditorForm extends StatelessWidget {
       for (final line in reading.lines)
         // Which way the dancers face is no figure to choose: such a line joins
         // the one above it once that is one ([_facingOf]).
-        if (line.unrecognized && line.readFrom != null)
-          canonicalizeText(_wordsOf(line.line), dialect),
+        if (line.readFrom != null) ..._askedIn(line),
     ];
     // A suggestion knows nothing of a shorthand that a line has for one of its
     // figures.
@@ -829,6 +828,9 @@ class DanceEditorForm extends StatelessWidget {
         ))
           canonicalizeText(_wordsOf(line.line), dialect),
     };
+    final sides = {
+      for (final line in added.reading.lines) ..._unreadSidesIn(line),
+    };
     // An answer can move the lines after it.
     var latest = added.reading;
     final review = UnreadLinesReview(
@@ -837,20 +839,31 @@ class DanceEditorForm extends StatelessWidget {
       readAgain: (_, review) =>
           unread(latest = read(added.text, review: review)),
       mayGuess: (line) => !withShorthand.contains(line.text),
+      isSide: (line) => sides.contains(line.text),
     );
     try {
       await offerUnreadLines(
         navigator,
         review,
-        inDance: (unread) => latest.lines
-            .where(
-              (line) =>
-                  line.inDance != null &&
-                  canonicalizeText(_wordsOf(line.line), dialect) == unread.text,
-            )
-            .firstOrNull
-            ?.inDance
-            ?.call(),
+        inDance: (unread) {
+          final line = latest.lines
+              .where(
+                (line) =>
+                    line.inDance != null &&
+                    _askedIn(line).contains(unread.text),
+              )
+              .firstOrNull;
+          final inDance = line?.inDance?.call();
+          if (inDance == null || line!.unrecognized) return inDance;
+          // The count of the line is that of all its sides.
+          return (
+            mixer: inDance.mixer,
+            formationShape: inDance.formationShape,
+            timing: inDance.timing,
+            startBeat: inDance.startBeat,
+            count: null,
+          );
+        },
       );
       if (!review.hasAnswers) return rows.length;
       final reading = read(added.text, review: review);
@@ -863,6 +876,18 @@ class DanceEditorForm extends StatelessWidget {
     }
   }
 
+  /// What the caller is asked about in [line], which the app could not read, in
+  /// canonical role words: the sides that it is text in, or the line.
+  List<String> _askedIn(FigureTextLineReading line) => line.unrecognized
+      ? [canonicalizeText(_wordsOf(line.line), dialect)]
+      : _unreadSidesIn(line);
+
+  List<String> _unreadSidesIn(FigureTextLineReading line) => [
+    for (final figure in line.figures ?? const <Figure>[])
+      for (final (side: _, line: side) in unreadSidesOf(figure))
+        canonicalizeText(side, dialect),
+  ];
+
   /// The rows of [reading], which say what they were read from. Those that the app
   /// could not read don't ask what they are: the caller is asked about them all
   /// together.
@@ -870,7 +895,7 @@ class DanceEditorForm extends StatelessWidget {
     for (final line in reading.lines) {
       final from = line.readFrom?.call();
       if (from == null) continue;
-      from.isLeftAsText = line.unrecognized;
+      from.isLeftAsText = _askedIn(line).isNotEmpty;
       controller.markRowsReadFrom(line.drafts, from);
     }
     return reading.drafts;

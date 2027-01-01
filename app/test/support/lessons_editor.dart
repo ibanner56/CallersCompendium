@@ -24,7 +24,7 @@ import 'test_repositories.dart';
 class UnkeptLessons extends WordingLessonsController {
   UnkeptLessons(super.repository, this.error, {this.after, super.keepRemarks});
 
-  final Object? error;
+  Object? error;
   final Future<void>? after;
 
   @override

@@ -40,6 +40,8 @@ import 'heading_lines.dart';
 import 'free_text_entry.dart';
 import 'learned_wordings.dart';
 import 'square_name_reader.dart';
+import 'structured_draft.dart' show customFigure;
+import 'unread_sides.dart';
 import '../taxonomy/user_figure_use.dart';
 
 /// Upper bound on the length of stored custom text we will feed back through
@@ -164,9 +166,10 @@ const int maxReparseTextLength = 2000;
 /// read ([LearnedWordings.resolve]) becomes the figures they give it, which can
 /// be several ([_readWithLessons]). They are for the caller's own lines, so not
 /// for those of a dance from a published [source], which [externalId] still names
-/// where the dance came in an app file, and not for a side of a
-/// meanwhile or a step of a sequence, which the app asks nobody to explain
-/// *(author's calls)*.
+/// where the dance came in an app file *(author's call)*. They read a side of a
+/// meanwhile that is still text too ([unreadSidesOf]), before and after the app's
+/// own reading of the line, but not a step of a sequence or what is in a group
+/// inside another, which the app asks nobody to explain *(author's call)*.
 ///
 /// With [justImported], for figures that an import has just read, nothing but the
 /// lessons is asked. A line that the caller explained with its very count then has
@@ -377,7 +380,10 @@ FigureReparseOutcome _reparseImportGapFigures(
       previous: previous,
       next: figures.skip(i + 1).where((f) => f.isStep).firstOrNull,
     );
-    final learned = lessons == null
+    List<Figure>? readLine(
+      Figure figure,
+      void Function(LearnedReading reading) onLearned,
+    ) => lessons == null
         ? null
         : _readWithLessons(
             figure,
@@ -391,11 +397,48 @@ FigureReparseOutcome _reparseImportGapFigures(
             startBeat: startBeat,
             justImported: justImported,
             ownReadings: ownReadings,
-            onLearned: (reading) {
-              lessonIds.addAll(reading.lessonIds);
-              onLearned?.call(reading);
-            },
+            onLearned: onLearned,
           );
+    void learnedFrom(LearnedReading reading) {
+      lessonIds.addAll(reading.lessonIds);
+      onLearned?.call(reading);
+    }
+
+    // [group], a meanwhile, with the sides that lessons read, how many those are,
+    // and which are to stay unread, as [_readWithLessons] says.
+    ({Figure group, int count, Set<int> unread}) readSides(Figure group) {
+      final sides = <int, Figure>{};
+      final unread = <int>{};
+      for (final (:side, :line) in unreadSidesOf(group)) {
+        LearnedReading? reading;
+        final read = readLine(
+          // What else the side has stays with it ([withSides]).
+          customFigure(line, beats: 0, origin: CustomOrigin.importGap),
+          (learned) => reading = learned,
+        );
+        if (read != null && read.isEmpty) unread.add(side);
+        final figure = read == null
+            ? null
+            : figureOfSide(
+                read,
+                groupBeats: group.beats,
+                taxonomy: taxonomy ?? contraTaxonomy,
+              );
+        if (figure == null ||
+            !_fitsPhrase(figure, phraseStructure, startBeat)) {
+          continue;
+        }
+        sides[side] = figure;
+        if (reading case final reading?) learnedFrom(reading);
+      }
+      return (
+        group: sides.isEmpty ? group : withSides(group, sides),
+        count: sides.length,
+        unread: unread,
+      );
+    }
+
+    final learned = readLine(figure, learnedFrom);
     if (learned != null && learned.isEmpty) {
       place([figure]);
       continue;
@@ -405,12 +448,14 @@ FigureReparseOutcome _reparseImportGapFigures(
       upgraded++;
       continue;
     }
+    final sides = readSides(figure);
     final result = justImported
         ? null
         : figure.isContainer
         ? _tryUpgradeContainer(
-            figure,
+            sides.group,
             taxonomy,
+            staysUnread: sides.unread,
             borrowFor: borrowFor,
             counterparts: counterparts,
             after: figure.isMeanwhile ? after : null,
@@ -435,8 +480,12 @@ FigureReparseOutcome _reparseImportGapFigures(
             dialect: dialect,
             startBeat: startBeat,
           );
-    place([result?.figure.withMarksOf(figure) ?? figure]);
-    upgraded += result?.count ?? 0;
+    final read = result?.figure ?? sides.group;
+    place([
+      // A line that the app's own reader divides can leave a side to a lesson.
+      (figure.isContainer ? read : readSides(read).group).withMarksOf(figure),
+    ]);
+    upgraded += sides.count + (result?.count ?? 0);
   }
 
   return FigureReparseOutcome(
@@ -655,6 +704,7 @@ String? unreadLineOf(Figure figure) {
 ({Figure figure, int count})? _tryUpgradeContainer(
   Figure figure,
   Taxonomy? taxonomy, {
+  Set<int> staysUnread = const {},
   DanceForm? borrowFor,
   FigureCounterparts? counterparts,
   _After? after,
@@ -680,6 +730,7 @@ String? unreadLineOf(Figure figure) {
   var childStart = startBeat;
   for (var i = 0; i < children.length; i++) {
     final child = children[i];
+    if (staysUnread.contains(i)) continue;
     final result = child.isContainer
         ? _tryUpgradeContainer(
             child,

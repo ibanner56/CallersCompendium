@@ -12721,6 +12721,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'At least one figure is missing required details. Complete each figure, then save.';
 
   @override
+  String get explainLineErrorSide =>
+      'This line is one side of a meanwhile. Choose one figure, or several without a group.';
+
+  @override
   String get explainLineOnlyThisLineHelp =>
       'Lines with similar wording won\'t be matched to this figure.';
 
@@ -12743,6 +12747,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get unreadLineGuessNotice => 'This line has a possible match.';
+
+  @override
+  String unreadSideNotice(String line) {
+    return '\"$line\" wasn\'t recognized.';
+  }
+
+  @override
+  String unreadSideGuessNotice(String line) {
+    return '\"$line\" has a possible match.';
+  }
 
   @override
   String get unreadLineChoose => 'Create a rule';

@@ -145,13 +145,15 @@ class FigureDraft {
   ///
   /// With [isTaught], [figure] is one that the caller chose for a line (ADR-015),
   /// not one the parser made: no Move default stands in for a value it lacks, and
-  /// a sequence that has a span keeps it, and its steps without a count.
+  /// a sequence that has a span keeps it, and its steps without a count. Of a
+  /// meanwhile, [taughtSides] are those figures, and the others the parser's.
   factory FigureDraft.fromFreeTextFigure(
     Figure figure,
     Taxonomy taxonomy, {
     Map<String, Map<String, Object?>>? moveParamDefaults,
     bool requireStatedParams = false,
     bool isTaught = false,
+    Set<int> taughtSides = const {},
   }) {
     final draft = FigureDraft.fromFigure(figure);
     _fillDerivedParams(
@@ -161,6 +163,7 @@ class FigureDraft {
       isTaught ? null : moveParamDefaults,
       requireStatedParams,
       isTaught,
+      taughtSides: taughtSides,
     );
     draft.seedTextCount(taxonomy);
     return draft;
@@ -214,21 +217,23 @@ class FigureDraft {
     Taxonomy taxonomy,
     Map<String, Map<String, Object?>>? moveParamDefaults,
     bool requireStatedParams,
-    bool isTaught,
-  ) {
+    bool isTaught, {
+    Set<int> taughtSides = const {},
+  }) {
     if (figure.isContainer) {
       final children = draft.containerChildren;
       final sources = figure.subFigures;
       if (children == null || children.length != sources.length) return;
       final span = draft.sequenceSpanStated ? draft.beats : null;
       for (var i = 0; i < children.length; i++) {
+        final isTaughtSide = taughtSides.contains(i);
         _fillDerivedParams(
           children[i],
           sources[i],
           taxonomy,
-          moveParamDefaults,
+          isTaughtSide ? null : moveParamDefaults,
           requireStatedParams,
-          isTaught,
+          isTaught || isTaughtSide,
         );
       }
       if (span != null) {
