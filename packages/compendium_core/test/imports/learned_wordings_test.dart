@@ -3212,6 +3212,88 @@ void main() {
     });
   });
 
+  group('reading many lines', () {
+    final lessons = {
+      'zork robins': [_swing('partners')],
+      'robins half hey right': [_halfHey],
+      'nbr swing the la': [_swing('neighbors')],
+      'frump (8)': [_picked('petronella')],
+      'right and left crump': [_picked('petronella')],
+      'blam (smile)': [_picked('petronella').copyWith(note: 'smile')],
+    };
+
+    test('mayRead says no only where the lessons have no part', () {
+      const lines = [
+        'zork larks',
+        'zork robins',
+        'ZORK ROBINS',
+        'robins half hey right',
+        'larks half hey right, robins ricochet',
+        'robins half hey right (larks ricochet)',
+        'nbr allemande left',
+        'nbr',
+        'frump (16)',
+        'frump (8) swing (8)',
+        'swing; zork robins',
+        'petronella; robins half hey right, larks ricochet',
+        'blam',
+        'blam (grin)',
+        'petronella (grin)',
+        'vump (grin)',
+        'partner swing',
+        'vump zork',
+        'vump',
+        'circle left 3/4 (8) vump (8)',
+        // A count or a sign right against the words.
+        'blam(8); partner swing',
+        'BLAM.[8];partner swing',
+        'zork robins(8 beats); partner swing',
+        'zork robins+ (8) partner swing (8)',
+        '(8) zork robins– (8) partner swing',
+        '+zork larks (8); pass through+ (4)',
+        'balance and (12) +partner swing (12)',
+        'right & left crump',
+        'right&left crump (8) vump (8)',
+      ];
+      for (final keepRemarks in [false, true]) {
+        final learned = LearnedWordings(
+          [for (final l in lessons.entries) _lesson(l.key, l.value)],
+          taxonomy: contraTaxonomy,
+          keepRemarks: keepRemarks,
+        );
+        final no = <String>[];
+        for (final line in lines) {
+          if (learned.mayRead(line)) continue;
+          no.add(line);
+          final read = learned.resolve(line, builtIn: _builtIn);
+          expect(read.learned, isNull, reason: line);
+          expect(read.figures, _builtIn(line), reason: line);
+        }
+        expect(no, containsAll(['partner swing', 'vump']));
+        expect(no.length, lessThan(lines.length));
+      }
+    });
+
+    test('the app\'s own reader is asked for each text once a line', () {
+      final learned = _taught(lessons);
+      for (final line in [
+        'zork larks (8); zork robins (8)',
+        'nbr allemande left (8) larks half hey right, robins ricochet (8)',
+      ]) {
+        final asked = <String>[];
+        learned.resolve(
+          line,
+          builtIn: (text) {
+            asked.add(text);
+            return _builtIn(text);
+          },
+        );
+        expect(asked, isNotEmpty);
+        expect(asked, unorderedEquals(asked.toSet()), reason: line);
+      }
+    });
+  });
+
   group('bounds', () {
     test('a longer line than patterns take is only read back exactly', () {
       final long = 'robins ${'la ' * maxLearnedWords}hey right';

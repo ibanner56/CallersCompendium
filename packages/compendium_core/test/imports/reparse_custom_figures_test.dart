@@ -182,6 +182,60 @@ void main() {
       expect(changes(null), isTrue);
     });
 
+    test('have the app\'s own readings of each line in its own dance', () {
+      // So few that they are forgotten and read again too.
+      final readings = OwnReadings(limit: 20);
+      final byBars = BarTiming.byPhrase(
+        PhraseStructure.parse('A:2*4*3 + B:1*8*2'),
+      );
+      const lines = [
+        '1-4 partners set and turn single',
+        'circle left 3/4',
+        'follows allemande left 1 1/2',
+      ];
+      final different = <String>{};
+      for (var again = 0; again < 2; again++) {
+        for (final line in lines) {
+          for (final form in [DanceForm.contra, DanceForm.ecd]) {
+            for (final meter in [null, '3/2', '6/8']) {
+              for (final (timing, startBeat) in [
+                (null, 0),
+                (byBars, 0),
+                (byBars, 20),
+              ]) {
+                for (final dialect in [null, Dialect.leadsFollows]) {
+                  final own = parseFreeTextFigureEntry(
+                    line,
+                    taxonomy: shippedTaxonomies.forForm(form),
+                    danceForm: form,
+                    dialect: dialect,
+                    meter: meter,
+                    timing: timing,
+                    startBeat: startBeat,
+                  );
+                  different.add('$line $own');
+                  expect(
+                    readings.of(
+                      line,
+                      taxonomy: shippedTaxonomies.forForm(form),
+                      dialect: dialect,
+                      meter: meter,
+                      timing: timing,
+                      startBeat: startBeat,
+                      counterparts: null,
+                    ),
+                    own,
+                    reason: '$line $form $meter $startBeat $dialect',
+                  );
+                }
+              }
+            }
+          }
+        }
+      }
+      expect(different.length, greaterThan(lines.length * 2));
+    });
+
     test('are not for one that came from there in an app file', () {
       final read = reparseImportGapFiguresIn(
         DialectsByForm.all(Dialect.canonical),
