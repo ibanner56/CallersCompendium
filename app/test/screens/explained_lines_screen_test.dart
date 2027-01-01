@@ -928,6 +928,54 @@ void main() {
         await tester.pumpAndSettle();
         expect(controller.heldLines, 1801);
 
+        // A whole one counts as the lines it has.
+        await stored.saveAll([
+          for (final (i, text) in ['zonk', 'zonk twice'].indexed)
+            TaughtLesson(
+              lesson: WordingLesson(
+                id: 'zonk$i',
+                text: text,
+                figures: [_swing('neighbors')],
+                exactOnly: true,
+              ),
+              form: DanceForm.contra,
+              taughtAt: DateTime.utc(2025).add(Duration(minutes: i)),
+            ),
+        ]);
+        await controller.load();
+        await tester.pumpAndSettle();
+        await tester.tap(_k('unused-line-zonk0'));
+        await tester.pumpAndSettle();
+        expect(find.text('Delete (2)'), findsOneWidget);
+        // A line that comes to it isn't selected with it.
+        await stored.saveAll([
+          TaughtLesson(
+            lesson: WordingLesson(
+              id: 'zonk2',
+              text: 'zonk slowly',
+              figures: [_swing('neighbors')],
+              exactOnly: true,
+            ),
+            form: DanceForm.contra,
+            taughtAt: DateTime.utc(2025, 1, 2),
+          ),
+        ]);
+        await controller.load();
+        await tester.pumpAndSettle();
+        expect(find.text('Delete (0)'), findsOneWidget);
+        await tester.tap(_k('unused-line-zonk0'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Delete (3)'));
+        await tester.pumpAndSettle();
+        expect(
+          find.textContaining('3 lines will be deleted. You can undo this.'),
+          findsOneWidget,
+        );
+        await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
+        await tester.pumpAndSettle();
+        expect(find.text('3 lines deleted.'), findsOneWidget);
+        expect(controller.heldLines, 1801);
+
         // With no unused line there is nothing to review.
         await tester.pageBack();
         await tester.pumpAndSettle();
@@ -961,6 +1009,41 @@ void main() {
         await tester.pumpAndSettle();
         expect(controller.isNearlyFull, isTrue);
         expect(_k('explained-lines-nearly-full'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'count as figures with many lines too, where those are the near limit',
+      (tester) async {
+        final (_, stored, controller) = await _pump(tester);
+        await stored.saveAll([
+          for (var i = 0; i < 1802; i++)
+            TaughtLesson(
+              lesson: WordingLesson(
+                id: 'zork$i',
+                text: 'zork${i % 950}${i < 950 ? '' : ' twice'}',
+                figures: [_swing('neighbors')],
+                exactOnly: true,
+              ),
+              form: DanceForm.contra,
+              taughtAt: DateTime.utc(2026).add(Duration(minutes: i)),
+            ),
+        ]);
+        await stored.markUsed([for (var i = 3; i < 950; i++) 'zork$i']);
+        await controller.load();
+        await tester.pumpAndSettle();
+        expect(
+          find.text(
+            'You have 950 of up to 1000 learned figures. '
+            '3 haven\'t been used recently.',
+          ),
+          findsOneWidget,
+        );
+        await tester.tap(_k('explained-lines-review-unused'));
+        await tester.pumpAndSettle();
+        await tester.tap(_k('unused-lines-select-all'));
+        await tester.pumpAndSettle();
+        expect(find.text('Delete (3)'), findsOneWidget);
       },
     );
 

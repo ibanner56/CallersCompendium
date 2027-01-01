@@ -60,14 +60,9 @@ class ExplainedLinesScreen extends StatelessWidget {
     ];
     final unreadable = lessons?.unreadable ?? 0;
     final unused = lessons != null && lessons.isNearlyFull
-        ? lessons.longUnused(singleLines: lessons.hasManyLines)
+        ? lessons.longUnused(singleLines: lessons.isNearlyFullOfLines)
         : const <UnusedEntry>[];
-    final unusedFigures = unused.where((unused) => !unused.isFigureInUse);
-    // Also where only single lines are unused.
-    final countsLines =
-        lessons != null &&
-        (lessons.isNearlyFullOfLines ||
-            unused.isNotEmpty && unusedFigures.isEmpty);
+    final countsLines = lessons?.isNearlyFullOfLines ?? false;
     final above = <Widget>[
       if (unused.isNotEmpty || countsLines)
         Padding(
@@ -87,7 +82,7 @@ class ExplainedLinesScreen extends StatelessWidget {
                   [
                     if (countsLines) ...[
                       l10n.explainedLinesNearlyFullOfLines(
-                        lessons.heldLines,
+                        lessons!.heldLines,
                         wordingLessonMaxLines,
                       ),
                       if (unused.isNotEmpty)
@@ -97,7 +92,7 @@ class ExplainedLinesScreen extends StatelessWidget {
                         lessons!.held,
                         wordingLessonMaxCount,
                       ),
-                      l10n.explainedLinesUnused(unusedFigures.length),
+                      l10n.explainedLinesUnused(unused.length),
                     ],
                   ].join(' '),
                 ),

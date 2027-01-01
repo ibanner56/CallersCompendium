@@ -134,9 +134,14 @@ void main() {
       expect(offered(singleLines: true), whole);
       await controller.markUsed([controller.taught[1].id]);
       expect(offered(singleLines: false), [('zonk', 1, false)]);
+      // Without the first, the other two would be an entry each.
+      expect(offered(singleLines: true), [
+        ('zork the wibble slowly', 1, true),
+        ('zonk', 1, false),
+      ]);
+      await controller.delete(controller.taught[2]);
       expect(offered(singleLines: true), [
         ('zork the wibble', 1, true),
-        ('zork the wibble slowly', 1, true),
         ('zonk', 1, false),
       ]);
     },

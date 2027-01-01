@@ -652,9 +652,11 @@ The maintainer answered these on 31 December 2026, after the research of stage 6
     Every line deleted counts there. *Author's calls*: it has a message of its own,
     and the notice of question 16 also comes at 1,800 lines, for whichever limit is
     nearer. *The maintainer asked on 1 January 2027* that the list also offer an
-    unused line of an entry that has others in use. *Author's call*: only from 1,800
-    lines on, since deleting one makes no room under the limit of entries. The list
-    then counts lines, and the notice comes without it where it has none.
+    unused line of an entry that has others in use. *Author's calls*: only where
+    the limit of lines is the nearer one, since deleting one makes no room under the
+    limit of entries; and not the first line of an entry with several added, since
+    each of those would then count as an entry. The list then counts lines, and the
+    notice comes without it where it has none.
 
 ## 9. Stages
 

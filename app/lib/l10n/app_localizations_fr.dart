@@ -13294,7 +13294,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get explainedLinesReviewUnused => 'Voir les figures inutilisées';
+  String get explainedLinesReviewUnused => 'Voir les inutilisées';
 
   @override
   String get unusedLinesTitle => 'Figures apprises inutilisées';

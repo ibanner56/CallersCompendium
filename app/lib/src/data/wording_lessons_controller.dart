@@ -164,11 +164,8 @@ class WordingLessonsController extends ChangeNotifier {
   /// Whether so many entries or lines are held that the caller is offered to
   /// delete some.
   bool get isNearlyFull =>
-      held >= wordingLessonMaxCount * 9 ~/ 10 || hasManyLines;
-
-  /// Whether so many lines are held that deleting any of them helps, also one
-  /// whose entry has others in use.
-  bool get hasManyLines => heldLines >= wordingLessonMaxLines * 9 ~/ 10;
+      held >= wordingLessonMaxCount * 9 ~/ 10 ||
+      heldLines >= wordingLessonMaxLines * 9 ~/ 10;
 
   /// Whether it is the lines that are nearer to their limit.
   bool get isNearlyFullOfLines =>
@@ -205,8 +202,9 @@ class WordingLessonsController extends ChangeNotifier {
   /// [unusedAfter] before [now], the longest unused first.
   ///
   /// With [singleLines] also each such line of an entry that has others in use, as
-  /// an entry of its own. Without it only whole ones, since only that makes room
-  /// for another entry: each counts once, whatever its lines.
+  /// an entry of its own, but for one that several others add to: without it each of
+  /// those would be an entry. Without [singleLines] only whole ones, since only that
+  /// makes room for another entry: each counts once, whatever its lines.
   List<UnusedEntry> longUnused({DateTime? now, required bool singleLines}) {
     final today = now ?? DateTime.now();
     final since = today.subtract(unusedAfter);
@@ -219,7 +217,10 @@ class WordingLessonsController extends ChangeNotifier {
         if (isUnused(entry))
           (entry: entry, isFigureInUse: false)
         else if (singleLines)
-          for (final line in entry.lessons)
+          for (final line in [
+            if (entry.additions.length == 1) entry.lesson,
+            for (final added in entry.additions) added.lesson,
+          ])
             if (LessonEntry(line, const []) case final single
                 when isUnused(single))
               (entry: single, isFigureInUse: true),

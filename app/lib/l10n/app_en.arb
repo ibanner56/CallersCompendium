@@ -17495,7 +17495,7 @@
   },
   "explainedLinesReviewUnused": "Review unused",
   "@explainedLinesReviewUnused": {
-    "description": "Button under explainedLinesUnused: opens the list of those learned figures, to delete some."
+    "description": "Button under explainedLinesUnused or explainedLinesUnusedLines: opens the list of those learned figures, or of those lines, to delete some."
   },
   "unusedLinesTitle": "Unused learned figures",
   "@unusedLinesTitle": {
@@ -17543,7 +17543,7 @@
   },
   "unusedLinesDelete": "Delete ({count})",
   "@unusedLinesDelete": {
-    "description": "Button that deletes the selected learned figures.",
+    "description": "Button that deletes the selected learned figures, or the selected lines of them where the list counts lines. {count} is how many.",
     "placeholders": {
       "count": {
         "type": "int",

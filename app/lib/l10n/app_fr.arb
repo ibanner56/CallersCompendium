@@ -12194,7 +12194,7 @@
   "@explainedLinesUnusedLines": {
     "x-sourceSha256": "af162a71eeefd2efa9871129b37f3584b2a30edb950128d7c4f77f21961c9c33"
   },
-  "explainedLinesReviewUnused": "Voir les figures inutilisées",
+  "explainedLinesReviewUnused": "Voir les inutilisées",
   "@explainedLinesReviewUnused": {
     "x-sourceSha256": "169d4e00e0edbce5569066a497868a2bdff3ef53532e322ca2c522def4e6b990"
   },

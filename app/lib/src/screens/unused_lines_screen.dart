@@ -17,8 +17,8 @@ import 'explained_lines_screen.dart';
 /// The learned figures that no line has used for long
 /// ([WordingLessonsController.longUnused]), for the caller to select those to
 /// delete when the list is nearly full (ADR-015 §8, question 16). None is selected
-/// until they do. With many lines it also has the unused ones of figures in use,
-/// and counts lines. Reached from [ExplainedLinesScreen].
+/// until they do. Where the limit of lines is the nearer one it also has the unused
+/// lines of figures in use, and counts lines. Reached from [ExplainedLinesScreen].
 class UnusedLinesScreen extends StatefulWidget {
   const UnusedLinesScreen({super.key});
 
@@ -27,6 +27,8 @@ class UnusedLinesScreen extends StatefulWidget {
 }
 
 class _UnusedLinesScreenState extends State<UnusedLinesScreen> {
+  /// The ids of the lines selected: an entry is when all of its lines are, so that
+  /// one a sync adds a line to has to be selected again.
   final Set<String> _selected = {};
   bool _deleting = false;
 
@@ -38,12 +40,14 @@ class _UnusedLinesScreenState extends State<UnusedLinesScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final lessons = WordingLessonsScope.maybeOf(context);
-    final singleLines = _singleLines ??= lessons?.hasManyLines ?? false;
+    final singleLines = _singleLines ??= lessons?.isNearlyFullOfLines ?? false;
     final unused =
         lessons?.longUnused(singleLines: singleLines) ?? const <UnusedEntry>[];
+    bool isSelected(LessonEntry entry) =>
+        entry.lessons.every((line) => _selected.contains(line.id));
     final selected = [
       for (final unused in unused)
-        if (_selected.contains(unused.entry.lesson.id)) unused,
+        if (isSelected(unused.entry)) unused,
     ];
     final setting = DateFormatScope.of(context);
     final material = MaterialLocalizations.of(context);
@@ -79,14 +83,15 @@ class _UnusedLinesScreenState extends State<UnusedLinesScreen> {
           return CheckboxListTile(
             key: ValueKey('unused-line-$id'),
             controlAffinity: ListTileControlAffinity.leading,
-            value: _selected.contains(id),
+            value: isSelected(entry),
             onChanged: _deleting
                 ? null
-                : (value) => setState(
-                    () => value == true
-                        ? _selected.add(id)
-                        : _selected.remove(id),
-                  ),
+                : (value) => setState(() {
+                    final ids = entry.lessons.map((line) => line.id);
+                    value == true
+                        ? _selected.addAll(ids)
+                        : _selected.removeAll(ids);
+                  }),
             title: Text(lineAsWritten(context, lesson.text, form)),
             subtitle: Text(
               [
@@ -120,9 +125,7 @@ class _UnusedLinesScreenState extends State<UnusedLinesScreen> {
                               () => selected.length == unused.length
                                   ? _selected.clear()
                                   : _selected.addAll(
-                                      unused.map(
-                                        (unused) => unused.entry.lesson.id,
-                                      ),
+                                      linesOf(unused).map((line) => line.id),
                                     ),
                             ),
                       child: Text(

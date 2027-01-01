@@ -18511,7 +18511,7 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 line hasn\'t been used recently.} other{{count} lines haven\'t been used recently.}}'**
   String explainedLinesUnusedLines(int count);
 
-  /// Button under explainedLinesUnused: opens the list of those learned figures, to delete some.
+  /// Button under explainedLinesUnused or explainedLinesUnusedLines: opens the list of those learned figures, or of those lines, to delete some.
   ///
   /// In en, this message translates to:
   /// **'Review unused'**
@@ -18565,7 +18565,7 @@ abstract class AppLocalizations {
   /// **'Clear selection'**
   String get unusedLinesSelectNone;
 
-  /// Button that deletes the selected learned figures.
+  /// Button that deletes the selected learned figures, or the selected lines of them where the list counts lines. {count} is how many.
   ///
   /// In en, this message translates to:
   /// **'Delete ({count})'**
