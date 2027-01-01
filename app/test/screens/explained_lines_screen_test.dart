@@ -249,14 +249,21 @@ void main() {
 
   test('at the limit it says what to do, for a rule with no figure placed', () {
     final l10n = lookupAppLocalizations(const Locale('en'));
-    String message({required bool isPlaced}) => lessonKeptMessage(
-      l10n,
-      LessonKept.limitReached,
-      'zork',
-      isPlaced: isPlaced,
-    );
+    String message({
+      required bool isPlaced,
+      LessonKept kept = LessonKept.limitReached,
+    }) => lessonKeptMessage(l10n, kept, 'zork', isPlaced: isPlaced);
     expect(message(isPlaced: false), l10n.explainLineRuleLimitReached(1000));
     expect(message(isPlaced: true), l10n.explainLineLimitReached(1000));
+    const ofLines = LessonKept.lineLimitReached;
+    expect(
+      message(isPlaced: false, kept: ofLines),
+      l10n.explainLineRuleTotalLimitReached(2000),
+    );
+    expect(
+      message(isPlaced: true, kept: ofLines),
+      l10n.explainLineTotalLimitReached(2000),
+    );
   });
 
   testWidgets('it says how to get a line when there is none', (tester) async {
@@ -837,6 +844,63 @@ void main() {
         findsOneWidget,
       );
     });
+
+    testWidgets('are offered by the number of lines too', (tester) async {
+      final (_, stored, controller) = await _pump(tester);
+      // At once, since teaching one compares it with the others.
+      await stored.saveAll([
+        for (var i = 0; i < wordingLessonMaxLines * 9 ~/ 10; i++)
+          TaughtLesson(
+            lesson: WordingLesson(
+              id: 'zork$i',
+              text: 'zork${i ~/ 3}${['', ' twice', ' slowly'][i % 3]}',
+              figures: [_swing('neighbors')],
+              exactOnly: true,
+            ),
+            form: DanceForm.contra,
+            taughtAt: DateTime.utc(2026),
+          ),
+      ]);
+      await controller.load();
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining(
+          'Your learned figures have 1800 of up to 2000 lines. 600 learned '
+          'figures haven\'t',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets(
+      'that are lines of entries in use aren\'t, but it says how many '
+      'lines there are',
+      (tester) async {
+        final (_, stored, controller) = await _pump(tester);
+        await stored.saveAll([
+          for (var i = 0; i < 1900; i++)
+            TaughtLesson(
+              lesson: WordingLesson(
+                id: 'zork$i',
+                text: 'zork${i % 920}${['', ' twice', ' slowly'][i ~/ 920]}',
+                figures: [_swing('neighbors')],
+                exactOnly: true,
+              ),
+              form: DanceForm.contra,
+              taughtAt: DateTime.utc(2026),
+            ),
+        ]);
+        await stored.markUsed([for (var i = 0; i < 920; i++) 'zork$i']);
+        await controller.load();
+        await tester.pumpAndSettle();
+        expect(controller.held, 920);
+        expect(
+          find.text('Your learned figures have 1900 of up to 2000 lines.'),
+          findsOneWidget,
+        );
+        expect(_k('explained-lines-review-unused'), findsNothing);
+      },
+    );
 
     testWidgets('are deleted once selected and confirmed, and come back', (
       tester,

@@ -143,6 +143,9 @@ void main() {
     expect(controller.isNearlyFull, isFalse);
     await teach(controller, 'zork');
     expect(controller.isNearlyFull, isTrue);
+    expect(controller.isNearlyFullOfLines, isFalse);
+    // Those it can't read are lines too.
+    expect(controller.heldLines, wordingLessonMaxCount * 9 ~/ 10);
   });
 
   test('says so when they change, and only then', () async {

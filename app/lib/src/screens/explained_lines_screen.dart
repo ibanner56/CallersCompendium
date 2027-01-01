@@ -63,7 +63,9 @@ class ExplainedLinesScreen extends StatelessWidget {
         ? lessons.longUnused().length
         : 0;
     final above = <Widget>[
-      if (unused > 0)
+      // With as many lines as it can hold there may be no unused entry, only
+      // unused lines in others.
+      if (unused > 0 || (lessons?.isNearlyFullOfLines ?? false))
         Padding(
           padding: const EdgeInsets.fromLTRB(
             AppSpacing.md,
@@ -79,22 +81,31 @@ class ExplainedLinesScreen extends StatelessWidget {
               children: [
                 Text(
                   [
-                    l10n.explainedLinesNearlyFull(
-                      lessons!.held,
-                      wordingLessonMaxCount,
-                    ),
-                    l10n.explainedLinesUnused(unused),
+                    if (lessons!.isNearlyFullOfLines) ...[
+                      l10n.explainedLinesNearlyFullOfLines(
+                        lessons.heldLines,
+                        wordingLessonMaxLines,
+                      ),
+                      if (unused > 0) l10n.explainedLinesUnusedFigures(unused),
+                    ] else ...[
+                      l10n.explainedLinesNearlyFull(
+                        lessons.held,
+                        wordingLessonMaxCount,
+                      ),
+                      l10n.explainedLinesUnused(unused),
+                    ],
                   ].join(' '),
                 ),
-                TextButton(
-                  key: const ValueKey('explained-lines-review-unused'),
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const UnusedLinesScreen(),
+                if (unused > 0)
+                  TextButton(
+                    key: const ValueKey('explained-lines-review-unused'),
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const UnusedLinesScreen(),
+                      ),
                     ),
+                    child: Text(l10n.explainedLinesReviewUnused),
                   ),
-                  child: Text(l10n.explainedLinesReviewUnused),
-                ),
               ],
             ),
           ),

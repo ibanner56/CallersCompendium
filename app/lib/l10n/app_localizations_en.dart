@@ -12781,6 +12781,24 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String explainLineTotalLimitReached(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'The figure was added, but this line couldn\'t be saved: you\'ve reached the limit of $countString lines. To make room, delete some under Learned figures in Settings.';
+  }
+
+  @override
+  String explainLineRuleTotalLimitReached(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'The rule couldn\'t be saved: you\'ve reached the limit of $countString lines. To make room, delete some under Learned figures in Settings.';
+  }
+
+  @override
   String get explainLineKeepRemarks =>
       'Always keep words in brackets as a note';
 
@@ -13045,12 +13063,28 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String explainedLinesNearlyFullOfLines(int count, int max) {
+    return 'Your learned figures have $count of up to $max lines.';
+  }
+
+  @override
   String explainedLinesUnused(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '$count haven\'t been used recently.',
       one: '1 hasn\'t been used recently.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String explainedLinesUnusedFigures(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count learned figures haven\'t been used recently.',
+      one: '1 learned figure hasn\'t been used recently.',
     );
     return '$_temp0';
   }

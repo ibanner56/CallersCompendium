@@ -12983,6 +12983,24 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String explainLineTotalLimitReached(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'La figure a été ajoutée, mais cette ligne n’a pas pu être enregistrée : vous avez atteint la limite de $countString lignes. Pour faire de la place, supprimez-en sous « Figures apprises » dans les Paramètres.';
+  }
+
+  @override
+  String explainLineRuleTotalLimitReached(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'La règle n’a pas pu être enregistrée : vous avez atteint la limite de $countString lignes. Pour faire de la place, supprimez-en sous « Figures apprises » dans les Paramètres.';
+  }
+
+  @override
   String get explainLineKeepRemarks =>
       'Toujours garder les mots entre parenthèses comme note';
 
@@ -13249,12 +13267,28 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String explainedLinesNearlyFullOfLines(int count, int max) {
+    return 'Vos figures apprises comptent $count lignes sur un maximum de $max.';
+  }
+
+  @override
   String explainedLinesUnused(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '$count n’ont pas été utilisées récemment.',
       one: '$count n’a pas été utilisée récemment.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String explainedLinesUnusedFigures(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count figures apprises n’ont pas été utilisées récemment.',
+      one: '$count figure apprise n’a pas été utilisée récemment.',
     );
     return '$_temp0';
   }

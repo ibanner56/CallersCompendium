@@ -12325,6 +12325,24 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String explainLineTotalLimitReached(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'フィギュアは追加されましたが、この行は保存できませんでした。行の上限（$countString行）に達しています。空きを作るには、設定の「学習したフィギュア」でいくつか削除してください。';
+  }
+
+  @override
+  String explainLineRuleTotalLimitReached(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'ルールを保存できませんでした。行の上限（$countString行）に達しています。空きを作るには、設定の「学習したフィギュア」でいくつか削除してください。';
+  }
+
+  @override
   String get explainLineKeepRemarks => 'かっこ内の言葉を常にノートとして残す';
 
   @override
@@ -12572,11 +12590,26 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String explainedLinesNearlyFullOfLines(int count, int max) {
+    return '学習したフィギュアの行は$count行です（最大$max行）。';
+  }
+
+  @override
   String explainedLinesUnused(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '$count件は最近使われていません。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String explainedLinesUnusedFigures(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '学習したフィギュア$count件は最近使われていません。',
     );
     return '$_temp0';
   }

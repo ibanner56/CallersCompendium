@@ -1499,7 +1499,8 @@ whether you changed the match or not.
   are read with your rules too. Dances from ContraDB and The Caller's Box aren't.
 - The app keeps up to 1,000 learned figures. Each line you explain counts as one,
   even if it stands for several figures, but one that only adds a few words to
-  another [counts with it](#review-your-learned-figures). After that the app still puts your answer
+  another [counts with it](#review-your-learned-figures), up to 2,000 lines in all.
+  After that the app still puts your answer
   in the dance, and says that it couldn't save the line. You can
   [delete some](#review-your-learned-figures) to make room. A correction of a line
   that was read is always remembered.
@@ -1571,13 +1572,14 @@ line you have created a rule for, the latest first, with the figures it stands f
 Dances you already have stay as they are when you change or delete a rule here.
 
 The app keeps up to 1,000 rules. A line shown under another doesn't count, so you can
-always add those. At that limit it can't save a rule for another line
+still add those, until there are 2,000 lines in all. At the limit of 1,000 it can't save a rule for another line
 until you delete one here, with any shown under it: deleting only a line shown under
 another makes no room, and if you delete only the line at the top, those under it
-count by themselves. If you correct how a line was read, it still remembers
+count by themselves. At 2,000 lines it can't save any other line until there are
+fewer, but there every line you delete counts. If you correct how a line was read, it still remembers
 that.
 
-From 900 rules on, the screen offers to **Review unused**: the rules that no line has
+From 900 rules or 1,800 lines on, the screen offers to **Review unused**: the rules that no line has
 used since you created them, or for over a year, the longest unused first. Select the
 ones you no longer need, then **Delete**. The app never deletes a rule by itself. A rule
 counts as used when it reads a line you type, paste, import or re-check.

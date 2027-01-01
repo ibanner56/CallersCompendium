@@ -11,7 +11,7 @@ import 'wording_lessons_controller.dart';
 typedef UnreadLine = ({DanceForm form, String text, int times});
 
 /// How keeping a lesson went.
-enum LessonKept { kept, limitReached, failed }
+enum LessonKept { kept, limitReached, lineLimitReached, failed }
 
 /// Keeps that [text], in canonical role words, means [figures] in a dance of
 /// [form], and says whether it could. A failure is logged. With [isCorrection]
@@ -34,9 +34,11 @@ Future<LessonKept> keepLesson(
       isCorrection: isCorrection,
     );
     return LessonKept.kept;
-  } on WordingLessonLimitReached {
+  } on WordingLessonLimitReached catch (limit) {
     // diagnostics: silent — the caller is told that the limit is reached
-    return LessonKept.limitReached;
+    return limit.ofLines
+        ? LessonKept.lineLimitReached
+        : LessonKept.limitReached;
   } on Object catch (error, stack) {
     logCaughtError(error, stack, source: 'wording lessons: keep');
     return LessonKept.failed;

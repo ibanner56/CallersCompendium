@@ -12831,6 +12831,24 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
+  String explainLineTotalLimitReached(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Figuren blev tilføjet, men linjen kunne ikke gemmes: Du har nået grænsen på $countString linjer. Slet nogle under Lærte figurer i Indstillinger for at få plads.';
+  }
+
+  @override
+  String explainLineRuleTotalLimitReached(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Reglen kunne ikke gemmes: Du har nået grænsen på $countString linjer. Slet nogle under Lærte figurer i Indstillinger for at få plads.';
+  }
+
+  @override
   String get explainLineKeepRemarks =>
       'Behold altid ord i parentes som en note';
 
@@ -13094,12 +13112,28 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
+  String explainedLinesNearlyFullOfLines(int count, int max) {
+    return 'Dine lærte figurer har $count af højst $max linjer.';
+  }
+
+  @override
   String explainedLinesUnused(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '$count er ikke brugt for nylig.',
       one: '1 er ikke brugt for nylig.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String explainedLinesUnusedFigures(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lærte figurer er ikke brugt for nylig.',
+      one: '1 lært figur er ikke brugt for nylig.',
     );
     return '$_temp0';
   }
