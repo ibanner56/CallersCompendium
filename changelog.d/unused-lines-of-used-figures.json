@@ -1,0 +1,9 @@
+{
+  "id": "unused-lines-of-used-figures",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "**Review unused** in **Learned figures** also offers unused lines of a learned figure whose other lines are in use, once you have 1,800 lines or more."
+    ]
+  }
+}

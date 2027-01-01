@@ -18493,7 +18493,7 @@ abstract class AppLocalizations {
   /// **'You have {count} of up to {max} learned figures.'**
   String explainedLinesNearlyFull(int count, int max);
 
-  /// As explainedLinesNearlyFull, where it is the number of single lines that is near its limit: several lines that overlap count as one learned figure. Followed by explainedLinesUnusedFigures where there are any.
+  /// As explainedLinesNearlyFull, where it is the number of single lines that is near its limit: several lines that overlap count as one learned figure. Followed by explainedLinesUnusedLines where there are any.
   ///
   /// In en, this message translates to:
   /// **'Your learned figures have {count} of up to {max} lines.'**
@@ -18505,11 +18505,11 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 hasn\'t been used recently.} other{{count} haven\'t been used recently.}}'**
   String explainedLinesUnused(int count);
 
-  /// Follows explainedLinesNearlyFullOfLines: as explainedLinesUnused, but names the learned figures, since the sentence before it counts lines.
+  /// Follows explainedLinesNearlyFullOfLines: as explainedLinesUnused, but counts lines, as the sentence before it does.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 learned figure hasn\'t been used recently.} other{{count} learned figures haven\'t been used recently.}}'**
-  String explainedLinesUnusedFigures(int count);
+  /// **'{count, plural, =1{1 line hasn\'t been used recently.} other{{count} lines haven\'t been used recently.}}'**
+  String explainedLinesUnusedLines(int count);
 
   /// Button under explainedLinesUnused: opens the list of those learned figures, to delete some.
   ///
@@ -18547,6 +18547,12 @@ abstract class AppLocalizations {
   /// **'Last used {date}'**
   String unusedLinesLastUsed(String date);
 
+  /// Under one line of a learned figure that has several, where this line isn't used but another one is.
+  ///
+  /// In en, this message translates to:
+  /// **'Another line for this figure is in use'**
+  String get unusedLinesFigureInUse;
+
   /// Button that selects every learned figure in the list.
   ///
   /// In en, this message translates to:
@@ -18571,11 +18577,23 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 learned figure will be deleted. You can undo this.} other{{count} learned figures will be deleted. You can undo this.}}'**
   String unusedLinesDeleteBody(int count);
 
+  /// As unusedLinesDeleteBody, where the list counts lines: a learned figure can have several.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 line will be deleted. You can undo this.} other{{count} lines will be deleted. You can undo this.}}'**
+  String unusedLinesDeleteLinesBody(int count);
+
   /// Message once they are deleted, beside Undo.
   ///
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 learned figure deleted.} other{{count} learned figures deleted.}}'**
   String unusedLinesDeleted(int count);
+
+  /// As unusedLinesDeleted, where the list counts lines.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 line deleted.} other{{count} lines deleted.}}'**
+  String unusedLinesDeletedLines(int count);
 
   /// Message when they couldn't be deleted.
   ///

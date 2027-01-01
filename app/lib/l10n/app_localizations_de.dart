@@ -13238,12 +13238,12 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String explainedLinesUnusedFigures(int count) {
+  String explainedLinesUnusedLines(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count gelernte Figuren wurden in letzter Zeit nicht verwendet.',
-      one: '1 gelernte Figur wurde in letzter Zeit nicht verwendet.',
+      other: '$count Zeilen wurden in letzter Zeit nicht verwendet.',
+      one: '1 Zeile wurde in letzter Zeit nicht verwendet.',
     );
     return '$_temp0';
   }
@@ -13273,6 +13273,10 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get unusedLinesFigureInUse =>
+      'Eine andere Zeile für diese Figur wird verwendet';
+
+  @override
   String get unusedLinesSelectAll => 'Alle auswählen';
 
   @override
@@ -13296,12 +13300,34 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String unusedLinesDeleteLinesBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Zeilen werden gelöscht. Du kannst das rückgängig machen.',
+      one: '1 Zeile wird gelöscht. Du kannst das rückgängig machen.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String unusedLinesDeleted(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '$count gelernte Figuren gelöscht.',
       one: '1 gelernte Figur gelöscht.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String unusedLinesDeletedLines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Zeilen gelöscht.',
+      one: '1 Zeile gelöscht.',
     );
     return '$_temp0';
   }

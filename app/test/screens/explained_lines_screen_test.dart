@@ -865,40 +865,102 @@ void main() {
       await tester.pumpAndSettle();
       expect(
         find.textContaining(
-          'Your learned figures have 1800 of up to 2000 lines. 600 learned '
-          'figures haven\'t',
+          'Your learned figures have 1800 of up to 2000 lines. 1800 lines '
+          'haven\'t',
         ),
         findsOneWidget,
       );
     });
 
     testWidgets(
-      'that are lines of entries in use aren\'t, but it says how many '
-      'lines there are',
+      'that are lines of entries in use are offered too, and go by themselves',
       (tester) async {
         final (_, stored, controller) = await _pump(tester);
         await stored.saveAll([
-          for (var i = 0; i < 1900; i++)
+          for (var i = 0; i < 1801; i++)
             TaughtLesson(
               lesson: WordingLesson(
                 id: 'zork$i',
-                text: 'zork${i % 920}${['', ' twice', ' slowly'][i ~/ 920]}',
+                text: 'zork${i % 900}${['', ' twice', ' slowly'][i ~/ 900]}',
                 figures: [_swing('neighbors')],
                 exactOnly: true,
               ),
               form: DanceForm.contra,
-              taughtAt: DateTime.utc(2026),
+              // None is taught at the time of another: the order is theirs.
+              taughtAt: DateTime.utc(2026).add(Duration(minutes: i)),
             ),
         ]);
-        await stored.markUsed([for (var i = 0; i < 920; i++) 'zork$i']);
+        await stored.markUsed([for (var i = 0; i < 900; i++) 'zork$i']);
         await controller.load();
         await tester.pumpAndSettle();
-        expect(controller.held, 920);
+        expect(controller.held, 900);
+        const notice = 'Your learned figures have 1801 of up to 2000 lines.';
         expect(
-          find.text('Your learned figures have 1900 of up to 2000 lines.'),
+          find.text('$notice 901 lines haven\'t been used recently.'),
           findsOneWidget,
         );
+        await tester.tap(_k('explained-lines-review-unused'));
+        await tester.pumpAndSettle();
+        expect(_texts(tester, _k('unused-line-zork900')), [
+          'zork0 twice',
+          allOf(
+            startsWith('neighbor swing\nTaught '),
+            endsWith('\nAnother line for this figure is in use'),
+          ),
+        ]);
+        await tester.tap(_k('unused-line-zork900'));
+        await tester.tap(_k('unused-line-zork901'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Delete (2)'));
+        await tester.pumpAndSettle();
+        expect(
+          find.textContaining('2 lines will be deleted. You can undo this.'),
+          findsOneWidget,
+        );
+        await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
+        await tester.pumpAndSettle();
+        expect(find.text('2 lines deleted.'), findsOneWidget);
+        expect(controller.heldLines, 1799);
+        expect(controller.held, 900);
+        // Under nine tenths of the limit now, but the caller isn't done.
+        expect(_k('unused-line-zork902'), findsOneWidget);
+        await tester.tap(_k('unused-lines-undo'));
+        await tester.pumpAndSettle();
+        expect(controller.heldLines, 1801);
+
+        // With no unused line there is nothing to review.
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+        await stored.markUsed([for (var i = 900; i < 1801; i++) 'zork$i']);
+        await controller.load();
+        await tester.pumpAndSettle();
+        expect(find.text(notice), findsOneWidget);
         expect(_k('explained-lines-review-unused'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'are only whole entries while the limit of figures is the near one',
+      (tester) async {
+        final (_, _, controller) = await _pump(
+          tester,
+          lessons: [
+            ('zork wibble', [_swing('neighbors')], DanceForm.contra, false),
+            (
+              'zork wibble twice',
+              [_swing('neighbors')],
+              DanceForm.contra,
+              false,
+            ),
+          ],
+          unreadable: 899,
+        );
+        expect(_k('explained-lines-review-unused'), findsOneWidget);
+        await controller.markUsed([controller.taught.first.id]);
+        await controller.load();
+        await tester.pumpAndSettle();
+        expect(controller.isNearlyFull, isTrue);
+        expect(_k('explained-lines-nearly-full'), findsNothing);
       },
     );
 

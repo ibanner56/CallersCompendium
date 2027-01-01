@@ -12190,9 +12190,9 @@
   "@explainedLinesUnused": {
     "x-sourceSha256": "8f8623e2fe289c9f0889474037da4b3bce2dfab3db851f5f82a7c803117fe92e"
   },
-  "explainedLinesUnusedFigures": "{count, plural, =1{1 gelernte Figur wurde in letzter Zeit nicht verwendet.} other{{count} gelernte Figuren wurden in letzter Zeit nicht verwendet.}}",
-  "@explainedLinesUnusedFigures": {
-    "x-sourceSha256": "5d725a4dbf069ad20c35651715fc96aad3020ecf981370e299b17e916bc23e84"
+  "explainedLinesUnusedLines": "{count, plural, =1{1 Zeile wurde in letzter Zeit nicht verwendet.} other{{count} Zeilen wurden in letzter Zeit nicht verwendet.}}",
+  "@explainedLinesUnusedLines": {
+    "x-sourceSha256": "af162a71eeefd2efa9871129b37f3584b2a30edb950128d7c4f77f21961c9c33"
   },
   "explainedLinesReviewUnused": "Unbenutzte ansehen",
   "@explainedLinesReviewUnused": {
@@ -12218,6 +12218,10 @@
   "@unusedLinesLastUsed": {
     "x-sourceSha256": "01c033196f6620567353caed94d0660e860a7774fe758873cff6e0a71fc31a80"
   },
+  "unusedLinesFigureInUse": "Eine andere Zeile für diese Figur wird verwendet",
+  "@unusedLinesFigureInUse": {
+    "x-sourceSha256": "b8ee335b7c0ecccdc50a628e7175b5d5108dd615f04a274551195d6638199fb3"
+  },
   "unusedLinesSelectAll": "Alle auswählen",
   "@unusedLinesSelectAll": {
     "x-sourceSha256": "1fc9a387654d410febd202b81bddbe62d38368260b69b9f73ee6630164536bdf"
@@ -12234,9 +12238,17 @@
   "@unusedLinesDeleteBody": {
     "x-sourceSha256": "59d5f289116757d2ef94cfebf3815e359c3a7728f479a974ee05087deebcb3c9"
   },
+  "unusedLinesDeleteLinesBody": "{count, plural, =1{1 Zeile wird gelöscht. Du kannst das rückgängig machen.} other{{count} Zeilen werden gelöscht. Du kannst das rückgängig machen.}}",
+  "@unusedLinesDeleteLinesBody": {
+    "x-sourceSha256": "6ebb2a13974d35bfbe6d4964ff0265c62e86bf9f96c8d3cb98d23d516b67419c"
+  },
   "unusedLinesDeleted": "{count, plural, =1{1 gelernte Figur gelöscht.} other{{count} gelernte Figuren gelöscht.}}",
   "@unusedLinesDeleted": {
     "x-sourceSha256": "10795aa1744bba71b59db67e6099d8ed0bea123bf12fbb11819a203e7560b650"
+  },
+  "unusedLinesDeletedLines": "{count, plural, =1{1 Zeile gelöscht.} other{{count} Zeilen gelöscht.}}",
+  "@unusedLinesDeletedLines": {
+    "x-sourceSha256": "78193729972c02a9b692201743292c0202497c689cd9819d773beab02255e5fd"
   },
   "unusedLinesFailed": "Die gelernten Figuren konnten nicht gelöscht werden. Versuche es noch einmal.",
   "@unusedLinesFailed": {

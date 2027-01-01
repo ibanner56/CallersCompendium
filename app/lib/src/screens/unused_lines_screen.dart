@@ -17,7 +17,8 @@ import 'explained_lines_screen.dart';
 /// The learned figures that no line has used for long
 /// ([WordingLessonsController.longUnused]), for the caller to select those to
 /// delete when the list is nearly full (ADR-015 §8, question 16). None is selected
-/// until they do. Reached from [ExplainedLinesScreen].
+/// until they do. With many lines it also has the unused ones of figures in use,
+/// and counts lines. Reached from [ExplainedLinesScreen].
 class UnusedLinesScreen extends StatefulWidget {
   const UnusedLinesScreen({super.key});
 
@@ -29,14 +30,20 @@ class _UnusedLinesScreenState extends State<UnusedLinesScreen> {
   final Set<String> _selected = {};
   bool _deleting = false;
 
+  /// Whether single lines are offered too. It stays so while the screen is open:
+  /// they mustn't go from it once the caller has deleted a few.
+  bool? _singleLines;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final lessons = WordingLessonsScope.maybeOf(context);
-    final unused = lessons?.longUnused() ?? const <LessonEntry>[];
+    final singleLines = _singleLines ??= lessons?.hasManyLines ?? false;
+    final unused =
+        lessons?.longUnused(singleLines: singleLines) ?? const <UnusedEntry>[];
     final selected = [
-      for (final entry in unused)
-        if (_selected.contains(entry.lesson.id)) entry,
+      for (final unused in unused)
+        if (_selected.contains(unused.entry.lesson.id)) unused,
     ];
     final setting = DateFormatScope.of(context);
     final material = MaterialLocalizations.of(context);
@@ -67,7 +74,7 @@ class _UnusedLinesScreenState extends State<UnusedLinesScreen> {
               ),
             );
           }
-          final entry = unused[i - 1];
+          final (:entry, :isFigureInUse) = unused[i - 1];
           final TaughtLesson(:id, :lesson, :form) = entry.lesson;
           return CheckboxListTile(
             key: ValueKey('unused-line-$id'),
@@ -89,6 +96,7 @@ class _UnusedLinesScreenState extends State<UnusedLinesScreen> {
                     lineAsWritten(context, added.words, form),
                   ),
                 since(entry),
+                if (isFigureInUse) l10n.unusedLinesFigureInUse,
               ].join('\n'),
             ),
           );
@@ -112,7 +120,9 @@ class _UnusedLinesScreenState extends State<UnusedLinesScreen> {
                               () => selected.length == unused.length
                                   ? _selected.clear()
                                   : _selected.addAll(
-                                      unused.map((entry) => entry.lesson.id),
+                                      unused.map(
+                                        (unused) => unused.entry.lesson.id,
+                                      ),
                                     ),
                             ),
                       child: Text(
@@ -129,7 +139,13 @@ class _UnusedLinesScreenState extends State<UnusedLinesScreen> {
                       onPressed: selected.isEmpty || _deleting
                           ? null
                           : () => _delete(lessons!, selected),
-                      child: Text(l10n.unusedLinesDelete(selected.length)),
+                      child: Text(
+                        l10n.unusedLinesDelete(
+                          singleLines
+                              ? linesOf(selected).length
+                              : selected.length,
+                        ),
+                      ),
                     ),
                   ],
                 ),
@@ -141,30 +157,29 @@ class _UnusedLinesScreenState extends State<UnusedLinesScreen> {
   /// Deletes [selected], once the caller has confirmed it, and offers Undo.
   Future<void> _delete(
     WordingLessonsController lessons,
-    List<LessonEntry> selected,
+    List<UnusedEntry> selected,
   ) async {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final accessibleNavigation = MediaQuery.accessibleNavigationOf(context);
+    final singleLines = _singleLines!;
+    final lines = linesOf(selected);
     final confirmed = await confirmDeleteWith(
       context,
-      body: l10n.unusedLinesDeleteBody(selected.length),
-      effects: effectsOfDeleting(context, lessons, [
-        for (final entry in selected) ...entry.lessons,
-      ]),
+      body: singleLines
+          ? l10n.unusedLinesDeleteLinesBody(lines.length)
+          : l10n.unusedLinesDeleteBody(selected.length),
+      effects: effectsOfDeleting(context, lessons, lines),
     );
     if (!confirmed || !mounted) return;
     // A sync may have changed them while the question was open.
-    final ids = {
-      for (final entry in selected)
-        for (final line in entry.lessons) line.id,
-    };
+    final ids = {for (final line in lines) line.id};
     final entries = [
-      for (final entry in lessons.longUnused())
-        if (entry.lessons.every((line) => ids.contains(line.id))) entry,
+      for (final unused in lessons.longUnused(singleLines: singleLines))
+        if (unused.entry.lessons.every((line) => ids.contains(line.id))) unused,
     ];
     if (entries.isEmpty) return;
-    final current = [for (final entry in entries) ...entry.lessons];
+    final current = linesOf(entries);
     final lastUsed = lessons.lastUsedOfAll(current);
     setState(() => _deleting = true);
     try {
@@ -182,7 +197,9 @@ class _UnusedLinesScreenState extends State<UnusedLinesScreen> {
       actionKey: const ValueKey('unused-lines-undo'),
       // Nothing else brings them back: a later prompt carries this Undo.
       onlyWayBack: true,
-      message: l10n.unusedLinesDeleted(entries.length),
+      message: singleLines
+          ? l10n.unusedLinesDeletedLines(current.length)
+          : l10n.unusedLinesDeleted(entries.length),
       undoLabel: l10n.commonUndo,
       undoFailedMessage: l10n.commonUndoFailed,
       accessibleNavigation: accessibleNavigation,
@@ -190,3 +207,8 @@ class _UnusedLinesScreenState extends State<UnusedLinesScreen> {
     );
   }
 }
+
+/// The lines that [unused] has.
+List<TaughtLesson> linesOf(Iterable<UnusedEntry> unused) => [
+  for (final (:entry, isFigureInUse: _) in unused) ...entry.lessons,
+];

@@ -60,12 +60,16 @@ class ExplainedLinesScreen extends StatelessWidget {
     ];
     final unreadable = lessons?.unreadable ?? 0;
     final unused = lessons != null && lessons.isNearlyFull
-        ? lessons.longUnused().length
-        : 0;
+        ? lessons.longUnused(singleLines: lessons.hasManyLines)
+        : const <UnusedEntry>[];
+    final unusedFigures = unused.where((unused) => !unused.isFigureInUse);
+    // Also where only single lines are unused.
+    final countsLines =
+        lessons != null &&
+        (lessons.isNearlyFullOfLines ||
+            unused.isNotEmpty && unusedFigures.isEmpty);
     final above = <Widget>[
-      // With as many lines as it can hold there may be no unused entry, only
-      // unused lines in others.
-      if (unused > 0 || (lessons?.isNearlyFullOfLines ?? false))
+      if (unused.isNotEmpty || countsLines)
         Padding(
           padding: const EdgeInsets.fromLTRB(
             AppSpacing.md,
@@ -81,22 +85,23 @@ class ExplainedLinesScreen extends StatelessWidget {
               children: [
                 Text(
                   [
-                    if (lessons!.isNearlyFullOfLines) ...[
+                    if (countsLines) ...[
                       l10n.explainedLinesNearlyFullOfLines(
                         lessons.heldLines,
                         wordingLessonMaxLines,
                       ),
-                      if (unused > 0) l10n.explainedLinesUnusedFigures(unused),
+                      if (unused.isNotEmpty)
+                        l10n.explainedLinesUnusedLines(linesOf(unused).length),
                     ] else ...[
                       l10n.explainedLinesNearlyFull(
-                        lessons.held,
+                        lessons!.held,
                         wordingLessonMaxCount,
                       ),
-                      l10n.explainedLinesUnused(unused),
+                      l10n.explainedLinesUnused(unusedFigures.length),
                     ],
                   ].join(' '),
                 ),
-                if (unused > 0)
+                if (unused.isNotEmpty)
                   TextButton(
                     key: const ValueKey('explained-lines-review-unused'),
                     onPressed: () => Navigator.of(context).push(

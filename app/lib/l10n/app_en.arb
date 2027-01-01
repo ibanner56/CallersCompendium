@@ -17461,7 +17461,7 @@
   },
   "explainedLinesNearlyFullOfLines": "Your learned figures have {count} of up to {max} lines.",
   "@explainedLinesNearlyFullOfLines": {
-    "description": "As explainedLinesNearlyFull, where it is the number of single lines that is near its limit: several lines that overlap count as one learned figure. Followed by explainedLinesUnusedFigures where there are any.",
+    "description": "As explainedLinesNearlyFull, where it is the number of single lines that is near its limit: several lines that overlap count as one learned figure. Followed by explainedLinesUnusedLines where there are any.",
     "placeholders": {
       "count": {
         "type": "int",
@@ -17483,9 +17483,9 @@
       }
     }
   },
-  "explainedLinesUnusedFigures": "{count, plural, =1{1 learned figure hasn't been used recently.} other{{count} learned figures haven't been used recently.}}",
-  "@explainedLinesUnusedFigures": {
-    "description": "Follows explainedLinesNearlyFullOfLines: as explainedLinesUnused, but names the learned figures, since the sentence before it counts lines.",
+  "explainedLinesUnusedLines": "{count, plural, =1{1 line hasn't been used recently.} other{{count} lines haven't been used recently.}}",
+  "@explainedLinesUnusedLines": {
+    "description": "Follows explainedLinesNearlyFullOfLines: as explainedLinesUnused, but counts lines, as the sentence before it does.",
     "placeholders": {
       "count": {
         "type": "int",
@@ -17529,6 +17529,10 @@
       }
     }
   },
+  "unusedLinesFigureInUse": "Another line for this figure is in use",
+  "@unusedLinesFigureInUse": {
+    "description": "Under one line of a learned figure that has several, where this line isn't used but another one is."
+  },
   "unusedLinesSelectAll": "Select all",
   "@unusedLinesSelectAll": {
     "description": "Button that selects every learned figure in the list."
@@ -17557,9 +17561,29 @@
       }
     }
   },
+  "unusedLinesDeleteLinesBody": "{count, plural, =1{1 line will be deleted. You can undo this.} other{{count} lines will be deleted. You can undo this.}}",
+  "@unusedLinesDeleteLinesBody": {
+    "description": "As unusedLinesDeleteBody, where the list counts lines: a learned figure can have several.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
   "unusedLinesDeleted": "{count, plural, =1{1 learned figure deleted.} other{{count} learned figures deleted.}}",
   "@unusedLinesDeleted": {
     "description": "Message once they are deleted, beside Undo.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "unusedLinesDeletedLines": "{count, plural, =1{1 line deleted.} other{{count} lines deleted.}}",
+  "@unusedLinesDeletedLines": {
+    "description": "As unusedLinesDeleted, where the list counts lines.",
     "placeholders": {
       "count": {
         "type": "int",

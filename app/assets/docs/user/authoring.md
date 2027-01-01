@@ -1580,7 +1580,8 @@ fewer, but there every line you delete counts. If you correct how a line was rea
 that.
 
 From 900 rules or 1,800 lines on, the screen offers to **Review unused**: the rules that no line has
-used since you created them, or for over a year, the longest unused first. Select the
+used since you created them, or for over a year, the longest unused first. From 1,800
+lines on, that includes an unused line of a rule whose other lines are in use. Select the
 ones you no longer need, then **Delete**. The app never deletes a rule by itself. A rule
 counts as used when it reads a line you type, paste, import or re-check.
 

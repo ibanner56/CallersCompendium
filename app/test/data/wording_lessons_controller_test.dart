@@ -86,13 +86,19 @@ void main() {
       }
       await controller.load();
       List<String> offered() => [
-        for (final entry in controller.longUnused(now: now))
+        for (final (:entry, isFigureInUse: _) in controller.longUnused(
+          now: now,
+          singleLines: false,
+        ))
           entry.lesson.lesson.text,
       ];
       expect(offered(), ['zork', 'zink', 'zurk', 'zank']);
       expect(
         {
-          for (final entry in controller.longUnused(now: now))
+          for (final (:entry, isFigureInUse: _) in controller.longUnused(
+            now: now,
+            singleLines: true,
+          ))
             if (controller.lastUsedOfEntry(entry, now: now) != null)
               entry.lesson.lesson.text,
         },
@@ -107,16 +113,34 @@ void main() {
     },
   );
 
-  test('offers an entry only when none of its lines was used', () async {
-    final (_, _, controller) = await _open();
-    await teach(controller, 'zork the wibble');
-    await teach(controller, 'zork the wibble twice');
-    await teach(controller, 'zonk');
-    expect(controller.held, 2);
-    expect(controller.longUnused(), hasLength(2));
-    await controller.markUsed([controller.taught[1].id]);
-    expect(controller.longUnused().single.lesson.lesson.text, 'zonk');
-  });
+  test(
+    'offers an entry only when none of its lines was used, or its unused lines '
+    'by themselves',
+    () async {
+      final (_, _, controller) = await _open();
+      await teach(controller, 'zork the wibble');
+      await teach(controller, 'zork the wibble twice');
+      await teach(controller, 'zork the wibble slowly');
+      await teach(controller, 'zonk');
+      expect(controller.held, 2);
+      List<(String, int, bool)> offered({required bool singleLines}) => [
+        for (final (:entry, :isFigureInUse) in controller.longUnused(
+          singleLines: singleLines,
+        ))
+          (entry.lesson.lesson.text, entry.lessons.length, isFigureInUse),
+      ];
+      const whole = [('zork the wibble', 3, false), ('zonk', 1, false)];
+      expect(offered(singleLines: false), whole);
+      expect(offered(singleLines: true), whole);
+      await controller.markUsed([controller.taught[1].id]);
+      expect(offered(singleLines: false), [('zonk', 1, false)]);
+      expect(offered(singleLines: true), [
+        ('zork the wibble', 1, true),
+        ('zork the wibble slowly', 1, true),
+        ('zonk', 1, false),
+      ]);
+    },
+  );
 
   test('a lesson taught meanwhile isn\'t used by its own line', () async {
     final (repos, _, controller) = await _open();
