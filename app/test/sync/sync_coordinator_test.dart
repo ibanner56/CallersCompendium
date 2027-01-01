@@ -9504,6 +9504,7 @@ void main() {
         advertised: {SyncCapabilities.wordingLessonsV1},
         gatedSettingKeyPrefixes: {
           wordingLessonKeyPrefix: SyncCapabilities.wordingLessonsV1,
+          wordingLessonUsedKeyPrefix: SyncCapabilities.wordingLessonsV1,
         },
       );
       SyncMergeCandidate lesson(String id, String text, {int at = 10}) {

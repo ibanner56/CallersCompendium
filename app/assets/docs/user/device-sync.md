@@ -47,8 +47,9 @@ Three things are worth knowing before you start:
 - Your own figures and terms, and your notes on built-in figures
   ([Glossary & Custom Figures](./custom-figures.md)).
 - Your saved searches, event rules and program templates.
-- The lines you have [taught the app to
-  read](./authoring.md#teach-the-app-your-own-wording).
+- The figures you have [taught the app to
+  read](./authoring.md#teach-the-app-your-own-wording), and the date each was last
+  used.
 - Most of your settings, including your dialects, your theme and custom themes,
   your shorthands and walkthrough snippets.
 

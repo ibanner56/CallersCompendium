@@ -125,8 +125,9 @@ A backup holds **everything** you've built, including:
   this version can't read): the restore removes that search, so it deletes
   that rule too, and the message at the end says how many. A rule whose
   saved search was already gone is kept.
-- The lines you have [taught the app to
-  read](./authoring.md#teach-the-app-your-own-wording). Restoring a backup
+- The figures you have [taught the app to
+  read](./authoring.md#teach-the-app-your-own-wording), and the date each was last
+  used. Restoring a backup
   replaces them.
 
 A few device-specific things are left out on purpose, so a restored device

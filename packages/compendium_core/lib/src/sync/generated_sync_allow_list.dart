@@ -301,6 +301,7 @@ const Set<String> generatedShareableSettingsPrefixes = {
   'saved_search:',
   'sync_capabilities:',
   'wording_lesson:',
+  'wording_lesson_used:',
 };
 
 /// Non-shareable exact keys that a shareable prefix matches.

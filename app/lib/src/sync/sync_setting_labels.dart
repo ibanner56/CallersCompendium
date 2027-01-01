@@ -4,7 +4,8 @@ import 'package:compendium_core/compendium_core.dart'
         EventRuleOrder,
         savedSearchKeyPrefix,
         syncCapabilityKeyPrefix,
-        wordingLessonKeyPrefix;
+        wordingLessonKeyPrefix,
+        wordingLessonUsedKeyPrefix;
 
 import '../../l10n/app_localizations.dart';
 import '../data/figure_count_format.dart';
@@ -183,7 +184,10 @@ String? syncSettingLabel(AppLocalizations l10n, String key) => switch (key) {
     l10n.syncSavedSearchLabel,
   // One lesson per key (ADR-015): the name of the setting, not the line, which
   // syncSettingValueText shows.
-  final key when key.startsWith(wordingLessonKeyPrefix) =>
+  // So is the day it was last used on, whose value is a date.
+  final key
+      when key.startsWith(wordingLessonKeyPrefix) ||
+          key.startsWith(wordingLessonUsedKeyPrefix) =>
     l10n.syncWordingLessonLabel,
   // One program template per key (#2337), whatever its id.
   final key when key.startsWith('program_template:') =>

@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/app_localizations.dart';
 import '../data/active_dialect_scope.dart';
 import '../data/unread_lines_review.dart';
+import '../data/wording_lessons_controller.dart';
 import '../data/wording_lessons_scope.dart';
 import '../diagnostics/error_log.dart';
 import '../widgets/app_snack_bar_action.dart';
@@ -26,11 +27,13 @@ DialectsByForm _dialectsOf(BuildContext context) =>
 
 FigureReparser _reparser(
   DialectsByForm dialects,
-  LearnedWordings Function(DanceForm form) wordingsFor,
-) => reparseImportGapFiguresIn(
+  LearnedWordings Function(DanceForm form) wordingsFor, {
+  LessonUses? uses,
+}) => reparseImportGapFiguresIn(
   dialects,
   lessonsFor: wordingsFor,
   justImported: true,
+  onLearned: uses?.add,
 );
 
 /// [reparse] for a dance that has the caller's own lines from the file just
@@ -106,6 +109,24 @@ Future<List<String>> _readAgain(
   return unread;
 }
 
+/// Keeps that the lessons which read lines of [batch] did so, for the dances that
+/// came in ([session]).
+void markLessonsUsed(
+  BuildContext context, {
+  required ImportBatchResult batch,
+  required ImportSession session,
+}) {
+  final lessons = WordingLessonsScope.maybeReadOf(context);
+  if (lessons == null) return;
+  unawaited(
+    lessons.markUsed([
+      for (final (i, record) in session.records.indexed)
+        if (record.succeeded && record.danceId != null)
+          ...batch.records[i].draft.lessonIds,
+    ]),
+  );
+}
+
 /// Offers the caller the lines that the dances just written have as text, for
 /// them to say what each means ([offerUnreadLines]), and then reads those dances
 /// again with what they said (ADR-015 §5). [session] is what committing [batch]
@@ -149,6 +170,7 @@ Future<void> Function()? unreadLinesStepFor(
         ),
       );
   return () async {
+    final uses = lessons.uses();
     final lines = <DanceForm, List<String>>{};
     for (final StructuredDraft(:dance) in drafts.values) {
       (lines[dance.form] ??= []).addAll(_unreadIn(dance, dialects));
@@ -175,6 +197,7 @@ Future<void> Function()? unreadLinesStepFor(
         final reparse = _reparser(
           dialects,
           (form) => wordings[form] ??= review.wordingsFor(form),
+          uses: uses,
         );
         // Most dances have none of the lines, and the write below reads all those it
         // is given at one go.
@@ -190,6 +213,7 @@ Future<void> Function()? unreadLinesStepFor(
           reparse: _asOwn(reparse),
           now: DateTime.now().toUtc(),
         );
+        if (changed > 0) unawaited(uses.save());
         say(
           changed == 0
               ? l10n.reparseNothingChangedSnack

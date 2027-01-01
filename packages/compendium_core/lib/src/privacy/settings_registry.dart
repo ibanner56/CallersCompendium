@@ -806,6 +806,24 @@ final Map<String, DataClassification> settingsPrefixClassifications = {
         'that keeps the value until the record is purged. Held back from peers '
         'until every device advertises wordingLessons.v1.',
   ),
+  // When each of those last read a line (ADR-015 §6), behind the same capability.
+  'wording_lesson_used:': const DataClassification(
+    term: DpvTerm.nonPersonal,
+    subject: DataSubject.appUser,
+    egress: EgressClass.shareable,
+    note:
+        'One date per lesson (wording_lesson_used:<id>): the day it last read a '
+        'line, with no time, and not which line or which dance. It is written at '
+        'most once a week for each lesson, to offer the caller those they no '
+        'longer use when the list is nearly full. It says when the user worked on '
+        'a dance, to within a week, and nothing of anyone else. Like the lesson it '
+        'is for, it follows them to their other devices and into their backups, '
+        'never into a file they share with others (the maintainer\'s decision, '
+        'ADR-015 §8, question 17). Deleted with its lesson, unless another device '
+        'first used that before it knew of the deletion; the tombstone keeps '
+        'the date until the record is purged. Held back from peers until every '
+        'device advertises wordingLessons.v1.',
+  ),
 };
 
 /// Resolves a settings-table [key] to its classification: an exact

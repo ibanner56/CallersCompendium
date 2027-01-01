@@ -3465,7 +3465,7 @@ void main() {
 
   group('what deleting a lesson changes', () {
     RemovalEffect without(String id, Map<String, List<Figure>> lessons) =>
-        _taught(lessons).effectOfRemoving(id, builtIn: _builtIn);
+        _taught(lessons).effectOfRemoving({id}, builtIn: _builtIn);
 
     test('is nothing where only lines like it go', () {
       final lessons = {
@@ -3491,15 +3491,15 @@ void main() {
         'zork partner': [_allemande('partners', 'left')],
       };
       final effect = without('zork partner', lessons);
-      expect(effect.readAs.single.move, 'swing');
-      expect(effect.readAs.single.params['who'], 'partners');
+      expect(effect.readAs.values.single.single.move, 'swing');
+      expect(effect.readAs.values.single.single.params['who'], 'partners');
       // The other lesson was held to its own dancers by this one.
       expect(effect.lessonIds, ['zork neighbor']);
       // The app's own reading counts too.
       final own = without('partner swing', {
         'partner swing': [_allemande('partners', 'left')],
       });
-      expect(own.readAs.single.move, 'swing');
+      expect(own.readAs.values.single.single.move, 'swing');
     });
 
     test('is the rules it helped to understand', () {

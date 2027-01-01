@@ -1,6 +1,7 @@
 import 'dart:convert';
 
-import '../imports/taught_lesson.dart' show wordingLessonKeyPrefix;
+import '../imports/taught_lesson.dart'
+    show wordingLessonKeyPrefix, wordingLessonUsedKeyPrefix;
 import '../search/saved_search.dart' show savedSearchKeyPrefix;
 import 'sync_record_kind.dart';
 
@@ -185,9 +186,10 @@ final class SyncCapabilityPolicy {
   /// series toggle, and this build advertises it.
   ///
   /// [SyncCapabilities.wordingLessonsV1] (#3389) gates the caller's lessons
-  /// (every `wording_lesson:` key) and whether they keep words in brackets as a
+  /// (every `wording_lesson:` key), when each last read a line (every
+  /// `wording_lesson_used:` key) and whether they keep words in brackets as a
   /// note, and this build advertises it. The sync server must already accept the
-  /// prefix and that setting's key: deploy it, with both, before the first build
+  /// prefixes and that setting's key: deploy it, with all three, before the first build
   /// that advertises this (sync-spec §6.15).
   static const SyncCapabilityPolicy build = SyncCapabilityPolicy(
     advertised: {
@@ -226,6 +228,7 @@ final class SyncCapabilityPolicy {
       'program_template:': SyncCapabilities.programTemplatesV1,
       savedSearchKeyPrefix: SyncCapabilities.savedSearchesV1,
       wordingLessonKeyPrefix: SyncCapabilities.wordingLessonsV1,
+      wordingLessonUsedKeyPrefix: SyncCapabilities.wordingLessonsV1,
     },
     gatedGlossaryEntryKinds: {
       'term': SyncCapabilities.glossaryV2,

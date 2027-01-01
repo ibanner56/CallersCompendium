@@ -13035,6 +13035,88 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String explainedLinesDeleteLineReadAs(String line, String figures) {
+    return 'The app will then read $line as: $figures.';
+  }
+
+  @override
+  String explainedLinesNearlyFull(int count, int max) {
+    return 'You have $count of up to $max learned figures.';
+  }
+
+  @override
+  String explainedLinesUnused(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count haven\'t been used recently.',
+      one: '1 hasn\'t been used recently.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get explainedLinesReviewUnused => 'Review unused';
+
+  @override
+  String get unusedLinesTitle => 'Unused learned figures';
+
+  @override
+  String get unusedLinesIntro =>
+      'No line has used these since you taught them, or for over a year. The longest unused are first. Select the ones to delete.';
+
+  @override
+  String get unusedLinesNone =>
+      'All your learned figures have been used recently.';
+
+  @override
+  String unusedLinesNeverUsed(String date) {
+    return 'Taught $date, not used since';
+  }
+
+  @override
+  String unusedLinesLastUsed(String date) {
+    return 'Last used $date';
+  }
+
+  @override
+  String get unusedLinesSelectAll => 'Select all';
+
+  @override
+  String get unusedLinesSelectNone => 'Clear selection';
+
+  @override
+  String unusedLinesDelete(int count) {
+    return 'Delete ($count)';
+  }
+
+  @override
+  String unusedLinesDeleteBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count learned figures will be deleted. You can undo this.',
+      one: '1 learned figure will be deleted. You can undo this.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String unusedLinesDeleted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count learned figures deleted.',
+      one: '1 learned figure deleted.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get unusedLinesFailed =>
+      'Couldn\'t delete the learned figures. Try again.';
+
+  @override
   String get shorthandsCompoundIntro =>
       'Typing one of these as a whole line while you edit a dance adds one of your own figures, with the values chosen here.';
 

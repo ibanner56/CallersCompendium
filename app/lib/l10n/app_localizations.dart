@@ -18469,6 +18469,96 @@ abstract class AppLocalizations {
   /// **'\"{word}\" will no longer stand for \"{meaning}\".'**
   String explainedLinesDeleteWord(String word, String meaning);
 
+  /// In the question before several learned figures are deleted: what the app makes of the line of one of them afterwards, when that is another figure. {line} is already in quotation marks.
+  ///
+  /// In en, this message translates to:
+  /// **'The app will then read {line} as: {figures}.'**
+  String explainedLinesDeleteLineReadAs(String line, String figures);
+
+  /// At the top of the list of learned figures when it is nearly full. Followed by explainedLinesUnused.
+  ///
+  /// In en, this message translates to:
+  /// **'You have {count} of up to {max} learned figures.'**
+  String explainedLinesNearlyFull(int count, int max);
+
+  /// Follows explainedLinesNearlyFull: how many learned figures no line has used since they were taught, or for over a year.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 hasn\'t been used recently.} other{{count} haven\'t been used recently.}}'**
+  String explainedLinesUnused(int count);
+
+  /// Button under explainedLinesUnused: opens the list of those learned figures, to delete some.
+  ///
+  /// In en, this message translates to:
+  /// **'Review unused'**
+  String get explainedLinesReviewUnused;
+
+  /// Title of the screen that lists learned figures not used for long.
+  ///
+  /// In en, this message translates to:
+  /// **'Unused learned figures'**
+  String get unusedLinesTitle;
+
+  /// At the top of that screen.
+  ///
+  /// In en, this message translates to:
+  /// **'No line has used these since you taught them, or for over a year. The longest unused are first. Select the ones to delete.'**
+  String get unusedLinesIntro;
+
+  /// On that screen when there are none.
+  ///
+  /// In en, this message translates to:
+  /// **'All your learned figures have been used recently.'**
+  String get unusedLinesNone;
+
+  /// Under a learned figure that no line has used since the caller taught it on {date}.
+  ///
+  /// In en, this message translates to:
+  /// **'Taught {date}, not used since'**
+  String unusedLinesNeverUsed(String date);
+
+  /// Under a learned figure that a line last used on {date}.
+  ///
+  /// In en, this message translates to:
+  /// **'Last used {date}'**
+  String unusedLinesLastUsed(String date);
+
+  /// Button that selects every learned figure in the list.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get unusedLinesSelectAll;
+
+  /// The same button once all are selected: clears the selection.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear selection'**
+  String get unusedLinesSelectNone;
+
+  /// Button that deletes the selected learned figures.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete ({count})'**
+  String unusedLinesDelete(int count);
+
+  /// The question before that.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 learned figure will be deleted. You can undo this.} other{{count} learned figures will be deleted. You can undo this.}}'**
+  String unusedLinesDeleteBody(int count);
+
+  /// Message once they are deleted, beside Undo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 learned figure deleted.} other{{count} learned figures deleted.}}'**
+  String unusedLinesDeleted(int count);
+
+  /// Message when they couldn't be deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t delete the learned figures. Try again.'**
+  String get unusedLinesFailed;
+
   /// Explains the compound shorthands section.
   ///
   /// In en, this message translates to:

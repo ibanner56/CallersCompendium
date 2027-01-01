@@ -36,8 +36,8 @@ class _Lessons extends WordingLessonRepository {
   bool isFull = false;
 
   @override
-  Future<void> delete(String id, {DateTime? at}) =>
-      isFull ? throw StateError('disk full') : super.delete(id, at: at);
+  Future<void> deleteAll(Iterable<String> ids, {DateTime? at}) =>
+      isFull ? throw StateError('disk full') : super.deleteAll(ids, at: at);
 
   @override
   Future<TaughtLesson> teach({
@@ -816,5 +816,114 @@ void main() {
     );
     expect(find.textContaining('zork x59'), findsOneWidget);
     expect(find.textContaining('zork x0'), findsNothing);
+  });
+
+  group('unused ones', () {
+    testWidgets('are offered only when the list is nearly full', (
+      tester,
+    ) async {
+      final lessons = [
+        ('nbr sw', [_swing('neighbors')], DanceForm.contra, false),
+      ];
+      await _pump(tester, lessons: lessons, unreadable: 898);
+      expect(_k('explained-lines-nearly-full'), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+      await _pump(tester, lessons: lessons, unreadable: 899);
+      expect(
+        find.text(
+          'You have 900 of up to 1000 learned figures. '
+          '1 hasn\'t been used recently.',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('are deleted once selected and confirmed, and come back', (
+      tester,
+    ) async {
+      final (repos, stored, controller) = await _pump(
+        tester,
+        lessons: [
+          ('zork the wibble', [_swing('neighbors')], DanceForm.contra, false),
+          ('zonk a wibble', [_swing('partners')], DanceForm.contra, false),
+          ('zurk my wibble', [_swing('partners')], DanceForm.contra, false),
+          ('zank his wibble', [_hey], DanceForm.contra, false),
+        ],
+        unreadable: 896,
+      );
+      final [zork, zonk, zurk, zank] = controller.taught;
+      await stored.markUsed([zork.id], at: DateTime.utc(2020, 5, 3));
+      await stored.markUsed([zank.id]);
+      await controller.load();
+      await tester.pumpAndSettle();
+      await tester.tap(_k('explained-lines-review-unused'));
+      await tester.pumpAndSettle();
+      expect(_k('unused-line-${zank.id}'), findsNothing);
+      final y = [
+        for (final line in [zork, zonk, zurk])
+          tester.getTopLeft(_k('unused-line-${line.id}')).dy,
+      ];
+      expect(y, [...y]..sort());
+      expect(
+        _texts(tester, _k('unused-line-${zork.id}')).last,
+        'neighbor swing\nLast used 5/3/2020',
+      );
+      expect(
+        _texts(tester, _k('unused-line-${zonk.id}')).last,
+        contains('not used since'),
+      );
+      FilledButton delete() => tester.widget(_k('unused-lines-delete'));
+      expect(delete().onPressed, isNull);
+
+      await tester.tap(_k('unused-lines-select-all'));
+      await tester.pumpAndSettle();
+      expect(find.text('Clear selection'), findsOneWidget);
+      await tester.tap(_k('unused-line-${zurk.id}'));
+      await tester.pumpAndSettle();
+      // "Confirm before delete" is off, and it asks all the same.
+      await tester.tap(find.text('Delete (2)'));
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('2 learned figures will be deleted.'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(await stored.list(), hasLength(900));
+
+      await tester.tap(find.text('Delete (2)'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
+      await tester.pumpAndSettle();
+      expect(controller.taught.map((t) => t.id), [zurk.id, zank.id]);
+      expect(await stored.list(), hasLength(898));
+      expect(find.text('2 learned figures deleted.'), findsOneWidget);
+      await tester.tap(_k('unused-lines-undo'));
+      await tester.pumpAndSettle();
+      expect(controller.taught, hasLength(4));
+      expect(controller.lastUsedOf(zork), DateTime.utc(2020, 5, 3));
+      expect(
+        (await repos.wordingLessons.lastUsed())[zork.id],
+        DateTime.utc(2020, 5, 3),
+      );
+    });
+
+    testWidgets('fit at a large text size', (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await _pump(
+        tester,
+        size: const Size(320, 640),
+        lessons: [
+          ('zork the wibble', [_swing('neighbors')], DanceForm.contra, false),
+        ],
+        unreadable: 899,
+      );
+      await tester.tap(_k('explained-lines-review-unused'));
+      await tester.pumpAndSettle();
+      await tester.tap(_k('unused-lines-select-all'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    });
   });
 }

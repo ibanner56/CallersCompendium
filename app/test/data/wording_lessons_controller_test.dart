@@ -57,6 +57,94 @@ void main() {
     expect(controller.lessonsFor(DanceForm.ecd).map((l) => l.text), ['zonk']);
   });
 
+  test(
+    'offers those not used since, or not for a year, longest first',
+    () async {
+      final (repos, _, controller) = await _open();
+      final now = DateTime.now().toUtc();
+      DateTime ago(int days) => now.subtract(Duration(days: days));
+      final ids = <String, String>{};
+      for (final (text, taught, used) in [
+        ('zork', 900, null),
+        ('zonk', 800, 10),
+        ('zurk', 700, 400),
+        ('zank', 1, null),
+        // The clock was years ahead, and a day.
+        ('zink', 600, -3000),
+        ('zunk', 500, -1),
+      ]) {
+        final lesson = await repos.wordingLessons.teach(
+          text: text,
+          figures: [_swing],
+          form: DanceForm.contra,
+          at: ago(taught),
+        );
+        ids[text] = lesson.id;
+        if (used != null) {
+          await repos.wordingLessons.markUsed([lesson.id], at: ago(used));
+        }
+      }
+      await controller.load();
+      List<String> offered() => [
+        for (final entry in controller.longUnused(now: now))
+          entry.lesson.lesson.text,
+      ];
+      expect(offered(), ['zork', 'zink', 'zurk', 'zank']);
+      expect(
+        {
+          for (final entry in controller.longUnused(now: now))
+            if (controller.lastUsedOfEntry(entry, now: now) != null)
+              entry.lesson.lesson.text,
+        },
+        {'zurk'},
+      );
+      var told = 0;
+      controller.addListener(() => told++);
+      await controller.markUsed([ids['zork']!, 'gone']);
+      expect(offered(), ['zink', 'zurk', 'zank']);
+      expect(told, 0);
+      expect((await repos.wordingLessons.lastUsed()).keys, hasLength(5));
+    },
+  );
+
+  test('offers an entry only when none of its lines was used', () async {
+    final (_, _, controller) = await _open();
+    await teach(controller, 'zork the wibble');
+    await teach(controller, 'zork the wibble twice');
+    await teach(controller, 'zonk');
+    expect(controller.held, 2);
+    expect(controller.longUnused(), hasLength(2));
+    await controller.markUsed([controller.taught[1].id]);
+    expect(controller.longUnused().single.lesson.lesson.text, 'zonk');
+  });
+
+  test('a lesson taught meanwhile isn\'t used by its own line', () async {
+    final (repos, _, controller) = await _open();
+    LearnedReading read(String line) => controller
+        .wordingsFor(DanceForm.contra)
+        .resolve(line, builtIn: parseFreeTextFigureEntry)
+        .learned!;
+    final uses = controller.uses();
+    await teach(controller, 'zork the wibble');
+    uses.add(read('zork the wibble'));
+    await uses.save();
+    expect(await repos.wordingLessons.lastUsed(), isEmpty);
+    // It is by the same line in another dance.
+    await (controller.uses()..add(read('zork the wibble'))).save();
+    expect(await repos.wordingLessons.lastUsed(), hasLength(1));
+  });
+
+  test('is nearly full at nine tenths of the limit', () async {
+    final (repos, _, controller) = await _open();
+    for (var i = 0; i < wordingLessonMaxCount * 9 ~/ 10 - 1; i++) {
+      await repos.settings.set('$wordingLessonKeyPrefix$i', {'v': 99});
+    }
+    await controller.load();
+    expect(controller.isNearlyFull, isFalse);
+    await teach(controller, 'zork');
+    expect(controller.isNearlyFull, isTrue);
+  });
+
   test('says so when they change, and only then', () async {
     final (repos, _, controller) = await _open();
     var told = 0;
@@ -109,13 +197,17 @@ void main() {
     await teach(controller, 'zork');
     await teach(controller, 'zonk');
     final zork = controller.taught.first;
+    await controller.markUsed([zork.id]);
+    final used = controller.lastUsedOfAll([zork]);
+    expect(used, hasLength(1));
     for (final readFails in [false, true]) {
       if (readFails) lessons.failsAfter = 1;
       await controller.delete(zork);
       expect(lines(controller), ['zonk']);
       expect(await repos.wordingLessons.list(), hasLength(1));
       if (readFails) lessons.failsAfter = 0;
-      await controller.restore(zork);
+      await controller.restoreAll([zork], lastUsed: used);
+      expect(await repos.wordingLessons.lastUsed(), used);
       expect(lines(controller), ['zork', 'zonk']);
       expect(await repos.wordingLessons.list(), hasLength(2));
     }

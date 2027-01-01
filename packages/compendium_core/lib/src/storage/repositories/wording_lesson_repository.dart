@@ -1,5 +1,5 @@
 import '../../imports/learned_wordings.dart'
-    show WordingLesson, areForSameLine, figureOfLesson;
+    show WordingLesson, areForSameLine, figureOfLesson, wordsOfLine;
 import '../../imports/lesson_entries.dart';
 import '../../imports/taught_lesson.dart';
 import '../../model/enums.dart';
@@ -14,6 +14,21 @@ import 'settings_repository.dart';
 /// reading is never limited, a peer may hold more, teaching a line again or one
 /// that joins an entry does not count, and a correction is kept all the same.
 const int wordingLessonMaxCount = 1000;
+
+/// How many days a lesson's date of last use may lag behind: a use is written only
+/// where the one before is as old as that, so that a caller who types all day
+/// doesn't sync a change for every line.
+const int wordingLessonUsedEveryDays = 7;
+
+/// Whether a use on the day of [now] is to be written over [last]. A day that is
+/// yet to come is from a clock that was wrong, and would hold every later use back.
+bool isWordingLessonUseDue(DateTime? last, DateTime now) {
+  if (last == null) return true;
+  final days = readWordingLessonUsed(
+    wordingLessonUsedValue(now),
+  )!.difference(last).inDays;
+  return days < 0 || days >= wordingLessonUsedEveryDays;
+}
 
 /// Teaching another line would pass [wordingLessonMaxCount].
 final class WordingLessonLimitReached implements Exception {
@@ -154,6 +169,34 @@ class WordingLessonRepository {
     return taught;
   });
 
+  /// The day each lesson last read a line on, by its id. None for one that has
+  /// read no line but its caller's answer.
+  Future<Map<String, DateTime>> lastUsed() async => {
+    for (final key in await _settings.keysWithPrefix(
+      wordingLessonUsedKeyPrefix,
+    ))
+      key.substring(wordingLessonUsedKeyPrefix.length): ?readWordingLessonUsed(
+        await _settings.get(key),
+      ),
+  };
+
+  /// Keeps that the lessons [ids] read a line now, or [at], for those whose last
+  /// use isn't within [wordingLessonUsedEveryDays] of it. One that isn't there any
+  /// more has no use to keep.
+  Future<void> markUsed(Iterable<String> ids, {DateTime? at}) =>
+      _settings.transaction(() async {
+        final now = at ?? DateTime.now();
+        for (final id in ids.toSet()) {
+          final key = '$wordingLessonUsedKeyPrefix$id';
+          final last = readWordingLessonUsed(await _settings.get(key));
+          if (!isWordingLessonUseDue(last, now) ||
+              await _settings.get('$wordingLessonKeyPrefix$id') == null) {
+            continue;
+          }
+          await _settings.set(key, wordingLessonUsedValue(now), at: at);
+        }
+      });
+
   /// Writes [taught] under its own id: an edit, or the revival of a deleted
   /// lesson (an Undo). The value is checked as the store will keep it, so one
   /// this format cannot read throws [ArgumentError] rather than being stored.
@@ -162,26 +205,63 @@ class WordingLessonRepository {
     await _settings.set(stored.settingsKey, stored.toJson(), at: at);
   }
 
+  /// [save] for each of [lessons], all or none, with the days that they last read a
+  /// line on ([lastUsed]): an Undo.
+  Future<void> saveAll(
+    Iterable<TaughtLesson> lessons, {
+    Map<String, DateTime> lastUsed = const {},
+    DateTime? at,
+  }) => _settings.transaction(() async {
+    for (final taught in lessons) {
+      await save(taught, at: at);
+      if (lastUsed[taught.id] case final day?) {
+        await _settings.set(
+          '$wordingLessonUsedKeyPrefix${taught.id}',
+          wordingLessonUsedValue(day),
+          at: at,
+        );
+      }
+    }
+  });
+
   /// Deletes the lesson [id] (a tombstone, so the deletion syncs). What it
   /// taught goes with it: every rule is worked out from the lessons. So does
   /// any earlier lesson that it replaced, which another device can have added:
   /// that one was not in use, and would be again.
-  Future<void> delete(String id, {DateTime? at}) =>
-      _settings.transaction(() async {
-        final held = await list();
-        final place = held.indexWhere((stored) => stored.id == id);
-        if (place >= 0) {
-          if (held[place].taught case final taught?) {
-            for (final other in _replacedBy(taught, held.take(place))) {
-              await _remove(other.id, at: at);
-            }
-          }
-        }
-        await _remove(id, at: at);
-      });
+  Future<void> delete(String id, {DateTime? at}) => deleteAll([id], at: at);
 
-  Future<void> _remove(String id, {DateTime? at}) =>
-      _settings.remove('$wordingLessonKeyPrefix$id', at: at);
+  /// [delete] for each of [ids], all or none.
+  Future<void> deleteAll(
+    Iterable<String> ids, {
+    DateTime? at,
+  }) => _settings.transaction(() async {
+    final given = ids.toSet();
+    final deleted = {...given};
+    final held = await list();
+    // Only those with the same words can be for one line, so not every two of
+    // them are compared.
+    final earlier = <String, List<StoredWordingLesson>>{};
+    for (final stored in held) {
+      final taught = stored.taught;
+      final words = taught == null ? null : wordsOfLine(taught.lesson);
+      if (taught == null || words == null) continue;
+      final same = earlier[words] ??= [];
+      if (given.contains(stored.id)) {
+        deleted.addAll(_replacedBy(taught, same).map((other) => other.id));
+      }
+      same.add(stored);
+    }
+    for (final id in deleted) {
+      await _remove(id, at: at);
+    }
+  });
+
+  Future<void> _remove(String id, {DateTime? at}) async {
+    await _settings.remove('$wordingLessonKeyPrefix$id', at: at);
+    if (await _settings.get('$wordingLessonUsedKeyPrefix$id') != null) {
+      await _settings.remove('$wordingLessonUsedKeyPrefix$id', at: at);
+    }
+  }
 
   /// The lessons of [earlier] that [taught] replaces, the last one first: those
   /// for its line, and those that one of these had replaced already

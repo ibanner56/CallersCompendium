@@ -6,8 +6,10 @@ import 'package:compendium_core/compendium_core.dart'
         TaughtLesson,
         isValidStoredPerformSwapDefaults,
         isValidStoredSuggestionSettings,
+        readWordingLessonUsed,
         savedSearchKeyPrefix,
         wordingLessonKeyPrefix,
+        wordingLessonUsedKeyPrefix,
         shareableTextNormalisationScopeKey;
 
 import '../update/update_config.dart'
@@ -396,6 +398,10 @@ _backupSettingPrefixValidators = {
     );
     return read.isOk || read.mayBeNewer;
   },
+  // The day each of those last read a line on.
+  wordingLessonUsedKeyPrefix: (key, value) =>
+      key.substring(wordingLessonUsedKeyPrefix.length).trim().isNotEmpty &&
+      readWordingLessonUsed(value) != null,
 };
 bool _isNonNegativeInt(Object? v) => v is int && v >= 0;
 bool _isUndoPromptSeconds(Object? v) =>

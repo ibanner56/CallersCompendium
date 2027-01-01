@@ -218,14 +218,18 @@ void main() {
         swing,
       ]);
       // The control: Re-check reads it.
+      final used = <String>[];
       final all = reparseImportGapFiguresIn(
         DialectsByForm.defaults,
         lessonsFor: (form) => lessons[form]!,
+        onLearned: (reading) => used.addAll(reading.lessonIds),
       );
       expect(stored(draft.reparsedBy(all).dance).map((f) => f.move), [
         'swing',
         'swing',
       ]);
+      // It says which lesson read a line, and the other line needed none.
+      expect(used, ['zork the wibble']);
     });
 
     test('keeps what else it has, and says what the dance is', () {

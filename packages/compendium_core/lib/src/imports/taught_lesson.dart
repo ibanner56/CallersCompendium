@@ -19,6 +19,28 @@ import 'shorthand_mappings.dart'
 /// offline keep both.
 const String wordingLessonKeyPrefix = 'wording_lesson:';
 
+/// The settings-key prefix of when each of the caller's lessons last read a line
+/// (ADR-015 §6): `wording_lesson_used:<id>`, for the lesson of that id. It is apart
+/// from the lesson, so that using one on a device can't undo a correction made on
+/// another.
+const String wordingLessonUsedKeyPrefix = 'wording_lesson_used:';
+
+/// The value stored for a lesson that read a line on the day of [at]: that date
+/// alone, in UTC (`2026-12-31`).
+String wordingLessonUsedValue(DateTime at) =>
+    at.toUtc().toIso8601String().substring(0, 10);
+
+/// The date that a value stored under [wordingLessonUsedKeyPrefix] is, or null for
+/// one that is no date.
+DateTime? readWordingLessonUsed(Object? value) {
+  if (value is! String || !_date.hasMatch(value)) return null;
+  final date = DateTime.tryParse('${value}T00:00:00Z');
+  // A day that the month doesn't have is taken for one of the next.
+  return date != null && wordingLessonUsedValue(date) == value ? date : null;
+}
+
+final RegExp _date = RegExp(r'^\d{4}-\d\d-\d\d$');
+
 /// The format version this build writes and reads.
 const int wordingLessonFormatVersion = 1;
 

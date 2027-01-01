@@ -16,6 +16,19 @@ class _FailsToRemove extends SettingsRepository {
   }) async => throw StateError('no');
 }
 
+/// Settings that count how often the lessons are looked up.
+class _CountsReads extends SettingsRepository {
+  _CountsReads(super.db);
+
+  int reads = 0;
+
+  @override
+  Future<List<String>> keysWithPrefix(String prefix) {
+    if (prefix == wordingLessonKeyPrefix) reads++;
+    return super.keysWithPrefix(prefix);
+  }
+}
+
 void main() {
   late CompendiumDatabase db;
   late SettingsRepository settings;
@@ -55,6 +68,77 @@ void main() {
 
   Future<void> putRaw(String id, Object? value) =>
       settings.set('$wordingLessonKeyPrefix$id', value);
+
+  test('many are deleted with one reading of them all', () async {
+    final counting = _CountsReads(db);
+    final many = WordingLessonRepository(counting);
+    final ids = [
+      for (final text in ['nbr sw', 'nbr hey', 'nbr do', 'nbr bal'])
+        (await many.teach(
+          text: text,
+          figures: [read('neighbor swing')],
+          form: DanceForm.contra,
+        )).id,
+    ];
+    counting.reads = 0;
+    await many.deleteAll(ids.skip(1));
+    expect(counting.reads, 1);
+    expect(await lines(), ['nbr sw']);
+  });
+
+  group('when a lesson was last used', () {
+    DateTime day(int day, [int hour = 12]) => DateTime.utc(2027, 1, day, hour);
+    Future<DateTime?> updatedAt(String id) async =>
+        (await db.select(db.settings).get())
+            .where((r) => r.key == 'wording_lesson_used:$id')
+            .singleOrNull
+            ?.updatedAt
+            ?.toUtc();
+
+    test('is a date alone, written once a week at most', () async {
+      final a = await teach('nbr sw');
+      expect(await repo.lastUsed(), isEmpty);
+      await repo.markUsed([a.id, a.id], at: day(1, 23));
+      expect(await settings.get('wording_lesson_used:${a.id}'), '2027-01-01');
+      expect(await repo.lastUsed(), {a.id: DateTime.utc(2027)});
+      await repo.markUsed([a.id], at: day(7));
+      expect(await updatedAt(a.id), day(1, 23));
+      await repo.markUsed([a.id], at: day(8, 0));
+      expect(await repo.lastUsed(), {a.id: DateTime.utc(2027, 1, 8)});
+      expect(await updatedAt(a.id), day(8, 0));
+      // The lesson's own record isn't touched, so a correction on another device
+      // still wins over it.
+      expect((await repo.list()).single.taught?.taughtAt, a.taughtAt);
+    });
+
+    test('is kept of lessons that are there, and goes with them', () async {
+      final a = await teach('nbr sw');
+      final b = await teach('nbr hey');
+      await repo.markUsed([a.id, b.id, 'gone'], at: day(1));
+      expect((await repo.lastUsed()).keys, unorderedEquals([a.id, b.id]));
+      await repo.deleteAll([a.id, b.id], at: day(2));
+      expect(await repo.list(), isEmpty);
+      expect(await repo.lastUsed(), isEmpty);
+      await repo.saveAll([a, b], lastUsed: {a.id: day(1)}, at: day(3));
+      expect(await repo.list(), hasLength(2));
+      expect(await repo.lastUsed(), {a.id: DateTime.utc(2027)});
+    });
+
+    test('is written over a day that is yet to come', () async {
+      final a = await teach('nbr sw');
+      await repo.markUsed([a.id], at: DateTime.utc(2036));
+      await repo.markUsed([a.id], at: day(1));
+      expect(await repo.lastUsed(), {a.id: DateTime.utc(2027)});
+    });
+
+    test('is nothing where the value is no date', () async {
+      final a = await teach('nbr sw');
+      await settings.set('wording_lesson_used:${a.id}', 'soon');
+      expect(await repo.lastUsed(), isEmpty);
+      await repo.markUsed([a.id], at: day(1));
+      expect(await repo.lastUsed(), hasLength(1));
+    });
+  });
 
   test(
     'each lesson is its own settings value, as the codec writes it',

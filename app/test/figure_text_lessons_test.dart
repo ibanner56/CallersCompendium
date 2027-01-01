@@ -96,6 +96,7 @@ void main() {
     expect(find.byKey(const ValueKey('figure-0-why')), findsOneWidget);
     expect(find.byKey(const ValueKey('figure-1-why')), findsOneWidget);
     expect(_moves(await saveLessonsDance(tester, repos)), ['swing', 'star']);
+    expect(await repos.wordingLessons.lastUsed(), hasLength(1));
   });
 
   testWidgets(

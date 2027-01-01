@@ -16,6 +16,12 @@ class LessonEntry {
 
   /// In the order they were taught.
   final List<LessonAddition> additions;
+
+  /// [lesson] and those of [additions].
+  Iterable<TaughtLesson> get lessons => [
+    lesson,
+    for (final added in additions) added.lesson,
+  ];
 }
 
 /// A lesson for the line of another with [words] added, as they are written.

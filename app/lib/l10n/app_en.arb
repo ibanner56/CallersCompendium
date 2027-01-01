@@ -17409,6 +17409,122 @@
       }
     }
   },
+  "explainedLinesDeleteLineReadAs": "The app will then read {line} as: {figures}.",
+  "@explainedLinesDeleteLineReadAs": {
+    "description": "In the question before several learned figures are deleted: what the app makes of the line of one of them afterwards, when that is another figure. {line} is already in quotation marks.",
+    "placeholders": {
+      "line": {
+        "type": "String",
+        "example": "“swing N”"
+      },
+      "figures": {
+        "type": "String",
+        "example": "neighbors swing"
+      }
+    }
+  },
+  "explainedLinesNearlyFull": "You have {count} of up to {max} learned figures.",
+  "@explainedLinesNearlyFull": {
+    "description": "At the top of the list of learned figures when it is nearly full. Followed by explainedLinesUnused.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "12"
+      },
+      "max": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "explainedLinesUnused": "{count, plural, =1{1 hasn't been used recently.} other{{count} haven't been used recently.}}",
+  "@explainedLinesUnused": {
+    "description": "Follows explainedLinesNearlyFull: how many learned figures no line has used since they were taught, or for over a year.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "explainedLinesReviewUnused": "Review unused",
+  "@explainedLinesReviewUnused": {
+    "description": "Button under explainedLinesUnused: opens the list of those learned figures, to delete some."
+  },
+  "unusedLinesTitle": "Unused learned figures",
+  "@unusedLinesTitle": {
+    "description": "Title of the screen that lists learned figures not used for long."
+  },
+  "unusedLinesIntro": "No line has used these since you taught them, or for over a year. The longest unused are first. Select the ones to delete.",
+  "@unusedLinesIntro": {
+    "description": "At the top of that screen."
+  },
+  "unusedLinesNone": "All your learned figures have been used recently.",
+  "@unusedLinesNone": {
+    "description": "On that screen when there are none."
+  },
+  "unusedLinesNeverUsed": "Taught {date}, not used since",
+  "@unusedLinesNeverUsed": {
+    "description": "Under a learned figure that no line has used since the caller taught it on {date}.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "15/7/2026"
+      }
+    }
+  },
+  "unusedLinesLastUsed": "Last used {date}",
+  "@unusedLinesLastUsed": {
+    "description": "Under a learned figure that a line last used on {date}.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "15/7/2026"
+      }
+    }
+  },
+  "unusedLinesSelectAll": "Select all",
+  "@unusedLinesSelectAll": {
+    "description": "Button that selects every learned figure in the list."
+  },
+  "unusedLinesSelectNone": "Clear selection",
+  "@unusedLinesSelectNone": {
+    "description": "The same button once all are selected: clears the selection."
+  },
+  "unusedLinesDelete": "Delete ({count})",
+  "@unusedLinesDelete": {
+    "description": "Button that deletes the selected learned figures.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "unusedLinesDeleteBody": "{count, plural, =1{1 learned figure will be deleted. You can undo this.} other{{count} learned figures will be deleted. You can undo this.}}",
+  "@unusedLinesDeleteBody": {
+    "description": "The question before that.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "unusedLinesDeleted": "{count, plural, =1{1 learned figure deleted.} other{{count} learned figures deleted.}}",
+  "@unusedLinesDeleted": {
+    "description": "Message once they are deleted, beside Undo.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "unusedLinesFailed": "Couldn't delete the learned figures. Try again.",
+  "@unusedLinesFailed": {
+    "description": "Message when they couldn't be deleted."
+  },
   "shorthandsCompoundIntro": "Typing one of these as a whole line while you edit a dance adds one of your own figures, with the values chosen here.",
   "@shorthandsCompoundIntro": {
     "description": "Explains the compound shorthands section."
