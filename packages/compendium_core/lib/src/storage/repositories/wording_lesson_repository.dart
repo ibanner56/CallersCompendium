@@ -158,8 +158,8 @@ class WordingLessonRepository {
       final before = lessonEntries(readable).length + others;
       final entries = lessonEntries([...readable, added]);
       final after = entries.length + others;
-      // One that overlaps another can always be taught, also where that parts
-      // two that were in one entry.
+      // One that overlaps another doesn't count, also where that parts two that
+      // were in one entry.
       final joins = entries.any(
         (entry) =>
             entry.additions.isNotEmpty &&

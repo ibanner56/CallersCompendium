@@ -17461,7 +17461,7 @@
   },
   "explainedLinesNearlyFullOfLines": "Your learned figures have {count} of up to {max} lines.",
   "@explainedLinesNearlyFullOfLines": {
-    "description": "As explainedLinesNearlyFull, where it is the number of single lines that is near its limit: several lines that overlap count as one learned figure. Followed by explainedLinesUnused, which counts learned figures.",
+    "description": "As explainedLinesNearlyFull, where it is the number of single lines that is near its limit: several lines that overlap count as one learned figure. Followed by explainedLinesUnusedFigures where there are any.",
     "placeholders": {
       "count": {
         "type": "int",
@@ -17476,6 +17476,16 @@
   "explainedLinesUnused": "{count, plural, =1{1 hasn't been used recently.} other{{count} haven't been used recently.}}",
   "@explainedLinesUnused": {
     "description": "Follows explainedLinesNearlyFull: how many learned figures no line has used since they were taught, or for over a year.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "explainedLinesUnusedFigures": "{count, plural, =1{1 learned figure hasn't been used recently.} other{{count} learned figures haven't been used recently.}}",
+  "@explainedLinesUnusedFigures": {
+    "description": "Follows explainedLinesNearlyFullOfLines: as explainedLinesUnused, but names the learned figures, since the sentence before it counts lines.",
     "placeholders": {
       "count": {
         "type": "int",

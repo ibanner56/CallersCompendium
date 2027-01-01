@@ -150,15 +150,16 @@ class WordingLessonsController extends ChangeNotifier {
   /// How many lines count toward [wordingLessonMaxLines].
   int get heldLines => _taught.length + _unreadable;
 
-  /// Whether so many are held that the caller is offered to delete some: entries,
-  /// or else lines ([isNearlyFullOfLines]).
+  /// Whether so many entries or lines are held that the caller is offered to
+  /// delete some.
   bool get isNearlyFull =>
-      held >= wordingLessonMaxCount * 9 ~/ 10 || isNearlyFullOfLines;
-
-  /// Whether that is for the number of lines alone.
-  bool get isNearlyFullOfLines =>
-      held < wordingLessonMaxCount * 9 ~/ 10 &&
+      held >= wordingLessonMaxCount * 9 ~/ 10 ||
       heldLines >= wordingLessonMaxLines * 9 ~/ 10;
+
+  /// Whether it is the lines that are nearer to their limit.
+  bool get isNearlyFullOfLines =>
+      isNearlyFull &&
+      heldLines * wordingLessonMaxCount > held * wordingLessonMaxLines;
 
   /// The day that [taught] last read a line on, to within a week, or null where it
   /// has read no line but the one it was taught for.
@@ -188,7 +189,7 @@ class WordingLessonsController extends ChangeNotifier {
 
   /// The [entries] none of whose lines a later one has used, or none for
   /// [unusedAfter] before [now], the longest unused first. Whole entries, since
-  /// that is what makes room: each counts once, whatever its lines.
+  /// only that makes room for another: each counts once, whatever its lines.
   List<LessonEntry> longUnused({DateTime? now}) {
     final today = now ?? DateTime.now();
     final since = today.subtract(unusedAfter);

@@ -18493,7 +18493,7 @@ abstract class AppLocalizations {
   /// **'You have {count} of up to {max} learned figures.'**
   String explainedLinesNearlyFull(int count, int max);
 
-  /// As explainedLinesNearlyFull, where it is the number of single lines that is near its limit: several lines that overlap count as one learned figure. Followed by explainedLinesUnused, which counts learned figures.
+  /// As explainedLinesNearlyFull, where it is the number of single lines that is near its limit: several lines that overlap count as one learned figure. Followed by explainedLinesUnusedFigures where there are any.
   ///
   /// In en, this message translates to:
   /// **'Your learned figures have {count} of up to {max} lines.'**
@@ -18504,6 +18504,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 hasn\'t been used recently.} other{{count} haven\'t been used recently.}}'**
   String explainedLinesUnused(int count);
+
+  /// Follows explainedLinesNearlyFullOfLines: as explainedLinesUnused, but names the learned figures, since the sentence before it counts lines.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 learned figure hasn\'t been used recently.} other{{count} learned figures haven\'t been used recently.}}'**
+  String explainedLinesUnusedFigures(int count);
 
   /// Button under explainedLinesUnused: opens the list of those learned figures, to delete some.
   ///

@@ -12917,7 +12917,7 @@ class AppLocalizationsNl extends AppLocalizations {
         intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
-    return 'De regel kon niet worden opgeslagen: je hebt de limiet van $countString regels bereikt. Verwijder er een paar onder Geleerde figuren in Instellingen om ruimte te maken.';
+    return 'De herkenningsregel kon niet worden opgeslagen: je hebt de limiet van $countString regels bereikt. Verwijder er een paar onder Geleerde figuren in Instellingen om ruimte te maken.';
   }
 
   @override
@@ -13197,6 +13197,17 @@ class AppLocalizationsNl extends AppLocalizations {
       locale: localeName,
       other: '$count zijn de laatste tijd niet gebruikt.',
       one: '1 is de laatste tijd niet gebruikt.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String explainedLinesUnusedFigures(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count geleerde figuren zijn de laatste tijd niet gebruikt.',
+      one: '1 geleerde figuur is de laatste tijd niet gebruikt.',
     );
     return '$_temp0';
   }

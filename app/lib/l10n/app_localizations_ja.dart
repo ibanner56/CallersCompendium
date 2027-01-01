@@ -12605,6 +12605,16 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String explainedLinesUnusedFigures(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '学習したフィギュア$count件は最近使われていません。',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get explainedLinesReviewUnused => '使われていないものを確認';
 
   @override

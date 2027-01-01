@@ -13238,6 +13238,17 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String explainedLinesUnusedFigures(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count gelernte Figuren wurden in letzter Zeit nicht verwendet.',
+      one: '1 gelernte Figur wurde in letzter Zeit nicht verwendet.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get explainedLinesReviewUnused => 'Unbenutzte ansehen';
 
   @override

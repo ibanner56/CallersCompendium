@@ -865,11 +865,42 @@ void main() {
       await tester.pumpAndSettle();
       expect(
         find.textContaining(
-          'Your learned figures have 1800 of up to 2000 lines. 600 haven\'t',
+          'Your learned figures have 1800 of up to 2000 lines. 600 learned '
+          'figures haven\'t',
         ),
         findsOneWidget,
       );
     });
+
+    testWidgets(
+      'that are lines of entries in use aren\'t, but it says how many '
+      'lines there are',
+      (tester) async {
+        final (_, stored, controller) = await _pump(tester);
+        await stored.saveAll([
+          for (var i = 0; i < 1900; i++)
+            TaughtLesson(
+              lesson: WordingLesson(
+                id: 'zork$i',
+                text: 'zork${i % 920}${['', ' twice', ' slowly'][i ~/ 920]}',
+                figures: [_swing('neighbors')],
+                exactOnly: true,
+              ),
+              form: DanceForm.contra,
+              taughtAt: DateTime.utc(2026),
+            ),
+        ]);
+        await stored.markUsed([for (var i = 0; i < 920; i++) 'zork$i']);
+        await controller.load();
+        await tester.pumpAndSettle();
+        expect(controller.held, 920);
+        expect(
+          find.text('Your learned figures have 1900 of up to 2000 lines.'),
+          findsOneWidget,
+        );
+        expect(_k('explained-lines-review-unused'), findsNothing);
+      },
+    );
 
     testWidgets('are deleted once selected and confirmed, and come back', (
       tester,

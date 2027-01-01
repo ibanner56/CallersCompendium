@@ -1575,7 +1575,8 @@ The app keeps up to 1,000 rules. A line shown under another doesn't count, so yo
 still add those, until there are 2,000 lines in all. At the limit of 1,000 it can't save a rule for another line
 until you delete one here, with any shown under it: deleting only a line shown under
 another makes no room, and if you delete only the line at the top, those under it
-count by themselves. At 2,000 lines, deleting any line makes room. If you correct how a line was read, it still remembers
+count by themselves. At 2,000 lines it can't save any other line until there are
+fewer, but there every line you delete counts. If you correct how a line was read, it still remembers
 that.
 
 From 900 rules or 1,800 lines on, the screen offers to **Review unused**: the rules that no line has

@@ -423,9 +423,11 @@ void main() {
             form: DanceForm.contra,
             taughtAt: DateTime.utc(2026),
           );
-          if (i < wordingLessonMaxLines - 1) await repo.save(taught);
+          // One it can't read counts too.
+          if (i < wordingLessonMaxLines - 2) await repo.save(taught);
         }
       });
+      await putRaw('newer', {'v': 2});
       await teach('zork0 slowly', figures: [read('half hey')]);
       await expectLater(
         teach('zork1 slowly', figures: [read('half hey')]),
