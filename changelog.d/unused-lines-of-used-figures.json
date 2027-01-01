@@ -3,7 +3,7 @@
   "user_visible": true,
   "app": {
     "changed": [
-      "**Review unused** in **Learned figures** also offers unused lines of a learned figure whose other lines are in use, when you are near the limit of 2,000 lines."
+      "**Review unused** in **Learned figures** also offers unused lines of a learned figure whose other lines are in use, when you are nearer to the limit of 2,000 lines than to the limit of 1,000 learned figures."
     ]
   }
 }
