@@ -248,6 +248,25 @@ void main() {
     expect(figures.last.progression, isTrue);
   });
 
+  testWidgets("a typed line and the card's own of the same words are each read "
+      'in their own way', (tester) async {
+    // The card's count goes before its words, which makes it the typed line.
+    const card = 'A1  partner do si do (12) partner swing (8 beats)';
+    const typed = '(8) partner do si do (12) partner swing';
+    for (final lines in [
+      [card, typed],
+      [typed, card],
+    ]) {
+      final figures = await _pasted(tester, lines.join('\n'));
+      expect(
+        figures.map((f) => f.move),
+        lines.first == card
+            ? ['custom', 'do_si_do', 'swing']
+            : ['do_si_do', 'swing', 'custom'],
+      );
+    }
+  });
+
   // The maintainer, 27 December 2026, of facing lines in the imports: "Align on
   // a single import behavior".
   group('a line that only says which way the dancers face', () {

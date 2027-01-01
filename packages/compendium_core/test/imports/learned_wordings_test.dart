@@ -3274,6 +3274,185 @@ void main() {
       }
     });
 
+    test('lessons built from the ones before read as if built anew', () {
+      final zork = _lesson('zork robins', [_swing('role2s')]);
+      final wibble = _lesson('wibble partner 1 1/2', [
+        _allemande('partners', 'right'),
+      ]);
+      // It doesn't say what `nbr` is.
+      final wug = _lesson('nbr wug', [_picked('petronella')]);
+      final short = _lesson('nbr swing the la', [_swing('neighbors')]);
+      final steps = <String, List<WordingLesson>>{
+        'the first': [zork, wibble, wug],
+        // It makes `zork`'s dancers no value.
+        'one that disagrees': [
+          zork,
+          wibble,
+          _lesson('zork larks', [_picked('petronella')]),
+        ],
+        'without it': [zork, wibble],
+        'an abbreviation that another has': [zork, wibble, wug, short],
+        'without what explained it': [zork, wibble, wug],
+        'another abbreviation': [
+          zork,
+          wibble,
+          short,
+          _lesson('nbr frump', [_swing('neighbors')]),
+        ],
+        'without one that explained it': [
+          zork,
+          wibble,
+          _lesson('nbr frump', [_swing('neighbors')]),
+        ],
+        'another meaning': [
+          _lesson('zork robins', [_picked('petronella')]),
+          wibble,
+          _lesson('nbr frump', [_swing('neighbors')]),
+        ],
+        'another order': [
+          _lesson('nbr frump', [_swing('neighbors')]),
+          wibble,
+          zork,
+        ],
+        'a remark': [
+          _lesson('nbr frump', [_swing('neighbors')]),
+          wibble,
+          zork,
+          _lesson('blam (smile)', [
+            _picked('petronella').copyWith(note: 'smile'),
+          ]),
+        ],
+        'another remark': [
+          _lesson('nbr frump', [_swing('neighbors')]),
+          wibble,
+          zork,
+          _lesson('blam (smile)', [_swing('partners').copyWith(note: 'smile')]),
+        ],
+        'none': [],
+        'one again': [zork],
+      };
+      const lines = [
+        'zork larks',
+        'zork robins',
+        'zork partners',
+        'wibble neighbor 2',
+        'nbr allemande left',
+        'nbr frump',
+        'neighbor frump',
+        'neighbor wug',
+        'neighbors wug',
+        'blam',
+        'blam (grin)',
+        'zork partners (grin)',
+      ];
+      final own = <String, List<Figure>>{};
+      // With so few steps the work runs out on the way.
+      for (final buildSteps in [
+        5000000,
+        for (var few = 20; few < 900; few += 20) few,
+      ]) {
+        LearnedWordings? now;
+        final all = <String>{};
+        for (final MapEntry(key: step, value: taught) in steps.entries) {
+          LearnedWordings build([LearnedWordings? previous]) => LearnedWordings(
+            taught,
+            taxonomy: contraTaxonomy,
+            keepRemarks: true,
+            previous: previous,
+            buildSteps: buildSteps,
+          );
+          String readings(LearnedWordings learned) => [
+            for (final word in learned.words) '${word.word} ${word.meaning}',
+            for (final lesson in taught) learned.learnedFrom(lesson.id),
+            for (final line in lines)
+              () {
+                final read = learned.resolve(
+                  line,
+                  builtIn: (line) => own[line] ??= _builtIn(line),
+                );
+                return [read.figures, read.learned?.lessonIds].join(' by ');
+              }(),
+          ].join('\n');
+          final anew = readings(build());
+          now = build(now);
+          expect(readings(now), anew, reason: '$step, $buildSteps');
+          all.add(anew);
+        }
+        if (buildSteps == 5000000) expect(all.length, greaterThan(7));
+      }
+    });
+
+    test('a small change of many lessons reads as if built anew', () {
+      final others = [
+        for (final word in ['blit', 'frob', 'glorp', 'quux', 'splat', 'twerp'])
+          _lesson('$word robins', [_swing('role2s')]),
+      ];
+      LearnedWordings build(
+        List<WordingLesson> taught, [
+        LearnedWordings? previous,
+      ]) => LearnedWordings(
+        [...others, ...taught],
+        taxonomy: contraTaxonomy,
+        previous: previous,
+      );
+      final partners = _lesson('partner allemande wibble left', [
+        _allemande('partners', 'left'),
+      ]);
+      final neighbors = _lesson('neighbor alle wibble right', [
+        _picked('petronella'),
+      ]);
+      final shadows = _lesson('shadow alle left', [
+        _allemande('shadows', 'left'),
+      ]);
+      final larksRight = _lesson('larks alle wibble right', [
+        _allemande('role1s', 'left'),
+      ]);
+      final robinsLeft = _lesson('robins allem wibble left', [
+        _allemande('role2s', 'left'),
+      ]);
+      final larksLeft = _lesson('larks allem wibble left', [_swing('role1s')]);
+      for (final (change, before, after, line, isRead) in [
+        (
+          'for that line only',
+          [
+            _lesson('zork robins', [_swing('role2s')]),
+          ],
+          [
+            _lesson('zork robins', [_swing('role2s')], exactOnly: true),
+          ],
+          'zork larks',
+          (before: true, after: false),
+        ),
+        (
+          'without the one that says what `alle` is',
+          [partners, neighbors, shadows],
+          [partners, neighbors],
+          'shadow allemande wibble right',
+          (before: false, after: true),
+        ),
+        (
+          'in another order, which settles what `alle` is',
+          [larksRight, robinsLeft, larksLeft],
+          [larksLeft, robinsLeft, larksRight],
+          'robins alle wibble right',
+          (before: true, after: false),
+        ),
+      ]) {
+        ({List<Figure> figures, bool isRead}) read(LearnedWordings learned) {
+          final reading = learned.resolve(line, builtIn: _builtIn);
+          return (figures: reading.figures, isRead: reading.learned != null);
+        }
+
+        final earlier = build(before);
+        expect(read(earlier).isRead, isRead.before, reason: change);
+        final anew = read(build(after));
+        expect(anew.isRead, isRead.after, reason: change);
+        final again = read(build(after, earlier));
+        expect(again.figures, anew.figures, reason: change);
+        expect(again.isRead, anew.isRead, reason: change);
+      }
+    });
+
     test('the app\'s own reader is asked for each text once a line', () {
       final learned = _taught(lessons);
       for (final line in [

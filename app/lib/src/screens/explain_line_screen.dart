@@ -474,6 +474,9 @@ class _ExplainLineScreenState extends State<ExplainLineScreen> {
               ),
   };
 
+  /// What [_relearn] built last, to build the next from.
+  LearnedWordings? _learned;
+
   /// Works out [_changing] for [figures].
   void _relearn(List<Figure> figures) {
     if (listEquals(figures, _taughtFigures)) return;
@@ -488,10 +491,11 @@ class _ExplainLineScreenState extends State<ExplainLineScreen> {
     _changing = figures.isEmpty
         ? const []
         : [
-            for (final piece in LearnedWordings([
-              ...widget.lessons,
-              lesson,
-            ], taxonomy: _taxonomy).learnedFrom(id))
+            for (final piece in (_learned = LearnedWordings(
+              [...widget.lessons, lesson],
+              taxonomy: _taxonomy,
+              previous: _learned,
+            )).learnedFrom(id))
               if (piece.param != null) piece,
           ];
   }

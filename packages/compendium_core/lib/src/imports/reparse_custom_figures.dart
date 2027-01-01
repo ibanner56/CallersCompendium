@@ -216,14 +216,16 @@ FigureReparseOutcome reparseImportGapFigures(
 /// [reparseImportGapFigures] reading each dance's stored text in its form's
 /// dialect of [dialects] too, and with the lessons of [lessonsFor] its form, for
 /// `DanceRepository`'s reparse methods. [onLearned] is told of each
-/// line that the lessons read.
+/// line that the lessons read. With [ownReadings] the app's own readings are kept
+/// for another reparser of the same lines too.
 FigureReparser reparseImportGapFiguresIn(
   DialectsByForm dialects, {
   LearnedWordings Function(DanceForm form)? lessonsFor,
   bool justImported = false,
   void Function(LearnedReading reading)? onLearned,
+  OwnReadings? ownReadings,
 }) {
-  final ownReadings = OwnReadings();
+  final readings = ownReadings ?? OwnReadings();
   return (
     figures, {
     taxonomy,
@@ -246,7 +248,7 @@ FigureReparser reparseImportGapFiguresIn(
     lessons: lessonsFor?.call(taxonomy?.form ?? DanceForm.contra),
     justImported: justImported,
     onLearned: onLearned,
-    ownReadings: ownReadings,
+    ownReadings: readings,
   );
 }
 
