@@ -12605,11 +12605,11 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String explainedLinesUnusedFigures(int count) {
+  String explainedLinesUnusedLines(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '学習したフィギュア$count件は最近使われていません。',
+      other: '$count行は最近使われていません。',
     );
     return '$_temp0';
   }
@@ -12638,6 +12638,9 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get unusedLinesFigureInUse => 'このフィギュアの別の行は使われています';
+
+  @override
   String get unusedLinesSelectAll => 'すべて選択';
 
   @override
@@ -12659,11 +12662,31 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String unusedLinesDeleteLinesBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count行を削除します。元に戻すことができます。',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String unusedLinesDeleted(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '学習したフィギュア$count件を削除しました。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String unusedLinesDeletedLines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count行を削除しました。',
     );
     return '$_temp0';
   }

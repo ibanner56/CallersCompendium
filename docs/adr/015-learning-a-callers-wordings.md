@@ -608,7 +608,8 @@ The maintainer answered these on 31 December 2026, after the research of stage 6
     is a notice on the review screen, which opens a list with nothing selected; and
     lessons whose last use is over a year ago are in it too, since otherwise one early
     use would keep a lesson out of it for good. It has whole entries (question 18),
-    those none of whose lines was used, since only deleting all of an entry makes room for another.
+    those none of whose lines was used, since only deleting all of an entry makes
+    room for another; near the limit of lines (question 25) it also has single ones.
 17. **When a lesson was last used.** May that be stored? **Answer: yes, shared
     between the caller's own devices.** Of each lesson only the date is kept, with
     no time and no dance, in a record of its own that is written at most once a week
@@ -650,8 +651,12 @@ The maintainer answered these on 31 December 2026, after the research of stage 6
     the lessons are built. **Answer: 2,000**, and corrections are kept past that too.
     Every line deleted counts there. *Author's calls*: it has a message of its own,
     and the notice of question 16 also comes at 1,800 lines, for whichever limit is
-    nearer. The list it opens still has whole entries, so it lacks an unused line
-    that was added to one in use; the notice comes without it where it has none.
+    nearer. *The maintainer asked on 1 January 2027* that the list also offer an
+    unused line of an entry that has others in use. *Author's calls*: only where
+    the limit of lines is the nearer one, since deleting one makes no room under the
+    limit of entries; and not the first line of an entry with several added, since
+    each of those would then count as an entry. The list then counts lines, and the
+    notice comes without it where it has none.
 
 ## 9. Stages
 

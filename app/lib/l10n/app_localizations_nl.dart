@@ -13202,12 +13202,12 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
-  String explainedLinesUnusedFigures(int count) {
+  String explainedLinesUnusedLines(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count geleerde figuren zijn de laatste tijd niet gebruikt.',
-      one: '1 geleerde figuur is de laatste tijd niet gebruikt.',
+      other: '$count regels zijn de laatste tijd niet gebruikt.',
+      one: '1 regel is de laatste tijd niet gebruikt.',
     );
     return '$_temp0';
   }
@@ -13236,6 +13236,10 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get unusedLinesFigureInUse =>
+      'Een andere regel voor deze figuur is in gebruik';
+
+  @override
   String get unusedLinesSelectAll => 'Alles selecteren';
 
   @override
@@ -13259,12 +13263,34 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String unusedLinesDeleteLinesBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count regels worden verwijderd. Je kunt dit ongedaan maken.',
+      one: '1 regel wordt verwijderd. Je kunt dit ongedaan maken.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String unusedLinesDeleted(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '$count geleerde figuren verwijderd.',
       one: '1 geleerde figuur verwijderd.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String unusedLinesDeletedLines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count regels verwijderd.',
+      one: '1 regel verwijderd.',
     );
     return '$_temp0';
   }

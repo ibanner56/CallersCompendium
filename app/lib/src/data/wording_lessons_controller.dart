@@ -199,18 +199,32 @@ class WordingLessonsController extends ChangeNotifier {
       a != null && a.isAfter(b) ? a : b;
 
   /// The [entries] none of whose lines a later one has used, or none for
-  /// [unusedAfter] before [now], the longest unused first. Whole entries, since
-  /// only that makes room for another: each counts once, whatever its lines.
-  List<LessonEntry> longUnused({DateTime? now}) {
+  /// [unusedAfter] before [now], the longest unused first.
+  ///
+  /// With [singleLines] also each such line of an entry that has others in use, as
+  /// an entry of its own, but for one that several others add to: without it each of
+  /// those would be an entry. Without [singleLines] only whole ones, since only that
+  /// makes room for another entry: each counts once, whatever its lines.
+  List<UnusedEntry> longUnused({DateTime? now, required bool singleLines}) {
     final today = now ?? DateTime.now();
     final since = today.subtract(unusedAfter);
     DateTime? usedOn(LessonEntry entry) => lastUsedOfEntry(entry, now: today);
     DateTime usedOrTaught(LessonEntry entry) =>
         usedOn(entry) ?? taughtOnOf(entry);
+    bool isUnused(LessonEntry entry) => usedOn(entry)?.isBefore(since) ?? true;
     return [
       for (final entry in entries)
-        if (usedOn(entry)?.isBefore(since) ?? true) entry,
-    ]..sort((a, b) => usedOrTaught(a).compareTo(usedOrTaught(b)));
+        if (isUnused(entry))
+          (entry: entry, isFigureInUse: false)
+        else if (singleLines)
+          for (final line in [
+            if (entry.additions.length == 1) entry.lesson,
+            for (final added in entry.additions) added.lesson,
+          ])
+            if (LessonEntry(line, const []) case final single
+                when isUnused(single))
+              (entry: single, isFigureInUse: true),
+    ]..sort((a, b) => usedOrTaught(a.entry).compareTo(usedOrTaught(b.entry)));
   }
 
   /// Keeps that the lessons [ids] read a line of a dance now. A failure is only
@@ -312,6 +326,10 @@ class WordingLessonsController extends ChangeNotifier {
     super.dispose();
   }
 }
+
+/// Learned lines that are long unused ([WordingLessonsController.longUnused]): a
+/// whole entry, or one line of an entry that has others in use.
+typedef UnusedEntry = ({LessonEntry entry, bool isFigureInUse});
 
 /// The lessons that read some lines ([WordingLessonsController.uses]).
 ///
