@@ -356,7 +356,9 @@ caller is prompted, and whether they find the prompt worth it.
 
 **Speed**: about 0.3 seconds to build from 489 lessons, once per change of the
 lessons, and less than 0.1 ms to read a line, compiled on a desktop-class
-machine.
+machine. That is without the app's own reader, which takes most of the time, so a
+line asks it for each text only once. Re-check keeps its readings from one dance to
+the next, and skips it where no lesson could have a part (`LearnedWordings.mayRead`).
 **Not established** on a phone.
 
 ## 5. In the app

@@ -527,6 +527,14 @@ class Taxonomy {
     }
     final legacyMove = figure.move;
     final move = normalizeV35MoveId(legacyMove);
+    // Nearly every figure has the v35 names already, and this is asked for each
+    // time one's values are.
+    if (children == null && move == legacyMove) {
+      final renames = _v35ParamRenames[move];
+      if (renames == null || !figure.params.keys.any(renames.containsKey)) {
+        return figure;
+      }
+    }
     final params = normalizeV35Params(legacyMove, figure.params);
     if (children != null) {
       params['figures'] = List<Figure>.unmodifiable(children);
