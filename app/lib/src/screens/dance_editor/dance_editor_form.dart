@@ -54,6 +54,16 @@ import '../../theme/app_shapes.dart';
 /// ([DanceEditorForm._buildSetup]); narrower, it starts folded.
 const double _setupOpenWhenNewMinWidth = 600;
 
+/// The app's own readings of the lines of a text while it is being added, by the
+/// line, whether it may be divided at its counts, whether the caller's shorthands
+/// are read, and the beat it starts at where that matters. Nothing else that they
+/// go by can change meanwhile.
+typedef _OwnReadings =
+    Map<
+      (String, {bool splitCounts, bool shorthands, int startBeat}),
+      List<Figure>
+    >;
+
 /// What the caller has taught the app about the dances of a form, the lessons it
 /// is worked out from, and the ids of those among them that aren't kept.
 typedef _TextLessons = ({
@@ -382,7 +392,10 @@ class DanceEditorForm extends StatelessWidget {
     required bool customFigures,
     required List<FigureDraft> after,
     required _TextLessons? lessons,
+    required _OwnReadings ownReadings,
   }) {
+    // A text that is typed here has other lines at each letter.
+    if (ownReadings.length > 4000) ownReadings.clear();
     final split = splitFigureTextLines(
       text,
       dropPhraseLabels: !controller.offersNamedPhrases,
@@ -458,6 +471,7 @@ class DanceEditorForm extends StatelessWidget {
         line,
         ownShorthands: ownShorthands,
         lessons: lessons,
+        ownReadings: ownReadings,
         timing: timing,
         startAfter: (rows) => startAfter(rows, rows.isEmpty ? beats : 1),
       );
@@ -575,6 +589,7 @@ class DanceEditorForm extends StatelessWidget {
     FigureTextLine line, {
     required bool ownShorthands,
     required _TextLessons? lessons,
+    required _OwnReadings ownReadings,
     required BarTiming? timing,
     required int Function(List<FigureDraft> rows) startAfter,
   }) {
@@ -599,19 +614,25 @@ class DanceEditorForm extends StatelessWidget {
       String text, {
       required bool splitCounts,
       bool shorthands = true,
-    }) => parseFreeTextFigureEntry(
-      text,
-      taxonomy: taxonomy,
-      danceForm: controller.form,
-      shorthands: shorthands ? shorthandMappings : null,
-      splitCounts: splitCounts,
-      dialect: dialect,
-      formationShape: controller.formationShape,
-      formationDetail: controller.formationDetailController.text,
-      meter: _meterForBars,
-      timing: timing,
-      startBeat: startBeat,
-    );
+    }) =>
+        ownReadings[(
+          text,
+          splitCounts: splitCounts,
+          shorthands: shorthands,
+          startBeat: startBeat,
+        )] ??= parseFreeTextFigureEntry(
+          text,
+          taxonomy: taxonomy,
+          danceForm: controller.form,
+          shorthands: shorthands ? shorthandMappings : null,
+          splitCounts: splitCounts,
+          dialect: dialect,
+          formationShape: controller.formationShape,
+          formationDetail: controller.formationDetailController.text,
+          meter: _meterForBars,
+          timing: timing,
+          startBeat: startBeat,
+        );
     int? barsOf(String text) => controller.form != DanceForm.ecd
         ? null
         : ecdBarBeats(
@@ -751,9 +772,11 @@ class DanceEditorForm extends StatelessWidget {
     final before = [...controller.figureDrafts];
     final customFigures = customFiguresShown(context);
     final taught = WordingLessonsScope.maybeReadOf(context);
+    final _OwnReadings ownReadings = {};
     FigureTextReading read(String text, {UnreadLinesReview? review}) =>
         _readFigureText(
           text,
+          ownReadings: ownReadings,
           customFigures: customFigures,
           after: before,
           lessons: taught == null

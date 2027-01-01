@@ -29,11 +29,13 @@ FigureReparser _reparser(
   DialectsByForm dialects,
   LearnedWordings Function(DanceForm form) wordingsFor, {
   LessonUses? uses,
+  OwnReadings? ownReadings,
 }) => reparseImportGapFiguresIn(
   dialects,
   lessonsFor: wordingsFor,
   justImported: true,
   onLearned: uses?.add,
+  ownReadings: ownReadings,
 );
 
 /// [reparse] for a dance that has the caller's own lines from the file just
@@ -97,11 +99,12 @@ Future<List<String>> _readAgain(
   DialectsByForm dialects,
   LearnedWordings wordings, {
   required bool Function() isStale,
+  required OwnReadings ownReadings,
 }) async {
   final unread = <String>[];
   await for (final (_, read) in _reparsed(
     drafts,
-    _reparser(dialects, (_) => wordings),
+    _reparser(dialects, (_) => wordings, ownReadings: ownReadings),
   )) {
     if (isStale()) break;
     unread.addAll(_unreadIn(read.dance, dialects));
@@ -172,6 +175,8 @@ Future<void> Function()? unreadLinesStepFor(
   return () async {
     final uses = lessons.uses();
     final lines = <DanceForm, List<String>>{};
+    // An answer changes none of what the app itself reads in the lines.
+    final ownReadings = OwnReadings();
     for (final StructuredDraft(:dance) in drafts.values) {
       (lines[dance.form] ??= []).addAll(_unreadIn(dance, dialects));
     }
@@ -185,6 +190,7 @@ Future<void> Function()? unreadLinesStepFor(
           dialects,
           review.wordingsFor(form),
           isStale: () => review.answersFor(form) != answers,
+          ownReadings: ownReadings,
         );
       },
     );
@@ -198,6 +204,7 @@ Future<void> Function()? unreadLinesStepFor(
           dialects,
           (form) => wordings[form] ??= review.wordingsFor(form),
           uses: uses,
+          ownReadings: ownReadings,
         );
         // Most dances have none of the lines, and the write below reads all those it
         // is given at one go.

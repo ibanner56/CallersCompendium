@@ -354,11 +354,12 @@ So learning adds to remembering, and three quarters of Library B's unread lines
 would still need an answer of their own. **Not established**: how often a real
 caller is prompted, and whether they find the prompt worth it.
 
-**Speed**: about 0.3 seconds to build from 489 lessons, once per change of the
-lessons, and less than 0.1 ms to read a line, compiled on a desktop-class
-machine. That is without the app's own reader, which takes most of the time, so a
-line asks it for each text only once. Re-check keeps its readings from one dance to
-the next, and skips it where no lesson could have a part (`LearnedWordings.mayRead`).
+**Speed**: about 0.3 seconds to build from 489 lessons. After a change of one,
+only what that lesson can change is worked out again, mostly in a few
+milliseconds. Less than 0.1 ms to read a line, compiled on a desktop-class machine.
+That is without the app's own reader, which takes most of the time, so a line asks
+it for each text only once. Re-check keeps its readings from one dance to the next,
+and skips it where no lesson could have a part (`LearnedWordings.mayRead`).
 **Not established** on a phone.
 
 ## 5. In the app

@@ -153,11 +153,21 @@ List<WordingLesson> lessonsInForce(Iterable<WordingLesson> lessons) {
 }
 
 /// The [lessonsInForce] that have words to know their line by, by those words.
-Map<String, List<_Taught>> _inForce(Iterable<WordingLesson> lessons) {
+///
+/// Those that are among [known] too are taken from there, with what has been
+/// worked out of them, and the others are added to it.
+Map<String, List<_Taught>> _inForce(
+  Iterable<WordingLesson> lessons, {
+  Map<(String, String), _Taught>? known,
+}) {
   final byWords = <String, List<_Taught>>{};
   for (final (position, lesson) in lessons.indexed) {
-    final taught = _Taught.of(lesson, position: position);
+    final same = known?[(lesson.id, lesson.text)];
+    final taught = same != null && same.isOf(lesson)
+        ? same.at(position)
+        : _Taught.of(lesson, position: position);
     if (taught == null) continue;
+    known?[(lesson.id, lesson.text)] = taught;
     (byWords[taught.line.words.join(' ')] ??= [])
       ..removeWhere(taught.isForSameLine)
       ..add(taught);
@@ -466,6 +476,9 @@ class _Work {
   bool get isSpent => left <= 0;
 }
 
+/// A lesson, its pattern if it has one, and the steps that took.
+typedef _Made = (_Taught, {_Pattern? pattern, int steps});
+
 /// A value read at a place in a line. [style] tells apart the ways an amount
 /// states places (`3/4`, `3 places` and `3`): a pattern keeps its lesson's.
 typedef _ValueAt = ({int length, Object value, String style});
@@ -477,35 +490,39 @@ class LearnedWordings {
   /// later one holds. [taxonomy] is the one lines of the dance's form are read
   /// with (`shippedTaxonomies.forForm`). With [keepRemarks], words in brackets at
   /// the end of a line are kept as a note without asking ([withoutRemark]).
+  ///
+  /// With [previous], built from most of the same lessons, only what the others
+  /// can change is worked out again. It makes no difference to the readings.
   factory LearnedWordings(
     Iterable<WordingLesson> lessons, {
     required Taxonomy taxonomy,
     bool keepRemarks = false,
+    LearnedWordings? previous,
     @visibleForTesting int buildSteps = _maxBuildSteps,
   }) {
+    final earlier = identical(previous?._taxonomy, taxonomy) ? previous : null;
+    final all = lessons.toList();
+    final known = {...?earlier?._known};
     // One that this version cannot use still replaces the one before it: the
     // caller has said that it was wrong.
-    final byWords = _inForce(lessons)
+    final byWords = _inForce(all, known: known)
       ..forEach(
-        (_, same) => same.removeWhere(
-          (taught) =>
-              taught.figures.isEmpty ||
-              !taught.figures.every((figure) => canBeTaught(figure, taxonomy)),
-        ),
+        (_, same) => same.removeWhere((taught) => !taught.isUsable(taxonomy)),
       )
       ..removeWhere((_, same) => same.isEmpty);
+    if (known.length > all.length) {
+      final kept = {for (final lesson in all) (lesson.id, lesson.text)};
+      known.removeWhere((key, _) => !kept.contains(key));
+    }
     // The newest first, in case the work runs out.
     final taught = byWords.values.flattened
         .sortedBy<num>((item) => -item.position)
         .toList();
-    final vocabulary = _Vocabulary(taxonomy);
+    final vocabulary = earlier?._vocabulary ?? _Vocabulary(taxonomy);
     final work = _Work(buildSteps);
     final words = _learnWords(taught, vocabulary, work);
-    final patterns = <_Pattern>[];
     for (final item in taught) {
       item.spelled = item.line.spellOut(words);
-      final pattern = _Pattern.of(item, vocabulary, work);
-      if (pattern != null) patterns.add(pattern);
     }
     // A pattern reads only lines that hold its own words, so it is compared
     // only with the lessons that hold the rarest of them.
@@ -515,17 +532,129 @@ class LearnedWordings {
         (byWord[word] ??= []).add(item);
       }
     }
-    patterns.retainWhere((pattern) {
-      final rarest = pattern.ownWords
-          .map((word) => byWord[word]!)
-          .sortedBy<num>((lessons) => lessons.length)
-          .first;
-      pattern
-        ..settleBy(rarest, work)
-        ..agreeWith(rarest, work);
-      return !work.isSpent;
-    });
-    return LearnedWordings._(vocabulary, byWords, words, patterns, keepRemarks);
+    final made =
+        (earlier == null
+            ? null
+            : _makeAgain(earlier._made, taught, byWord, vocabulary, work)) ??
+        _makeAll(taught, byWord, vocabulary, work);
+    return LearnedWordings._(
+      vocabulary,
+      byWords,
+      words,
+      [for (final (_, :pattern, steps: _) in made) ?pattern],
+      keepRemarks,
+      known,
+      work.isSpent ? const [] : made,
+      earlier?._builtWithoutRemarks ?? earlier?._earlierWithoutRemarks,
+    );
+  }
+
+  /// The patterns of [taught], as far as [work] goes.
+  static List<_Made> _makeAll(
+    List<_Taught> taught,
+    Map<String, List<_Taught>> byWord,
+    _Vocabulary vocabulary,
+    _Work work,
+  ) {
+    final made = <_Made>[];
+    for (final item in taught) {
+      final before = work.left;
+      final pattern = _Pattern.of(item, vocabulary, work);
+      made.add((item, pattern: pattern, steps: before - work.left));
+    }
+    return [
+      for (final (item, :pattern, :steps) in made)
+        if (pattern == null)
+          (item, pattern: null, steps: steps)
+        else if (_compare(pattern, byWord, work) case final compared?)
+          (item, pattern: pattern, steps: steps + compared),
+    ];
+  }
+
+  /// Compares [pattern] with the other lessons, and gives the steps it took, or
+  /// null when the [work] ran out.
+  static int? _compare(
+    _Pattern pattern,
+    Map<String, List<_Taught>> byWord,
+    _Work work,
+  ) {
+    final before = work.left;
+    final rarest = _rarestOf(pattern, byWord);
+    pattern
+      ..settleBy(rarest, work)
+      ..agreeWith(rarest, work);
+    return work.isSpent ? null : before - work.left;
+  }
+
+  static List<_Taught> _rarestOf(
+    _Pattern pattern,
+    Map<String, List<_Taught>> byWord,
+  ) => pattern.ownWords
+      .map((word) => byWord[word]!)
+      .sortedBy<num>((lessons) => lessons.length)
+      .first;
+
+  /// [_makeAll] with the patterns of [earlier] that nothing has changed for: a
+  /// pattern goes by its own lesson and by those that hold all its own words.
+  /// Null where that may not be the same, or the work could run out: which
+  /// patterns are left then goes by all of the work before.
+  static List<_Made>? _makeAgain(
+    List<_Made> earlier,
+    List<_Taught> taught,
+    Map<String, List<_Taught>> byWord,
+    _Vocabulary vocabulary,
+    _Work work,
+  ) {
+    if (earlier.isEmpty || work.isSpent) return null;
+    final places = Map<WordingLesson, int>.identity()
+      ..addAll({for (final (i, made) in earlier.indexed) made.$1.lesson: i});
+    // The lessons that are new, gone or read otherwise now.
+    final changed = <_Taught>[];
+    final same = <_Taught, _Made>{};
+    var last = -1;
+    for (final item in taught) {
+      final place = places.remove(item.lesson);
+      if (place == null) {
+        changed.add(item);
+        continue;
+      }
+      // Which lesson settles a doubt can go by their order.
+      if (place < last) return null;
+      last = place;
+      final before = earlier[place];
+      if (before.$1.spelled.isLike(item.spelled)) {
+        item.spelled = before.$1.spelled;
+        same[item] = before;
+      } else {
+        changed.addAll([item, before.$1]);
+      }
+    }
+    changed.addAll([for (final place in places.values) earlier[place].$1]);
+    if (changed.length > taught.length ~/ 2) return null;
+
+    final budget = _Work(work.left);
+    final made = <_Made>[];
+    for (final item in taught) {
+      if (same[item] case (_, :final pattern, :final steps)
+          when pattern == null ||
+              !changed.any(
+                (other) => other.spelled.parted.holdsAll(pattern.ownWords),
+              )) {
+        budget.left -= steps;
+        if (pattern != null) {
+          // Lessons that it doesn't read are looked at too.
+          budget.left -= pattern.mostLooks * _rarestOf(pattern, byWord).length;
+        }
+        made.add((item, pattern: pattern, steps: steps));
+        continue;
+      }
+      final before = budget.left;
+      final pattern = _Pattern.of(item, vocabulary, budget);
+      if (pattern != null) _compare(pattern, byWord, budget);
+      made.add((item, pattern: pattern, steps: before - budget.left));
+      if (budget.isSpent) return null;
+    }
+    return budget.isSpent ? null : made;
   }
 
   LearnedWordings._(
@@ -534,7 +663,21 @@ class LearnedWordings {
     this._words,
     this._patterns,
     this._keepRemarks,
+    this._known,
+    this._made,
+    this._earlierWithoutRemarks,
   );
+
+  /// The lessons it was built from, by their ids and lines.
+  final Map<(String, String), _Taught> _known;
+
+  /// The patterns of the lessons, the newest first, or none where the work ran
+  /// out.
+  final List<_Made> _made;
+
+  /// The [_withoutRemarks] of the one before, until this has its own.
+  LearnedWordings? _earlierWithoutRemarks;
+  LearnedWordings? _builtWithoutRemarks;
 
   final _Vocabulary _vocabulary;
 
@@ -594,12 +737,18 @@ class LearnedWordings {
         disagreeing.add(other.lesson);
       }
     }
-    return LearnedWordings([
-      // Of two for one line the later holds.
-      for (final taught in without.values.flattened)
-        if (!disagreeing.contains(taught.lesson)) taught.lesson,
-      for (final taught in lessons) taught.lesson,
-    ], taxonomy: _taxonomy);
+    final built = LearnedWordings(
+      [
+        // Of two for one line the later holds.
+        for (final taught in without.values.flattened)
+          if (!disagreeing.contains(taught.lesson)) taught.lesson,
+        for (final taught in lessons) taught.lesson,
+      ],
+      taxonomy: _taxonomy,
+      previous: _earlierWithoutRemarks,
+    );
+    _earlierWithoutRemarks = null;
+    return _builtWithoutRemarks = built;
   }();
 
   Taxonomy get _taxonomy => _vocabulary.taxonomy;
@@ -629,6 +778,7 @@ class LearnedWordings {
       lessons.where((lesson) => !ids.contains(lesson.id)),
       taxonomy: _taxonomy,
       keepRemarks: _keepRemarks,
+      previous: this,
     );
     final reach = {
       for (final pattern in _patterns)
@@ -1666,6 +1816,34 @@ class _Taught {
     return _Taught._(position, lesson, figures, line, counted.beats);
   }
 
+  /// Whether this is [lesson], whatever its place.
+  bool isOf(WordingLesson lesson) =>
+      identical(lesson, this.lesson) ||
+      lesson.id == this.lesson.id &&
+          lesson.text == this.lesson.text &&
+          lesson.exactOnly == this.lesson.exactOnly &&
+          const ListEquality<Figure>().equals(
+            lesson.figures,
+            this.lesson.figures,
+          );
+
+  /// This lesson at another place, with what has been worked out of it. For
+  /// lessons of the same taxonomy only.
+  _Taught at(int position) => _Taught._(position, lesson, figures, line, beats)
+    .._isUsable = _isUsable
+    ..said = said;
+
+  bool? _isUsable;
+
+  /// Whether this version can use the lesson for lines read with [taxonomy].
+  bool isUsable(Taxonomy taxonomy) => _isUsable ??=
+      figures.isNotEmpty &&
+      figures.every((figure) => canBeTaught(figure, taxonomy));
+
+  /// The words that the lesson shows the meaning of, with it, and the steps it
+  /// took to find them, once they are known ([_learnWords]).
+  ({List<(String, String)> words, int steps})? said;
+
   /// Where the lesson stands in the order they were taught.
   final int position;
   final WordingLesson lesson;
@@ -1716,6 +1894,9 @@ class _Line {
 typedef _SpelledLine = ({_Spelled words, _Spelled parted});
 
 extension on _SpelledLine {
+  bool isLike(_SpelledLine other) =>
+      words.isLike(other.words) && parted.isLike(other.parted);
+
   /// The words that the figures of a lesson are matched with.
   _Spelled forFigures(int figures) => figures > 1 ? parted : words;
 }
@@ -2001,6 +2182,15 @@ class _Spelled {
   final List<String> typed;
   final List<String> words;
   final List<int> _from;
+
+  /// Whether [other], of the same line, spells it out the same.
+  bool isLike(_Spelled other) =>
+      const ListEquality<String>().equals(words, other.words) &&
+      const ListEquality<int>().equals(_from, other._from);
+
+  late final Set<String> _all = words.toSet();
+
+  bool holdsAll(Iterable<String> others) => others.every(_all.contains);
 
   List<LearnedPiece> describe(
     List<_Piece> pieces, {
@@ -2372,24 +2562,14 @@ Map<String, LearnedWord> _learnWords(
   final general = <String>{};
   // In the order they were taught, for the lists of lessons.
   for (final item in taught.reversed) {
-    final words = item.line.words;
-    final alignment = _Alignment.of(words, item.figures, vocabulary, work);
-    if (alignment == null) continue;
-    for (var i = 0; i < words.length; i++) {
-      final word = words[i];
-      if (word.length < 2 || alignment.covered(i) || vocabulary.knows(word)) {
-        continue;
-      }
-      final found = {
-        for (final phrase in alignment.unsaid(vocabulary))
-          if (_abbreviates(word, phrase)) phrase,
-      };
-      final meaning = _onlyMeaning(found);
-      if (meaning == null ||
-          // The robin of a mad robin too.
-          _role.hasMatch(legacyRoleSynonyms[meaning] ?? meaning)) {
-        continue;
-      }
+    if (work.isSpent) return const {};
+    final before = work.left;
+    final said = item.said ??= (
+      words: _wordsSaid(item, vocabulary, work),
+      steps: before - work.left,
+    );
+    work.left = before - said.steps;
+    for (final (word, meaning) in said.words) {
       ((meanings[word] ??= {})[meaning] ??= []).add(item.lesson.id);
       if (!item.lesson.exactOnly) general.add(word);
     }
@@ -2407,6 +2587,35 @@ Map<String, LearnedWord> _learnWords(
           List.unmodifiable(byMeaning.values.single),
         ),
   };
+}
+
+/// The words of [item] that it shows the meaning of, with it.
+List<(String, String)> _wordsSaid(
+  _Taught item,
+  _Vocabulary vocabulary,
+  _Work work,
+) {
+  final words = item.line.words;
+  final alignment = _Alignment.of(words, item.figures, vocabulary, work);
+  if (alignment == null) return const [];
+  final said = <(String, String)>[];
+  for (var i = 0; i < words.length; i++) {
+    final word = words[i];
+    if (word.length < 2 || alignment.covered(i) || vocabulary.knows(word)) {
+      continue;
+    }
+    final meaning = _onlyMeaning({
+      for (final phrase in alignment.unsaid(vocabulary))
+        if (_abbreviates(word, phrase)) phrase,
+    });
+    if (meaning == null ||
+        // The robin of a mad robin too.
+        _role.hasMatch(legacyRoleSynonyms[meaning] ?? meaning)) {
+      continue;
+    }
+    said.add((word, meaning));
+  }
+  return said;
 }
 
 /// The one meaning of [phrases], reading the singular and plural of a dancer
@@ -2936,10 +3145,15 @@ class _Pattern {
 
   /// The words of the lesson that state no value, which every line the
   /// pattern reads holds.
-  Iterable<String> get ownWords => [
+  late final List<String> ownWords = [
     for (final (i, word) in _alignment.words.indexed)
       if (!_alignment.stated.any((p) => p.start <= i && i < p.end)) word,
   ];
+
+  /// The most times that [settleBy] and [agreeWith] look at a lesson whose line
+  /// the pattern doesn't read.
+  int get mostLooks =>
+      2 * _alignment.doubtful.length + _alignment.ties.length + 1;
 
   /// The words that every line the pattern reads holds, but for punctuation.
   Set<String> get neededWords => {

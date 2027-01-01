@@ -20,7 +20,7 @@ class WordingLessonsController extends ChangeNotifier {
   final ValueNotifier<bool> keepRemarks;
 
   void _keepRemarksChanged() {
-    _wordings.clear();
+    _forgetWordings();
     notifyListeners();
   }
 
@@ -31,6 +31,16 @@ class WordingLessonsController extends ChangeNotifier {
   final Map<DanceForm, LearnedWordings> _wordings = {};
   Map<String, DateTime> _lastUsed = const {};
   int? _heldEntries;
+
+  /// The last [_wordings] before a change, to build the next from: a change is
+  /// mostly of one lesson.
+  final Map<DanceForm, LearnedWordings> _earlier = {};
+
+  void _forgetWordings() {
+    _earlier.addAll(_wordings);
+    _wordings.clear();
+  }
+
   int _loads = 0;
   bool _disposed = false;
 
@@ -73,6 +83,7 @@ class WordingLessonsController extends ChangeNotifier {
         lessonsFor(form),
         taxonomy: shippedTaxonomies.forForm(form),
         keepRemarks: keepRemarks.value,
+        previous: _earlier.remove(form),
       );
 
   /// The [taught] lessons of dances of [form].
@@ -112,7 +123,7 @@ class WordingLessonsController extends ChangeNotifier {
     _heldNow = null;
     _entries = null;
     _heldEntries = null;
-    _wordings.clear();
+    _forgetWordings();
     notifyListeners();
   }
 

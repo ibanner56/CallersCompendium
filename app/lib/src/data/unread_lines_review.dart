@@ -114,13 +114,40 @@ class UnreadLinesReview extends ChangeNotifier {
 
   /// What the caller has taught the app about dances of [form], with the answers
   /// given here.
-  LearnedWordings wordingsFor(DanceForm form) => _notKept[form]?.isEmpty ?? true
-      ? lessons.wordingsFor(form)
-      : LearnedWordings(
-          lessonsFor(form),
-          taxonomy: shippedTaxonomies.forForm(form),
-          keepRemarks: lessons.keepRemarks.value,
-        );
+  LearnedWordings wordingsFor(DanceForm form) {
+    final kept = lessons.wordingsFor(form);
+    final notKept = _notKept[form] ?? const <WordingLesson>[];
+    if (notKept.isEmpty) return kept;
+    final last = _withNotKept[form];
+    if (last != null &&
+        identical(last.kept, kept) &&
+        listEquals(last.notKept, notKept)) {
+      return last.wordings;
+    }
+    final wordings = LearnedWordings(
+      lessonsFor(form),
+      taxonomy: shippedTaxonomies.forForm(form),
+      keepRemarks: lessons.keepRemarks.value,
+      previous: kept,
+    );
+    _withNotKept[form] = (
+      kept: kept,
+      notKept: [...notKept],
+      wordings: wordings,
+    );
+    return wordings;
+  }
+
+  /// The last [wordingsFor] with lessons that aren't kept, and what it is of.
+  final Map<
+    DanceForm,
+    ({
+      LearnedWordings kept,
+      List<WordingLesson> notKept,
+      LearnedWordings wordings,
+    })
+  >
+  _withNotKept = {};
 
   /// The ids of those [lessonsFor] dances of [form] that aren't kept, and whether
   /// each will be: until then no saved rule may be named as what a line was read

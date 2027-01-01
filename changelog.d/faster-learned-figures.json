@@ -3,13 +3,14 @@
   "user_visible": true,
   "app": {
     "changed": [
-      "Re-check and imports read lines faster when you have many learned figures."
+      "Re-check, imports and answers about unread lines are faster when you have many learned figures."
     ]
   },
   "core": {
     "added": [
       "`LearnedWordings.mayRead`: whether the lessons could have a part in reading a line, without asking the app's own reader.",
-      "`OwnReadings`: what the app's own reader made of lines, kept through a Re-check by `reparseImportGapFiguresIn`."
+      "`OwnReadings`: what the app's own reader made of lines, kept through a Re-check by `reparseImportGapFiguresIn`, or longer by one passed to it.",
+      "`LearnedWordings` takes the `previous` one, built from most of the same lessons, and works out again only what the others can change."
     ],
     "changed": [
       "`LearnedWordings.resolve` asks the app's own reader for each text once."

@@ -106,6 +106,42 @@ void main() {
     },
   );
 
+  test('the wordings go by each answer that can\'t be kept, and by each change '
+      'of those kept', () async {
+    final kept = openTestRepositories().wordingLessons;
+    final lessons = UnkeptLessons(kept, StateError('disk full'));
+    addTearDown(lessons.dispose);
+    final review = _review(lessons, {
+      DanceForm.contra: ['zork', 'blit', 'frob'],
+    });
+    addTearDown(review.dispose);
+    List<String> read() => [
+      for (final line in ['zork', 'blit', 'frob', 'quux'])
+        if (review
+                .wordingsFor(DanceForm.contra)
+                .resolve(line, builtIn: parseFreeTextFigureEntry)
+                .learned !=
+            null)
+          line,
+    ];
+    Future<void> answer() =>
+        review.answer(review.remaining.first, [_swing], exactOnly: false);
+    await answer();
+    expect(read(), ['zork']);
+    await answer();
+    expect(read(), ['zork', 'blit']);
+    final quux = await kept.teach(
+      text: 'quux',
+      figures: [_swing],
+      form: DanceForm.contra,
+    );
+    await lessons.load();
+    expect(read(), ['zork', 'blit', 'quux']);
+    await kept.deleteAll([quux.id]);
+    await lessons.load();
+    expect(read(), ['zork', 'blit']);
+  });
+
   test(
     'an answer given while the lines are still read again for the one before '
     'it keeps its line off the list',
