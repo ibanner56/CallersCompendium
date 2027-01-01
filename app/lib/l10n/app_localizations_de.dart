@@ -12880,6 +12880,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Bei mindestens einer Figur fehlen nötige Angaben. Vervollständige jede Figur und speichere.';
 
   @override
+  String get explainLineErrorSide =>
+      'Diese Zeile ist eine Seite eines Meanwhile. Wähle eine Figur oder mehrere ohne Gruppe.';
+
+  @override
   String get explainLineOnlyThisLineHelp =>
       'Zeilen mit ähnlichem Wortlaut werden dieser Figur nicht zugeordnet.';
 
@@ -12903,6 +12907,16 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get unreadLineGuessNotice =>
       'Für diese Zeile gibt es einen möglichen Treffer.';
+
+  @override
+  String unreadSideNotice(String line) {
+    return '„$line“ wurde nicht erkannt.';
+  }
+
+  @override
+  String unreadSideGuessNotice(String line) {
+    return 'Für „$line“ gibt es einen möglichen Treffer.';
+  }
 
   @override
   String get unreadLineChoose => 'Regel erstellen';

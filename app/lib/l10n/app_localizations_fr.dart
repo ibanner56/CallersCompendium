@@ -12922,6 +12922,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Il manque des informations requises dans au moins une figure. Complétez chaque figure, puis enregistrez.';
 
   @override
+  String get explainLineErrorSide =>
+      'Cette ligne est un côté d’un groupe simultané. Choisissez une figure, ou plusieurs sans groupe.';
+
+  @override
   String get explainLineOnlyThisLineHelp =>
       'Les lignes de formulation semblable ne seront pas associées à cette figure.';
 
@@ -12945,6 +12949,16 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get unreadLineGuessNotice =>
       'Une correspondance possible existe pour cette ligne.';
+
+  @override
+  String unreadSideNotice(String line) {
+    return '« $line » n’a pas été reconnu.';
+  }
+
+  @override
+  String unreadSideGuessNotice(String line) {
+    return 'Une correspondance possible existe pour « $line ».';
+  }
 
   @override
   String get unreadLineChoose => 'Créer une règle';

@@ -80,6 +80,7 @@ typedef LineInDance = ({
 /// defaults, as in a dance. With [isSaved], [guess] is the saved rule for [text],
 /// and is shown and kept just as it was saved. Otherwise it is a suggestion, with
 /// its [LearnedReading.taught], and [isExisting] says that [text] has a rule.
+/// [isSide] is as for the screen.
 Future<ExplainedLine?> explainLineOfNoDance(
   BuildContext context,
   String text, {
@@ -90,6 +91,7 @@ Future<ExplainedLine?> explainLineOfNoDance(
   bool isExisting = false,
   bool isSaved = false,
   bool exactOnly = false,
+  bool isSide = false,
   LineInDance? inDance,
   required List<WordingLesson> lessons,
 }) async {
@@ -127,6 +129,7 @@ Future<ExplainedLine?> explainLineOfNoDance(
           leftOpen: leftOpen,
           isExisting: isSaved || isExisting,
           isSaved: isSaved,
+          isSide: isSide,
           exactOnly: exactOnly,
           // The beats of bars that the line starts with depend on the dance.
           count: inDance != null
@@ -170,6 +173,7 @@ class ExplainLineScreen extends StatefulWidget {
     this.isCorrection = false,
     this.isExisting = false,
     this.isSaved = false,
+    this.isSide = false,
     this.exactOnly = false,
     this.count,
     this.timing,
@@ -218,6 +222,10 @@ class ExplainLineScreen extends StatefulWidget {
 
   /// Whether [guess] is that rule, and not another suggestion.
   final bool isSaved;
+
+  /// Whether the line is one side of a meanwhile, whose figures have to fit there
+  /// ([figureOfSide]).
+  final bool isSide;
 
   /// Whether the line was explained before for itself only, as the box says at
   /// first.
@@ -516,6 +524,10 @@ class _ExplainLineScreenState extends State<ExplainLineScreen> {
         ? l10n.explainLineErrorIncomplete
         : figures.isEmpty
         ? l10n.explainLineErrorNoFigures
+        : widget.isSide &&
+              figureOfSide(figures, groupBeats: 0, taxonomy: _figureTaxonomy) ==
+                  null
+        ? l10n.explainLineErrorSide
         : null;
     if (error != null) {
       setState(() => _figuresError = error);
@@ -663,10 +675,14 @@ class _ExplainLineScreenState extends State<ExplainLineScreen> {
                 dialect: widget.dialect,
                 onChanged: _changed,
                 onAdd: () => _changed(() => _drafts.add(FigureDraft())),
-                onAddMeanwhile: () => _addGroup(
-                  FigureDraft(meanwhileSides: [FigureDraft(), FigureDraft()])
-                    ..params['beats'] = 0,
-                ),
+                // A side has none of its own.
+                onAddMeanwhile: widget.isSide
+                    ? null
+                    : () => _addGroup(
+                        FigureDraft(
+                          meanwhileSides: [FigureDraft(), FigureDraft()],
+                        )..params['beats'] = 0,
+                      ),
                 onAddModifier: () => _addGroup(
                   FigureDraft(modifierFigures: [FigureDraft(), FigureDraft()])
                     ..params['beats'] = 0,

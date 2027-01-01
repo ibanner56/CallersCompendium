@@ -115,6 +115,7 @@ class _UnreadLinesScreenState extends State<UnreadLinesScreen> {
       leftOpen: guess?.unstated ?? const [],
       isExisting: rule != null,
       exactOnly: rule?.exactOnly ?? false,
+      isSide: _review.isSide?.call(line) ?? false,
       inDance: widget.inDance?.call(line),
       lessons: _review.lessonsFor(line.form),
     );

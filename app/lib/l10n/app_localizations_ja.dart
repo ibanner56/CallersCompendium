@@ -12268,6 +12268,10 @@ class AppLocalizationsJa extends AppLocalizations {
       '必要な項目が入力されていないフィギュアがあります。すべてのフィギュアを完成させてから保存してください。';
 
   @override
+  String get explainLineErrorSide =>
+      'この行は同時進行のサイドの1つです。フィギュアを1つ、またはグループを使わずに複数選んでください。';
+
+  @override
   String get explainLineOnlyThisLineHelp => '似た表現の行は、このフィギュアとして認識されません。';
 
   @override
@@ -12288,6 +12292,16 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get unreadLineGuessNotice => 'この行に一致する可能性のあるフィギュアがあります。';
+
+  @override
+  String unreadSideNotice(String line) {
+    return '「$line」は認識されませんでした。';
+  }
+
+  @override
+  String unreadSideGuessNotice(String line) {
+    return '「$line」に一致する可能性のあるフィギュアがあります。';
+  }
 
   @override
   String get unreadLineChoose => 'ルールを作成';

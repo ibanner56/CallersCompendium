@@ -3231,6 +3231,7 @@ class DanceEditorController extends ChangeNotifier {
     final rows = draftsForFreeTextFigures(
       reading.figures,
       taught: reading.taught,
+      taughtSides: reading.taughtSides,
     );
     markRowsReadFrom(rows, reading);
     return rows;
@@ -3375,6 +3376,7 @@ class DanceEditorController extends ChangeNotifier {
   List<FigureDraft> draftsForFreeTextFigures(
     List<Figure> figures, {
     Set<int> taught = const {},
+    Map<int, Set<int>> taughtSides = const {},
   }) {
     final drafts = [
       for (final (i, figure) in figures.indexed)
@@ -3383,6 +3385,7 @@ class DanceEditorController extends ChangeNotifier {
           figureTaxonomy,
           moveParamDefaults: moveParamDefaults,
           isTaught: taught.contains(i),
+          taughtSides: taughtSides[i] ?? const {},
           requireStatedParams: true,
         ),
     ];

@@ -2305,6 +2305,249 @@ void main() {
     });
   });
 
+  group('figures danced at the same time', () {
+    final zork = _taught({
+      'larks zork': [_allemande('role1s', 'left')],
+    });
+    Figure side(Figure figure) =>
+        figure.copyWith(params: {...figure.params}..remove('beats'));
+    final robinsSwing = _builtIn(
+      '(8) larks swing while robins swing',
+    ).single.subFigures.last;
+
+    test('have the side that the app does not read from its lesson', () {
+      final read = zork.read('(8) larks zork while robins swing');
+      final group = read.figures.single;
+      expect(group.isMeanwhile, isTrue);
+      expect(group.beats, 8);
+      // The count is the group's: a side has none of its own beside it.
+      expect(group.subFigures, [
+        side(_allemande('role1s', 'left')),
+        robinsSwing,
+      ]);
+      final learned = read.learned!;
+      expect(learned.kind, LearnedReadingKind.parts);
+      expect(learned.lessonIds, ['larks zork']);
+      expect(learned.taught, isEmpty);
+      expect(learned.taughtSides, {
+        0: {0},
+      });
+      // And one like it, on the other side, with no count.
+      final other = _taught({
+        'larks zork': [_swing('role1s')],
+      }).read('larks allemande left || robins zork');
+      expect(other.figures.single.subFigures.last, _swing('role2s'));
+      expect(other.learned!.taughtSides, {
+        0: {1},
+      });
+    });
+
+    test('may have a side left that no lesson reads', () {
+      const line = '(8) larks zork || robins allemande left || ones wibble';
+      final read = zork.read(line);
+      final [first, _, last] = read.figures.single.subFigures;
+      expect(first.move, 'allemande');
+      expect(unreadLineOf(last), 'ones wibble');
+      expect(unreadLinesOf(read.figures.single), ['ones wibble']);
+      expect(unreadLinesOf(_builtIn(line).single), [
+        'role1s zork',
+        'ones wibble',
+      ]);
+      expect(read.learned!.lessonIds, ['larks zork']);
+      // It is no part of a line of several figures while it is.
+      expect(
+        leavesLineUnread(zork.read('$line; partner swing').figures),
+        isTrue,
+      );
+    });
+
+    test('have a side of several figures in order', () {
+      final several = _taught({
+        'larks zork': [
+          _picked('balance', {'who': 'role1s'}),
+          _allemande('role1s', 'left'),
+        ],
+      });
+      final read = several.read('larks zork while robins swing');
+      final sequence = read.figures.single.subFigures.first;
+      expect(sequence.isSequence, isTrue);
+      expect(
+        [for (final step in sequence.subFigures) step.move],
+        ['balance', 'allemande'],
+      );
+      expect(sequence.beats, 4 + 8);
+    });
+
+    test('have no side that is a group of them itself', () {
+      final nested = _taught({
+        'larks zork': [
+          Figure.meanwhile(
+            figures: [_swing('partners'), _swing('neighbors')],
+            beats: 8,
+          ),
+        ],
+      });
+      nested.leaves('larks zork while robins swing');
+    });
+
+    test('are one text where the app reads neither side', () {
+      zork.leaves('larks zork while robins wibble');
+    });
+
+    test('stay that where a side only changes how the other is danced', () {
+      // A stored group doesn't say what joined its sides, so an import can't tell.
+      final rolls = _taught({
+        'larks zork': [
+          _picked('roll_away', {'who': 'role1s'}),
+        ],
+      });
+      final read = rolls.read('(8) long lines while larks zork');
+      expect(read.figures.single.isMeanwhile, isTrue);
+    });
+
+    test('are read beside another figure, or a shorthand', () {
+      final shorthands = ShorthandMappings([
+        ShorthandMapping(token: 'gm', figures: [_swing('partners')]),
+      ]);
+      for (final (line, at) in [
+        ('larks zork while robins swing; gm', 0),
+        ('gm; larks zork while robins swing', 1),
+      ]) {
+        final read = zork.resolve(
+          line,
+          builtIn: (line) => parseFreeTextFigureEntry(
+            line,
+            taxonomy: contraTaxonomy,
+            shorthands: shorthands,
+          ),
+          shorthands: shorthands,
+        );
+        expect(read.figures, hasLength(2), reason: line);
+        expect(read.figures[at].subFigures.first.move, 'allemande');
+        expect(read.learned!.taughtSides, {
+          at: {0},
+        });
+        expect(read.learned!.lessonIds, ['larks zork']);
+      }
+      final parts = _taught({
+        'larks zork': [_allemande('role1s', 'left')],
+        'partners blit': [_swing('partners')],
+      }).read('larks zork while robins swing; partners blit');
+      expect(parts.figures.map((f) => f.move), [meanwhileMove, 'swing']);
+      expect(parts.learned!.taught, {1});
+      expect(parts.learned!.taughtSides, {
+        0: {0},
+      });
+    });
+
+    test('have a side read as a line of its own is', () {
+      // Figure by figure.
+      final zork = _taught({
+        'larks zork': [_swing('role1s')],
+      });
+      for (final line in [
+        'larks zork; partners swing || robins allemande left',
+        'larks zork (8) partners swing (8) || robins allemande left (16)',
+      ]) {
+        final side = zork.read(line).figures.single.subFigures.first;
+        expect(side.subFigures.map((step) => step.params['who']), [
+          'role1s',
+          'partners',
+        ], reason: line);
+      }
+      // Without a remark that the caller keeps.
+      final keeps = LearnedWordings(
+        [
+          WordingLesson(
+            id: '1',
+            text: 'larks zork',
+            figures: [_allemande('role1s', 'left')],
+          ),
+        ],
+        taxonomy: contraTaxonomy,
+        keepRemarks: true,
+      );
+      for (final (line, at) in [
+        ('larks zork (at last) while robins swing', 0),
+        ('robins swing while larks zork (at last)', 1),
+      ]) {
+        final group = keeps.resolve(line, builtIn: _builtIn).figures.single;
+        expect(group.subFigures[at].move, 'allemande', reason: line);
+        expect(group.subFigures[at].note, 'at last', reason: line);
+        expect(group.note ?? '', isEmpty, reason: line);
+      }
+    });
+
+    test('have a side that only says which way dancers face left alone', () {
+      final group = Figure.meanwhile(
+        figures: [
+          customFigure('ones face up', origin: CustomOrigin.importGap),
+          _swing('twos'),
+        ],
+        beats: 8,
+      );
+      expect(unreadSidesOf(group), isEmpty);
+    });
+
+    test('have a side that lasts as long as they do', () {
+      Figure star(int beats) => _picked('star', {'beats': beats});
+      Figure? side(List<Figure> figures, int beats) =>
+          figureOfSide(figures, groupBeats: beats, taxonomy: contraTaxonomy);
+      List<int> counts(Figure? side) => [
+        side!.beats,
+        for (final step in side.subFigures) step.beats,
+      ];
+      expect(counts(side([star(8), star(8)], 0)), [16, 8, 8]);
+      expect(counts(side([star(8), star(8)], 8)), [8, 4, 4]);
+      expect(counts(side([star(4), star(12)], 8)), [8, 2, 6]);
+      // No whole beats.
+      expect(side([star(8), star(4)], 8), isNull);
+      final sequence = Figure.sequence(figures: [star(8), star(8)], beats: 16);
+      expect(counts(side([sequence], 8)), [8, 4, 4]);
+      expect(counts(side([sequence], 0)), [16, 8, 8]);
+      // What a side can't be.
+      expect(side([sequence, star(8)], 0), isNull);
+      expect(
+        side([
+          Figure.sequence(
+            figures: [
+              Figure.meanwhile(figures: [star(8), star(8)], beats: 8),
+              star(8),
+            ],
+            beats: 16,
+          ),
+        ], 0),
+        isNull,
+      );
+      expect(
+        side([for (var i = 0; i <= kMaxSequenceFigures; i++) star(1)], 0),
+        isNull,
+      );
+    });
+
+    test('have no side of a lesson for its very line only, unless it is', () {
+      final exact = _taught({
+        'larks zork': [_allemande('role1s', 'left')],
+      }, exactOnly: true);
+      expect(
+        leavesLineUnread(exact.read('larks zork while robins swing').figures),
+        isFalse,
+      );
+      exact.leaves('robins zork while larks swing');
+    });
+
+    test("have no side of one of the caller's shorthands", () {
+      final read = zork.resolve(
+        'larks zork while robins swing',
+        builtIn: _builtIn,
+        shorthands: ShorthandMappings([
+          ShorthandMapping(token: 'role1s zork', figures: [_swing('partners')]),
+        ]),
+      );
+      expect(read.learned, isNull);
+    });
+  });
+
   group("a shorthand of the caller's", () {
     final shorthands = ShorthandMappings([
       ShorthandMapping(token: 'zork', figures: _builtIn('petronella')),

@@ -12842,6 +12842,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Bij minstens één figuur ontbreken vereiste gegevens. Maak elke figuur compleet en sla dan op.';
 
   @override
+  String get explainLineErrorSide =>
+      'Deze regel is één kant van een meanwhile. Kies één figuur, of meerdere zonder groep.';
+
+  @override
   String get explainLineOnlyThisLineHelp =>
       'Regels met een vergelijkbare formulering worden niet aan deze figuur gekoppeld.';
 
@@ -12865,6 +12869,16 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get unreadLineGuessNotice =>
       'Er is een mogelijke overeenkomst voor deze regel.';
+
+  @override
+  String unreadSideNotice(String line) {
+    return '“$line” is niet herkend.';
+  }
+
+  @override
+  String unreadSideGuessNotice(String line) {
+    return 'Er is een mogelijke overeenkomst voor “$line”.';
+  }
 
   @override
   String get unreadLineChoose => 'Herkenningsregel maken';

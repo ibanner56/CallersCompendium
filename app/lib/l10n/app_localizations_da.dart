@@ -12771,6 +12771,10 @@ class AppLocalizationsDa extends AppLocalizations {
       'Mindst én figur mangler nødvendige oplysninger. Gør alle figurer færdige, og gem.';
 
   @override
+  String get explainLineErrorSide =>
+      'Linjen er én side af figurer, der danses samtidig. Vælg én figur eller flere uden en gruppe.';
+
+  @override
   String get explainLineOnlyThisLineHelp =>
       'Linjer med lignende ordlyd bliver ikke knyttet til figuren.';
 
@@ -12793,6 +12797,16 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get unreadLineGuessNotice => 'Der er et muligt match til linjen.';
+
+  @override
+  String unreadSideNotice(String line) {
+    return '„$line“ blev ikke genkendt.';
+  }
+
+  @override
+  String unreadSideGuessNotice(String line) {
+    return 'Der er et muligt match til „$line“.';
+  }
 
   @override
   String get unreadLineChoose => 'Opret en regel';

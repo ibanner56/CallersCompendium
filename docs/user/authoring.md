@@ -1480,8 +1480,13 @@ whether you changed the match or not.
   [shorthands](#figure-shorthands) always keeps the meaning you gave it, as a line
   or as one figure of it. Only a rule for the whole line comes before a shorthand
   in it.
-- A line for figures danced at the same time isn't asked about when the app can
-  read only one side of it. The other side stays text.
+- When a line in a contra dance is for figures danced at the same time, such as
+  `larks zork while robins swing`, and the app reads only some of its sides, the row
+  asks about each of the others by itself: **"larks zork" wasn't recognized**. The
+  rule you create is for that side, and is used when you type it as a line too. If
+  you choose several figures, they become a [sequence](#group-figures) on that side;
+  a meanwhile group can't be one. When the app reads no side, it asks about the
+  whole line.
 - [Your own figures](#your-own-figures) can't be chosen as an answer. To type one
   of them, [give it a shorthand](#shorthands-for-your-own-figures).
 - The figures of a rule are read back as you chose them. Your

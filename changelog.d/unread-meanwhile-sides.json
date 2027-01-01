@@ -1,0 +1,18 @@
+{
+  "id": "unread-meanwhile-sides",
+  "user_visible": true,
+  "app": {
+    "added": [
+      "When the app reads only some of the figures danced at the same time in a line, such as `larks zork while robins swing`, it asks about each of the others. Rules you have created read them too, also when you paste, import or re-check."
+    ]
+  },
+  "core": {
+    "added": [
+      "`unreadSidesOf`, `unreadLinesOf`, `figureOfSide` and `withSides`: the sides of a meanwhile that are still text, and what a lesson puts in their place.",
+      "`LearnedReading.taughtSides`: which sides of a meanwhile are a lesson's."
+    ],
+    "changed": [
+      "`LearnedWordings.resolve` and `reparseImportGapFigures` read a side of a meanwhile that is still text with the lessons. `resolve` can then give a reading with a lesson that has another side as text."
+    ]
+  }
+}

@@ -435,6 +435,18 @@ typedef _WaitingLine = ({
   LearnedReading? guess,
 });
 
+/// How a side that waits to be explained reads now ([_WaitingLine]), in a group
+/// that states [groupBeats]. The [figure] is [guess]'s, where a lesson reads it.
+typedef _WaitingSide = ({
+  LearnedWordings lessons,
+  int groupBeats,
+  Figure? figure,
+  LearnedReading? guess,
+});
+
+/// What a row asks about: the line of the reading, or that of one of its sides.
+typedef _Asked = (LineReading, String?);
+
 extension on _WaitingLine {
   bool get hasGuess => guess != null || read != null;
 }
@@ -484,6 +496,9 @@ class _FigureListEditorState extends State<FigureListEditor> {
 
   /// What was last worked out for each line that waits to be explained.
   final _waitingLines = Expando<_WaitingLine>();
+
+  /// The same for each side, by its line.
+  final _waitingSides = Expando<Map<String, _WaitingSide>>();
 
   Dialect get _dialect => widget.dialect ?? Dialect.larksRobins;
   AppLocalizations get _l10n => AppLocalizations.of(context);
@@ -919,6 +934,182 @@ class _FigureListEditorState extends State<FigureListEditor> {
         : null;
   }
 
+  /// The sides of [draft] that it asks about ([UnreadLineNotice]): those of a
+  /// meanwhile, read from a line, that the app could not read and that the caller has
+  /// neither changed nor chosen to leave. Their lines have canonical role words.
+  List<UnreadSide> _unreadSidesOf(FigureDraft draft) {
+    final reading = draft.readFrom?.reading;
+    if (reading == null ||
+        reading.isLeftAsText ||
+        draft.meanwhileSides == null ||
+        BorrowedFiguresScope.danceFormReadOf(context) == null ||
+        WordingLessonsScope.maybeReadOf(context) == null) {
+      return const [];
+    }
+    final group = _figureOf(draft);
+    return [
+      if (group != null &&
+          group.subFigures.length == draft.meanwhileSides!.length)
+        for (final unread in unreadSidesOf(group))
+          if (!reading.sidesLeftAsText.contains(unread.line) &&
+              hasLessonWords(unread.line))
+            unread,
+    ];
+  }
+
+  /// [draft] as it is saved, with canonical role words.
+  Figure? _figureOf(FigureDraft draft) {
+    final figure = draft.toFigure(
+      canonicalizeNote: (note) => canonicalizeText(note, _dialect),
+    );
+    if (figure == null || !figure.isMeanwhile) {
+      return figure == null ? null : _inCanonicalWords(figure);
+    }
+    return figure.copyWith(
+      params: {
+        ...figure.params,
+        'figures': [...figure.subFigures.map(_inCanonicalWords)],
+      },
+    );
+  }
+
+  Figure _inCanonicalWords(Figure figure) => switch (figure.params['text']) {
+    final String text when figure.isCustom => figure.copyWith(
+      params: {...figure.params, 'text': canonicalizeText(text, _dialect)},
+    ),
+    _ => figure,
+  };
+
+  /// The row of [reading]'s line that asks about its side [side], or null.
+  FigureDraft? _rowAsking(LineReading reading, String side) => _rowsOf(reading)
+      .where((row) => _unreadSidesOf(row).any((unread) => unread.line == side))
+      .firstOrNull;
+
+  /// How [side], the line of one that [draft] asks about, reads by now: as a
+  /// lesson reads it, if one does and the group can have that, and the app's guess.
+  _WaitingSide _waitingSide(FigureDraft draft, String side) {
+    final lessons = WordingLessonsScope.maybeReadOf(
+      context,
+    )!.wordingsFor(BorrowedFiguresScope.danceFormReadOf(context)!);
+    final groupBeats = draft.beatsTouched ? draft.beats : 0;
+    final known = _waitingSides[draft.readFrom!.reading] ??= {};
+    final last = known[side];
+    if (last != null &&
+        identical(last.lessons, lessons) &&
+        last.groupBeats == groupBeats) {
+      return last;
+    }
+    final shown = _shown(side);
+    final learned = _readLine(widget.drafts.indexOf(draft), shown).learned;
+    return known[side] = (
+      lessons: lessons,
+      groupBeats: groupBeats,
+      figure: learned == null
+          ? null
+          : figureOfSide(
+              learned.figures,
+              groupBeats: groupBeats,
+              taxonomy: widget.taxonomy,
+            ),
+      guess:
+          learned ??
+          (_isShorthandWithCount(shown)
+              ? null
+              : lessons.candidates(side).firstOrNull),
+    );
+  }
+
+  /// What [draft], a meanwhile, was read from, now that [sides] of it are what the
+  /// lines [lines] mean: with what the caller has changed in it since, and nothing of
+  /// its own that goes on by itself ([FigureDraft.carryLineExtras]). Any other figure
+  /// of the line keeps the reading it has.
+  LineReading _readingWithSides(
+    FigureDraft draft,
+    Map<int, Figure> sides, {
+    required Iterable<String> lines,
+    Iterable<String> lessonIds = const [],
+  }) {
+    final from = draft.readFrom!;
+    final reading = from.reading;
+    var group = withSides(_withoutDerivedBeats(draft), sides);
+    // They can last longer than the line says.
+    if (group.beats > 0 &&
+        sides.values.any((side) => side.beats > group.beats)) {
+      group = group.copyWith(params: {...group.params, 'beats': 0});
+    }
+    return LineReading(
+        typed: reading.typed,
+        line: reading.line,
+        figures: [
+          group.withoutStepMarks.copyWith(
+            note: canonicalizeText(
+              splitRowNote(draft.note, from).read,
+              _dialect,
+            ),
+            wordingOverride: null,
+            walkthroughOverride: null,
+          ),
+        ],
+        taughtSides: {
+          0: {
+            // The rows may be in another order by now, or one of them gone.
+            ...?reading.taughtSides[reading.asPlaced.indexWhere(
+              (placed) => withoutOwnWords(placed) == from.figure,
+            )],
+            ...sides.keys,
+          },
+        },
+        hasReason: false,
+        isPartly: reading.isPartly || reading.figures.length > 1,
+        kind: LearnedReadingKind.parts,
+        lessonIds: {...reading.lessonIds, ...lessonIds}.toList(),
+        lessonLines: {...reading.lessonLines, ...lines}.toList(),
+      )
+      ..sidesLeftAsText.addAll(reading.sidesLeftAsText)
+      ..hasUnkeptSide = reading.hasUnkeptSide;
+  }
+
+  /// [draft], a meanwhile, as a figure without a count that only its sides give it,
+  /// and without those of its sides that only their moves or the app give them.
+  Figure _withoutDerivedBeats(FigureDraft draft) {
+    final group = _figureOf(draft)!;
+    final reading = draft.readFrom!.reading;
+    Set<(Object?, int)> texts(List<Figure> figures) => {
+      for (final figure in figures)
+        for (final side in figure.subFigures)
+          if (side.isCustom)
+            (_inCanonicalWords(side).params['text'], side.beats),
+    };
+    // Text has a count as it is placed, though its line states none.
+    final given = texts(reading.asPlaced).difference(texts(reading.figures));
+    return group.copyWith(
+      params: {
+        ...group.params,
+        if (!draft.beatsTouched) 'beats': 0,
+        'figures': List<Figure>.unmodifiable([
+          for (final (i, side) in group.subFigures.indexed)
+            side.isContainer ||
+                    draft.meanwhileSides![i].beatsTouched &&
+                        !given.contains((side.params['text'], side.beats))
+                ? side
+                : side.copyWith(params: {...side.params}..remove('beats')),
+        ]),
+      },
+    );
+  }
+
+  /// What the rows ask about that can be read by now, or with [read] false cannot:
+  /// each line, and each side with the line it is in.
+  Set<_Asked> _asked({required bool read}) => {
+    for (final draft in widget.drafts)
+      if (_unreadLineOf(draft) case final reading?) ...{
+        if ((_waitingLine(reading).read != null) == read) (reading, null),
+      } else
+        for (final (side: _, :line) in _unreadSidesOf(draft))
+          if ((_waitingSide(draft, line).figure != null) == read)
+            (draft.readFrom!.reading, line),
+  };
+
   /// How [reading]'s line, which waits to be explained, reads by now.
   _WaitingLine _waitingLine(LineReading reading) {
     final lessons = WordingLessonsScope.maybeReadOf(
@@ -970,13 +1161,16 @@ class _FigureListEditorState extends State<FigureListEditor> {
 
   /// [announcement] of the rows from [index] on, and what the first is asked,
   /// when it is a line the app could not read.
-  String _withUnread(String announcement, int index) => switch (_unreadLineOf(
-    widget.drafts[index],
-  )) {
-    null => announcement,
-    final reading =>
-      '$announcement ${UnreadLineNotice.message(_l10n, hasGuess: _waitingLine(reading).hasGuess)}',
-  };
+  String _withUnread(String announcement, int index) {
+    final draft = widget.drafts[index];
+    if (_unreadLineOf(draft) case final reading?) {
+      return '$announcement ${UnreadLineNotice.message(_l10n, hasGuess: _waitingLine(reading).hasGuess)}';
+    }
+    final side = _unreadSidesOf(draft).firstOrNull?.line;
+    return side == null
+        ? announcement
+        : '$announcement ${UnreadLineNotice.message(_l10n, side: _shown(side), hasGuess: _waitingSide(draft, side).guess != null)}';
+  }
 
   /// The beats that the app takes the unread [line] at [index] to state in a way
   /// that only its own reader knows, in the bars that the dance has now, or null.
@@ -1086,8 +1280,12 @@ class _FigureListEditorState extends State<FigureListEditor> {
   /// and keeps it as a lesson (ADR-015). The other lines that wait and can be
   /// read now are then read too. With figures [toCorrect], the line was read as
   /// those, and the caller says what is wrong with them.
+  ///
+  /// With [side], the line of one that the row asks about ([_unreadSidesOf]), it is
+  /// only that one.
   Future<void> _explainLine(
     LineReading reading, {
+    String? side,
     List<Figure>? toCorrect,
   }) async {
     final borrowed = BorrowedFiguresScope.maybeOf(context);
@@ -1096,23 +1294,25 @@ class _FigureListEditorState extends State<FigureListEditor> {
     final form = borrowed.danceForm;
     final messenger = ScaffoldMessenger.of(context);
     final l10n = _l10n;
-    final line = reading.shownIn(_dialect);
+    final text = side ?? reading.line;
+    final line = side == null ? reading.shownIn(_dialect) : _shown(side);
     final index = _indexOf(reading);
-    final waiting = toCorrect == null ? _waitingLine(reading) : null;
-    final guess = waiting?.guess;
+    final asking = side == null ? null : _rowAsking(reading, side);
+    if (side != null && asking == null) return;
+    final waiting = toCorrect == null && side == null
+        ? _waitingLine(reading)
+        : null;
+    final guess = side == null
+        ? waiting?.guess
+        : _waitingSide(asking!, side).guess;
     final timing = context
         .getInheritedWidgetOfExactType<BarTimingScope>()
         ?.timing;
-    final count = index == -1 ? null : _countOf(index, line);
+    final count = index == -1 || side != null ? null : _countOf(index, line);
     final startBeat = timing == null || index == -1 ? 0 : _startBeatOf(index);
-    final rule = lessons.lessonFor(reading.line, form);
+    final rule = lessons.lessonFor(text, form);
     // Those that can be read before this answer, which the caller may have undone.
-    final readable = {
-      for (final draft in widget.drafts)
-        if (_unreadLineOf(draft) case final other?
-            when _waitingLine(other).read != null)
-          other,
-    };
+    final readable = _asked(read: true);
     final answer = await Navigator.of(context).push<ExplainedLine>(
       MaterialPageRoute(
         builder: (_) => ExplainLineScreen(
@@ -1130,6 +1330,7 @@ class _FigureListEditorState extends State<FigureListEditor> {
               : {for (final (i, _) in toCorrect.indexed) i},
           leftOpen: guess?.unstated ?? const [],
           isCorrection: toCorrect != null,
+          isSide: side != null,
           isExisting: rule != null,
           exactOnly: rule?.exactOnly ?? false,
           count: count,
@@ -1142,16 +1343,32 @@ class _FigureListEditorState extends State<FigureListEditor> {
     if (answer == null) return;
     final others = {
       if (mounted)
-        for (final draft in widget.drafts)
-          if (_unreadLineOf(draft) case final other?
-              when other != reading && !readable.contains(other))
-            other,
+        for (final other in {..._asked(read: true), ..._asked(read: false)})
+          if (other != (reading, side) && !readable.contains(other)) other,
     };
     var placed = 0;
-    LineReading? answered;
+    final answered = <FigureDraft, LineReading>{};
     final rows = mounted ? _rowsOf(reading) : const <FigureDraft>[];
-    if (rows.isNotEmpty) {
-      answered = LineReading(
+    if (side != null && rows.isNotEmpty) {
+      Figure? lasting(int beats) => figureOfSide(
+        answer.figures,
+        groupBeats: beats,
+        taxonomy: widget.taxonomy,
+      );
+      for (final row in rows) {
+        final figure =
+            (row.beatsTouched ? lasting(row.beats) : null) ?? lasting(0);
+        final sides = {
+          if (figure != null)
+            for (final unread in _unreadSidesOf(row))
+              if (unread.line == side) unread.side: figure,
+        };
+        if (sides.isNotEmpty) {
+          answered[row] = _readingWithSides(row, sides, lines: [side]);
+        }
+      }
+    } else if (rows.isNotEmpty) {
+      final whole = LineReading(
         typed: reading.typed,
         line: reading.line,
         figures: answer.figures,
@@ -1161,28 +1378,41 @@ class _FigureListEditorState extends State<FigureListEditor> {
         kind: LearnedReadingKind.exact,
         lessonLines: [reading.line],
       );
-      placed =
-          widget.onReplaceWithReadings?.call({
-            for (final row in rows) row: answered,
-          }) ??
-          0;
+      for (final row in rows) {
+        answered[row] = whole;
+      }
+    }
+    if (answered.isNotEmpty) {
+      placed = widget.onReplaceWithReadings?.call(answered) ?? 0;
       if (placed > 0) {
-        final index = _indexOf(answered);
+        final index = _indexOf(answered.values.first);
         _afterRowReplaced(widget.drafts[index], index, placed, left: false);
+        // The other sides are those of the new rows, or of one left as it is.
+        others.addAll({
+          for (final (of, line) in others)
+            if (of == reading)
+              for (final read in answered.values) (read, line),
+        });
       }
     }
     // The rows with this very line are read again with this answer.
     final uses = lessons.uses();
     final kept = await keepLesson(
       lessons,
-      text: reading.line,
+      text: text,
       figures: answer.figures,
       form: form,
       exactOnly: answer.exactOnly,
       isCorrection: toCorrect != null,
     );
     var read = 0;
-    if (kept == LessonKept.kept) answered?.hasReason = true;
+    for (final read in answered.values) {
+      if (kept != LessonKept.kept) {
+        read.hasUnkeptSide = side != null;
+      } else {
+        read.giveReasonOfSides();
+      }
+    }
     if (mounted) {
       setState(() {});
       read = _readWaitingLines(others, uses);
@@ -1199,26 +1429,61 @@ class _FigureListEditorState extends State<FigureListEditor> {
     );
   }
 
-  /// Puts the figures of those [lines] that can be read by now in the place of
-  /// their rows, and returns how many lines that is. It is an edit of its own, so
+  /// Puts the figures of those [asked] that can be read by now in the place of
+  /// their rows, or of their sides, and returns how many lines that is. It is an edit of its own, so
   /// that undoing it leaves the answer that led to it. The lessons that read them
   /// are kept as [uses].
-  int _readWaitingLines(Set<LineReading> lines, LessonUses uses) {
+  int _readWaitingLines(Set<_Asked> asked, LessonUses uses) {
     final readings = <FigureDraft, LineReading>{};
     final learned = <LearnedReading>[];
+    var count = 0;
     for (final (index, draft) in widget.drafts.indexed) {
       final reading = _unreadLineOf(draft);
-      if (reading == null || !lines.contains(reading)) continue;
+      if (reading == null) {
+        final sides = <int, Figure>{};
+        final guesses = <LearnedReading>[];
+        for (final (:side, :line) in _unreadSidesOf(draft)) {
+          if (!asked.contains((draft.readFrom!.reading, line))) continue;
+          final waiting = _waitingSide(draft, line);
+          if (waiting case (
+            :final figure?,
+            :final guess?,
+            lessons: _,
+            groupBeats: _,
+          )) {
+            sides[side] = figure;
+            guesses.add(guess);
+          }
+        }
+        if (sides.isEmpty) continue;
+        final ids = {for (final guess in guesses) ...guess.lessonIds};
+        readings[draft] = _readingWithSides(
+          draft,
+          sides,
+          lessonIds: ids,
+          lines: [
+            for (final lesson in WordingLessonsScope.maybeReadOf(
+              context,
+            )!.lessonsFor(BorrowedFiguresScope.danceFormReadOf(context)!))
+              if (ids.contains(lesson.id)) lesson.text,
+          ],
+        )..giveReasonOfSides();
+        learned.addAll(guesses);
+        count += guesses.length;
+        continue;
+      }
+      if (!asked.contains((reading, null))) continue;
       final read = _waitingLine(reading).read;
       if (read == null) continue;
       readings[draft] = _readingFor(index, reading.shownIn(_dialect), read);
       learned.addAll([?read.learned]);
+      count++;
     }
     final placed = widget.onReplaceWithReadings?.call(readings) ?? 0;
     if (placed <= 0) return 0;
     learned.forEach(uses.add);
     unawaited(uses.save());
-    return readings.length;
+    return count;
   }
 
   /// Keeps that the lessons [ids] read a line that is a row now.
@@ -1227,8 +1492,14 @@ class _FigureListEditorState extends State<FigureListEditor> {
     if (lessons != null) unawaited(lessons.markUsed(ids));
   }
 
-  void _skipUnread(FigureDraft draft, LineReading reading) {
-    setState(() => reading.isLeftAsText = true);
+  void _skipUnread(FigureDraft draft, LineReading reading, {String? side}) {
+    setState(() {
+      if (side == null) {
+        reading.isLeftAsText = true;
+      } else {
+        reading.sidesLeftAsText.add(side);
+      }
+    });
     _rowFocusNode(draft.id).requestFocus();
   }
 
@@ -1681,6 +1952,8 @@ class _FigureListEditorState extends State<FigureListEditor> {
       final draft = drafts[i];
       final isCutCard = draft.id == _cutDraftId;
       final unread = _unreadLineOf(draft);
+      // One at a time: the next is asked about once this one is answered.
+      final side = _unreadSidesOf(draft).firstOrNull?.line;
       final reading = _readingOf(draft);
       return _FigureDraftCard(
         key: _key('card-${draft.id}'),
@@ -1703,7 +1976,17 @@ class _FigureListEditorState extends State<FigureListEditor> {
         isOpen: _openDraftId == draft.id,
         phraseStructure: widget.phraseStructure,
         rowFocusNode: _rowFocusNode(draft.id),
-        notice: unread == null
+        notice: side != null
+            ? UnreadLineNotice(
+                key: _key('unread-${draft.id}'),
+                side: _shown(side),
+                hasGuess: _waitingSide(draft, side).guess != null,
+                onChoose: () =>
+                    _explainLine(draft.readFrom!.reading, side: side),
+                onSkip: () =>
+                    _skipUnread(draft, draft.readFrom!.reading, side: side),
+              )
+            : unread == null
             ? null
             : UnreadLineNotice(
                 key: _key('unread-${draft.id}'),
