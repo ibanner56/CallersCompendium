@@ -2615,6 +2615,64 @@ void main() {
       exact.leaves('robins zork while larks swing');
     });
 
+    test("keep what the caller's shorthand for the line means", () {
+      const line = 'foo while robins allemande left';
+      final theirs = ShorthandMappings([
+        ShorthandMapping(
+          token: 'foo while robins allemande left',
+          figures: _builtIn('larks swing while robins swing'),
+        ),
+      ]);
+      final learner = _taught({
+        'robins allemande left': [_allemande('role2s', 'right', 1)],
+      });
+      for (final typed in [line, '(8) $line']) {
+        List<Figure> own(String line) => parseFreeTextFigureEntry(
+          line,
+          danceForm: DanceForm.contra,
+          shorthands: theirs,
+        );
+        expect(own(typed).single.isMeanwhile, isTrue, reason: typed);
+        final read = learner.resolve(typed, builtIn: own, shorthands: theirs);
+        expect(read.learned, isNull, reason: typed);
+        expect(read.figures, own(typed), reason: typed);
+      }
+    });
+
+    test("are corrected where the caller's abbreviation is spelled out", () {
+      final read = _taught({
+        'nbr swing': [_swing('neighbors')],
+        'robins allemande left': [_allemande('role2s', 'right', 1)],
+      }).read('nbr swing while robins allemande left');
+      final sides = read.figures.single.subFigures;
+      expect(sides.first.params['who'], 'neighbors');
+      expect(sides.last.params['hand'], 'right');
+      expect(
+        read.learned!.lessonIds,
+        unorderedEquals(['nbr swing', 'robins allemande left']),
+      );
+      expect(read.learned!.taughtSides, {
+        0: {1},
+      });
+    });
+
+    test('last as long as their own count says', () {
+      for (final (words, line) in [
+        (
+          'robins allemande left',
+          'robins allemande left (16) || larks swing (8)',
+        ),
+        ('robins zork', 'robins zork (16) || larks swing (8)'),
+      ]) {
+        final side = _taught({
+          words: [_swing('partners'), _swing('neighbors')],
+        }).read(line).figures.single.subFigures.first;
+        expect(side.isSequence, isTrue, reason: line);
+        expect(side.beats, 16, reason: line);
+        expect(side.subFigures.map((f) => f.beats), [8, 8], reason: line);
+      }
+    });
+
     test("have no side of one of the caller's shorthands", () {
       final read = zork.resolve(
         'larks zork while robins swing',

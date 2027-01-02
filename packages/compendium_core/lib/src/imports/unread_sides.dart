@@ -39,7 +39,7 @@ List<String> unreadLinesOf(Figure figure) => figure.isMeanwhile
     : [?unreadLineOf(figure)];
 
 /// What a caller said that a line means, [figures], as one side of a meanwhile that
-/// lasts [groupBeats], 0 for none stated: several are a sequence there. Null where
+/// lasts [groupBeats] ([beatsOfSide]), 0 for none stated: several are a sequence there. Null where
 /// that would nest groups deeper than the model has them.
 ///
 /// The group's count is that of each of its sides. So a group among those has it,
@@ -103,6 +103,13 @@ Figure? _lasting(int beats, Figure group, Taxonomy taxonomy) {
   );
 }
 
+/// How long the line of [group] says that its side [side] lasts: the count of the
+/// side, or else the group's. 0 for none.
+int beatsOfSide(Figure group, int side) {
+  final beats = group.subFigures[side].beats;
+  return beats > 0 ? beats : group.beats;
+}
+
 /// The text of each side of [line], without a count around it: one for figures danced
 /// at the same time, which `||` or a `while` joins. Empty for any other line.
 List<String> sidesOfLine(String line) => hasTopLevelSeparator(line, '||')
@@ -145,7 +152,8 @@ Figure withSides(
 }
 
 Figure _inPlaceOf(Figure side, Figure figure, {required bool countOnly}) {
-  final counted = side.beats > 0
+  // The count of a sequence is that of its steps ([figureOfSide]).
+  final counted = side.beats > 0 && !figure.isSequence
       ? figure.copyWith(params: {...figure.params, 'beats': side.beats})
       : figure;
   return countOnly

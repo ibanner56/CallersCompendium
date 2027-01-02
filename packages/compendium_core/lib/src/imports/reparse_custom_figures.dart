@@ -424,7 +424,7 @@ FigureReparseOutcome _reparseImportGapFigures(
             ? null
             : figureOfSide(
                 read,
-                groupBeats: group.beats,
+                groupBeats: beatsOfSide(group, side),
                 taxonomy: taxonomy ?? contraTaxonomy,
               );
         if (figure == null ||
@@ -578,7 +578,20 @@ List<Figure>? _readWithLessons(
               startBeat: startBeat,
             ),
     );
-    if (leavesLineUnread(figures)) {
+    // With a side still text, it is the line's reading where the caller corrected
+    // another: nothing later has the text of that one.
+    final correctsSide =
+        learned != null &&
+        learned.taughtSides.entries.any(
+          (at) => at.value.any(
+            (side) => !leavesLineUnread([
+              ?builtIn(
+                line,
+              ).elementAtOrNull(at.key)?.subFigures.elementAtOrNull(side),
+            ]),
+          ),
+        );
+    if (leavesLineUnread(figures) && !correctsSide) {
       staysUnread |= !leavesLineUnread(builtIn(line));
       return null;
     }

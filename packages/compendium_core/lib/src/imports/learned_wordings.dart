@@ -874,22 +874,29 @@ class LearnedWordings {
     bool inParts = true,
     bool mayKeepRemark = true,
   }) {
-    ResolvedLine withSidesRead(String line, ResolvedLine whole) =>
-        _withSidesRead(
-          line,
-          whole,
-          (side) => resolve(
-            side,
-            builtIn: builtIn,
-            barsOf: barsOf,
-            shorthands: shorthands,
-            dialect: dialect,
-            splitCounts: splitCounts,
-            inParts: inParts,
-            mayKeepRemark: mayKeepRemark,
-          ),
-          builtIn,
-        );
+    ResolvedLine withSidesRead(
+      String line,
+      ResolvedLine whole,
+    ) => _withSidesRead(
+      line,
+      whole,
+      (side) => resolve(
+        side,
+        builtIn: builtIn,
+        barsOf: barsOf,
+        shorthands: shorthands,
+        dialect: dialect,
+        splitCounts: splitCounts,
+        inParts: inParts,
+        mayKeepRemark: mayKeepRemark,
+      ),
+      // A shorthand means what the caller made it for, whatever words it has.
+      !inParts || _isShorthand(line, shorthands)
+          ? null
+          : (side) =>
+                _readSpelledOut(side, dialect, builtIn)?.figures ??
+                builtIn(side),
+    );
     return withSidesRead(
       line,
       _resolveAll(
@@ -1016,6 +1023,16 @@ class LearnedWordings {
         if (run[0] != 'and') run[0]!,
   };
 
+  /// Whether [line], with a count or without, is one of [shorthands].
+  static bool _isShorthand(String line, ShorthandMappings? shorthands) {
+    if (shorthands == null) return false;
+    if (shorthands.resolve(line) != null) return true;
+    final counted = _splitCount(line);
+    // The reader doesn't take it with a count that no figure can have.
+    return _beatsSpec.validate(counted.beats) &&
+        shorthands.resolve(counted.text) != null;
+  }
+
   ResolvedLine _resolve(
     String line, {
     required List<Figure> Function(String line) builtIn,
@@ -1027,14 +1044,7 @@ class LearnedWordings {
     required ResolvedLine Function(String line, ResolvedLine whole)
     withSidesRead,
   }) {
-    bool isShorthand(String line) {
-      if (shorthands == null) return false;
-      if (shorthands.resolve(line) != null) return true;
-      final counted = _splitCount(line);
-      // The reader doesn't take it with a count that no figure can have.
-      return _beatsSpec.validate(counted.beats) &&
-          shorthands.resolve(counted.text) != null;
-    }
+    bool isShorthand(String line) => _isShorthand(line, shorthands);
 
     if (line.length > maxFreeTextEntryLength || isShorthand(line)) {
       return (figures: builtIn(line), learned: null);
@@ -1134,9 +1144,12 @@ class LearnedWordings {
     String line,
     ResolvedLine whole,
     ResolvedLine Function(String side) read,
-    List<Figure> Function(String line) builtIn,
+    List<Figure> Function(String side)? readByApp,
   ) {
     final learned = whole.learned;
+    // The app reads it too where the lessons only spelled out its abbreviations.
+    final isReadByApp =
+        learned == null || learned.kind == LearnedReadingKind.words;
     final figures = [...whole.figures];
     final taughtSides = <int, Set<int>>{};
     final lessonIds = <String>{};
@@ -1149,15 +1162,16 @@ class LearnedWordings {
             ? null
             : figureOfSide(
                 reading.figures,
-                groupBeats: group.beats,
+                groupBeats: beatsOfSide(group, side),
                 taxonomy: _taxonomy,
               );
         if (figure == null) continue;
         sides[side] = figure;
         lessonIds.addAll(reading!.lessonIds);
       }
-      final corrected = learned == null && whole.figures.length == 1
-          ? _correctedSides(line, group, sides.keys.toSet(), read, builtIn)
+      final corrected =
+          readByApp != null && isReadByApp && whole.figures.length == 1
+          ? _correctedSides(line, group, sides.keys.toSet(), read, readByApp)
           : const <int, ({Figure figure, List<String> lessonIds})>{};
       for (final MapEntry(key: side, :value) in corrected.entries) {
         sides[side] = value.figure;
@@ -1198,7 +1212,7 @@ class LearnedWordings {
     Figure group,
     Set<int> taken,
     ResolvedLine Function(String side) read,
-    List<Figure> Function(String line) builtIn,
+    List<Figure> Function(String side) readByApp,
   ) {
     final texts = sidesOfLine(_splitCount(line).text);
     if (group.isSequence || texts.length != group.subFigures.length) {
@@ -1211,14 +1225,14 @@ class LearnedWordings {
       }
       final learned = read(text).learned;
       if (learned == null) continue;
-      final own = builtIn(text);
+      final own = readByApp(text);
       if (leavesLineUnread(own) ||
           _sameMeaning(_taxonomy, own, learned.figures)) {
         continue;
       }
       final figure = figureOfSide(
         learned.figures,
-        groupBeats: group.beats,
+        groupBeats: beatsOfSide(group, i),
         taxonomy: _taxonomy,
       );
       if (figure == null) continue;
