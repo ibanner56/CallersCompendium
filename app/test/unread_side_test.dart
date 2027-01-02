@@ -420,6 +420,26 @@ void main() {
     }
   });
 
+  testWidgets(
+    'an answer as long as its side says keeps the count of the line',
+    (tester) async {
+      const line = 'robins zork (16) || larks swing (8)';
+      final repos = await pumpLessonsEditor(tester);
+      await typeNewFigure(tester, line);
+      await _answer(tester, _choose, [
+        for (final who in ['partners', 'neighbors'])
+          Figure(move: 'swing', params: {'who': who, 'beats': 8}),
+      ]);
+      await typeNewFigure(tester, line);
+      final figures = await saveLessonsDance(tester, repos);
+      expect(figures, hasLength(2));
+      for (final figure in figures) {
+        expect(figure.beats, 8);
+        expect(figure.subFigures.first.subFigures.map((f) => f.beats), [8, 8]);
+      }
+    },
+  );
+
   testWidgets('a side that the caller corrected is read so in a typed line', (
     tester,
   ) async {

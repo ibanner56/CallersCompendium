@@ -891,7 +891,11 @@ class LearnedWordings {
         mayKeepRemark: mayKeepRemark,
       ),
       // A shorthand means what the caller made it for, whatever words it has.
-      !inParts || _isShorthand(line, shorthands)
+      !inParts ||
+              [
+                line,
+                ..._clauses(line),
+              ].any((part) => _isShorthand(part, shorthands))
           ? null
           : (side) =>
                 _readSpelledOut(side, dialect, builtIn)?.figures ??

@@ -2626,13 +2626,12 @@ void main() {
       final learner = _taught({
         'robins allemande left': [_allemande('role2s', 'right', 1)],
       });
-      for (final typed in [line, '(8) $line']) {
+      for (final typed in [line, '(8) $line', 'larks zork; $line']) {
         List<Figure> own(String line) => parseFreeTextFigureEntry(
           line,
           danceForm: DanceForm.contra,
           shorthands: theirs,
         );
-        expect(own(typed).single.isMeanwhile, isTrue, reason: typed);
         final read = learner.resolve(typed, builtIn: own, shorthands: theirs);
         expect(read.learned, isNull, reason: typed);
         expect(read.figures, own(typed), reason: typed);

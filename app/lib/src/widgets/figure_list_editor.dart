@@ -1032,14 +1032,13 @@ class _FigureListEditorState extends State<FigureListEditor> {
   }) {
     final from = draft.readFrom!;
     final reading = from.reading;
-    var group = withSides(
-      _withoutDerivedBeats(draft),
-      sides,
-      line: reading.line,
-    );
+    final stood = _withoutDerivedBeats(draft);
+    var group = withSides(stood, sides, line: reading.line);
     // They can last longer than the line says.
     if (group.beats > 0 &&
-        sides.values.any((side) => side.beats > group.beats)) {
+        sides.entries.any(
+          (side) => side.value.beats > beatsOfSide(stood, side.key),
+        )) {
       group = group.copyWith(params: {...group.params, 'beats': 0});
     }
     return LineReading(
