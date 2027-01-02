@@ -8,10 +8,11 @@
   },
   "core": {
     "added": [
-      "`sidesOfLine`: the text of each side of a line for figures danced at the same time."
+      "`sidesOfLine`: the text of each side of a line for figures danced at the same time. `beatsOfSide`: how long the line says that a side lasts."
     ],
     "changed": [
-      "`LearnedWordings.resolve` reads a side as a lesson that corrects the app's reading of it says, and `withSides` takes the line, to make a figure and its modifier of a `while` line."
+      "`LearnedWordings.resolve` reads a side as a lesson that corrects the app's reading of it says, and `withSides` takes the line, to make a figure and its modifier of a `while` line.",
+      "Several figures that a lesson gives a side with a count of its own share that count, and not the group's."
     ]
   }
 }

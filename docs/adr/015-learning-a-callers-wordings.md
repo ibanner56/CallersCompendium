@@ -403,11 +403,12 @@ files, and not to published sources (*the maintainer decided*, §8, question 2).
    lesson that corrects a line like it (§3.3). Several figures
    on a side are a sequence there, and a meanwhile can't be on one, as the model has no
    group of a kind inside another. The steps of that sequence take their shares of a
-   count that the line states; where those are no whole beats, a lesson doesn't read the
-   side, and an answer given for it makes the group longer. An import, and a group that is
-   stored, have only the sides and not the line, so there the app's rule for a figure and its modifier
-   isn't asked, nor a correction of a side that the app read: a stored group doesn't say
-   how its line joined the sides. A line no side of which the app reads stays one
+   count that the line states for the side, or else for the group (*the maintainer
+   agreed*, 2 January 2027); where those are no whole beats, a lesson doesn't read the
+   side, and an answer given for it makes the group longer. An import, and a group that
+   is stored, have only the sides and not the line, so there the app's rule for a
+   figure and its modifier isn't asked, nor a correction of a side that the app read: a
+   stored group doesn't say how its line joined the sides. A line no side of which the app reads stays one
    text, as the maintainer decided before, and is asked about whole, also where a
    lesson would read a side of it. Steps of a sequence, a side the caller typed in
    the group itself, and a side that only says which way its dancers face aren't asked
