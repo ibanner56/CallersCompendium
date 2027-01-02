@@ -191,6 +191,40 @@ void main() {
       expect(outcome.lessonIds, {'larks zork'});
     });
 
+    test('make a line kept as text a figure and its modifier', () {
+      final outcome = recheck(
+        [importGap('long lines while larks zork', beats: 8)],
+        lessons: taught({
+          'larks zork': [
+            Figure(move: 'roll_away', params: const {'who': 'role1s'}),
+          ],
+        }),
+      );
+      expect(outcome.figures.single.isModifier, isTrue);
+      expect(outcome.figures.single.beats, 8);
+    });
+
+    test('correct a side of a line kept as text, beside one not read', () {
+      final lessons = taught({
+        'robins allemande left': [
+          Figure(
+            move: 'allemande',
+            params: const {'who': 'role2s', 'hand': 'right', 'travel': 1.0},
+          ),
+        ],
+      });
+      final outcome = recheck([
+        importGap('larks wibble while robins allemande left', beats: 8),
+      ], lessons: lessons);
+      final group = outcome.figures.single;
+      expect(group.isMeanwhile, isTrue);
+      expect(group.beats, 8);
+      expect(group.subFigures.first.isCustom, isTrue);
+      expect(group.subFigures.last.params['hand'], 'right');
+      expect(outcome.lessonIds, isNotEmpty);
+      expect(recheck(outcome.figures, lessons: lessons).upgradedCount, 0);
+    });
+
     test('keep a side that the caller corrected, and the rest is read', () {
       final stored = Figure.meanwhile(
         figures: [

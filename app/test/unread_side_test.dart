@@ -399,6 +399,64 @@ void main() {
     expect(_k('figure-0-why'), findsNothing);
   });
 
+  testWidgets('the answer can make the line a figure and its modifier', (
+    tester,
+  ) async {
+    final repos = await pumpLessonsEditor(tester);
+    await typeNewFigure(tester, '(8) long lines while larks zork');
+    await _answer(tester, _choose, [
+      Figure(move: 'roll_away', params: const {'who': 'role1s'}),
+    ]);
+    expect(_k('figure-0-why'), findsOneWidget);
+    // Typed again, and pasted, it is the same.
+    await typeNewFigure(tester, '(8) long lines while larks zork');
+    await _paste(tester, '(8) long lines while larks zork');
+    final figures = await saveLessonsDance(tester, repos);
+    expect(figures, hasLength(3));
+    for (final figure in figures) {
+      expect(figure.isModifier, isTrue);
+      expect(figure.beats, 8);
+      expect(_sides(figure), ['long_lines', 'roll_away']);
+    }
+  });
+
+  testWidgets(
+    'an answer as long as its side says keeps the count of the line',
+    (tester) async {
+      const line = 'robins zork (16) || larks swing (8)';
+      final repos = await pumpLessonsEditor(tester);
+      await typeNewFigure(tester, line);
+      await _answer(tester, _choose, [
+        Figure(move: 'swing', params: const {'who': 'partners', 'beats': 8}),
+        Figure(move: 'swing', params: const {'who': 'neighbors', 'beats': 8}),
+      ]);
+      await typeNewFigure(tester, line);
+      final figures = await saveLessonsDance(tester, repos);
+      expect(figures, hasLength(2));
+      for (final figure in figures) {
+        expect(figure.beats, 8);
+        expect(figure.subFigures.first.subFigures.map((f) => f.beats), [8, 8]);
+      }
+    },
+  );
+
+  testWidgets('a side that the caller corrected is read so in a typed line', (
+    tester,
+  ) async {
+    final repos = await pumpLessonsEditor(
+      tester,
+      lessons: {
+        'larks swing': [_star],
+      },
+    );
+    await typeNewFigure(tester, 'robins allemande left while larks swing');
+    expect(_choose, findsNothing);
+    final why = tester.widget<IconButton>(_k('figure-0-why'));
+    expect(why.tooltip, contains('larks swing'));
+    final group = (await saveLessonsDance(tester, repos)).single;
+    expect(_sides(group), ['allemande', 'star']);
+  });
+
   testWidgets('pasted text asks about the sides in its list', (tester) async {
     final repos = await pumpLessonsEditor(tester);
     await _paste(

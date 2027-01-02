@@ -169,7 +169,9 @@ const int maxReparseTextLength = 2000;
 /// where the dance came in an app file *(author's call)*. They read a side of a
 /// meanwhile that is still text too ([unreadSidesOf]), before and after the app's
 /// own reading of the line, but not a step of a sequence or what is in a group
-/// inside another, which the app asks nobody to explain *(author's call)*.
+/// inside another, which the app asks nobody to explain *(author's call)*. A side
+/// that the app reads is changed only in a line stored as one text, by a lesson that
+/// corrects it.
 ///
 /// With [justImported], for figures that an import has just read, nothing but the
 /// lessons is asked. A line that the caller explained with its very count then has
@@ -406,7 +408,10 @@ FigureReparseOutcome _reparseImportGapFigures(
 
     // [group], a meanwhile, with the sides that lessons read, how many those are,
     // and which are to stay unread, as [_readWithLessons] says.
-    ({Figure group, int count, Set<int> unread}) readSides(Figure group) {
+    ({Figure group, int count, Set<int> unread}) readSides(
+      Figure group, {
+      String? line,
+    }) {
       final sides = <int, Figure>{};
       final unread = <int>{};
       for (final (:side, :line) in unreadSidesOf(group)) {
@@ -421,7 +426,7 @@ FigureReparseOutcome _reparseImportGapFigures(
             ? null
             : figureOfSide(
                 read,
-                groupBeats: group.beats,
+                groupBeats: beatsOfSide(group, side),
                 taxonomy: taxonomy ?? contraTaxonomy,
               );
         if (figure == null ||
@@ -432,7 +437,7 @@ FigureReparseOutcome _reparseImportGapFigures(
         if (reading case final reading?) learnedFrom(reading);
       }
       return (
-        group: sides.isEmpty ? group : withSides(group, sides),
+        group: sides.isEmpty ? group : withSides(group, sides, line: line),
         count: sides.length,
         unread: unread,
       );
@@ -483,7 +488,10 @@ FigureReparseOutcome _reparseImportGapFigures(
     final read = result?.figure ?? sides.group;
     place([
       // A line that the app's own reader divides can leave a side to a lesson.
-      (figure.isContainer ? read : readSides(read).group).withMarksOf(figure),
+      (figure.isContainer
+              ? read
+              : readSides(read, line: _storedLine(figure)?.text).group)
+          .withMarksOf(figure),
     ]);
     upgraded += sides.count + (result?.count ?? 0);
   }
@@ -572,7 +580,20 @@ List<Figure>? _readWithLessons(
               startBeat: startBeat,
             ),
     );
-    if (leavesLineUnread(figures)) {
+    // With a side still text, it is the line's reading where the caller corrected
+    // another: nothing later has the text of that one.
+    final correctsSide =
+        learned != null &&
+        learned.taughtSides.entries.any(
+          (at) => at.value.any(
+            (side) => !leavesLineUnread([
+              ?builtIn(
+                line,
+              ).elementAtOrNull(at.key)?.subFigures.elementAtOrNull(side),
+            ]),
+          ),
+        );
+    if (leavesLineUnread(figures) && !correctsSide) {
       staysUnread |= !leavesLineUnread(builtIn(line));
       return null;
     }

@@ -1,0 +1,18 @@
+{
+  "id": "meanwhile-reading-order",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "In a line for figures danced at the same time, your corrections now come first, then the app's own rules, then your other rules. A correction for `robins allemande left` also changes `larks swing while robins allemande left`, and `long lines while larks zork` is long lines with a modifier once you have said that `larks zork` is a roll away."
+    ]
+  },
+  "core": {
+    "added": [
+      "`sidesOfLine`: the text of each side of a line for figures danced at the same time. `beatsOfSide`: how long the line says that a side lasts."
+    ],
+    "changed": [
+      "`LearnedWordings.resolve` reads a side as a lesson that corrects the app's reading of it says, and `withSides` takes the line, to make a figure and its modifier of a `while` line.",
+      "Several figures that a lesson gives a side with a count of its own share that count, and not the group's."
+    ]
+  }
+}

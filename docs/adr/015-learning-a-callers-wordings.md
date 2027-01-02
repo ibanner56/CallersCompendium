@@ -161,6 +161,9 @@ Figures on.
 
 ### 3.3 The order of reading
 
+The caller's corrections of the app's rules come first, then the app's rules, then
+the caller's other lessons (*the maintainer decided*, 2 January 2027). In steps:
+
 1. A line the caller explained.
 2. The same line with another count, or a pattern, from a lesson that
    **corrects** the app's own reading of its line.
@@ -180,7 +183,13 @@ all of it means (*author's call*). Where a line needs both another lesson and a
 shorthand for a compound or a figure of the caller's own, it stays text and is
 asked about.
 
-*Author's call.* A line the app already reads so keeps its reading, unless the
+A line for figures danced at the same time that no lesson reads is read a side at a
+time, and each side in this same order. The app's own rule for such a line then has
+its say of the sides: `long lines while larks zork` is a figure and its modifier once
+a lesson says that `larks zork` is a roll away, as the app reads `long lines while
+larks roll away`.
+
+A line the app already reads so keeps its reading, unless the
 caller has corrected one like it, or a figure like one of those in it (step 6).
 The alternative, lessons first, would let one careless lesson take over lines
 that were right.
@@ -390,15 +399,16 @@ files, and not to published sources (*the maintainer decided*, §8, question 2).
    after the other, and not about the whole line, since what the caller says then goes
    for that side in other lines, and as a line of its own. Lessons read such a side
    when the line is typed, pasted or imported, and in "Re-check unrecognized figures"
-   (`unreadSidesOf`). A side that the app reads by itself is left alone, even where a
-   lesson corrects a line like it; correcting the whole line does that. Several figures
+   (`unreadSidesOf`). A side that the app reads by itself is changed only by a
+   lesson that corrects a line like it (§3.3). Several figures
    on a side are a sequence there, and a meanwhile can't be on one, as the model has no
    group of a kind inside another. The steps of that sequence take their shares of a
-   count that the line states; where those are no whole beats, a lesson doesn't read the
-   side, and an answer given for it makes the group longer. The group stays a
-   meanwhile where the app would make `long lines while the larks roll away` a figure
-   and its modifier: a stored group doesn't say how its line joined the sides, so an
-   import couldn't do the same. A line no side of which the app reads stays one
+   count that the line states for the side, or else for the group (*the maintainer
+   agreed*, 2 January 2027); where those are no whole beats, a lesson doesn't read the
+   side, and an answer given for it makes the group longer. An import, and a group that
+   is stored, have only the sides and not the line, so there the app's rule for a
+   figure and its modifier isn't asked, nor a correction of a side that the app read: a
+   stored group doesn't say how its line joined the sides. A line no side of which the app reads stays one
    text, as the maintainer decided before, and is asked about whole, also where a
    lesson would read a side of it. Steps of a sequence, a side the caller typed in
    the group itself, and a side that only says which way its dancers face aren't asked

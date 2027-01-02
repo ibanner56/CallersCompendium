@@ -987,11 +987,12 @@ class _FigureListEditorState extends State<FigureListEditor> {
 
   /// How [side], the line of one that [draft] asks about, reads by now: as a
   /// lesson reads it, if one does and the group can have that, and the app's guess.
-  _WaitingSide _waitingSide(FigureDraft draft, String side) {
+  _WaitingSide _waitingSide(FigureDraft draft, UnreadSide unread) {
+    final side = unread.line;
     final lessons = WordingLessonsScope.maybeReadOf(
       context,
     )!.wordingsFor(BorrowedFiguresScope.danceFormReadOf(context)!);
-    final groupBeats = draft.beatsTouched ? draft.beats : 0;
+    final groupBeats = beatsOfSide(_withoutDerivedBeats(draft), unread.side);
     final known = _waitingSides[draft.readFrom!.reading] ??= {};
     final last = known[side];
     if (last != null &&
@@ -1031,10 +1032,13 @@ class _FigureListEditorState extends State<FigureListEditor> {
   }) {
     final from = draft.readFrom!;
     final reading = from.reading;
-    var group = withSides(_withoutDerivedBeats(draft), sides);
+    final stood = _withoutDerivedBeats(draft);
+    var group = withSides(stood, sides, line: reading.line);
     // They can last longer than the line says.
     if (group.beats > 0 &&
-        sides.values.any((side) => side.beats > group.beats)) {
+        sides.entries.any(
+          (side) => side.value.beats > beatsOfSide(stood, side.key),
+        )) {
       group = group.copyWith(params: {...group.params, 'beats': 0});
     }
     return LineReading(
@@ -1105,9 +1109,9 @@ class _FigureListEditorState extends State<FigureListEditor> {
       if (_unreadLineOf(draft) case final reading?) ...{
         if ((_waitingLine(reading).read != null) == read) (reading, null),
       } else
-        for (final (side: _, :line) in _unreadSidesOf(draft))
-          if ((_waitingSide(draft, line).figure != null) == read)
-            (draft.readFrom!.reading, line),
+        for (final unread in _unreadSidesOf(draft))
+          if ((_waitingSide(draft, unread).figure != null) == read)
+            (draft.readFrom!.reading, unread.line),
   };
 
   /// How [reading]'s line, which waits to be explained, reads by now.
@@ -1166,10 +1170,10 @@ class _FigureListEditorState extends State<FigureListEditor> {
     if (_unreadLineOf(draft) case final reading?) {
       return '$announcement ${UnreadLineNotice.message(_l10n, hasGuess: _waitingLine(reading).hasGuess)}';
     }
-    final side = _unreadSidesOf(draft).firstOrNull?.line;
+    final side = _unreadSidesOf(draft).firstOrNull;
     return side == null
         ? announcement
-        : '$announcement ${UnreadLineNotice.message(_l10n, side: _shown(side), hasGuess: _waitingSide(draft, side).guess != null)}';
+        : '$announcement ${UnreadLineNotice.message(_l10n, side: _shown(side.line), hasGuess: _waitingSide(draft, side).guess != null)}';
   }
 
   /// The beats that the app takes the unread [line] at [index] to state in a way
@@ -1304,7 +1308,10 @@ class _FigureListEditorState extends State<FigureListEditor> {
         : null;
     final guess = side == null
         ? waiting?.guess
-        : _waitingSide(asking!, side).guess;
+        : _waitingSide(
+            asking!,
+            _unreadSidesOf(asking).firstWhere((unread) => unread.line == side),
+          ).guess;
     final timing = context
         .getInheritedWidgetOfExactType<BarTimingScope>()
         ?.timing;
@@ -1350,18 +1357,20 @@ class _FigureListEditorState extends State<FigureListEditor> {
     final answered = <FigureDraft, LineReading>{};
     final rows = mounted ? _rowsOf(reading) : const <FigureDraft>[];
     if (side != null && rows.isNotEmpty) {
-      Figure? lasting(int beats) => figureOfSide(
-        answer.figures,
-        groupBeats: beats,
-        taxonomy: widget.taxonomy,
-      );
+      Figure? lasting(int beats) =>
+          figureOfSide(
+            answer.figures,
+            groupBeats: beats,
+            taxonomy: widget.taxonomy,
+          ) ??
+          (beats == 0 ? null : lasting(0));
       for (final row in rows) {
-        final figure =
-            (row.beatsTouched ? lasting(row.beats) : null) ?? lasting(0);
         final sides = {
-          if (figure != null)
-            for (final unread in _unreadSidesOf(row))
-              if (unread.line == side) unread.side: figure,
+          for (final unread in _unreadSidesOf(row))
+            if (unread.line == side)
+              unread.side: ?lasting(
+                beatsOfSide(_withoutDerivedBeats(row), unread.side),
+              ),
         };
         if (sides.isNotEmpty) {
           answered[row] = _readingWithSides(row, sides, lines: [side]);
@@ -1442,16 +1451,16 @@ class _FigureListEditorState extends State<FigureListEditor> {
       if (reading == null) {
         final sides = <int, Figure>{};
         final guesses = <LearnedReading>[];
-        for (final (:side, :line) in _unreadSidesOf(draft)) {
-          if (!asked.contains((draft.readFrom!.reading, line))) continue;
-          final waiting = _waitingSide(draft, line);
+        for (final unread in _unreadSidesOf(draft)) {
+          if (!asked.contains((draft.readFrom!.reading, unread.line))) continue;
+          final waiting = _waitingSide(draft, unread);
           if (waiting case (
             :final figure?,
             :final guess?,
             lessons: _,
             groupBeats: _,
           )) {
-            sides[side] = figure;
+            sides[unread.side] = figure;
             guesses.add(guess);
           }
         }
@@ -1953,7 +1962,8 @@ class _FigureListEditorState extends State<FigureListEditor> {
       final isCutCard = draft.id == _cutDraftId;
       final unread = _unreadLineOf(draft);
       // One at a time: the next is asked about once this one is answered.
-      final side = _unreadSidesOf(draft).firstOrNull?.line;
+      final firstSide = _unreadSidesOf(draft).firstOrNull;
+      final side = firstSide?.line;
       final reading = _readingOf(draft);
       return _FigureDraftCard(
         key: _key('card-${draft.id}'),
@@ -1980,7 +1990,7 @@ class _FigureListEditorState extends State<FigureListEditor> {
             ? UnreadLineNotice(
                 key: _key('unread-${draft.id}'),
                 side: _shown(side),
-                hasGuess: _waitingSide(draft, side).guess != null,
+                hasGuess: _waitingSide(draft, firstSide!).guess != null,
                 onChoose: () =>
                     _explainLine(draft.readFrom!.reading, side: side),
                 onSkip: () =>
