@@ -871,7 +871,9 @@ these per dance; [Write & edit dances](./authoring.md) covers them in context.
   the field below them. English phrase names (`A:2*8*2 + B:1*8*2`) go in the
   field; the rows are hidden for a default that has them, and dimmed while you
   type them.
-- **Starting figures** (none) — the figures a new dance begins with.
+- **Starting figures** (eight stand stills of 8 beats) — the figures a new dance
+  begins with. Clear the list for a blank dance. Figures you add to a new dance
+  [take the place of its stand stills](./authoring.md#fill-a-new-dance).
 - **Meanwhile defaults** and **Modifier defaults** (two stand stills of 8
   beats) — the figures used when you choose **Add meanwhile** or **Add
   modifier** while writing a dance. Clear the list to start with two blank

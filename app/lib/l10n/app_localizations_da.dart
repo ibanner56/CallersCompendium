@@ -3043,7 +3043,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsDefaultsStartingFiguresSubtitle =>
-      'De figurer en ny dans starter med. Standard er ingen. Kan redigeres per dans.';
+      'De figurer en ny dans starter med. Standard er otte stand still (8 taktslag hver); ryd for en blank ny dans. Kan redigeres per dans.';
 
   @override
   String get settingsDefaultsMoveDefaultsTitle => 'Bevægelsesstandarder';

@@ -566,7 +566,8 @@ String dancePhraseStructureRawFromStored(Object? stored) {
 /// Key used to persist the default starting-figures TEMPLATE for new dances
 /// (ROADMAP DD.2). Stored as a `figures_json` string (the same shape a dance's
 /// figures use — see [encodeFigures]/[decodeFigures]). Absent/non-string/empty/
-/// invalid ⇒ no figures (#1177); see [danceFiguresTemplateFromStored].
+/// invalid ⇒ [defaultNewDanceFigureTemplate]; see
+/// [danceFiguresTemplateFromStored].
 const String kDefaultDanceFiguresTemplateKey = 'default_dance_figures_template';
 
 /// Key used to persist the default side figures for a newly inserted meanwhile
@@ -579,12 +580,23 @@ const String kDefaultMeanwhileSideFiguresKey = 'default_meanwhile_side_figures';
 /// modifier container. Stored as a `figures_json` string.
 const String kDefaultModifierFiguresKey = 'default_modifier_figures';
 
+/// The figures a NEW dance begins with when the user has saved none (ROADMAP
+/// DD.2): ContraDB's new-dance template, EIGHT `stand_still` figures of 8 beats
+/// each. They hold places in the dance, which figures added to it take
+/// ([FigureDraft.isOpenPlace]).
+///
+/// Returns a fresh list on each call so callers can safely map it into mutable
+/// drafts without sharing state.
+List<Figure> defaultNewDanceFigureTemplate() => [
+  for (var i = 0; i < 8; i++)
+    Figure(move: standStillMove, params: const {'beats': 8}),
+];
+
 /// Resolves a persisted settings value into the starting-figures template.
 ///
-/// A valid `figures_json` string is decoded verbatim. `null`, a non-string, or
-/// an unparseable/garbage string gives no figures: rows are added by typing
-/// them, and placeholders would only have to be deleted first (#1177,
-/// decision D2).
+/// A valid `figures_json` string is decoded verbatim, `'[]'` included, which is
+/// a caller's choice of an empty start. `null`, a non-string, or an
+/// unparseable/garbage string gives [defaultNewDanceFigureTemplate].
 List<Figure> danceFiguresTemplateFromStored(Object? stored) {
   if (stored is String) {
     try {
@@ -592,10 +604,10 @@ List<Figure> danceFiguresTemplateFromStored(Object? stored) {
         stored,
       ).map(contraTaxonomy.normalizeFigureV35).toList(growable: false);
     } catch (_) {
-      // diagnostics: silent — empty/malformed JSON falls back to no figures
+      // diagnostics: silent — empty/malformed JSON falls back to the default template
     }
   }
-  return const [];
+  return defaultNewDanceFigureTemplate();
 }
 
 /// The safe fallback for a newly inserted meanwhile when no valid side
@@ -607,9 +619,9 @@ List<Figure> defaultMeanwhileSideFigures() => [
 
 /// Resolves the persisted meanwhile-side template for insertion.
 ///
-/// Unlike in [danceFiguresTemplateFromStored], a valid empty list differs from
-/// a missing one: it requests a blank two-side editor draft. Decoded entries
-/// must be ordinary figures and the list must fit the core meanwhile side cap.
+/// A valid empty list differs from a missing one: it requests a blank two-side
+/// editor draft. Decoded entries must be ordinary figures and the list must fit
+/// the core meanwhile side cap.
 List<Figure> meanwhileSideFiguresFromStored(Object? stored) {
   if (stored is String) {
     try {

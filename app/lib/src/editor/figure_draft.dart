@@ -21,6 +21,7 @@ class FigureDraft {
     this.beatsTouched = false,
     this.assumedSubject = false,
     this.enteredNew = false,
+    this.placeBeats,
     this.customOrigin = CustomOrigin.userEntered,
     this.uncounted = false,
     this.phraseLabel,
@@ -541,6 +542,56 @@ class FigureDraft {
   /// loaded unstated saves as it is. Never stored on the figure; kept across
   /// undo/redo, autosave and duplication.
   bool enteredNew;
+
+  /// The count of a stand still that a new dance started with, which only holds
+  /// a place in it; null for any other row. Never stored on the figure; kept
+  /// across undo/redo and autosave, and not copied to a duplicate, which the
+  /// caller made. See [isOpenPlace].
+  int? placeBeats;
+
+  /// Sets the count to [beats], the same time counted another way, which the
+  /// caller did not ask for of this row: a held place stays one, and a stand
+  /// still they changed can't become one by its new count.
+  void convertBeats(int beats) {
+    placeBeats = isOpenPlace ? beats : null;
+    params['beats'] = beats;
+  }
+
+  /// Whether this row is still just the place a new dance started with
+  /// ([placeBeats]), so a figure added to the dance can take it: once the caller
+  /// has given it a move, a count, a note, a mark or words of its own, it is a
+  /// figure they chose.
+  bool get isOpenPlace =>
+      placeBeats != null &&
+      beats == placeBeats &&
+      move == standStillMove &&
+      !enteredNew &&
+      !isContainerDraft &&
+      note.trim().isEmpty &&
+      !progression &&
+      !uncounted &&
+      phraseLabel == null &&
+      walkthroughOverride == null &&
+      wordingOverride == null &&
+      params.keys.every((key) => key == 'beats');
+
+  /// A row that only holds a place of [beats] in a new dance ([isOpenPlace]).
+  factory FigureDraft.openPlace(int beats) => FigureDraft(
+    move: standStillMove,
+    params: {'beats': beats},
+    beatsTouched: true,
+    placeBeats: beats,
+  );
+
+  /// The row a new dance starts with for [figure] of its starting figures: a
+  /// plain stand still only holds a place ([isOpenPlace]).
+  factory FigureDraft.fromStartingFigure(Figure figure) {
+    final draft = FigureDraft.fromFigure(figure);
+    final place = FigureDraft.openPlace(draft.beats);
+    return draft.beats > 0 && place.toFigure() == draft.toFigure()
+        ? place
+        : draft;
+  }
 
   /// How this figure originated when it is a [customMove] custom (see
   /// [CustomOrigin]). Carried through the editor so a custom figure produced by
@@ -1640,7 +1691,7 @@ FigureBarsRescale rescaleFigureBars(
   if (writes.isEmpty) return FigureBarsRescale.unchanged;
   for (final (draft, beats) in writes) {
     originals?.putIfAbsent(draft, () => draft.params['beats']! as int);
-    draft.params['beats'] = beats;
+    draft.convertBeats(beats);
   }
   return FigureBarsRescale.rescaled;
 }

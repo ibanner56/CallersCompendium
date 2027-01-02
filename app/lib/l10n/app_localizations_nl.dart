@@ -3062,7 +3062,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settingsDefaultsStartingFiguresSubtitle =>
-      'De figuren waarmee een nieuwe dans begint. Standaard geen. Aanpasbaar per dans.';
+      'De figuren waarmee een nieuwe dans begint. Standaard acht keer stilstaan (elk 8 tellen); maak leeg voor een lege nieuwe dans. Aanpasbaar per dans.';
 
   @override
   String get settingsDefaultsMoveDefaultsTitle =>

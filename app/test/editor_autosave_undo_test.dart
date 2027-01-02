@@ -22,6 +22,7 @@ import 'figures_support.dart';
 import 'support/dropdown.dart';
 import 'support/dance_editor_setup.dart';
 import 'support/l10n_harness.dart';
+import 'support/starting_figures.dart';
 import 'support/test_repositories.dart';
 import 'support/new_dance_draft.dart';
 
@@ -755,6 +756,7 @@ void main() {
       tester,
     ) async {
       final repos = openTestRepositories();
+      await clearStartingFigures(repos);
       await _pumpEditor(tester, repos);
 
       await tester.tap(find.byKey(const ValueKey('figure-add')));
@@ -1058,6 +1060,7 @@ void main() {
       'draft saved immediately after structural change (add figure)',
       (tester) async {
         final repos = openTestRepositories();
+        await clearStartingFigures(repos);
         await _pumpEditor(tester, repos);
 
         await tester.tap(find.byKey(const ValueKey('figure-add')));
@@ -1406,6 +1409,7 @@ void main() {
       tester,
     ) async {
       final repos = openTestRepositories();
+      await clearStartingFigures(repos);
       await _pumpEditor(tester, repos);
 
       // Add a figure row without selecting a move.

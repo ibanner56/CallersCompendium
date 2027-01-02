@@ -3069,7 +3069,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsDefaultsStartingFiguresSubtitle =>
-      'Die Figuren, mit denen ein neuer Tanz beginnt. Standardmäßig keine. Pro Tanz bearbeitbar.';
+      'Die Figuren, mit denen ein neuer Tanz beginnt. Standard sind acht „Stand still“ (je 8 Schläge); Liste leeren für einen neuen Tanz ohne Figuren. Pro Tanz bearbeitbar.';
 
   @override
   String get settingsDefaultsMoveDefaultsTitle => 'Bewegungsstandards';

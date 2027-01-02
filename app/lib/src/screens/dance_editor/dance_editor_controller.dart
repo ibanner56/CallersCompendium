@@ -1128,8 +1128,8 @@ class DanceEditorController extends ChangeNotifier {
         // diagnostics: silent — phrase structure default read failed; falls back to hardcoded standard.
       }
       // Seed the starting figures from the saved template (ROADMAP DD.2).
-      // Unset ⇒ no figures (#1177); a read/decode failure also leaves none
-      // rather than failing the editor load. This
+      // Unset ⇒ the default `stand_still × 8`; a read/decode failure also falls
+      // back to that default rather than failing the editor load. This
       // runs BEFORE the draft-restore check + initial undo snapshot below, so
       // the first render shows the template, the initial undo entry captures
       // it, and a restored autosaved draft still overrides it.
@@ -1137,9 +1137,12 @@ class DanceEditorController extends ChangeNotifier {
         final template = danceFiguresTemplateFromStored(
           await _repos.settings.get(kDefaultDanceFiguresTemplateKey),
         );
-        figureDrafts.addAll(template.map(FigureDraft.fromFigure));
+        figureDrafts.addAll(template.map(FigureDraft.fromStartingFigure));
       } catch (_) {
-        // diagnostics: silent — figures template read/decode failed; the dance starts with no figures, as with no template saved.
+        // diagnostics: silent — figures template read/decode failed; falls back to the default template, as with none saved.
+        figureDrafts.addAll(
+          defaultNewDanceFigureTemplate().map(FigureDraft.fromStartingFigure),
+        );
       }
       _renderDraftTextRecursively(figureDrafts);
     }
@@ -3069,7 +3072,66 @@ class DanceEditorController extends ChangeNotifier {
     _notify();
   }
 
-  /// Inserts a meanwhile draft at the end of the list, seeding its sides from
+  /// The first of the stand stills a new dance started with that still only
+  /// holds a place ([FigureDraft.isOpenPlace]): where a figure added to the dance
+  /// goes. Null when none is left, and it goes at the end.
+  FigureDraft? get nextOpenPlace =>
+      figureDrafts.where((draft) => draft.isOpenPlace).firstOrNull;
+
+  /// The rows that come before one added now ([nextOpenPlace]).
+  List<FigureDraft> get rowsBeforeAdded {
+    final place = nextOpenPlace;
+    return place == null
+        ? [...figureDrafts]
+        : figureDrafts.sublist(0, figureDrafts.indexOf(place));
+  }
+
+  /// Adds [rows], together and in order, where the first open place is
+  /// ([nextOpenPlace]), or at the end when there is none. They use up as many of
+  /// the open places, from the first, as their own beats fill; one they fill in
+  /// part stays with the beats left over, so the dance's count holds until the
+  /// places run out. [atLeastOne] uses up a whole place for a group that has no
+  /// count yet.
+  void _addRows(List<FigureDraft> rows, {bool atLeastOne = false}) {
+    final places = [
+      for (final draft in figureDrafts)
+        if (draft.isOpenPlace) draft,
+    ];
+    final at = places.isEmpty
+        ? figureDrafts.length
+        : figureDrafts.indexOf(places.first);
+    var beats = rows.fold(
+      0,
+      (sum, row) => sum + (row.uncounted || row.isLine ? 0 : row.beats),
+    );
+    if (atLeastOne && beats == 0 && places.isNotEmpty) {
+      beats = places.first.beats;
+    }
+    final used = <FigureDraft>[];
+    for (final place in places) {
+      if (beats <= 0) break;
+      used.add(place);
+      beats -= place.beats;
+    }
+    final left = beats < 0 ? FigureDraft.openPlace(-beats) : null;
+    // What is left of a place stays where the place was.
+    if (left != null) figureDrafts[figureDrafts.indexOf(used.last)] = left;
+    figureDrafts
+      ..removeWhere(used.contains)
+      ..insertAll(at, rows);
+  }
+
+  /// The list before and after **Add figures from text** last added to it, so
+  /// [replaceAppendedDrafts] can add the text again as it now reads.
+  ({List<FigureDraft> before, List<FigureDraft> after})? _lastAdded;
+
+  void _addFromText(List<FigureDraft> rows) {
+    final before = [...figureDrafts];
+    _addRows(rows);
+    _lastAdded = (before: before, after: [...figureDrafts]);
+  }
+
+  /// Inserts a meanwhile draft where an added figure goes ([_addRows]), seeding its sides from
   /// the current Defaults preference. A stored empty list deliberately becomes
   /// two blank editor sides; one configured side gets one blank companion so
   /// the draft remains editable without violating the core two-side invariant.
@@ -3096,7 +3158,7 @@ class DanceEditorController extends ChangeNotifier {
     group.params['beats'] = 0;
     group.syncContainerBeats();
     _renderDraftTextRecursively([group]);
-    figureDrafts.add(group);
+    _addRows([group], atLeastOne: true);
     recomputeWarnings();
     pushUndoNow();
     scheduleAutosave();
@@ -3127,7 +3189,7 @@ class DanceEditorController extends ChangeNotifier {
     group.params['beats'] = 0;
     group.syncContainerBeats();
     _renderDraftTextRecursively([group]);
-    figureDrafts.add(group);
+    _addRows([group], atLeastOne: true);
     recomputeWarnings();
     pushUndoNow();
     scheduleAutosave();
@@ -3140,7 +3202,7 @@ class DanceEditorController extends ChangeNotifier {
   Future<String?> addSequence() async {
     if (_disposed) return null;
     final group = FigureDraft(sequenceFigures: [FigureDraft(), FigureDraft()]);
-    figureDrafts.add(group);
+    _addRows([group], atLeastOne: true);
     recomputeWarnings();
     pushUndoNow();
     scheduleAutosave();
@@ -3343,14 +3405,19 @@ class DanceEditorController extends ChangeNotifier {
     _notify();
   }
 
-  /// Appends [drafts], already built (the **Add figures from text** sheet,
-  /// #2326), at the end of the figure list as one undo step. Returns false,
-  /// changing nothing, when [drafts] is empty.
-  bool appendFigureDrafts(List<FigureDraft> drafts) =>
-      placeShorthandDrafts(drafts);
+  /// Adds [drafts], already built (the **Add figures from text** sheet, #2326),
+  /// in the open places of a new dance and then at the end ([_addRows]), as one
+  /// undo step. Returns false, changing nothing, when [drafts] is empty.
+  bool appendFigureDrafts(List<FigureDraft> drafts) {
+    if (drafts.isEmpty) return false;
+    _addFromText(drafts);
+    _draftsPlaced();
+    return true;
+  }
 
   /// Puts [drafts] in the place of [rows], which [appendFigureDrafts] added for
-  /// the same text, as one undo step. Returns false, changing nothing, when any
+  /// the same text, as one undo step. They use up the open places their own
+  /// beats fill, which may not be those [rows] did. Returns false, changing nothing, when any
   /// of [rows] is no longer in the list or [drafts] is empty.
   bool replaceAppendedDrafts(List<FigureDraft> rows, List<FigureDraft> drafts) {
     if (_disposed ||
@@ -3359,10 +3426,20 @@ class DanceEditorController extends ChangeNotifier {
         !rows.every(figureDrafts.contains)) {
       return false;
     }
-    final index = figureDrafts.indexOf(rows.first);
-    figureDrafts
-      ..removeWhere(rows.contains)
-      ..insertAll(index, drafts);
+    final added = _lastAdded;
+    if (added != null &&
+        listEquals(added.after, figureDrafts) &&
+        rows.every((row) => !added.before.contains(row))) {
+      figureDrafts
+        ..clear()
+        ..addAll(added.before);
+      _addFromText(drafts);
+    } else {
+      final index = figureDrafts.indexOf(rows.first);
+      figureDrafts
+        ..removeWhere(rows.contains)
+        ..insertAll(index, drafts);
+    }
     _draftsPlaced();
     return true;
   }
@@ -3908,7 +3985,7 @@ class DanceEditorController extends ChangeNotifier {
       from = step.bars;
       originals = step.originals;
       for (final MapEntry(key: draft, value: beats) in originals.entries) {
-        draft.params['beats'] = beats;
+        draft.convertBeats(beats);
       }
     } else {
       from = left != null && listEquals(left.counts, counts)

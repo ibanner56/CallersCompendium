@@ -761,15 +761,15 @@ class DanceEditorForm extends StatelessWidget {
       _isOwnShorthandToken(text) ||
       _isOwnShorthandToken(splitShorthandCount(text)?.text ?? text);
 
-  /// Opens the **Add figures from text** sheet (#2326) and appends the rows
-  /// it returns, as one undo step. Then, if the app could not read some of the
+  /// Opens the **Add figures from text** sheet (#2326) and adds the rows it
+  /// returns ([DanceEditorController.appendFigureDrafts]), as one undo step. Then, if the app could not read some of the
   /// lines, asks whether to go through them (ADR-015 §5.2), and reads the text
-  /// again with what the caller says they mean, as another. Returns how many rows
-  /// were added.
-  Future<int> _addFromText(BuildContext context) async {
+  /// again with what the caller says they mean, as another. Returns the rows
+  /// added.
+  Future<List<FigureDraft>> _addFromText(BuildContext context) async {
     final navigator = Navigator.of(context);
     final form = controller.form;
-    final before = [...controller.figureDrafts];
+    final before = controller.rowsBeforeAdded;
     final customFigures = customFiguresShown(context);
     final taught = WordingLessonsScope.maybeReadOf(context);
     final _OwnReadings ownReadings = {};
@@ -798,10 +798,10 @@ class DanceEditorForm extends StatelessWidget {
       read: read,
       dropsPhraseLabels: !controller.offersNamedPhrases,
     );
-    if (added == null) return 0;
+    if (added == null) return const [];
     final rows = _rowsOf(added.reading);
-    if (!controller.appendFigureDrafts(rows)) return 0;
-    if (taught == null) return rows.length;
+    if (!controller.appendFigureDrafts(rows)) return const [];
+    if (taught == null) return rows;
     final uses = taught.uses();
     void markUsed(FigureTextReading reading) {
       for (final line in reading.lines) {
@@ -865,12 +865,12 @@ class DanceEditorForm extends StatelessWidget {
           );
         },
       );
-      if (!review.hasAnswers) return rows.length;
+      if (!review.hasAnswers) return rows;
       final reading = read(added.text, review: review);
       final again = _rowsOf(reading);
-      if (!controller.replaceAppendedDrafts(rows, again)) return rows.length;
+      if (!controller.replaceAppendedDrafts(rows, again)) return rows;
       markUsed(reading);
-      return again.length;
+      return again;
     } finally {
       review.dispose();
     }
@@ -1109,6 +1109,7 @@ class DanceEditorForm extends StatelessWidget {
                         moveParamDefaults: moveParamDefaults,
                         onChanged: controller.onFiguresChanged,
                         onAdd: controller.addFigure,
+                        nextOpenPlace: () => controller.nextOpenPlace,
                         onAddMeanwhile: controller.addMeanwhile,
                         onAddModifier: controller.addModifier,
                         onAddSequence: controller.addSequence,

@@ -677,6 +677,9 @@ taxonomy are unchanged.
     The Free-text entry switch is gone and free-text entry is always on, so
     `defaultNewDanceFigureTemplate` was removed with the off mode. A template
     the user saved still seeds a new dance.
+  - *Note added 2027-01-02:* the default is eight `stand_still` figures again, for
+    everyone. The maintainer had asked for the switch to go, not the stand
+    stills. Figures added to a new dance now take their places.
 
 - [x] DD.3 **Per-move figure-entry defaults** — user-configurable default
   parameter values applied when INSERTING a given move during dance entry,

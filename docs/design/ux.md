@@ -278,8 +278,17 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   asked for this on 29 December 2026. Before then free-text entry was a switch
   in Settings, off by default, and with it on Add figure opened a separate box
   for whole lines, with no move suggestions; the switch and the box are gone. A
-  new dance with no saved starting figures is empty, as it was with the switch
-  on (#1177). In the editors of a shorthand's and a combination's figures, and
+  new dance starts with eight stand stills of 8 beats unless the caller saved other
+  starting figures (the maintainer, 2 January 2027, undoing #3394's empty start,
+  which had carried #1177's rule for the switch over to everyone). They hold
+  places: added figures take the first ones left (the maintainer, the same
+  day). Add figure opens the first, and figures added as text, or a group, use up
+  as many as their beats fill, going in together where the first was. *(Agent's calls: a
+  place filled in part keeps the beats left over; a heading, comment or diagram
+  from the menu still goes at the end; a figure typed over a stand still replaces
+  that one only; and a stand still that the caller has changed, typed or
+  duplicated, or that is in a dance already saved, is a figure like any other, as
+  nothing tells it from one they meant.)* In the editors of a shorthand's and a combination's figures, and
   inside a group, a line is not read. There, too, Enter keeps text that is no
   name as typed, but in a combination, which holds no custom figure. Leaving a
   Move box without Enter (another box, Save, Undo, closing the row or the
@@ -299,7 +308,7 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   the mouse.
 - **From Title to the figures**: on a new dance, the Title field's keyboard
   action is Next, and it opens the first figure still to fill (a blank row
-  or a stand-still placeholder from the caller's starting figures) with its Move
+  or a stand-still placeholder from the starting figures) with its Move
   box focused, or adds the first figure. What follows Title on the page takes no typing (the setup
   panel's header, or a picker), so plain focus traversal would close a
   phone's keyboard under a Next key. The figures need not be built yet (the

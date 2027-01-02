@@ -156,6 +156,10 @@ bool isNewDanceEditorDraftKey(String key) {
 ///   a build before spans wrote `beatsTouched` on every sequence it loaded.
 ///   A build that ignores it counts the sequence's steps, as it always did.
 ///
+/// - per-figure `placeBeats` (a whole number, or omitted): the count of a stand
+///   still that only holds a place in a new dance ([FigureDraft.placeBeats]). A
+///   build that ignores it restores the stand still, and adds figures after it.
+///
 /// An older build does look for a new dance's draft under the shared key
 /// `editor_draft:new` only, so after a downgrade it does not
 /// offer a draft written under a per-editor key. The draft is
@@ -841,6 +845,11 @@ FigureDraftSnapshot _parseFigureDraftSnapshot(
     assumedSubject: m['assumedSubject'] == true,
     // Additive/tolerant (taxonomy v40): absent or non-bool → loaded, not new.
     enteredNew: m['enteredNew'] == true,
+    // Additive/tolerant: absent or not a number → a figure, not a held place.
+    placeBeats: switch (m['placeBeats']) {
+      final int beats => beats,
+      _ => null,
+    },
     // Additive/tolerant (#419): only the string 'importGap' flags a parser-gap
     // custom; any other/absent/garbage value decodes as the userEntered default.
     customOrigin: m['customOrigin'] == 'importGap'
@@ -921,6 +930,7 @@ Map<String, Object?> _figureDraftJson(
       'spanStated': true,
     if (draft.assumedSubject) 'assumedSubject': true,
     if (draft.enteredNew) 'enteredNew': true,
+    'placeBeats': ?draft.placeBeats,
     if (draft.customOrigin == CustomOrigin.importGap)
       'customOrigin': 'importGap',
     if (draft.uncounted) uncountedParam: true,

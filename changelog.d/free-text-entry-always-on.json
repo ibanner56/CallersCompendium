@@ -7,7 +7,7 @@
       "What you type in an empty figure in the dance editor is kept even if you don't press Enter, when you save or go on to something else. If the app closes before that, it isn't restored. On a computer, Ctrl-Enter (Cmd-Enter on a Mac) adds it and opens the next empty figure.",
       "Pressing Enter in a figure's Move box takes what you typed, and no longer picks the first suggestion for you. \"N swing\" used to become a meltdown swing. A move's full name is still that move, unless you have a shorthand with that name, which now comes first. Any other text is read as a line or kept as an unrecognized figure. To take a suggestion, choose it from the list, or press the down arrow until it is marked and then Enter.",
       "Figure shorthands always work in the dance editor, and you can always open them from Settings ▸ Dialect.",
-      "A new dance starts with no figures instead of eight stand stills. If you saved your own starting figures in Settings ▸ Defaults, a new dance still starts with those."
+      "If you had Free-text entry on, a new dance now starts with eight stand stills, as it does for everyone else. If you saved your own starting figures in Settings ▸ Defaults, it still starts with those, and clearing that list still gives you a blank dance."
     ],
     "removed": [
       "The Free-text entry switch in Settings ▸ Dialect is gone, because free-text entry is always on.",

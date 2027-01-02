@@ -219,12 +219,19 @@ void main() {
       expect(promenade.params, isNot(contains('dir')));
     });
 
-    test('gives no figures for "[]", null, non-string, empty and garbage '
-        '(#1177)', () {
-      for (final stored in ['[]', null, 7, '', 'not json', '{"move":"x"}']) {
+    test('gives no figures for "[]", which a caller chose', () {
+      expect(danceFiguresTemplateFromStored('[]'), isEmpty);
+    });
+
+    test('gives eight stand stills of eight beats for null, non-string, empty '
+        'and garbage', () {
+      for (final stored in [null, 7, '', 'not json', '{"move":"x"}']) {
         expect(
           danceFiguresTemplateFromStored(stored),
-          isEmpty,
+          List.filled(
+            8,
+            Figure(move: 'stand_still', params: const {'beats': 8}),
+          ),
           reason: '$stored',
         );
       }

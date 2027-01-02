@@ -90,6 +90,7 @@ class FigureListEditor extends StatefulWidget {
     this.barTimingOf,
     this.moveParamDefaults,
     this.onAddFromText,
+    this.nextOpenPlace,
     this.figureEntryController,
     this.pendingMoveTextController,
     this.onReplaceWithFreeText,
@@ -209,9 +210,14 @@ class FigureListEditor extends StatefulWidget {
   final void Function(int oldIndex, int newIndex)? onReorder;
 
   /// Opens the **Add figures from text** sheet (#2326) and resolves to the
-  /// number of rows it added at the end of the list (0 when it was closed
-  /// without adding). Null (the default) offers no such entry in the Add menu.
-  final Future<int> Function()? onAddFromText;
+  /// rows it added (none when it was closed without adding). Null (the default) offers no such entry in the Add menu.
+  final Future<List<FigureDraft>> Function()? onAddFromText;
+
+  /// The row that a figure added now takes the place of, which Add figure opens
+  /// instead of adding one: a stand still a new dance started with
+  /// ([FigureDraft.isOpenPlace]). Null when there is none, or for a list whose
+  /// stand stills are figures, as the starting figures in Settings are.
+  final FigureDraft? Function()? nextOpenPlace;
 
   /// Asked by the screen to open a figure's Move box, or start a new figure,
   /// as the caller moves on from the dance's Title. Null (the default) leaves
@@ -230,7 +236,7 @@ class FigureListEditor extends StatefulWidget {
   /// (issue #419): Enter on Move-box text that names no option, or is a
   /// shorthand ([MoveAutocomplete.onCustomSubmitted]), routes the line through the shared core parser ([parseFreeTextFigureEntry]) to here (#1177,
   /// decision D2) instead of making a stated custom figure. That is how a line
-  /// is typed into the blank row Add appends ([onAdd]), as into any other row.
+  /// is typed into the row Add opens ([onAdd], [nextOpenPlace]), as into any other row.
   /// A single typed line may yield more than one figure when it is a
   /// `;`-compound. Returns the number of figures accepted; 0 leaves the row as
   /// it was, and the line becomes a stated custom figure as it does in a list
@@ -753,33 +759,35 @@ class _FigureListEditorState extends State<FigureListEditor> {
     if (!widget.allowAdding) return;
     // The new row opens in place of the open one.
     _pendingMoveText.settle();
+    if (widget.nextOpenPlace?.call() case final place?) {
+      _startFigureEntry(place);
+      return;
+    }
     _openLastAfterAdd = true;
     widget.onAdd();
   }
 
   /// Opens the **Add figures from text** sheet (#2326) and, when it added
   /// rows, announces how many and brings the last of them into view.
-  Future<void> _addFromText(Future<int> Function() onAddFromText) async {
+  Future<void> _addFromText(
+    Future<List<FigureDraft>> Function() onAddFromText,
+  ) async {
     if (!widget.allowAdding) return;
     // A Move box with text in it is settled first, as any other Add does.
     _pendingMoveText.settle();
     final added = await onAddFromText();
-    if (!mounted || added <= 0) return;
-    final lines = widget.drafts.reversed
-        .take(added)
-        .where((draft) => draft.isLine)
-        .length;
+    if (!mounted || added.isEmpty) return;
+    final lines = added.where((draft) => draft.isLine).length;
     _announce(
       [
-        if (added > lines)
-          _l10n.danceEditorFreeTextFinishedAnnouncement(added - lines),
+        if (added.length > lines)
+          _l10n.danceEditorFreeTextFinishedAnnouncement(added.length - lines),
         if (lines > 0) _l10n.danceEditorTextLinesAddedAnnouncement(lines),
       ].join(' '),
     );
-    if (widget.drafts.isEmpty) return;
     // The menu item that opened the sheet has gone, so focus goes to the last
     // row added, as it goes to a new row from the other Add entries.
-    final lastId = widget.drafts.last.id;
+    final lastId = added.last.id;
     _ensureVisibleSoon(lastId);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _rowFocusNodes[lastId]?.requestFocus();
@@ -2625,7 +2633,8 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
       picked,
       widget.moveParamDefaults?[picked],
     );
-    if (widget.draft.move == moveId) return;
+    // A stand still chosen where one only held a place is a figure now.
+    if (widget.draft.move == moveId && !widget.draft.isOpenPlace) return;
     widget.draft.move = moveId;
     // Picking a move enters the figure: its required params must be stated
     // before the dance saves (taxonomy v40).

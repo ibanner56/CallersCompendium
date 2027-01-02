@@ -4619,7 +4619,7 @@ abstract class AppLocalizations {
   /// Explanation for the starting-figures default.
   ///
   /// In en, this message translates to:
-  /// **'The figures a new dance starts with. Defaults to none. Editable per dance.'**
+  /// **'The figures a new dance starts with. Defaults to eight stand stills (8 beats each); clear it for a blank new dance. Editable per dance.'**
   String get settingsDefaultsStartingFiguresSubtitle;
 
   /// Sub-heading for per-move default parameter overrides.
