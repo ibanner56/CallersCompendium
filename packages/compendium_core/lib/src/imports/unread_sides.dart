@@ -6,9 +6,12 @@ import '../model/figure.dart';
 import '../taxonomy/param_change_rules.dart' show canonicalBeatsFor;
 import '../taxonomy/taxonomy.dart';
 import 'borrowed_figure_reading.dart' show leavesLineUnread;
-import 'callersbox_figure_dialect.dart' show isTcbFacingStatement;
+import 'callersbox_figure_dialect.dart'
+    show hasTopLevelSeparator, isTcbFacingStatement, splitTopLevel;
+import 'figure_parser.dart' show splitTopLevelOnWord;
 import 'figure_text_scrub.dart';
 import 'reparse_custom_figures.dart' show unreadLineOf;
+import 'while_container.dart' show whileConnective, whileModifierContainer;
 
 /// A side of a meanwhile that an import or free-text entry couldn't read: which
 /// one it is, and its line, without a count, which is the group's.
@@ -100,31 +103,60 @@ Figure? _lasting(int beats, Figure group, Taxonomy taxonomy) {
   );
 }
 
-/// [group], a meanwhile, with the figures [read] as the sides they are keyed by
-/// ([figureOfSide]), which keep the count, the note, the progression and the
-/// walkthrough step that stood there.
-Figure withSides(Figure group, Map<int, Figure> read) => read.isEmpty
-    ? group
-    : group.copyWith(
-        params: {
-          ...group.params,
-          'figures': List<Figure>.unmodifiable([
-            for (final (i, side) in group.subFigures.indexed)
-              if (read[i] case final figure?)
-                figure.copyWith(
-                  params: side.beats > 0
-                      ? {...figure.params, 'beats': side.beats}
-                      : null,
-                  note: _joined(side.note, figure.note),
-                  progression: side.progression || figure.progression,
-                  walkthroughOverride:
-                      side.walkthroughOverride ?? figure.walkthroughOverride,
-                )
-              else
-                side,
-          ]),
-        },
-      );
+/// The text of each side of [line], without a count around it: one for figures danced
+/// at the same time, which `||` or a `while` joins. Empty for any other line.
+List<String> sidesOfLine(String line) => hasTopLevelSeparator(line, '||')
+    ? splitTopLevel(line, '||')
+    : splitTopLevelOnWord(line, whileConnective) ?? const [];
+
+/// [group], a meanwhile or a figure and its modifier, with the figures [read] as the
+/// sides they are keyed by ([figureOfSide]), which keep the count, the note, the
+/// progression and the walkthrough step that stood there. Those [corrected] take the
+/// place of what the app read there, and keep only the count.
+///
+/// Where [line], which the group was read from, joins two sides with a `while`, the
+/// app's own rule then says whether the second only changes how the first is danced
+/// ([whileModifierContainer]).
+Figure withSides(
+  Figure group,
+  Map<int, Figure> read, {
+  String? line,
+  Set<int> corrected = const {},
+}) {
+  if (read.isEmpty) return group;
+  final sides = [
+    for (final (i, side) in group.subFigures.indexed)
+      if (read[i] case final figure?)
+        _inPlaceOf(side, figure, countOnly: corrected.contains(i))
+      else
+        side,
+  ];
+  final joinedByWhile =
+      line != null &&
+      !hasTopLevelSeparator(line, '||') &&
+      sidesOfLine(line).isNotEmpty;
+  return group.copyWith(
+    move: !joinedByWhile
+        ? null
+        : whileModifierContainer(sides, beats: group.beats)?.move ??
+              meanwhileMove,
+    params: {...group.params, 'figures': List<Figure>.unmodifiable(sides)},
+  );
+}
+
+Figure _inPlaceOf(Figure side, Figure figure, {required bool countOnly}) {
+  final counted = side.beats > 0
+      ? figure.copyWith(params: {...figure.params, 'beats': side.beats})
+      : figure;
+  return countOnly
+      ? counted
+      : counted.copyWith(
+          note: _joined(side.note, figure.note),
+          progression: side.progression || figure.progression,
+          walkthroughOverride:
+              side.walkthroughOverride ?? figure.walkthroughOverride,
+        );
+}
 
 String? _joined(String? note, String? other) => switch ((note, other)) {
   (null || '', _) => other,

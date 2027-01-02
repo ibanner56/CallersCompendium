@@ -191,6 +191,19 @@ void main() {
       expect(outcome.lessonIds, {'larks zork'});
     });
 
+    test('make a line kept as text a figure and its modifier', () {
+      final outcome = recheck(
+        [importGap('long lines while larks zork', beats: 8)],
+        lessons: taught({
+          'larks zork': [
+            Figure(move: 'roll_away', params: const {'who': 'role1s'}),
+          ],
+        }),
+      );
+      expect(outcome.figures.single.isModifier, isTrue);
+      expect(outcome.figures.single.beats, 8);
+    });
+
     test('keep a side that the caller corrected, and the rest is read', () {
       final stored = Figure.meanwhile(
         figures: [

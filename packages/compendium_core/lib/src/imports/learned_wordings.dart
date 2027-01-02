@@ -854,9 +854,10 @@ class LearnedWordings {
   /// that has a shorthand neither [builtIn] nor [shorthands] knows, whose words
   /// they would take for the app's own.
   ///
-  /// Of a line for figures danced at the same time, each side that this leaves as
-  /// text is then read as a line of its own, where a lesson has a part in that
-  /// ([_withSidesRead]). Some may still be text.
+  /// A line for figures danced at the same time that no lesson reads is read a side
+  /// at a time, each in that same order: as a lesson that corrects [builtIn] says,
+  /// as [builtIn] read it there, or as any other lesson says ([_withSidesRead]). Some
+  /// may still be text.
   ///
   /// Where the caller has chosen to keep remarks, a line that none of this reads
   /// is read without the words in brackets that end it ([withoutRemark]), which
@@ -887,6 +888,7 @@ class LearnedWordings {
             inParts: inParts,
             mayKeepRemark: mayKeepRemark,
           ),
+          builtIn,
         );
     return withSidesRead(
       line,
@@ -1132,6 +1134,7 @@ class LearnedWordings {
     String line,
     ResolvedLine whole,
     ResolvedLine Function(String side) read,
+    List<Figure> Function(String line) builtIn,
   ) {
     final learned = whole.learned;
     final figures = [...whole.figures];
@@ -1153,8 +1156,20 @@ class LearnedWordings {
         sides[side] = figure;
         lessonIds.addAll(reading!.lessonIds);
       }
+      final corrected = learned == null && whole.figures.length == 1
+          ? _correctedSides(line, group, sides.keys.toSet(), read, builtIn)
+          : const <int, ({Figure figure, List<String> lessonIds})>{};
+      for (final MapEntry(key: side, :value) in corrected.entries) {
+        sides[side] = value.figure;
+        lessonIds.addAll(value.lessonIds);
+      }
       if (sides.isEmpty) continue;
-      figures[i] = withSides(group, sides);
+      figures[i] = withSides(
+        group,
+        sides,
+        line: line,
+        corrected: corrected.keys.toSet(),
+      );
       taughtSides[i] = sides.keys.toSet();
     }
     if (taughtSides.isEmpty) return whole;
@@ -1174,6 +1189,42 @@ class LearnedWordings {
         },
       ),
     );
+  }
+
+  /// The sides of [group], which the app's own reader made of [line], that it reads
+  /// in a way that the caller has corrected, but for those [taken].
+  Map<int, ({Figure figure, List<String> lessonIds})> _correctedSides(
+    String line,
+    Figure group,
+    Set<int> taken,
+    ResolvedLine Function(String side) read,
+    List<Figure> Function(String line) builtIn,
+  ) {
+    final texts = sidesOfLine(_splitCount(line).text);
+    if (group.isSequence || texts.length != group.subFigures.length) {
+      return const {};
+    }
+    final corrected = <int, ({Figure figure, List<String> lessonIds})>{};
+    for (final (i, text) in texts.indexed) {
+      if (taken.contains(i) || leavesLineUnread([group.subFigures[i]])) {
+        continue;
+      }
+      final learned = read(text).learned;
+      if (learned == null) continue;
+      final own = builtIn(text);
+      if (leavesLineUnread(own) ||
+          _sameMeaning(_taxonomy, own, learned.figures)) {
+        continue;
+      }
+      final figure = figureOfSide(
+        learned.figures,
+        groupBeats: group.beats,
+        taxonomy: _taxonomy,
+      );
+      if (figure == null) continue;
+      corrected[i] = (figure: figure, lessonIds: learned.lessonIds);
+    }
+    return corrected;
   }
 
   /// [resolve] but for reading a line in parts. With [likeOthers] false no

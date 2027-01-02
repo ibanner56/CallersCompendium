@@ -406,7 +406,10 @@ FigureReparseOutcome _reparseImportGapFigures(
 
     // [group], a meanwhile, with the sides that lessons read, how many those are,
     // and which are to stay unread, as [_readWithLessons] says.
-    ({Figure group, int count, Set<int> unread}) readSides(Figure group) {
+    ({Figure group, int count, Set<int> unread}) readSides(
+      Figure group, {
+      String? line,
+    }) {
       final sides = <int, Figure>{};
       final unread = <int>{};
       for (final (:side, :line) in unreadSidesOf(group)) {
@@ -432,7 +435,7 @@ FigureReparseOutcome _reparseImportGapFigures(
         if (reading case final reading?) learnedFrom(reading);
       }
       return (
-        group: sides.isEmpty ? group : withSides(group, sides),
+        group: sides.isEmpty ? group : withSides(group, sides, line: line),
         count: sides.length,
         unread: unread,
       );
@@ -483,7 +486,10 @@ FigureReparseOutcome _reparseImportGapFigures(
     final read = result?.figure ?? sides.group;
     place([
       // A line that the app's own reader divides can leave a side to a lesson.
-      (figure.isContainer ? read : readSides(read).group).withMarksOf(figure),
+      (figure.isContainer
+              ? read
+              : readSides(read, line: _storedLine(figure)?.text).group)
+          .withMarksOf(figure),
     ]);
     upgraded += sides.count + (result?.count ?? 0);
   }

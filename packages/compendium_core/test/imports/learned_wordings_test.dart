@@ -2394,15 +2394,94 @@ void main() {
       zork.leaves('larks zork while robins wibble');
     });
 
-    test('stay that where a side only changes how the other is danced', () {
-      // A stored group doesn't say what joined its sides, so an import can't tell.
+    test('are a figure and its modifier where the app has that rule', () {
+      const line = '(8) long lines while larks zork';
+      expect(
+        _builtIn(line.replaceFirst('zork', 'roll away')).single.isModifier,
+        isTrue,
+      );
       final rolls = _taught({
         'larks zork': [
           _picked('roll_away', {'who': 'role1s'}),
         ],
       });
-      final read = rolls.read('(8) long lines while larks zork');
-      expect(read.figures.single.isMeanwhile, isTrue);
+      final read = rolls.read(line);
+      final group = read.figures.single;
+      expect(group.isModifier, isTrue);
+      expect(group.beats, 8);
+      expect(group.subFigures.map((f) => f.move), ['long_lines', 'roll_away']);
+      expect(read.learned!.taughtSides, {
+        0: {1},
+      });
+      // Not with a `||`, the other way round, or for another figure.
+      for (final other in [
+        '(8) long lines || larks zork',
+        '(8) larks zork while long lines',
+      ]) {
+        expect(rolls.read(other).figures.single.isMeanwhile, isTrue);
+      }
+      expect(zork.read(line).figures.single.isMeanwhile, isTrue);
+    });
+
+    test('have a side as the caller corrected it, before the app reads it', () {
+      final corrects = _taught({
+        'robins allemande left': [_allemande('role2s', 'right', 1)],
+        'larks roll away': [_swing('role1s')],
+        // It says what the app does.
+        'larks swing': _builtIn('larks swing'),
+        'larks zork': [_swing('role1s')],
+      });
+      for (final (line, at) in [
+        ('(8) larks swing while robins allemande left', 1),
+        ('(8) robins allemande left || larks swing', 0),
+      ]) {
+        final read = corrects.read(line);
+        final group = read.figures.single;
+        expect(group.subFigures[at].params['hand'], 'right', reason: line);
+        expect(
+          group.subFigures[1 - at],
+          _builtIn(line).single.subFigures[1 - at],
+          reason: line,
+        );
+        expect(group.beats, 8);
+        expect(read.learned!.lessonIds, ['robins allemande left']);
+        expect(read.learned!.taughtSides, {
+          0: {at},
+        });
+      }
+      // Beside one that the app can't read, each in its turn.
+      final both = corrects.read('robins allemande left while larks zork');
+      expect(
+        both.learned!.lessonIds,
+        {'robins allemande left', 'larks zork'}.toList()
+          ..sort((a, b) => a.compareTo(b)),
+      );
+      expect(both.figures.single.subFigures.first.params['hand'], 'right');
+      // The modifier goes with what made the line one.
+      final swing = corrects.read('long lines while larks roll away');
+      expect(swing.figures.single.isMeanwhile, isTrue);
+      // A lesson that corrects nothing leaves the line to the app.
+      expect(corrects.read('larks swing while robins swing').learned, isNull);
+      // So does one for the whole line: it has said what the sides are.
+      final whole = _taught({
+        'robins allemande left': [_allemande('role2s', 'right', 1)],
+        'larks swing while robins allemande left': _builtIn(
+          'larks allemande right while robins allemande left',
+        ),
+      }).read('larks swing while robins allemande left');
+      expect(whole.figures.single.subFigures.last.params['hand'], 'left');
+    });
+
+    test('have no note of what the app read on a corrected side', () {
+      const line = 'larks swing while robins allemande left gently';
+      final own = _builtIn('robins allemande left gently').single;
+      final read = _taught({
+        'robins allemande left gently': [_allemande('role2s', 'right', 1)],
+      }).read(line);
+      expect(own.note, isNotEmpty);
+      final side = read.figures.single.subFigures.last;
+      expect(side.params['hand'], 'right');
+      expect(side.note ?? '', isEmpty);
     });
 
     test('are read beside another figure, or a shorthand', () {

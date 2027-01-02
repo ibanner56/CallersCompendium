@@ -1476,7 +1476,8 @@ whether you changed the match or not.
 - A line the app reads by itself keeps its reading, unless you
   [correct it](#see-why-a-line-was-read-that-way) or one like it. If your
   correction leaves something open for the similar line, the app's own reading
-  stays there. One of your
+  stays there. A correction also goes for one side of a line for figures danced at
+  the same time. One of your
   [shorthands](#figure-shorthands) always keeps the meaning you gave it, as a line
   or as one figure of it. Only a rule for the whole line comes before a shorthand
   in it.
