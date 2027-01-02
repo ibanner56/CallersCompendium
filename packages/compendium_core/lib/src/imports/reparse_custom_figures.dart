@@ -169,7 +169,9 @@ const int maxReparseTextLength = 2000;
 /// where the dance came in an app file *(author's call)*. They read a side of a
 /// meanwhile that is still text too ([unreadSidesOf]), before and after the app's
 /// own reading of the line, but not a step of a sequence or what is in a group
-/// inside another, which the app asks nobody to explain *(author's call)*.
+/// inside another, which the app asks nobody to explain *(author's call)*. A side
+/// that the app reads is changed only in a line stored as one text, by a lesson that
+/// corrects it.
 ///
 /// With [justImported], for figures that an import has just read, nothing but the
 /// lessons is asked. A line that the caller explained with its very count then has

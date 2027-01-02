@@ -1143,7 +1143,14 @@ class LearnedWordings {
 
   /// [whole], what the line [line] was read as, with the sides of its meanwhiles that
   /// are still text as [read] reads them by themselves, where a lesson has a part in
-  /// that.
+  /// that. It also replaces each side that the app's own reader read in a way that a
+  /// lesson corrects ([_correctedSides]), where that reader read all of the line by itself or
+  /// with the caller's abbreviations spelled out. Such a group can then become a figure
+  /// and its modifier, or stop being one ([withSides]).
+  ///
+  /// [readByApp] is how the app's own reader reads a side. It is null where none is
+  /// to be corrected: in a line that is, or has between its semicolons, a shorthand,
+  /// which means what the caller made it for, and where a line isn't read in parts.
   ResolvedLine _withSidesRead(
     String line,
     ResolvedLine whole,

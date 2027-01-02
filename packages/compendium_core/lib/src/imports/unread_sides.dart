@@ -1,5 +1,5 @@
-/// The sides of a meanwhile that are still text, and what a caller's lesson for
-/// one puts in its place (ADR-015 §5).
+/// The sides of a meanwhile that are still text, or that the caller corrected, and
+/// what a caller's lesson for one puts in its place (ADR-015 §3.3 and §5).
 library;
 
 import '../model/figure.dart';
