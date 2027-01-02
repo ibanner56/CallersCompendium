@@ -3019,7 +3019,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsDefaultsStartingFiguresSubtitle =>
-      'The figures a new dance starts with. Defaults to none. Editable per dance.';
+      'The figures a new dance starts with. Defaults to eight stand stills (8 beats each); clear it for a blank new dance. Editable per dance.';
 
   @override
   String get settingsDefaultsMoveDefaultsTitle => 'Move defaults';

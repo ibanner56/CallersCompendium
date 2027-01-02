@@ -577,6 +577,7 @@ void main() {
     tester,
   ) async {
     final repos = openTestRepositories();
+    await clearStartingFigures(repos);
     final settings = _SnippetSettings(repos.db);
     final snippets = WalkthroughSnippetLibraryController(settings);
     addTearDown(snippets.dispose);
@@ -2241,6 +2242,7 @@ void main() {
     tester,
   ) async {
     final repos = openTestRepositories();
+    await clearStartingFigures(repos);
     await _pumpEditor(tester, repos);
 
     await tester.enterText(find.byKey(const ValueKey('title-field')), 'Swung');
@@ -2278,6 +2280,7 @@ void main() {
   testWidgets('a pass entered without who and where does not save until they '
       'are chosen (taxonomy v40)', (tester) async {
     final repos = openTestRepositories();
+    await clearStartingFigures(repos);
     await _pumpEditor(tester, repos);
 
     await tester.enterText(find.byKey(const ValueKey('title-field')), 'Pass');
@@ -2346,6 +2349,7 @@ void main() {
 
   testWidgets('a custom figure persists on save', (tester) async {
     final repos = openTestRepositories();
+    await clearStartingFigures(repos);
     await _pumpEditor(tester, repos);
 
     await tester.enterText(find.byKey(const ValueKey('title-field')), 'Custom');
@@ -5883,9 +5887,10 @@ void main() {
   });
 
   // Decision D2 on #1177 (Isaac, orchestration session, 2026-10-16): with
-  // free-text entry, which is always on now, a new dance starts empty and
-  // Enter on unmatched text in an existing row's Move box runs the free-text
-  // parser.
+  // free-text entry, which is always on now, Enter on unmatched text in an
+  // existing row's Move box runs the free-text parser. Its other half, that a
+  // new dance then starts empty, went with the switch: a new dance starts with
+  // eight stand stills for everyone (the maintainer, 2 January 2027).
   group('free-text entry on existing rows and new dances (#1177)', () {
     Future<void> submitInMoveBox(
       WidgetTester tester,
@@ -5925,19 +5930,20 @@ void main() {
       ),
     );
 
-    testWidgets('a new dance with no saved template starts with no figures', (
-      tester,
-    ) async {
-      final repos = openTestRepositories();
-      await _pumpEditor(tester, repos);
+    testWidgets(
+      'a new dance with no saved template starts with eight stand stills',
+      (tester) async {
+        final repos = openTestRepositories();
+        await _pumpEditor(tester, repos);
 
-      await tester.enterText(
-        find.byKey(const ValueKey('title-field')),
-        'Typed Dance',
-      );
-      final saved = await saveAndRead(tester, repos);
-      expect(saved, isEmpty);
-    });
+        await tester.enterText(
+          find.byKey(const ValueKey('title-field')),
+          'Typed Dance',
+        );
+        final saved = await saveAndRead(tester, repos);
+        expect(saved, standStills(8));
+      },
+    );
 
     testWidgets('a saved starting template still seeds a new dance', (
       tester,
@@ -6092,6 +6098,7 @@ void main() {
       'a whole line reads it and closes the sheet',
       (tester) async {
         final repos = openTestRepositories();
+        await clearStartingFigures(repos);
         await pumpOnPhone(tester, repos);
         await tester.enterText(
           find.byKey(const ValueKey('title-field')),
@@ -6322,6 +6329,7 @@ void main() {
 
       testWidgets('one Undo takes the line back', (tester) async {
         final repos = openTestRepositories();
+        await clearStartingFigures(repos);
         await _pumpEditor(tester, repos);
         await typeNewFigure(tester, 'N swing');
         final summary = find.byKey(const ValueKey('figure-0-summary'));
@@ -6732,6 +6740,7 @@ void main() {
       tester,
     ) async {
       final repos = openTestRepositories();
+      await clearStartingFigures(repos);
       await repos.settings.set(kFreeTextEntryKey, false);
       await _pumpEditor(tester, repos);
       expect(find.textContaining('or type a whole line'), findsOneWidget);
@@ -6756,6 +6765,7 @@ void main() {
       tester,
     ) async {
       final repos = openTestRepositories();
+      await clearStartingFigures(repos);
       // Configure a per-move default: circle goes right (default is left).
       await repos.settings.set(
         kDefaultMoveParamOverridesKey,

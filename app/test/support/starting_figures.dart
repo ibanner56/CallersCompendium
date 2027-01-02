@@ -9,7 +9,7 @@ List<Figure> standStills(int count) => [
 ];
 
 /// Saves [count] stand stills as the starting figures, so a new dance opens
-/// with that many rows. With none saved it opens with no figures.
+/// with that many rows. With nothing saved it opens with eight.
 Future<void> saveStandStillStartingFigures(
   CompendiumRepositories repos, {
   int count = 8,
@@ -17,3 +17,8 @@ Future<void> saveStandStillStartingFigures(
   kDefaultDanceFiguresTemplateKey,
   encodeFigures(standStills(count)),
 );
+
+/// Clears the starting figures, as a caller can in Settings, so a new dance opens
+/// with none: for a test that is not about the stand stills it has otherwise.
+Future<void> clearStartingFigures(CompendiumRepositories repos) =>
+    saveStandStillStartingFigures(repos, count: 0);

@@ -15,6 +15,7 @@ import 'package:compendium_app/src/screens/dance_editor/dance_editor_controller.
 
 import 'support/fake_clock.dart';
 import 'support/figure_lines.dart';
+import 'support/starting_figures.dart';
 import 'support/test_repositories.dart';
 import 'support/new_dance_draft.dart';
 import 'figures_support.dart';
@@ -3522,6 +3523,7 @@ void main() {
   group('meanwhile grouping (#590/#593)', () {
     test('addMeanwhile seeds configured side defaults', () async {
       final repos = openTestRepositories();
+      await clearStartingFigures(repos);
       await repos.settings.set(
         kDefaultMeanwhileSideFiguresKey,
         encodeFigures([
@@ -3549,6 +3551,7 @@ void main() {
       'addMeanwhile keeps an empty preference in editor-only draft state',
       () async {
         final repos = openTestRepositories();
+        await clearStartingFigures(repos);
         await repos.settings.set(kDefaultMeanwhileSideFiguresKey, '[]');
         final controller = await newDanceController(repos);
         addTearDown(controller.dispose);
@@ -4412,7 +4415,7 @@ void main() {
     });
   });
 
-  group('new-dance starting figures (#1177)', () {
+  group('new-dance starting figures', () {
     Future<DanceEditorController> load(CompendiumRepositories repos) async {
       final controller = DanceEditorController(
         repositories: repos,
@@ -4425,30 +4428,36 @@ void main() {
       return controller;
     }
 
-    test('with no saved template: no figures', () async {
-      final controller = await load(openTestRepositories());
-      expect(controller.figureDrafts, isEmpty);
+    void expectEightStandStills(DanceEditorController controller) => expect([
+      for (final row in controller.figureDrafts) (row.move, row.beats),
+    ], List.filled(8, ('stand_still', 8)));
+
+    test('with no saved template: eight stand stills', () async {
+      expectEightStandStills(await load(openTestRepositories()));
     });
 
     test(
       'a stored "Free-text entry" switch, on or off, changes nothing',
       () async {
-        // Older versions stored it, and with it off a new dance began with eight
-        // stand stills.
+        // Older versions stored it, and with it on a new dance began empty.
         for (final stored in [true, false]) {
           final repos = openTestRepositories();
           await repos.settings.set(kFreeTextEntryKey, stored);
-          final controller = await load(repos);
-          expect(controller.figureDrafts, isEmpty, reason: 'stored $stored');
+          expectEightStandStills(await load(repos));
         }
       },
     );
 
-    test('with an unreadable template: no figures', () async {
+    test('with an unreadable template: eight stand stills', () async {
       final repos = openTestRepositories();
       await repos.settings.set(kDefaultDanceFiguresTemplateKey, 'not json');
-      final controller = await load(repos);
-      expect(controller.figureDrafts, isEmpty);
+      expectEightStandStills(await load(repos));
+    });
+
+    test('with a cleared template: no figures', () async {
+      final repos = openTestRepositories();
+      await clearStartingFigures(repos);
+      expect((await load(repos)).figureDrafts, isEmpty);
     });
 
     test('with a saved template: the template', () async {

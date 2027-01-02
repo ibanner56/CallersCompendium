@@ -3764,7 +3764,7 @@
   "@settingsDefaultsStartingFiguresTitle": {
     "description": "Sub-heading for the figures a new dance starts with."
   },
-  "settingsDefaultsStartingFiguresSubtitle": "The figures a new dance starts with. Defaults to none. Editable per dance.",
+  "settingsDefaultsStartingFiguresSubtitle": "The figures a new dance starts with. Defaults to eight stand stills (8 beats each); clear it for a blank new dance. Editable per dance.",
   "@settingsDefaultsStartingFiguresSubtitle": {
     "description": "Explanation for the starting-figures default."
   },

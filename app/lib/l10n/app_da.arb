@@ -3000,9 +3000,9 @@
   "@settingsDefaultsStartingFiguresTitle": {
     "x-sourceSha256": "1bffd9755117239ce75f839aff4265a5f9298efeea26aaa9f1986fbfc25de14f"
   },
-  "settingsDefaultsStartingFiguresSubtitle": "De figurer en ny dans starter med. Standard er ingen. Kan redigeres per dans.",
+  "settingsDefaultsStartingFiguresSubtitle": "De figurer en ny dans starter med. Standard er otte stand still (8 taktslag hver); ryd for en blank ny dans. Kan redigeres per dans.",
   "@settingsDefaultsStartingFiguresSubtitle": {
-    "x-sourceSha256": "bca4d5430a1200c725648b602f0b1178e3226061736cfebf57bc557fc4eea535"
+    "x-sourceSha256": "b38f22fe1f7e77b6d2e03290dee558ac9f06791b865add6fb36894e54a902bcf"
   },
   "settingsDefaultsMoveDefaultsTitle": "Bevægelsesstandarder",
   "@settingsDefaultsMoveDefaultsTitle": {

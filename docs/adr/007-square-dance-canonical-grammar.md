@@ -295,8 +295,6 @@ not.
   as another form's figure in an ECD dance, and will in a square dance once
   squares have a taxonomy
   ([display_defaults.dart](../../app/lib/src/data/display_defaults.dart)).
-  *(Since 29 December 2026 the app has no such template: a new dance starts
-  with no figures unless the user saved starting figures.)*
 - Dialect move wordings are keyed by move ID (`kMoveWordingBranchKeys` in
   [dialect.dart](../../packages/compendium_core/lib/src/dialect/dialect.dart)
   has a `promenade` entry).

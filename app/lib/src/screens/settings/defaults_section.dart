@@ -182,16 +182,19 @@ class _DefaultsSectionState extends State<DefaultsSection> {
   bool _defaultDancePhraseUserSet = false;
 
   /// Default starting-figures template for NEW dances (ROADMAP DD.2). Held as a
-  /// live [FigureDraft] list driving the embedded [FigureListEditor]. Empty,
-  /// what a new dance starts with when no template is saved (#1177), until
-  /// [_ensureDefaultsLoaded] puts the saved template in, unless the user has
-  /// already edited it (guard below).
-  final List<FigureDraft> _defaultDanceFigureDrafts = [];
+  /// live [FigureDraft] list driving the embedded [FigureListEditor]. The default
+  /// `stand_still × 8`, what a new dance starts with when no template is saved,
+  /// until [_ensureDefaultsLoaded] puts the saved template in, unless the user
+  /// has already edited it (guard below).
+  final List<FigureDraft> _defaultDanceFigureDrafts = [
+    for (final figure in defaultNewDanceFigureTemplate())
+      FigureDraft.fromFigure(figure),
+  ];
   bool _defaultDanceFiguresUserSet = false;
 
   /// Default ordinary side figures for a newly inserted meanwhile container
-  /// (issue #1197). Unlike the starting-figures template, an empty list is a
-  /// deliberate setting and is therefore preserved as empty.
+  /// (issue #1197). An empty list is a deliberate setting and is therefore
+  /// preserved as empty.
   final List<FigureDraft> _defaultMeanwhileSideDrafts = [
     for (final figure in defaultMeanwhileSideFigures())
       FigureDraft.fromFigure(figure),

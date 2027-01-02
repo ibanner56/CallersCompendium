@@ -3096,7 +3096,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsDefaultsStartingFiguresSubtitle =>
-      'Les figures avec lesquelles une nouvelle danse commence. Aucune par défaut. Modifiable par danse.';
+      'Les figures avec lesquelles une nouvelle danse commence. Par défaut : huit stand still (8 temps chacun) ; effacez pour une nouvelle danse vierge. Modifiable par danse.';
 
   @override
   String get settingsDefaultsMoveDefaultsTitle =>

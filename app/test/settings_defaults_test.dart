@@ -2054,7 +2054,9 @@ void main() {
     );
   });
 
-  testWidgets('Starting-figures editor starts with no figures', (tester) async {
+  testWidgets('Starting-figures editor starts with eight stand stills', (
+    tester,
+  ) async {
     final repos = openTestRepositories();
     await _pumpDefaults(tester, repos);
     await tester.binding.setSurfaceSize(const Size(1200, 6400));
@@ -2062,8 +2064,9 @@ void main() {
 
     expect(find.text('Starting figures'), findsOneWidget);
     expect(find.byKey(const ValueKey('figure-add')), findsOneWidget);
-    // Unset, a new dance starts with no figures, so none are listed.
-    expect(find.byKey(const ValueKey('figure-0-summary')), findsNothing);
+    // Unset, a new dance starts with eight stand stills, so those are listed.
+    expect(find.byKey(const ValueKey('figure-7-summary')), findsOneWidget);
+    expect(find.byKey(const ValueKey('figure-8-summary')), findsNothing);
   });
 
   testWidgets(
@@ -3021,15 +3024,15 @@ void main() {
       expect(stored.single.move, 'swing');
     });
 
-    testWidgets('with no template saved, the editor shows the empty start a '
-        'new dance gets (#1177)', (tester) async {
+    testWidgets('with no template saved, the editor shows the stand stills a '
+        'new dance gets', (tester) async {
       final repos = openTestRepositories();
 
       await _pumpDefaults(tester, repos);
       await tester.binding.setSurfaceSize(const Size(1200, 6400));
       await tester.pumpAndSettle();
 
-      expect(find.byKey(const ValueKey('figure-0-summary')), findsNothing);
+      expect(find.byKey(const ValueKey('figure-7-summary')), findsOneWidget);
       // Showing the default is not choosing it: nothing is persisted.
       expect(
         await repos.settings.contains(kDefaultDanceFiguresTemplateKey),
@@ -3761,18 +3764,19 @@ void main() {
             edit: (tester) async {
               await typeNewFigure(tester, 'neighbors swing');
             },
-            // Only the typed figure; the late read would have replaced it with
-            // the two stored ones.
+            // The typed figure after the eight stand stills, which Add figure
+            // leaves alone here; the late read would have replaced them all
+            // with the two stored ones.
             expectEdited: (tester) {
               expect(
                 find.descendant(
-                  of: find.byKey(const ValueKey('figure-0-summary')),
+                  of: find.byKey(const ValueKey('figure-8-summary')),
                   matching: find.textContaining('swing', findRichText: true),
                 ),
                 findsOneWidget,
               );
               expect(
-                find.byKey(const ValueKey('figure-1-summary')),
+                find.byKey(const ValueKey('figure-9-summary')),
                 findsNothing,
               );
             },
@@ -3954,10 +3958,10 @@ void main() {
             .initialValue,
         Progression.single,
       );
-      // The pre-seeded templates survive a failed read: no starting figures,
+      // The pre-seeded templates survive a failed read: eight starting figures,
       // two sides and two modifier figures.
       expect(find.byKey(const ValueKey('figure-add')), findsOneWidget);
-      expect(find.byKey(const ValueKey('figure-0-summary')), findsNothing);
+      expect(find.byKey(const ValueKey('figure-7-summary')), findsOneWidget);
       expect(
         find.byKey(const ValueKey('meanwhile-side-1-summary')),
         findsOneWidget,

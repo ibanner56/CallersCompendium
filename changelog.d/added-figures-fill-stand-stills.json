@@ -1,0 +1,9 @@
+{
+  "id": "added-figures-fill-stand-stills",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "Figures you add to a new dance take the place of the stand stills it starts with, instead of going after them. Before, pasting a whole dance into Add figures from text gave 128 beats, with eight stand stills to delete. Your figures now use up as many stand stills as their beats fill, from the top, and the rest stay. Add figure opens the first one that is left. A stand still you have changed or typed yourself is never replaced."
+    ]
+  }
+}

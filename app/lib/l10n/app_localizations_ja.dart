@@ -2903,7 +2903,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsDefaultsStartingFiguresSubtitle =>
-      '新しいダンスの開始フィギュアです。既定ではなしです。ダンスごとに編集できます。';
+      '新しいダンスの開始フィギュアです。既定では「stand still」8つ（各8拍）です。空の新しいダンスにするにはクリアしてください。ダンスごとに編集できます。';
 
   @override
   String get settingsDefaultsMoveDefaultsTitle => 'ムーブの既定値';

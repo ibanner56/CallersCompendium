@@ -20,6 +20,7 @@ class FigureDraftSnapshot {
     this.beatsTouched = false,
     this.assumedSubject = false,
     this.enteredNew = false,
+    this.placeBeats,
     this.customOrigin = CustomOrigin.userEntered,
     this.uncounted = false,
     this.phraseLabel,
@@ -43,6 +44,7 @@ class FigureDraftSnapshot {
         beatsTouched: draft.beatsTouched,
         assumedSubject: draft.assumedSubject,
         enteredNew: draft.enteredNew,
+        placeBeats: draft.placeBeats,
         customOrigin: draft.customOrigin,
         uncounted: draft.uncounted,
         phraseLabel: draft.phraseLabel,
@@ -88,6 +90,10 @@ class FigureDraftSnapshot {
   /// [FigureDraft.enteredNew], preserved across undo/redo and autosave so a
   /// figure entered in this edit still has to state its required params.
   final bool enteredNew;
+
+  /// [FigureDraft.placeBeats], preserved across undo/redo and autosave so a
+  /// figure added after either still takes the place.
+  final int? placeBeats;
 
   /// How the figure originated when it is a custom (see [CustomOrigin]);
   /// preserved across undo/redo and autosave so a free-text/import parser-gap
@@ -141,6 +147,7 @@ class FigureDraftSnapshot {
     beatsTouched: beatsTouched,
     assumedSubject: assumedSubject,
     enteredNew: enteredNew,
+    placeBeats: placeBeats,
     customOrigin: customOrigin,
     uncounted: uncounted,
     phraseLabel: phraseLabel,

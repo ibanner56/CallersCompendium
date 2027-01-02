@@ -25,8 +25,10 @@ There are three ways in:
 
 - **New dance**, from your [collection](./glossary.md#collection) — starts a new
   dance with your
-  [starting figures](#start-new-dances-the-way-you-work), or with none if you
-  haven't saved any. The screen is titled **New dance**.
+  [starting figures](#start-new-dances-the-way-you-work): eight stand stills of
+  eight beats unless you change them. Each holds a place for a figure, and
+  [the figures you add take those places](#fill-a-new-dance). The screen is titled
+  **New dance**.
 - **Edit**, from a dance's detail view — opens that dance. The screen is titled
   **Edit dance**.
 - **Import and edit**, on a row in the [import review](./imports.md) list — brings
@@ -62,7 +64,8 @@ keyboard, press Space or Enter on the button and focus
 lands on **Add figure**. Press Enter to choose it, use the up and down arrow keys
 to reach the other choices, and press Escape to close the menu.<!-- /keyboard -->
 
-**Add figure** adds an empty figure with its **Move** box focused. As you type, the app
+**Add figure** opens an empty figure with its **Move** box focused. In a new dance
+that is the first [stand still](#fill-a-new-dance) still holding a place. As you type, the app
 offers matching [moves](./glossary.md#move). Choose one, and it is added with that
 move's default settings.<!-- keyboard --> From the keyboard, press the down arrow
 until the one you want is marked, then Enter: typing `sw` and pressing **↓** and
@@ -136,7 +139,7 @@ beat total visible below the list.*
 
 To go on to the next figure, choose **Add figure** again.<!-- keyboard --> On a computer you can
 press **Ctrl-Enter** (**Cmd-Enter** on a Mac) in an open figure instead: from the
-last one, it adds a new one. So you can type a whole dance line after line, with
+last one, it does what **Add figure** does. So you can type a whole dance line after line, with
 Ctrl-Enter after each.<!-- /keyboard -->
 
 Anything you add that the app can't recognize is still kept: it becomes an
@@ -184,6 +187,27 @@ On a phone the same goes for closing the list of moves without choosing one.
 Going back while the box holds something that leaving it would use asks before
 discarding it.<!-- keyboard --> Switching to another window on a computer isn't
 leaving the box: what you typed is still there when you come back.<!-- /keyboard -->
+
+### Fill a new dance
+
+A new dance starts with eight stand stills, which add up to 64 beats. Each one only
+holds a place until you put a figure there:
+
+- **Add figure** opens the first one that is left, for you to type over. Once none
+  are left, it adds an empty figure at the end.
+- [Add figures from text](#add-several-figures-at-once) puts your figures where the
+  first one is, and takes away as many as your figures' beats fill. A 16-beat swing
+  takes two. An 8-beat swing takes one, and seven stay. A whole dance takes all
+  eight. Any beats left over from one stay, as a shorter stand still.
+- A [group](#group-figures) you add takes their place the same way.
+
+Typing a figure over a stand still changes that one only, so after a 16-beat figure
+you may have one to delete. A heading, a comment or a diagram that you add from
+the **Add figure** menu still goes at the end.
+
+A stand still you change is a figure of yours, and so is one you type or duplicate.
+Nothing you add takes its place. The same goes for every stand still in a dance you
+have saved and opened again.
 
 ### Adjust a figure
 
@@ -873,7 +897,7 @@ With a keyboard attached, these work on the figure list in the dance editor:
 | Action | Linux / Windows | macOS |
 |---|---|---|
 | Move the focused figure up or down | Alt-↑ / Alt-↓ | Option-↑ / Option-↓ |
-| Commit the figure you are editing and open the next (or add one at the end) | Ctrl-Enter | Cmd-Enter |
+| Commit the figure you are editing and open the next (or, from the last, do what **Add figure** does) | Ctrl-Enter | Cmd-Enter |
 
 On a computer, Ctrl-S (Cmd-S on a Mac) saves the dance, as **Save** does, and
 Ctrl-N (Cmd-N) starts a new dance. The
@@ -1032,8 +1056,9 @@ down the hall, or when it names two groups together (`Ones and threes face down`
 As you type, the sheet shows how many figures each line gives, or that it is a
 heading, a comment or a diagram, and marks the lines it does not recognize. Those are still added, each as an
 [unrecognized figure](#unrecognized-figure) that keeps its text, for you to
-fix. **Add figures** adds them all at the end of the figure list as one step,
-so a single Undo takes them out again. **Cancel** adds nothing. Nothing is
+fix. **Add figures** adds them all as one step, so a single Undo takes them out
+again. In a new dance they take [the places the stand stills hold](#fill-a-new-dance),
+and otherwise they go at the end of the figure list. **Cancel** adds nothing. Nothing is
 saved until you save the dance.
 
 If some lines aren't recognized, the app then asks whether you want to
@@ -2038,7 +2063,9 @@ as:
   (`A:2*8*2 + B:1*8*2`, for English dances) go in the field; the rows don't
   show for a default that has them, and are dimmed if you type them.
 - **Starting figures** — the figures a new dance starts with. It defaults to
-  none, so a new dance is blank until you add its figures.
+  eight stand stills of eight beats each, which
+  [the figures you add take the place of](#fill-a-new-dance). Clear it for a blank
+  dance.
 - **Meanwhile defaults** and **Modifier defaults** — the figures a new
   [meanwhile](#meanwhile-figures) or [modifier](#modifier-figures) group starts
   with.

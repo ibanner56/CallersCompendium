@@ -200,7 +200,8 @@ To write a dance yourself:
 1. In **Collection**, choose **New dance**. The dance editor opens.
 2. Enter a **Title**. It is the only required field. Add the author, formation
    and anything else you know.
-3. Add the figures in order. Choose **Add first figure** ▸ **Add figure** and
+3. Add the figures in order. A new dance starts with eight stand stills that hold
+   places for them. Choose **Add figure** ▸ **Add figure** to open the first, and
    start typing a move, such as "sw". Choose a
    match such as *swing* from the suggestions, then say who dances it and for
    how many beats. Or type a whole line, such as "neighbor balance & swing", and
