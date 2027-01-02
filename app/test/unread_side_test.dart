@@ -427,8 +427,8 @@ void main() {
       final repos = await pumpLessonsEditor(tester);
       await typeNewFigure(tester, line);
       await _answer(tester, _choose, [
-        for (final who in ['partners', 'neighbors'])
-          Figure(move: 'swing', params: {'who': who, 'beats': 8}),
+        Figure(move: 'swing', params: const {'who': 'partners', 'beats': 8}),
+        Figure(move: 'swing', params: const {'who': 'neighbors', 'beats': 8}),
       ]);
       await typeNewFigure(tester, line);
       final figures = await saveLessonsDance(tester, repos);
